@@ -205,7 +205,9 @@ async function startRecording() {
   // words from speech only where the browser recognises speech on this device (js/dictate.js)
   state.dictation = null;
   const track = state.recorder.stream && state.recorder.stream.getAudioTracks()[0];
-  startLocalDictation(getLang(), track).then((d) => {
+  // only when the person has turned it on in About: asking the browser about on-device speech is
+  // still new, and some builds of Chrome stop the page when it is asked
+  (state.localSpeech ? startLocalDictation(getLang(), track) : Promise.resolve(null)).then((d) => {
     if (state.recorder === rec && state.phase === 'recording') state.dictation = d;
     else if (d) d.cancel();
   });
@@ -1735,6 +1737,22 @@ function viewAbout() {
       }),
       h('span', {}, t('aiEnable'))
     ),
+    h(
+      'label',
+      { class: 'toggle' },
+      h('input', {
+        type: 'checkbox',
+        checked: state.localSpeech === true,
+        'data-key': 'local-speech',
+        onchange: async (e) => {
+          state.localSpeech = e.target.checked;
+          await db.setSetting('localSpeech', state.localSpeech);
+          render();
+        },
+      }),
+      h('span', {}, t('localSpeech'))
+    ),
+    h('p', { class: 'small' }, t('localSpeechNote')),
     state.aiEnabled
       ? h(
           'div',
@@ -2185,7 +2203,7 @@ async function init() {
   // read everything at once rather than one setting after another, so Today appears sooner
   const get = (k, d) => db.getSetting(k, d).catch(() => d);
   db.getSetting('aiUseNotes', false).then((v) => (state.aiUseNotes = v === true)).catch(() => {});
-  const [savedLang, keepAudio, welcomed, lastBackup, installNoted, aiEnabled, aiKey, aiModel, entries] = await Promise.all([
+  const [savedLang, keepAudio, welcomed, lastBackup, installNoted, aiEnabled, aiKey, aiModel, entries, localSpeech] = await Promise.all([
     get('lang', null),
     get('keepAudio', true),
     get('welcomed', false),
@@ -2200,8 +2218,10 @@ async function init() {
       if (e && e.message === 'timeout') state.storageDown = true;
       return [];
     }),
+    get('localSpeech', false),
   ]);
   setLang(savedLang || detectLang());
+  state.localSpeech = localSpeech === true;
   state.keepAudio = keepAudio;
   state.welcomed = welcomed === true;
   state.lastBackup = lastBackup;

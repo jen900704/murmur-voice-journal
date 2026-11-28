@@ -134,6 +134,21 @@ test('speech becomes words only through on-device recognition, and is tagged as 
       abort() {}
     };
   });
+  // on-device speech is opt-in, from About
+  await page.goto('/#about');
+  await page.check('[data-key="local-speech"]');
+  // wait until the choice is stored before leaving
+  await expect.poll(() => page.evaluate(() => new Promise((res) => {
+    const r = indexedDB.open('murmur');
+    r.onsuccess = () => {
+      try {
+        const g = r.result.transaction('settings').objectStore('settings').get('localSpeech');
+        g.onsuccess = () => res(JSON.stringify(g.result || null));
+        g.onerror = () => res('');
+      } catch (_) { res(''); }
+    };
+    r.onerror = () => res('');
+  }))).toContain('true');
   await page.goto('/');
   // the browser is asked only once the person reaches for the microphone
   await expect(page.locator('[data-key="mic-label"]')).not.toContainText('on this device');

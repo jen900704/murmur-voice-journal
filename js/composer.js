@@ -408,7 +408,7 @@ export function createComposer({ h, add, getLang, render, toast, getState, recSt
     // Ask the browser about on-device speech only once the person reaches for the microphone,
     // not on every visit: the check is not needed until then.
     const probeLocal = () => {
-      if (c.local !== null) return;
+      if (c.local !== null || getState().localSpeech !== true) return;
       c.local = false;
       canDictateLocally(getLang()).then((ok) => {
         c.local = ok;
