@@ -1,7 +1,7 @@
 {
   "name": "Murmur 低語日記",
   "short_name": "Murmur",
-  "description": "Look at one worry from 14 counseling perspectives, in your own words. Everything stays on your device. 用 14 個諮商取向換個角度看看心裡的事，全部留在你的裝置上。",
+  "description": "Look at one worry from 14 counseling perspectives, in your own words. It stays on your device unless you turn on an AI feature. 用 14 個諮商取向換個角度看看心裡的事；除非你打開 AI 功能，內容都留在你的裝置上。",
   "start_url": "./#today",
   "scope": "./",
   "display": "standalone",

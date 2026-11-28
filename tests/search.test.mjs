@@ -395,12 +395,22 @@ test('the reference block is fenced, lists ids, and holds only app text', () => 
 });
 
 test('passage ids are taken out of the shown reply and drive the "based on" line', () => {
-  const chunks = retrieve('有什麼證據', 'cognitive', { region: 'TW' });
+  // the cognitive approach has four question passages; a query in the words of the first two
+  // must bring back both, with the first question's passage on top
+  const chunks = retrieve('腦中第一個冒出來的想法 有什麼證據', 'cognitive', { region: 'TW' });
+  assert.deepEqual(ids(chunks).slice(0, 2), ['cognitive.why1', 'cognitive.why2']);
+  assert.equal(retrieve('有什麼證據', 'cognitive', { region: 'TW' })[0].id, 'cognitive.why2');
+  assert.equal(retrieve('現在你會怎麼寫這個想法', 'cognitive', { region: 'TW' })[0].id, 'cognitive.why4');
   const reply = '你提到報告一直拖著。[cognitive.why2] 當你想到要開始寫，第一個想法是什麼？［cognitive.why1、cognitive.concepts］';
   assert.equal(stripCitations(reply), '你提到報告一直拖著。 當你想到要開始寫，第一個想法是什麼？');
   assert.equal(stripCitations('年份 [1988] 和 [不是代號] 留著'), '年份 [1988] 和 [不是代號] 留著');
   assert.deepEqual(citedIds('x [cognitive.why2] y [narrative.idea]', chunks), ['cognitive.why2']);
+  // the line names only the passages the reply cited
   assert.equal(basedOn(chunks, 'zh-TW', 'x [cognitive.why1]'), '根據：認知取向｜自動化思考');
+  const record = retrieve('現在你會怎麼寫這個想法', 'cognitive', { region: 'TW' });
+  assert.equal(basedOn(record, 'zh-TW', 'x [cognitive.why4]'), '根據：認知取向｜想法紀錄');
+  // an id that was not among the passages given does not count as cited: the line falls back to all of them
+  assert.equal(basedOn(chunks, 'zh-TW', 'x [cognitive.why4]'), basedOn(chunks, 'zh-TW', 'no ids'));
   assert.match(basedOn(chunks, 'zh-TW', 'no ids'), /^根據：認知取向｜/);
   assert.match(basedOn(retrieve('evidence', 'cognitive', { lang: 'en', region: 'TW' }), 'en'), /^Based on: Cognitive · /);
   assert.equal(basedOn([], 'en'), '');

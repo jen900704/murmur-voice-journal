@@ -306,7 +306,7 @@ test.describe('lens with a language model', () => {
   });
 });
 
-test('saved exercises show a plain look back: counts per approach, averages only from three', async ({ page }) => {
+test('saved exercises show a plain look back: counts per approach, and no average change in heaviness', async ({ page }) => {
   await page.goto('/#lens');
   await page.locator('[data-key="lens-start"]').waitFor();
   await page.evaluate(
@@ -334,8 +334,12 @@ test('saved exercises show a plain look back: counts per approach, averages only
   const rows = map.locator('li');
   await expect(rows).toHaveCount(2);
   await expect(rows.nth(0)).toContainText('lighter 1, same 1, heavier 1');
-  await expect(rows.nth(0)).toContainText('average -0.3');
-  await expect(rows.nth(1)).not.toContainText('average');
+  // three ratings give a helpfulness average; one does not
+  await expect(rows.nth(0)).toContainText('helpfulness 4');
+  await expect(rows.nth(1)).not.toContainText('helpfulness');
+  // the average change in heaviness is not shown for any approach
+  await expect(map).not.toContainText('average -');
+  await expect(map).not.toContainText('-0.3');
 });
 
 test('a plan for the small thing to try is saved, and the next visit asks once how it went', async ({ page }) => {

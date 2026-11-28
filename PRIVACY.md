@@ -1,6 +1,6 @@
 # Privacy
 
-Murmur has no server, no account, no analytics and no third-party requests. This page lists exactly what is stored and where.
+Murmur has no server of its own, no account and no analytics. What you write and record stays on your device unless you turn on an AI feature or share something yourself. This page lists exactly what is stored, and every case in which text leaves the device.
 
 ## Stored on your device
 
@@ -20,10 +20,26 @@ Backups you export are unencrypted JSON files and contain your text. Keep them s
 
 ## What can leave the device
 
-- **Nothing**, unless you choose one of these:
+Nothing leaves unless you do one of the things below. With the AI switch off (the default) and no on-device model, the app makes no request to any other site.
+
+### Sharing
+
 - **Sharing a card or postcard**: only the image, through your phone's share sheet.
-- **The AI conversation** (off by default): that conversation, the worry and the answers of that one exercise, sent to the provider you chose, with your own key. Voice and bedtime data are never sent.
-- **The prompt exchange link**: only the prompt's number, plus an answer if you choose to share it.
+- **The question exchange link**: only the question's number, plus an answer if you choose to share it.
+
+### AI features: what is sent to Anthropic
+
+All of these need the switch "Send text to Anthropic for AI features" in About and your own API key. Requests go straight from your browser to `api.anthropic.com`; Murmur has no server in between. When the browser has its own on-device model, that is used instead and nothing is sent.
+
+| Feature | Code | What is sent | When | Which tap starts it |
+|---|---|---|---|---|
+| Reworded questions | `adaptQuestions` | The worry you wrote and its kinds | Once, when an exercise starts | Choosing an approach, with the AI switch on |
+| One follow-up question | `followUp` | The worry, the question, and your answer to it | After an answer | Continuing to the next question |
+| Summary written for you | `personalSummary` | The worry and your answers in that exercise | At the end of the exercise | Reaching the summary |
+| AI conversation | `createAiChat` | What you type in that conversation, plus the worry and answers of that exercise | Each message | "Send" in the conversation |
+| AI question on Today | `personalQuestion` | Up to six of your most recent lines (answers and notes, including lines added to voice entries) | Once per tap | "Ask the AI for a question", and only if the second switch "allow my recent lines to be sent" is also on |
+
+Never sent by any feature: recordings, voice measurements, bedtime notes and language mirror imports. Text that matches the risk screen is left out of the AI question on Today and of reworded questions; in the AI conversation a match pauses with help lines first, and the message is sent only if you choose to send it.
 
 ## The research modules
 

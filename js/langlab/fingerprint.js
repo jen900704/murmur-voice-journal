@@ -26,7 +26,18 @@ function bar(fam, x, y, len) {
   return `<rect x="${x + 1.25}" y="${y + 1.25}" width="${Math.max(hgt, len) - 2.5}" height="${hgt - 2.5}" rx="7.75" fill="none" stroke="${INK}" stroke-width="2.5"/>`;
 }
 
-export function fingerprintSvg({ counts, words, uiLang = 'zh-TW', date = '', title, topLabel, foot }) {
+// The counted words that came up most across all seven kinds, with the kind each belongs to.
+export function fingerprintWords(words, k = 7) {
+  const all = [];
+  for (const f of FAMILIES) for (const [w, n] of topWords(words[f], k)) all.push({ f, w, n });
+  // a stable sort: ties keep the order of the kinds
+  return all.sort((a, b) => b.n - a.n).slice(0, k);
+}
+
+// rows: 'counts' (the seven kinds as bars with their counts) or 'words' (the words that came up
+// most, each beside its mark and its kind, no numbers). The second is for the page that already
+// shows the seven counts as bars right above the poster, so the same numbers are not read twice.
+export function fingerprintSvg({ counts, words, uiLang = 'zh-TW', date = '', title, topLabel, foot, rows = 'counts', rowsLabel = '' }) {
   const zh = uiLang !== 'en';
   const F = FAMILY_TEXT[zh ? 'zh' : 'en'];
   const top = topFamily(counts);
@@ -44,8 +55,19 @@ export function fingerprintSvg({ counts, words, uiLang = 'zh-TW', date = '', tit
     out.push(`<text x="24" y="${zh ? 160 : 148}" font-size="${zh ? 56 : 34}" font-weight="900" fill="${INK}">${esc(F[top].name)}</text>`);
     out.push(`<text x="24" y="186" font-size="14" fill="${INK}">${esc(tops)}</text>`);
   }
+  if (rows === 'words') {
+    if (rowsLabel) out.push(`<text x="24" y="214" font-size="13" font-weight="700" letter-spacing="1.3" fill="${MUTED}">${esc(rowsLabel)}</text>`);
+    let wy = 226;
+    for (const { f, w } of fingerprintWords(words)) {
+      const shown = w.length > 14 ? `${w.slice(0, 13)}…` : w;
+      out.push(bar(f, 24, wy, 18));
+      out.push(`<text x="54" y="${wy + 15}" font-size="18" font-weight="900" fill="${INK}">${esc(shown)}</text>`);
+      out.push(`<text x="${FP_W - 24}" y="${wy + 14}" font-size="12" font-weight="600" text-anchor="end" fill="${MUTED}">${esc(F[f].name)}</text>`);
+      wy += 26;
+    }
+  }
   let y = 218;
-  for (const f of FAMILIES) {
+  for (const f of rows === 'words' ? [] : FAMILIES) {
     const n = counts[f];
     const len = n ? Math.max(8, Math.round((176 * n) / max)) : 0;
     out.push(`<text x="24" y="${y + 14}" font-size="14" font-weight="900" fill="${INK}">${esc(F[f].name)}</text>`);

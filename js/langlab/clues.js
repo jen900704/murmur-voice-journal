@@ -27,7 +27,7 @@ export const SHOULD_EN = ['supposed to', 'have to', 'has to', 'had to', 'need to
 
 export const FAMILY_TEXT = {
   zh: {
-    self: { name: '自己', note: '「我」「自己」這類字。' },
+    self: { name: '自己', note: '「我」「我的」「我自己」這類說到自己的字。' },
     others: { name: '別人', note: '「我們」「你」「他」「大家」這類字。' },
     feel: { name: '感受', note: '說心情的字，像「開心」「難過」「擔心」。' },
     absolute: { name: '絕對', note: '「總是」「永遠」「一定」這類沒有例外的字。' },
@@ -78,6 +78,22 @@ export const LENS_LINE = {
   },
 };
 
+// 應該 has two readings. "我應該先存錢" is an obligation (the should mark). "他應該已經到了" and
+// "明天應該會下雨" are guesses about what is probably true, and are not marked. A rule of thumb,
+// not a parser: it reads as a guess when what follows is 是, 會, 已經, 還, 不會, 沒 and the like,
+// or when the nearest subject before it is not 我 or 你 (an obligation is said of oneself or of
+// the person spoken to; of a third party or the weather it is nearly always a guess).
+const EPISTEMIC_NEXT = ['不會', '已經', '還沒', '快要', '就是', '也是', '是', '會', '還', '沒', '快', '差不多', '可以', '來得及', '來不及'];
+export function epistemicYinggai(text, at) {
+  const after = text.slice(at + 2, at + 6);
+  if (EPISTEMIC_NEXT.some((w) => after.startsWith(w))) return true;
+  // the clause up to here: who is it about?
+  const clause = text.slice(Math.max(0, at - 12), at).split(/[，。！？；、,.!?;\n]/).pop();
+  if (/[我你妳]/.test(clause)) return false;
+  // a named third party, a thing or the weather right before it
+  return /(他們|她們|它們|他|她|它|這|那|明天|今天|昨天|天氣|事情|大家|應)[^，。]{0,6}$/.test(clause);
+}
+
 const isWordChar = (c) => !!c && /[A-Za-z0-9'’]/.test(c);
 
 function shouldSpans(text) {
@@ -85,7 +101,11 @@ function shouldSpans(text) {
   const lower = text.toLowerCase().replace(/’/g, "'");
   const taken = (s, e) => out.some((x) => s < x.e && e > x.s);
   for (const w of SHOULD_ZH) {
-    for (let i = lower.indexOf(w); i >= 0; i = lower.indexOf(w, i + w.length)) if (!taken(i, i + w.length)) out.push({ s: i, e: i + w.length, fam: 'should', w });
+    for (let i = lower.indexOf(w); i >= 0; i = lower.indexOf(w, i + w.length)) {
+      if (taken(i, i + w.length)) continue;
+      if (w === '應該' && epistemicYinggai(lower, i)) continue;
+      out.push({ s: i, e: i + w.length, fam: 'should', w });
+    }
   }
   for (const w of SHOULD_EN) {
     for (let i = lower.indexOf(w); i >= 0; i = lower.indexOf(w, i + w.length)) {

@@ -1,47 +1,160 @@
-# Next plan (agreed 2026-11-28)
+# Next plan (revised 2026-11-28 after a 12-seat expert panel)
 
-Three advisors (product and delight; trust, safety and clinical ethics; engineering, privacy and portfolio) each wrote a position, read the other two, and replied. This is where they ended up.
+Twelve reviewers read the code, docs and screenshots, each from one seat:
+- UX research, visual design, motion
+- Clinical counseling, care navigation (social work)
+- Computational linguistics, speech science
+- Trust and safety, privacy and law
+- ML and recommender systems, frontend and accessibility
+- Hiring and PhD admissions
 
-## Build order
+Their full notes are summarised below. An earlier three-advisor round set the social rules, which still stand.
 
-1. **Today loop.** One composer (type or speak), live word marks, the nine-grid topic picker as a visible opening that takes one tap and can be skipped, rotating questions with a die and quote-back, and the picture card drawing itself. One shared motion system: transforms only, reduced motion respected, no celebration on heavy entries.
-2. **Resource finder** (Taiwan and US). See below.
-3. **Social design rewrite.** Rewrite docs/social-design.md, add a threat model page and a written go-live gate.
-4. **Contact and comment filters** with a published evaluation: a bilingual adversarial set and a supportive set, recall and false-positive rate with Wilson intervals, and evasion recall reported honestly.
-5. **Demo social layer** in js/social/, loaded by dynamic import behind a flag, on clearly labelled sample content: feed, 我也是, preset warm replies, comments and DMs. Includes the explainable ranker with a "why am I seeing this" panel and a preregistered simulation in lab/feed.
-6. **Moderation and terms.** Moderation queue, report and block, written crisis protocol, rewritten PRIVACY.md and terms.
-7. **Go-live gate.** After it passes: invite pairs and circles on Cloudflare Workers + D1, light answers and picture cards, and anything strangers can read held for review. Order is chronological live; the ranker stays in demo and lab.
-8. **Real comments, then DMs.**
+The panel agreed on one thing above all: Murmur's strongest asset is that it measures itself honestly. The next work should make every claim true, make the safety net catch what it should, and turn the existing measures into results, before adding social surfaces.
 
-## Contact details
+## Step 0: make it true and safe (now)
 
-- Always blocked on public surfaces (posts, comments, first messages from strangers). Reasons: off-platform scams, sextortion and grooming; doxxing of third parties; scraping; legal load from storing contact data next to health-related text.
-- No block inside invite pairs and closed circles, where people already know each other.
-- In DMs: allowed after both people tap "exchange contact". The thread must be a few days old and not crisis-flagged, and a one-line reminder appears.
-- Detection never fires on help lines (1925, 1995, 1980, 113, 988), dates or amounts. The person always sees why and can edit. Nothing is dropped silently.
+- **Privacy claims literally true.** Today's AI question sends recent voice-entry notes to Anthropic when a key is on, while the consent text says voice entries are never sent. Fix the code and the wording:
+  - one egress table in PRIVACY.md;
+  - the switch renamed to say text goes to Anthropic for AI features;
+  - absolute lines softened in PRIVACY.md, og:description and the manifest;
+  - a test that fails when a new model caller has no PRIVACY.md row.
+- **Safety recall.** A probe found about 60 of 86 risk lines missed (燒碳, 我活夠了, "I took 30 pills", "he said he will kill me", 自.殺, zero-width, k1ll). Fixes:
+  - normalisation: punctuation and zero-width characters between CJK, a leet map, and zh-s2t;
+  - added patterns;
+  - a pinned bilingual tests/safety.test.mjs, with supportive, negated and idiom lines as must-pass.
+- **LLM output guard independent of the gate.** Deny medication, alcohol, fasting, confronting a named person, and leaving or staying in tryThis and perspective. Add a risk instruction to the lens-llm prompts. quotesAreTheirs must handle 『』 and single quotes.
+- **Help lines by kind.** An abuse match shows 113 or the DV line first. Add text routes for people who cannot speak aloud.
+- **Pause with two choices.** "This is about me, now" or "it meant something else". The second stores the false positive locally as labelled data.
+- **Brand surface.**
+  - New 圓方 og image and fresh docs screenshots.
+  - README cut to about 600 words: one line, GIF, three results with their failures, links.
+  - A "How this was built" section: her decisions versus what AI agents wrote.
 
-## Resource finder rules
+## Step 1: the Today loop (in progress)
 
-- Crisis lines are pinned above every result and shown before any place is typed.
-- Ranking uses the typed place and the chosen kind of help only, never what the person wrote. Ranking from their text would look like assessment or triage.
-- Wording says "listed" or "options to consider", not "recommended". It is a directory, not a referral; Murmur has not vetted anyone. Each entry shows its source, a last-checked date, and "call to confirm".
-- Group homes and residential care: explain that entry usually goes through an agency or clinician, with eligibility rules. Never list DV shelter addresses, only the hotlines.
-- DSS and 社會局: neutral description of what the office handles, no promised outcomes.
-- The typed place is matched on the device against a bundled gazetteer and never uploaded. Regional data shards are fetched from the app's own site in coarse groups, and PRIVACY.md says so. Volatile or very large directories are linked out to official locators.
-- Shards are rebuilt by a scheduled GitHub Action that validates the schema, checks links and flags stale records.
-- Evaluation: a labelled bilingual query set (nDCG) plus a test that a crisis line is always at the top.
-
-## Other agreed points
-
+- The composer is the onboarding.
+  - Retire the welcome card and the Today tool row.
+  - 好慌 moves next to 求助專線.
+  - One name per feature (the door is 語言鏡).
+- The door into 換角度 skips what is already known.
+- Voice-only path: on phones without on-device recognition, lead with the voice door plus one inline line that unlocks the other doors. Tag spoken text.
+- 應該: epistemic readings (應該會, 應該已經) are not the "should" mark. Fix the 自己 caption mismatch.
 - Quote-back:
-  - Never quote an entry that tripped the risk screen.
-  - Any entry can be excluded.
-  - There is a "not today" control, and quote-back is held back on low days.
-  - It stays mechanical and labelled.
-- No streaks and no pull notifications. Questions are finite.
-- Any "answer to see others" reciprocity has a pass option that still unlocks.
-- Code discipline:
-  - New surfaces (js/social/, js/resources/) are dynamically imported.
-  - No new code in app.js.
-  - Retire something when adding something.
-- Portfolio extras: a Chinese construct-validity retest for 語言鏡 and a quote-faithfulness report for the LLM personalisation.
+  - Whole short answers only, from light items with written follow-ups.
+  - Two lines: 「你寫過：…」, then one open question. Never "did you do it".
+  - Unknown mood counts as neutral, and the weight condition applies as well as the word list.
+  - Deck items tagged for presupposition (positive, warm family); low days draw from neutral sensory items.
+- Motion system first:
+  - Tokens and js/motion.js.
+  - Quiet mode on heavy entries: no confetti, no hop, Mumu settles.
+  - Remove the -3deg card tilt; scaleX instead of width.
+  - Reduced-motion test: getAnimations() returns nothing.
+- Visual discipline:
+  - One owned colour per feature (玉 Today, 粉 換角度, 黃 語言鏡, navy bedtime), with paper and ink below the hero.
+  - Fewer scene props.
+  - The nine-grid as one 3 by 3 poster of colour fields.
+
+## Step 1.5: watch five people use it
+
+Two rounds of five classmates, five tasks, SEQ after each and SUS at the end. Fix anything failed by two of five. Optional on-device "我的足跡" poster gives funnel numbers with no analytics.
+
+## Step 2: clinical content
+
+- SFBT's 0 to 10 runs opposite to heaviness. Label both ends and never mix them.
+- REBT and cognitive stop handing over a ready-made belief. Ask disputing questions instead, and end the thought record with "how would you write it now", allowing "still seems accurate".
+- Loss gets grief-informed wording for its allowed approaches.
+- Heaviness gets a delayed reading at the next visit and is framed as a self-rating. The per-approach average shift is removed.
+- "Keep talking with AI through this lens" leaves the default summary.
+- Lens suggestions get a labelled evaluation: 150 to 200 worries plus neutral lines, precision@3 and false-fire rate. Inverse-frequency cue weights and negation. Baseline: the expert topic order.
+- Expert content-validity panel (5 to 8 licensed clinicians, I-CVI), published.
+
+## Step 3: resource finder v1 (gateways first)
+
+- **Need categories in plain words**, at most three taps: place, for me or someone else, cost matters. The categories:
+  - 想找人說說話
+  - 想找心理師或醫師
+  - 錢和生活補助
+  - 住的地方
+  - 家裡不安全
+  - 照顧家人
+  - 酒、藥、賭
+  - 不知道該找誰
+- **Coverage in v1:**
+  - Help lines and official locators.
+  - One county or state entry point.
+  - Taiwan's 77 社區心理衛生中心.
+  - No individual private providers yet.
+- **Each entry card:**
+  - A "before you call" card: cost, who can use it, what to have ready, who answers, anonymity, what it cannot do.
+  - Bilingual "what to say" scripts, including calling for a family member.
+  - One cost explainer per country.
+- **家裡不安全 safe mode:** hotlines only, nothing saved, quick exit.
+- **Ordering and wording:**
+  - A fixed written order: crisis as one compact row, then free and 24-hour, then the local entry point.
+  - "Suggested" or "listed", never "recommended".
+  - Source and last-checked date on each entry; stale entries are hidden.
+  - Explicit lines for migrant workers, new immigrants, uninsured people and international students.
+- **Data:**
+  - Taiwan data is small and precached.
+  - US facility shards (SAMHSA, HRSA) come in v2, with a second on-demand cache tier.
+  - Prefilled link-outs warn that the place goes to that site.
+- **Tests:** a crisis line at the top for every query and for fuzzed input. An import-graph test that journal text never reaches the ranker.
+
+## Step 4: results (the portfolio core)
+
+These need the owner's participation and are worth it:
+- Voice self-study (14 days): ICC, SEM, smallest detectable change. Baseline only from 20 seconds or more of speech and the same capture profile. Drop low-confidence trend chips.
+- Chinese 語言鏡 validation: a new preregistration on Taiwanese first-person text, a split-half reliability curve to set the gates, and 應該 rule precision. A per-word in-context precision study shown in the app ("counted correctly about N in 10").
+- Live LLM eval on about 60 cases, labelled by her and a classmate, with kappa. Quote faithfulness gates personalQuestion.
+- Claims ledger: every number in the README and app maps to a results file, with a CI drift test, shown on an Evidence page.
+
+## Step 5: frontend health
+
+- Split the fonts: the precache is 3.5 MB, with the Big5 extension loaded on demand.
+- Generate SHELL and the module preloads from the import graph.
+- IndexedDB stepwise migrations and a backup schemaVersion.
+- WCAG 2.2: white focus ring on 玉, plus a TalkBack zh-TW pass.
+- A line-count ratchet test, and one view peeled out of app.js per feature.
+
+## Step 6: social, demo only
+
+- Rewrite docs/social-design.md with the threat model and the go-live gate.
+- Filters with a published evaluation: allow, hold, or help the author, with negation, tense and speaker handling. Help-line numbers must pass.
+- Demo social in js/social/: feed, 我也是, preset replies, comments and DMs.
+- Every demo input says "sample only, nobody sees this", runs checkRisk, and stores nothing.
+- Explainable fixed-weight ranker with no behavioural signals, a "why am I seeing this" panel, and a lab/feed simulation with exposure fairness.
+- Avatars are generated 圓方 compositions, never photos.
+
+## Later, behind the go-live gate
+
+Invite pairs and circles on Cloudflare Workers + D1, with hold-for-review. The gate includes:
+- a named moderator with a response time;
+- a crisis protocol signed off by a licensed supervisor and her program;
+- WA MHMDA, Nevada, PDPA and HBNR deliverables;
+- 18+ before upload.
+
+The panel converged on keeping stranger DMs out of any live version; DMs stay in demo and inside invite pairs. Contact rules from the earlier round still apply.
+
+## Ideas to pick from
+
+- Call rehearsal with Mumu before dialing.
+- The hill remembers the day (one object per entry until midnight, not a streak).
+- A tear-off 日曆 month sheet.
+- A safety card the person writes on a good day, shown above help lines on a pause.
+- "Say it twice" voice retest that draws each person's own error bar.
+- An in-app "How Murmur decides" model card with counterfactual toggles.
+- A machine-checked privacy receipt from the e2e network log.
+- A quality ledger per release.
+
+## Cuts the panel suggested
+
+- Confetti and desktop pointer parallax.
+- Pre-圓方 styles and alias tokens.
+- Untested Chinese moral and motive categories in user-facing results.
+- Classical famous lines as demos.
+- The third bandit surface.
+- infra/, lab/mcp and lab/dlatk out of the README table.
+- The 14 extras behind one "More" door.
+
+Full seat notes: /tmp/panel/ (not in the repo).

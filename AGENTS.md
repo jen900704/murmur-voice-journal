@@ -3,7 +3,7 @@
 Read this before changing code. These rules come from the project's privacy and safety design.
 
 - **No network in the app.** No CDNs, remote fonts, analytics or fetches, except the opt-in AI conversation in `js/ai-chat.js`.
-- **Every free-text field goes through `checkRisk` in `js/safety.js`** before it is used, saved or drawn. A match pauses with help lines; nothing is deleted. Cards (`js/scene.js`) never draw from text that matches.
+- **Every free-text field goes through `checkRisk` in `js/safety.js`** before it is used, saved or drawn. A match pauses with help lines; nothing is deleted. Anything that leaves the private page (text sent to a model, a model's reply, a card, an answer to share) uses the stricter `holdsBack`, which also counts a denied or past phrase; cards (`js/scene.js`) never draw from such text. In the private journal a denied or past phrase (`softOnly`) gets one quiet line with the help link (`softLine`) instead of a pause. Pass the `checkRisk` result to `helpList` so the lines that fit lead the list.
 - **Never put user text into `innerHTML`.** Use the `h()` helper. SVG strings escape text with `esc()`.
 - **Copy:** Traditional Chinese and English for every string, plain and warm, no praise, no diagnosis, no em dashes. The lens summary quotes the person's own words and never builds sentences around them.
 - **No regex lookbehind** anywhere in `js/` (older Safari fails to parse the whole app).

@@ -405,3 +405,15 @@ The mirror used to open on a page of explanation, a paste box and a list of file
 **Clues on the 換角度 summary (`js/lens-view.js`).** The worry and the answers are shown once more as a quotation with the same marks, with keys for the families that appeared and, for nine of the fourteen approaches, one fixed line on what that approach listens for (for example, REBT and should-words). The line never contains the person's words. The block is left out when no answer was written.
 
 **Not done yet.** Comparing two pieces of writing side by side (the results still compare with kept texts), and a tab of its own for the mirror.
+
+## Three in one: where the mirror shows up (2026-11)
+
+The mirror no longer waits for someone to paste text into it.
+
+- **Live in Today's composer.** The line being typed is lit with the seven marks under the field. This is `findClues` on at most 600 characters, after the risk screen; text that matches is not lit or counted.
+- **字裡的線索 door.** After 下一步, a sheet shows the same line with each kind's count and the exact words behind it, and the sentence that these are only counts.
+- **All your words.** The tab opens on a section that runs by itself over what is already in Murmur (`js/langlab/written.js`): Today's answers and notes, 換角度 worries, written answers and plans, and bedtime notes, each once per day even if the same words were carried into an exercise. Ranges are 7 days, 30 days and all. It shows the seven counts with the top words, a nine-grid overview (how often each area was chosen, as a square that grows with the count), and the word fingerprint once 8 words are lit. "See full results" passes the same pieces to the full analysis, where the usual minimums and intervals apply. Pieces that match the risk screen are held out of all of this and the number held out is stated with help lines.
+- The playground with famous lines, pasting and importing remain below as extras.
+
+Limits specific to this view: entries in Murmur are short, so most categories of the full analysis will say "not enough text" for a long time; the seven counts are raw counts, not rates, and grow with how much was written. The nine-grid overview counts choices of area, not content.
+

@@ -1,6 +1,10 @@
 // A look back over 換角度 sessions, computed on the device. Descriptions only: with one
 // person's handful of sessions nothing here is evidence that an approach works, so counts
-// are always shown and averages need at least three sessions with both ratings.
+// are always shown and the helpfulness average needs at least three ratings.
+// There is no average change in heaviness per approach, on purpose: with a few sessions a lower
+// number after a high start is mostly regression to the mean, the second rating is given seconds
+// after supportive text, and an average invites reading it as "this approach works for me".
+// The counts (lighter, same, heavier) stay.
 
 const MIN_FOR_AVERAGE = 3;
 
@@ -22,7 +26,6 @@ export function lookBack(sessions = [], { since = 0, now = Date.now() } = {}) {
       lensId: r.lensId,
       sessions: r.sessions,
       withShift: r.shifts.length,
-      meanShift: r.shifts.length >= MIN_FOR_AVERAGE ? Math.round(mean(r.shifts) * 10) / 10 : null,
       lighter: r.shifts.filter((d) => d < 0).length,
       same: r.shifts.filter((d) => d === 0).length,
       heavier: r.shifts.filter((d) => d > 0).length,

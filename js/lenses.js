@@ -5,7 +5,11 @@
 // (for example empty chair, exposure, dream interpretation) are deliberately left out.
 //
 // Step text can quote earlier answers with {1}, {2}, {3}.
-// A step with `scale: true` asks for a 0 to 10 rating instead of text.
+// A step with `scale: true` asks for a 0 to 10 rating instead of text. Its `ends` are the labels
+// for 0 and 10. This scale is NOT the heaviness scale: here 10 is good, there 10 is heavy. The two
+// are never averaged or drawn together.
+// LOSS_TEXT (below the lenses) holds wording used instead when the worry is a loss; read it
+// through lensForTopics().
 // A step with `rewrite` shows the previous answer transformed, before its question.
 // `noticed` and `experiment` (with placeholders) are no longer shown in the app; the content
 // review export and lab/mcp still read them. The summary page uses SUMMARY_TEXT below.
@@ -250,10 +254,10 @@ export const LENSES = [
         { q: '發生了什麼事？只寫事實，像攝影機拍到的那樣。（A，觸發事件）', why: '這是 Ellis 的 ABC 模式：REBT 先把事件和我們對事件的解讀分開。' },
         { q: '關於這件事，你心裡有沒有一個「應該」或「必須」？例如「他應該要……」「我必須……」。（B，信念）', why: '它認為絕對化的要求，常讓合理的失望變成難以承受的痛苦。' },
         { q: '帶著這個信念，你的感受和反應是什麼？（C，結果）', why: 'REBT 認為感受主要來自 B，而不只是 A。' },
-        { q: '只看「一定要、不然就完了」那部分。改成「我很希望……，做不到也不代表我很糟」，感受有什麼不同？（D 駁斥，E 新的效果）', why: '有些「應該」是你真心看重的責任，不用拿掉。這是溫和版本的駁斥：不是否認你想要的，而是放下「一定要」。Ellis 把駁斥之後出現的新感受和新想法叫做 E（效果）。' },
+        { q: '用三個問題看這個「應該」：沒照它發生，實際上會怎樣？是無法忍受，還是很不舒服但撐得過？一件事沒做到，就代表整個人很糟嗎？（D，駁斥）', why: '這是 Ellis 的駁斥：用問題去檢查信念裡「一定要」「受不了」「整個人很糟」這三個部分，答案由你自己寫，這裡不替你準備一句新的想法。第三題對自己和對別人都可以問：沒做到的不管是你還是對方，都一樣。有些「應該」是你真心看重的責任，或指向真實的不公平；檢查之後覺得它仍然成立，也是一種答案。駁斥之後如果出現新的感受或想法，Ellis 叫它 E（效果）。' },
       ],
-      noticed: '事件（A）：「{1}」。你帶著的信念（B）：「{2}」。帶來的感受和反應（C）：「{3}」。把「一定要」換成「很希望」之後，你注意到：「{4}」。',
-      experiment: '這週每次發現自己說「應該」或「必須」，就試著在心裡改成「我很希望……」，看看感受有沒有不同。',
+      noticed: '事件（A）：「{1}」。你帶著的信念（B）：「{2}」。帶來的感受和反應（C）：「{3}」。用三個問題檢查它之後，你寫到：「{4}」。',
+      experiment: '這週每次發現自己說「應該」或「必須」，先停一下，從這三個問題裡挑一個問自己：實際上會怎麼樣？是受不了，還是很不舒服？這能代表整個人嗎？把當下的答案記下來。',
       concepts: ['ABC 模式', '非理性信念', '偏好與要求', '駁斥'],
       misses: '有時太直接。有些「應該」反映的是真實的不公平，問題不只在想法；這時更需要的是改變處境或找到支持。',
     },
@@ -264,10 +268,10 @@ export const LENSES = [
         { q: 'What happened? Only the facts, as a camera would have recorded them. (A, the activating event)', why: 'This is Ellis\'s ABC model: REBT first separates the event from our interpretation of it.' },
         { q: 'Is there a "should" or "must" in your mind about it? For example, "He should have ...", "I must ...". (B, the belief)', why: 'It holds that absolute demands turn reasonable disappointment into unbearable distress.' },
         { q: 'Holding that belief, how did you feel and react? (C, the consequence)', why: 'REBT holds that feelings come mainly from B, not only from A.' },
-        { q: 'Take just the "it has to happen, or it is all over" part. If it became "I would really like ..., and if not, I am not a failure", how would the feeling change? (D, disputing; E, effect)', why: 'Some "shoulds" are duties you truly value; keep those. This is a gentle form of disputing: not denying what you want, just dropping "it has to be". Ellis called the new feeling and outlook that follow disputing E, the effect.' },
+        { q: 'Take that "should" or "must" and three questions. If it does not happen, what would actually follow? Is that unbearable, or very unpleasant and survivable? Does one thing not done make a whole person a failure? (D, disputing)', why: 'This is disputing, from Ellis: questions that test the "it has to be", "I cannot stand it" and "that makes a person worthless" parts of a belief. The answers are yours to write; no replacement belief is supplied here. The third question works for demands on yourself and on others: it is the same whether the one who fell short is you or someone else. Some "shoulds" are duties you truly value, or point to real unfairness, and finding that the belief still holds after checking is also an answer. Ellis called any new feeling or outlook that follows disputing E, the effect.' },
       ],
-      noticed: 'The event (A): "{1}". The belief you carried (B): "{2}". How you felt and reacted (C): "{3}". Holding it as a preference rather than a demand, you noticed: "{4}".',
-      experiment: 'Whenever you catch yourself saying "should" or "must" this week, try turning it into "I would really like ...", and notice whether the feeling shifts.',
+      noticed: 'The event (A): "{1}". The belief you carried (B): "{2}". How you felt and reacted (C): "{3}". After checking it with the three questions, you wrote: "{4}".',
+      experiment: 'Whenever you catch yourself saying "should" or "must" this week, pause and ask one of the three questions: what would actually happen, is it unbearable or very unpleasant, does this make a whole person a failure? Note the answer you have in that moment.',
       concepts: ['the ABC model', 'irrational beliefs', 'preferences versus demands', 'disputing'],
       misses: 'It can be blunt. Some "shoulds" point to real unfairness, and then the problem is not only in your thinking; changing the situation or finding support matters more.',
     },
@@ -279,28 +283,30 @@ export const LENSES = [
     excludeTopics: ['loss'],
     zh: {
       name: '認知取向',
-      idea: '我們的感受深受自動冒出來的想法影響。把想法當成可以檢驗的假設，而不是事實，常能找到更平衡的看法。',
+      idea: '我們的感受深受自動冒出來的想法影響。把想法當成可以檢驗的假設，而不是事實，再看看檢驗之後它變成什麼樣子。',
       steps: [
         { q: '這件事發生時，你腦中第一個冒出來的想法是什麼？', why: 'Beck 把這種想法叫做「自動化思考」，認知取向從抓住它開始。' },
         { q: '有什麼證據支持這個想法？又有什麼證據不太符合它？', why: '把想法當成假設，看看兩邊的證據。' },
-        { q: '如果是你在乎的人（朋友、家人、學弟妹都可以）遇到一樣的事、有一樣的想法，你會對他說什麼？', why: '我們對朋友通常比對自己公平，這能幫你找到更平衡的看法。' },
+        { q: '如果是你在乎的人（朋友、家人、學弟妹都可以）遇到一樣的事、有一樣的想法，你會對他說什麼？', why: '我們對朋友通常比對自己公平，這能幫你多看到一個角度。' },
+        { q: '把兩邊的證據放在一起，現在你會怎麼寫這個想法？寫成原本的樣子也可以，例如「還是覺得原本的想法是對的」。', why: '這是想法紀錄的最後一欄。認知取向不規定結論：檢驗之後想法可能改一點、改很多，或者不變。如果它是準確的，要處理的就是處境本身。' },
       ],
-      noticed: '自動冒出來的想法：「{1}」。你列出的證據：「{2}」。你會對在乎的人說的話：「{3}」。這句話也許也適用在你自己身上，可以當成一個比較平衡的看法。',
-      experiment: '準備三句可以對自己說的話：事前（「我知道這會有點難，我可以一步一步來」）、當下、事後各一句。這是 Meichenbaum 的因應自我對話。',
-      concepts: ['自動化思考', '認知扭曲', '證據檢驗', '平衡的想法', '因應自我對話'],
+      noticed: '自動冒出來的想法：「{1}」。你列出的證據：「{2}」。你會對在乎的人說的話：「{3}」。看過兩邊之後，你現在這樣寫這個想法：「{4}」。',
+      experiment: '這週再遇到類似的時刻，把冒出來的想法寫下來，旁邊各列一條支持它和不太符合它的證據，再看看你會怎麼寫這個想法。寫成原本的樣子也可以。',
+      concepts: ['自動化思考', '認知扭曲', '證據檢驗', '想法紀錄'],
       misses: '不是所有的難受都來自認知扭曲（Beck 指的是想法偏離事實的習慣，例如非黑即白）。有時你的想法是準確的，問題在處境本身；這時要做的不是改想法，而是處理處境。',
     },
     en: {
       name: 'Cognitive',
-      idea: 'How we feel is shaped by thoughts that pop up automatically. Treating a thought as a hypothesis to test, not a fact, often leads to a more balanced view.',
+      idea: 'How we feel is shaped by thoughts that pop up automatically. This approach treats a thought as a hypothesis to test, not a fact, and then looks at what the thought becomes after testing.',
       steps: [
         { q: 'When this happened, what was the first thought that popped into your head?', why: 'Beck called these automatic thoughts, and the cognitive approach starts by catching one.' },
         { q: 'What evidence supports that thought? What evidence does not quite fit it?', why: 'Treat the thought as a hypothesis and look at both sides.' },
-        { q: 'If someone you care about (a friend, a family member, a coworker) had the same experience and the same thought, what would you tell them?', why: 'We are usually fairer to friends than to ourselves, which helps find a balanced view.' },
+        { q: 'If someone you care about (a friend, a family member, a coworker) had the same experience and the same thought, what would you tell them?', why: 'We are usually fairer to friends than to ourselves, which can show one more side.' },
+        { q: 'Putting the evidence on both sides together, how would you write the thought now? Writing it the way it was is fine too, for example "the original thought still seems accurate".', why: 'This is the last column of a thought record. The cognitive approach does not set the conclusion: after testing, a thought may change a little, a lot, or not at all. If it is accurate, the thing to work on is the situation itself.' },
       ],
-      noticed: 'The automatic thought: "{1}". The evidence you listed: "{2}". What you would tell someone you care about: "{3}". That may apply to you too, as a more balanced view.',
-      experiment: 'Prepare three things to say to yourself: one for before ("I know this will be a little hard, and I can take it one step at a time"), one for during, one for after. These are Meichenbaum\'s coping self-statements.',
-      concepts: ['automatic thoughts', 'cognitive distortions', 'examining evidence', 'balanced thoughts', 'coping self-statements'],
+      noticed: 'The automatic thought: "{1}". The evidence you listed: "{2}". What you would tell someone you care about: "{3}". After looking at both sides, you now write the thought this way: "{4}".',
+      experiment: 'The next time a moment like this comes up this week, write the thought down, list one piece of evidence for it and one that does not quite fit, and see how you would write the thought then. Writing it the way it was is fine too.',
+      concepts: ['automatic thoughts', 'cognitive distortions', 'examining evidence', 'thought record'],
       misses: 'Not all distress comes from cognitive distortions (Beck\'s term for habits of thought that drift from the facts, such as all-or-nothing thinking). Sometimes your thought is accurate and the problem is the situation itself; then the work is changing the situation, not the thought.',
     },
   },
@@ -379,7 +385,7 @@ export const LENSES = [
       name: '焦點解決取向',
       idea: '與其深入分析問題，不如找出已經有用的部分。每個人都有資源，也都有困擾比較小的時刻。',
       steps: [
-        { scale: true, q: '從 0 到 10，10 代表這件事處理得讓你很滿意，你現在在幾分？', why: '這是 de Shazer 和 Berg 的評量問句，讓抽象的感覺變得可以討論。' },
+        { scale: true, ends: ['0 完全不是想要的樣子', '10 很滿意'], q: '從 0 到 10，0 是完全不是你想要的樣子，10 是處理得讓你很滿意，你現在在幾分？（這一題分數越高越好，和「有多重」相反。）', why: '這是 de Shazer 和 Berg 的評量問句，讓抽象的感覺變得可以討論。這個分數量的是「離你想要的樣子多近」，不是難受的程度。' },
         { q: '為什麼是 {1} 分，而不是更低？你做了什麼，讓它沒有更糟？', qZero: '在 0 分的時候，你是怎麼撐到現在的？', why: '這是評量問句的追問，作用和因應問句一樣：先看見你已經在做的努力。' },
         { q: '最近有沒有哪一刻，這個困擾比較小，或沒有出現？那時有什麼不同？想不到也沒關係，很小的一次也算。', why: '這是例外問句：答案常常藏在例外裡。' },
       ],
@@ -392,7 +398,7 @@ export const LENSES = [
       name: 'Solution-focused',
       idea: 'Rather than analyzing the problem in depth, find what already works. Everyone has resources and moments when the problem is smaller.',
       steps: [
-        { scale: true, q: 'On a scale from 0 to 10, where 10 means you are satisfied with how this is going, where are you now?', why: 'This is a scaling question from de Shazer and Berg. It makes a vague feeling something you can talk about.' },
+        { scale: true, ends: ['0 nothing like I want', '10 satisfied'], q: 'From 0 to 10, where 0 means this is nothing like how you want it and 10 means you are satisfied with how it is going, where are you now? (Higher is better here, unlike the "how heavy" question.)', why: 'This is a scaling question from de Shazer and Berg. It makes a vague feeling something you can talk about. The number is about how close things are to what you want, not about how bad it feels.' },
         { q: 'What keeps it at {1} rather than lower? What have you been doing that keeps it from being worse?', qZero: 'A 0 means things are really hard right now. How have you managed to keep going?', why: 'This follow-up to the scaling question works like a coping question: it notices efforts you are already making.' },
         { q: 'Recently, was there a moment when this worry was smaller or absent? What was different then? If nothing comes, that is fine; a very small moment counts.', why: 'This is an exception question: the answer often hides in the exceptions.' },
       ],
@@ -559,26 +565,26 @@ const SUMMARY_TEXT = {
   },
   rebt: {
     zh: {
-      shorts: ['事件（A）', '「應該」或「必須」（B）', '感受和反應（C）', '把「一定要」換成「很希望」之後'],
-      perspective: '理情行為取向把事件（A）、對事件的信念（B）和隨之而來的感受（C）分開來看。它認為讓失望變成難以承受的，常常是信念裡「一定要、不然就完了」的那一部分。它不否定人想要的東西，只看「一定要」能不能換成「很希望」。有些「應該」是真心看重的責任，有些指向真實的不公平，這個取向不會把這些都當成想法的問題。',
-      tryThis: '這週每次發現自己說「應該」或「必須」，就試著在心裡改成「我很希望……」，看看感受有沒有不同。',
+      shorts: ['事件（A）', '「應該」或「必須」（B）', '感受和反應（C）', '用三個問題檢查之後（D）'],
+      perspective: '理情行為取向把事件（A）、對事件的信念（B）和隨之而來的感受（C）分開來看。它認為讓失望變成難以承受的，常常是信念裡「一定要、不然就完了」的那一部分。它不否定人想要的東西，而是用問題去檢查那一部分：實際上會怎麼樣、是無法忍受還是非常不舒服、一件事能不能代表整個人。這些問題對自己的要求和對別人的要求都適用。有些「應該」是真心看重的責任，有些指向真實的不公平，這個取向不會把這些都當成想法的問題。',
+      tryThis: '這週每次發現自己說「應該」或「必須」，先停一下，從這三個問題裡挑一個問自己：實際上會怎麼樣？是受不了，還是很不舒服？這能代表整個人嗎？把當下的答案記下來。',
     },
     en: {
-      shorts: ['The event (A)', 'The "should" or "must" (B)', 'Feelings and reactions (C)', 'Holding it as a preference, not a demand'],
-      perspective: 'REBT separates the event (A), the belief about it (B), and the feelings that follow (C). It holds that the "it has to happen, or it is all over" part of a belief is often what turns disappointment into something unbearable. It does not dismiss what a person wants; it asks whether "must" can become "would really like". Some "shoulds" are duties a person truly values, and some point to real unfairness. This approach does not treat those as thinking errors.',
-      tryThis: 'Whenever you catch yourself saying "should" or "must" this week, try turning it into "I would really like ...", and notice whether the feeling shifts.',
+      shorts: ['The event (A)', 'The "should" or "must" (B)', 'Feelings and reactions (C)', 'After the three disputing questions (D)'],
+      perspective: 'REBT separates the event (A), the belief about it (B), and the feelings that follow (C). It holds that the "it has to happen, or it is all over" part of a belief is often what turns disappointment into something unbearable. It does not dismiss what a person wants. It tests that part with questions: what would actually happen, whether it is unbearable or very unpleasant, and whether one thing can stand for a whole person. The questions apply to demands on oneself and to demands on other people. Some "shoulds" are duties a person truly values, and some point to real unfairness. This approach does not treat those as thinking errors.',
+      tryThis: 'Whenever you catch yourself saying "should" or "must" this week, pause and ask one of the three questions: what would actually happen, is it unbearable or very unpleasant, does this make a whole person a failure? Note the answer you have in that moment.',
     },
   },
   cognitive: {
     zh: {
-      shorts: ['第一個冒出來的想法', '支持和不符合的證據', '會對在乎的人說的話'],
-      perspective: '認知取向認為感受深受自動冒出來的想法影響。它把這種想法當成可以檢驗的假設，把支持和不符合的證據都擺出來看。它也常借用人對朋友說話的方式，因為人對朋友通常比對自己公平。如果檢驗之後想法是準確的，這個取向會把問題放回處境本身。',
-      tryThis: '準備三句可以對自己說的話：事前（例如「我知道這會有點難，我可以一步一步來」）、當下、事後各一句。這是 Meichenbaum 的因應自我對話。',
+      shorts: ['第一個冒出來的想法', '支持和不符合的證據', '會對在乎的人說的話', '現在會怎麼寫這個想法'],
+      perspective: '認知取向認為感受深受自動冒出來的想法影響。它把這種想法當成可以檢驗的假設，把支持和不符合的證據都擺出來看。它也常借用人對朋友說話的方式，因為人對朋友通常比對自己公平。最後由寫的人自己決定現在怎麼寫這個想法，不變也可以。如果檢驗之後想法是準確的，這個取向會把問題放回處境本身。',
+      tryThis: '這週再遇到類似的時刻，把冒出來的想法寫下來，旁邊各列一條支持它和不太符合它的證據，再看看你會怎麼寫這個想法。寫成原本的樣子也可以。',
     },
     en: {
-      shorts: ['The first thought that came up', 'Evidence for it and against it', 'What you would say to someone you care about'],
-      perspective: 'The cognitive approach holds that feelings are shaped by thoughts that come up automatically. It treats such a thought as a hypothesis and lays out the evidence on both sides. It often borrows the way people talk to a friend, because people are usually fairer to a friend than to themselves. When a thought turns out to be accurate, this approach puts the problem back in the situation itself.',
-      tryThis: 'Prepare three things to say to yourself: one for before (for example "I know this will be a little hard, and I can take it one step at a time"), one for during, one for after. These are Meichenbaum\'s coping self-statements.',
+      shorts: ['The first thought that came up', 'Evidence for it and against it', 'What you would say to someone you care about', 'How you would write the thought now'],
+      perspective: 'The cognitive approach holds that feelings are shaped by thoughts that come up automatically. It treats such a thought as a hypothesis and lays out the evidence on both sides. It often borrows the way people talk to a friend, because people are usually fairer to a friend than to themselves. The person then decides how to write the thought now, and leaving it unchanged is allowed. When a thought turns out to be accurate, this approach puts the problem back in the situation itself.',
+      tryThis: 'The next time a moment like this comes up this week, write the thought down, list one piece of evidence for it and one that does not quite fit, and see how you would write the thought then. Writing it the way it was is fine too.',
     },
   },
   reality: {
@@ -607,12 +613,12 @@ const SUMMARY_TEXT = {
   },
   'solution-focused': {
     zh: {
-      shorts: ['現在在幾分（0 到 10）', '為什麼不是更低', '困擾比較小的那一刻'],
+      shorts: ['現在幾分（10 是很滿意）', '為什麼不是更低', '困擾比較小的那一刻'],
       perspective: '焦點解決取向不深入分析問題，而是去找已經有用的部分。它用分數讓模糊的感覺變得可以談，並且問分數為什麼沒有更低，因為那裡面有人已經在做的事。它也會找困擾比較小的例外時刻，看那時有什麼不同。',
       tryThis: '往上一分會是什麼樣子？這週找一個小跡象。如果困擾比較小的那一刻裡有什麼有用的，就多做一點。',
     },
     en: {
-      shorts: ['Where things are now (0 to 10)', 'What keeps it from being lower', 'A moment when the worry was smaller'],
+      shorts: ['Where things are now (10 is satisfied)', 'What keeps it from being lower', 'A moment when the worry was smaller'],
       perspective: 'A solution-focused view does not analyze the problem in depth. It looks for what already works. It uses a number to make a vague feeling something that can be talked about, and asks what keeps the number from being lower, because the answer holds things a person is already doing. It also looks for exceptions, the moments when the problem is smaller, and asks what was different then.',
       tryThis: 'What would one point higher look like? Look for one small sign this week. If something helped in the moment when the worry was smaller, do a little more of it.',
     },
@@ -649,6 +655,128 @@ for (const l of LENSES) {
     l[lang].tryThis = t.tryThis;
     l[lang].steps.forEach((s, i) => (s.short = t.shorts[i]));
   }
+}
+
+// Wording used instead when the worry is a loss, for the five approaches allowed on loss. It is
+// not a separate approach and has no name of its own: each approach keeps its questions' intent
+// and order, and the words make room for three things grief writing asks for: remembering,
+// what the person wants to keep, and permission both to grieve and to get on with ordinary
+// tasks (Stroebe & Schut, 1999, the dual process model; Klass, Silverman & Nickman, 1996,
+// continuing bonds). A step listed as null keeps the general wording.
+export const LOSS_NOTE = {
+  zh: '難過沒有該走完的時間表。想念、記得，和照常吃飯、工作、甚至笑出來，常常輪流出現，兩邊都不代表哪裡做錯了。',
+  en: 'Grief has no timetable. Missing and remembering often take turns with eating, working and even laughing, and neither side means something is being done wrong.',
+};
+
+const LOSS_TEXT = {
+  psychoanalytic: {
+    zh: {
+      steps: [
+        { q: '想到這個人（或這件失去的事）時，心裡最常浮現的是什麼？畫面、一句話、一種感覺都可以。太痛就先停在這裡，改天或有人陪著時再看。', why: '談失落時，這個取向不急著找過去的模式，先留意失去的人或事在心裡留下了什麼。', short: '想到時心裡最常浮現的' },
+        { q: '想到這份失去，一部分的你想要什麼？另一部分的你又在擔心什麼？例如想記得，又怕一想就太痛。', why: '它認為失落裡常同時有想靠近和想保護自己的力量，兩邊都不需要被說服。', short: '一部分想要的，另一部分擔心的' },
+        { q: '難過湧上來時，你通常怎麼讓自己撐過那一刻？例如讓自己很忙、先不去想、照常做事。', why: '這些保護方式（防衛）不是壞事。照常吃飯、工作，和難過是可以同時存在的。', short: '難過湧上來時怎麼撐過去' },
+      ],
+      tryThis: '這週難過來的時候，只是把它記下來（什麼時候、想到了什麼），先不急著改變。照常做事的時候，也不用覺得對不起誰。',
+    },
+    en: {
+      steps: [
+        { q: 'When you think of this person (or what was lost), what comes to mind most often? A picture, a sentence or a feeling is enough. If it is too painful, stop here and come back another day, or with someone you trust.', why: 'With a loss, this approach is in no hurry to look for older patterns. It first notices what the person or thing has left inside you.', short: 'What comes to mind most often' },
+        { q: 'Thinking of this loss, what does one part of you want, and what is another part afraid of? For example, wanting to remember, and fearing that remembering will hurt too much.', why: 'It assumes a loss often holds a wish to stay close and a wish to stay safe at the same time. Neither needs to be argued out of.', short: 'What one part wants and another part fears' },
+        { q: 'When the sadness rises, how do you usually get through that moment? For example: keeping busy, not thinking about it for now, carrying on as usual.', why: 'These protections (defenses) are not bad. Eating, working and carrying on can exist alongside the sadness.', short: 'How the hardest moments are got through' },
+      ],
+      tryThis: 'This week, when the sadness comes, just note it (when, and what you were thinking of). No need to change it yet. When you are carrying on with ordinary things, that is not a betrayal of anyone.',
+    },
+  },
+  'person-centered': {
+    zh: {
+      steps: [
+        { q: '想到這份失去，用幾個詞說說你現在的感受。不用合理，也不用解釋；難過、生氣、鬆一口氣、什麼都沒有，都可以寫。', why: '這個取向從你的經驗出發。失落之後的感受常常混在一起，沒有哪一種是不該有的。', short: '現在的感受' },
+        null,
+        { q: '如果有一個真正懂你、不評價你的人在旁邊，你希望他明白這份失去對你來說是什麼？你現在需要什麼？', why: 'Rogers 認為，被真誠、不帶條件地接納、準確地理解，是改變開始的地方。在這裡，被理解比被安慰重要。', short: '希望被明白的，和現在需要的' },
+      ],
+      tryThis: '如果身邊有讓你安心的人，可以只說一句「我最近常想到……」，也可以先說「你聽我講就好」。現在沒有這樣的人，就錄一段話給自己聽，說說你想記得的一件事，也算數。',
+    },
+    en: {
+      steps: [
+        { q: 'Thinking of this loss, name a few words for how you feel right now. They do not have to make sense or be explained. Sad, angry, relieved, nothing at all: any of these can go down.', why: 'This approach starts from your experience. Feelings after a loss often come mixed, and none of them is one you are not supposed to have.', short: 'How you feel right now' },
+        null,
+        { q: 'If someone who truly understood you, without judging, were here, what would you want them to understand about what this loss is to you? What do you need right now?', why: 'For Rogers, change begins when a person is met with genuineness, unconditional acceptance, and accurate understanding. Here, being understood matters more than being comforted.', short: 'What you want understood, and what you need' },
+      ],
+      tryThis: 'If there is someone you feel safe with, say one sentence: "Lately I keep thinking of ...", and you can start with "Just listen, you do not have to fix it". If there is no one like that right now, record a few words for yourself about one thing you want to remember; that counts too.',
+    },
+  },
+  acceptance: {
+    zh: {
+      steps: [
+        { q: '花三個呼吸的時間，注意現在的感受，不去改變它。然後寫下：想到這份失去時，最常冒出來的一句話是什麼？', why: '正念從不評價地注意開始。難過不是需要被修好的東西。', short: '想到這份失去時最常冒出來的話' },
+        { q: '把那句話讀成：「我注意到我有一個想法：……」。不用把它趕走。這樣看它，你和它的距離有沒有變化？', why: '接納與承諾取向（ACT，Hayes）把這叫做認知脫鉤：想法還在，想念也還在，只是你不一定要被那句話帶著走。', short: '把它看成「一個想法」之後' },
+        { q: '想念和難過都還在的時候，關於這個人（或這件事），你想留住什麼、記得什麼？今天想為它做一點點什麼，或者只是照常過一天，都可以。', why: '接納不是放下，也不是忘記。留住在乎的，和照常過日子，可以同時存在。', short: '想留住的，和今天想做的一點點' },
+      ],
+      tryThis: '這週那句話出現時，在心裡加上「我注意到我有一個想法：……」。然後做一件小事：可以是為了記得（看一張照片、煮他喜歡的菜），也可以只是照常做完一件日常的事。兩種都算。',
+    },
+    en: {
+      steps: [
+        { q: 'Take three breaths and notice what you feel, without changing it. Then write: when you think of this loss, what is the sentence that comes up most often?', why: 'Mindfulness starts with noticing without judgment. Sadness is not something that needs fixing.', short: 'What comes up most often about this loss' },
+        { q: 'Read it as: "I notice I am having the thought that ...". There is no need to push it away. Does the distance between you and the thought change?', why: 'The acceptance and commitment approach (ACT, Hayes) calls this defusion: the thought is still there, and so is the missing. You just do not have to go where the sentence pulls.', short: 'Seeing it as "a thought"' },
+        { q: 'With the missing and the sadness still here, what do you want to keep or remember about this person (or this thing)? Doing one small thing for that today, or simply getting through an ordinary day, are both fine.', why: 'Acceptance is not letting go and not forgetting. Keeping what matters and carrying on with daily life can exist together.', short: 'What to keep, and a small step today' },
+      ],
+      tryThis: 'When that sentence shows up this week, add "I notice I am having the thought that ..." in your head. Then do one small thing: something for remembering (a photo, a dish they liked), or simply finishing one everyday task. Both count.',
+    },
+  },
+  feminist: {
+    zh: {
+      steps: [
+        { q: '關於「該怎麼難過」，有沒有哪些「應該」是別人或社會給的？例如「要堅強」「該走出來了」。哪些你也認同？哪些不太同意，卻一直照著做？', why: '女性主義取向會看見那些被視為理所當然的期待。誰可以哭、可以難過多久、誰要負責撐住，常常是被分配的。', short: '別人或社會給的「應該怎麼難過」' },
+        { q: '在怎麼道別、怎麼紀念這件事上，通常誰說了算？你想要的方式有多少份量？這怎麼影響你？', why: '它也會做權力分析：道別和紀念的方式，常由輩分、性別或誰出錢來決定。', short: '怎麼道別和紀念，誰說了算' },
+        { q: '哪些部分是你想自己來的（例如你想怎麼記得）？哪些其實不是你一個人的責任？', why: '分清楚個人和結構，可以減少不必要的自責。', short: '想自己來的，和不是一個人的責任' },
+      ],
+      tryThis: '把「不是我一個人的責任」那部分寫下來。這週如果有一個能理解的人，可以和他聊聊；也可以只為自己留一個用你想要的方式記得的小時刻。',
+    },
+    en: {
+      steps: [
+        { q: 'Are there "shoulds" about how to grieve that came from other people or society? For example "be strong" or "you should be over it by now". Which do you share, and which do you follow without really agreeing?', why: 'The feminist approach makes taken-for-granted expectations visible. Who may cry, for how long, and who has to hold things together are often assigned.', short: 'The handed-down "shoulds" about grieving' },
+        { q: 'In how the goodbye was said and how this is remembered, who usually has the final say? How much weight does the way you want carry? How does that affect you?', why: 'It also uses power analysis: how people say goodbye and remember is often decided by seniority, gender, or who pays.', short: 'Who decides how to say goodbye and remember' },
+        { q: 'Which parts do you want to do your own way (for example, how you remember)? Which parts are not yours alone to carry?', why: 'Separating the personal from the structural can reduce unnecessary self-blame.', short: 'What is yours, and what is not yours alone' },
+      ],
+      tryThis: 'Write down the part that is not yours alone. This week, if there is someone who might understand, talk about it with them; or keep one small moment for remembering in the way you want.',
+    },
+  },
+  'family-systems': {
+    zh: {
+      steps: [
+        { q: '這份失去，家裡或身邊還有誰也在經歷？想到誰就寫誰。這只給你自己看；太沉重就寫「先跳過」。', why: '家族系統取向把失落看成一整個家一起經歷的事，不只是一個人的。', short: '還有誰也在經歷這份失去' },
+        { q: '這件事之後，家裡的人各自怎麼反應？有沒有人忙著撐住大家，有沒有人不太說話？', why: '同一份失落，每個人難過的方式和快慢常常不同，這不代表誰比較在乎、誰比較不在乎。', short: '家裡的人各自怎麼反應' },
+        { q: '先不用說出口。關於這個人（或這件事），你自己想記得什麼、留住什麼？寫一句以「我」開頭的話，寫給自己看就好。', why: 'Bowen 稱之為自我分化：既保持連結，也保有自己。你記得的方式可以和家人不一樣。', short: '自己想記得、想留住的' },
+      ],
+      tryThis: '這週留意一次家裡的人各自怎麼難過，也留意自己的方式。要不要一起談起這個人、什麼時候談，都由你決定。不談，也不代表你不在乎。',
+    },
+    en: {
+      steps: [
+        { q: 'Who else in your family, or close to you, is living through this loss too? Write whoever comes to mind. This is only for you; if it is too heavy, write "skip for now".', why: 'Family systems work sees a loss as something a whole family goes through, not one person alone.', short: 'Who else is living through this loss' },
+        { q: 'Since it happened, how has each person in your family reacted? Is someone busy holding everyone up? Is someone saying very little?', why: 'With the same loss, people grieve in different ways and at different speeds. That does not show who cares more or less.', short: 'How each person in the family has reacted' },
+        { q: 'No need to say it to anyone. What do you yourself want to remember or keep about this person (or this thing)? Write one sentence beginning with "I", just for you.', why: 'Bowen called this differentiation of self: staying connected while staying yourself. Your way of remembering can differ from your family\'s.', short: 'What you want to remember and keep' },
+      ],
+      tryThis: 'This week, notice once how each person in your family is grieving, and notice your own way. Whether to talk about this person together, and when, is up to you. Not talking does not mean you do not care.',
+    },
+  },
+};
+
+const lossCache = new Map();
+// The lens as it should read for these topics. With 'loss' among them (and the lens allowed
+// for loss) the loss wording replaces the questions, short forms and small thing to try; step
+// count, order, `rewrite` and `scale` stay as they are, so saved answers keep their places.
+// Any other case returns the lens itself. The same object comes back each time for a lens.
+export function lensForTopics(lens, topics) {
+  if (!lens || !LOSS_TEXT[lens.id] || !topicList(topics).includes('loss')) return lens;
+  if (!lossCache.has(lens.id)) {
+    const out = { ...lens, lossWording: true };
+    for (const lang of ['zh', 'en']) {
+      const t = LOSS_TEXT[lens.id][lang];
+      out[lang] = { ...lens[lang], tryThis: t.tryThis, lossNote: LOSS_NOTE[lang], steps: lens[lang].steps.map((s, i) => (t.steps[i] ? { ...s, ...t.steps[i] } : s)) };
+    }
+    lossCache.set(lens.id, out);
+  }
+  return lossCache.get(lens.id);
 }
 
 export function lensById(id) {

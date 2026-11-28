@@ -12,7 +12,7 @@
 // small animation (the pieces come in on the grid, the sun grows, Mumu hops once), wrapped
 // in prefers-reduced-motion so it stays still for people who asked for less motion.
 
-import { checkRisk } from './safety.js';
+import { holdsBack } from './safety.js';
 
 // word lists: [element, zh words, en words]
 const OBJECTS = [
@@ -109,7 +109,7 @@ export function readScene({ texts = [], topics = [], lensId = null, shift = null
     evidence: [],
     calm: false,
   };
-  if (raw && checkRisk(raw).risk) {
+  if (raw && holdsBack(raw)) {
     // never draw from text that may be about being unsafe
     return { ...base, setting: 'field', weather: 'night', companion: 'lamp', calm: true };
   }

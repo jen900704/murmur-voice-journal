@@ -12,7 +12,8 @@ async function grab(page, key) {
 async function loadDemo(page) {
   await page.goto('/#journal');
   await page.locator('[data-key="journal-demo"]').click();
-  await expect(page).toHaveURL(/#trends$/);
+  // the demo opens the Journal on its Trends segment
+  await expect(page).toHaveURL(/#journal$/);
   await expect(page.locator('.links-table')).toBeVisible();
 }
 
@@ -122,8 +123,8 @@ test('real recordings: no synthetic label, flagged ones are left out, notes only
       };
     });
   });
-  await page.goto('/#trends');
   await page.reload();
+  await page.goto('/#trends');
   await expect(page.locator('.voice-report')).toBeVisible();
   await expect(page.locator('[data-key="voice-report-demo"]')).toHaveCount(0);
 

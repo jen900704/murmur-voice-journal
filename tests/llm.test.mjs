@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { adaptQuestions, followUp, personalSummary, quotesAreTheirs, tidy, clearCache, pickProvider } from '../js/lens-llm.js';
+import { adaptQuestions, followUp, personalSummary, personalQuestion, quotesAreTheirs, tidy, clearCache, pickProvider } from '../js/lens-llm.js';
 import { lensById } from '../js/lenses.js';
 import { sceneFromSpec } from '../js/scene.js';
 
@@ -11,6 +11,28 @@ const mock = (reply) => ({ kind: 'cloud', calls: 0, async complete(args) { this.
 const lens = lensById('cognitive');
 const concern = '主管在會議上念我，我覺得自己一定會被開除';
 
+await test('a personal question for Today passes the same checks, or the deck is kept', async () => {
+  const writing = ['最近想買一台二手的腳踏車', '今天吃到很好吃的滷肉飯', '和阿嬤講了很久的電話'];
+  const ok = await personalQuestion({ provider: mock(JSON.stringify({ question: '你說「二手的腳踏車」，想騎去哪裡？' })), lang: 'zh', writing });
+  assert.deepEqual(ok, { question: '你說「二手的腳踏車」，想騎去哪裡？', source: 'cloud' });
+  const bad = [
+    '你說「新的機車」，想騎去哪裡？', // a quote they never wrote
+    '你很棒，接下來想做什麼？', // praise
+    '你是不是有焦慮症？', // diagnosis word
+    '你家的地址是哪裡？', // identifying detail
+    '我好想你，今天過得好嗎？', // companion persona
+    '今天過得還可以吧。', // not a question
+    '你有沒有想過自殺？', // risk screen
+  ];
+  for (const q of bad) assert.equal(await personalQuestion({ provider: mock(JSON.stringify({ question: q })), lang: 'zh', writing }), null, q);
+  assert.equal(await personalQuestion({ provider: null, lang: 'zh', writing }), null);
+  assert.equal(await personalQuestion({ provider: mock('{broken'), lang: 'zh', writing }), null);
+  // too little writing, or writing that matches the risk screen, is never sent
+  const p = mock(JSON.stringify({ question: '今天想做什麼？' }));
+  assert.equal(await personalQuestion({ provider: p, lang: 'zh', writing: ['只有一句'] }), null);
+  assert.equal(await personalQuestion({ provider: p, lang: 'zh', writing: ['我想死', '我不想活了'] }), null);
+  assert.equal(p.calls, 0);
+});
 await test('adapted questions replace fixed ones only where they pass the checks', async () => {
   const p = mock(JSON.stringify({ questions: ['當主管念你的時候，你腦中第一句冒出來的話是什麼？', '你很棒，這個想法有什麼證據？', '如果朋友說「一定會被開除」，你會怎麼回他？'] }));
   const r = await adaptQuestions({ provider: p, lens, lang: 'zh', concern, topics: ['work'] });
@@ -31,6 +53,30 @@ await test('no provider, risky text, or a broken reply all fall back to the fixe
   const r = await adaptQuestions({ provider: q, lens, lang: 'zh', concern: '我不想活了' });
   assert.equal(q.calls, 0);
   assert.equal(r.source, 'fixed');
+});
+await test('a denied or past phrase is never sent to a model either: the gates read the stricter way, and loss wording goes through unchanged', async () => {
+  // the private journal does not pause on these lines; a model still never sees them
+  const denied = '我不想死，只是今天真的很累';
+  const past = 'I used to want to die back in high school, but not anymore';
+  const p = mock(JSON.stringify({ questions: ['x？'], question: '「很累」的時候你會做什麼？', perspective: 'x', tryThis: 'y' }));
+  for (const text of [denied, past]) {
+    assert.equal((await adaptQuestions({ provider: p, lens, lang: 'zh', concern: text })).source, 'fixed', text);
+    assert.equal(await followUp({ provider: p, lens, lang: 'zh', concern: '工作很忙', question: 'q', answer: text }), null, text);
+    assert.equal((await personalSummary({ provider: p, lens, lang: 'zh', concern: '工作很忙', answers: [text] })).source, 'fixed', text);
+    assert.equal(await personalQuestion({ provider: p, lang: 'zh', writing: [text, text + '。'] }), null, text);
+  }
+  assert.equal(p.calls, 0);
+  // the lens as worded for a loss is what the model is given
+  const { lensForTopics, lensById } = await import('../js/lenses.js');
+  const pc = lensById('person-centered');
+  const worded = lensForTopics(pc, ['loss']);
+  assert.notEqual(worded, pc);
+  assert.equal(worded.id, pc.id);
+  const q = mock(JSON.stringify({ questions: [] }));
+  await adaptQuestions({ provider: q, lens: worded, lang: 'zh', concern: '外婆上個月過世了', topics: ['loss'] });
+  assert.equal(q.calls, 1);
+  assert.ok(q.last.user.includes(worded.zh.steps[0].q));
+  assert.ok(!q.last.user.includes(pc.zh.steps[0].q));
 });
 await test('the person text is fenced as data and the reply is cached', async () => {
   const p = mock(JSON.stringify({ questions: [] }));

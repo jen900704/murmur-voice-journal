@@ -10,6 +10,8 @@ const optStr = (v, max) => (typeof v === 'string' ? v.slice(0, max) : null);
 const num = (v) => (Number.isFinite(v) ? v : null);
 const rating = (v) => (Number.isInteger(v) && v >= 1 && v <= 7 ? v : null);
 const heavy = (v) => (Number.isInteger(v) && v >= 0 && v <= 10 ? v : null);
+// the nine areas of Today's grid (js/questions.js AREAS)
+export const ENTRY_TOPICS = ['work', 'people', 'family', 'love', 'body', 'money', 'self', 'small', 'unsure'];
 const plain = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
 function cleanFeatures(f) {
@@ -47,6 +49,11 @@ export function cleanEntry(e) {
     mood: rating(e.mood),
     energy: rating(e.energy),
     note: str(e.note, 4000), // written pieces (js/writing.js) can run long
+    // Today's composer: which of the nine areas was chosen (if any) and which question was answered
+    topic: typeof e.topic === 'string' && ENTRY_TOPICS.includes(e.topic) ? e.topic : null,
+    noteSource: e.noteSource === 'speech' ? 'speech' : undefined, // the note came from on-device speech recognition
+    noQuote: e.noQuote === true || undefined, // the person asked that this answer never be quoted back
+    qid: typeof e.qid === 'string' && /^[a-z0-9~]{1,12}$/.test(e.qid) ? e.qid : null,
     demo: e.demo === true,
     features,
     silent: silent || undefined,

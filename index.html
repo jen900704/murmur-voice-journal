@@ -5,15 +5,15 @@
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://api.anthropic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Murmur</title>
-    <meta name="description" content="Look at one worry from 14 counseling perspectives, in your own words, with a voice journal and bedtime ritual around it. Psychoeducation, not therapy. Everything stays on your device." />
+    <meta name="description" content="Write or say one line, then look at it three ways: 14 counseling perspectives, the words you used, and your voice. Psychoeducation, not therapy. It stays on your device unless you turn on an AI feature." />
     <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#12173a" media="(prefers-color-scheme: dark)" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Murmur" />
-    <meta property="og:title" content="Murmur · a private voice journal" />
-    <meta property="og:description" content="Speak for 30 seconds a day. See how your voice changes. Nothing leaves your device." />
+    <meta property="og:title" content="Murmur 低語日記 · 換角度 and 語言鏡" />
+    <meta property="og:description" content="One line a day, three ways to look at it: another angle from 14 counseling approaches, the clues in your own words, and your voice. It stays on your device unless you turn on an AI feature." />
     <meta property="og:image" content="https://jen900704.github.io/murmur-voice-journal/icons/og.png" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
@@ -48,7 +48,10 @@
         <h1 id="brand-name">Murmur</h1>
         <p id="brand-tag" class="sr-only"></p>
       </div>
-      <a id="brand-help" class="brand-help" href="#about">Help lines</a>
+      <div class="brand-links">
+        <button id="brand-calm" class="brand-help brand-calm" type="button" data-key="calm-link">Too much</button>
+        <a id="brand-help" class="brand-help" href="#about">Help lines</a>
+      </div>
     </header>
     <main id="main" tabindex="-1"></main>
     <div id="sheet" class="sheet" hidden></div>

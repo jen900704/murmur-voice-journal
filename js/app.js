@@ -8,7 +8,7 @@ import { glyph, ringPath, lineChart } from './viz.js';
 import * as db from './db.js';
 import { createNightView, isEvening } from './night-view.js';
 import { createExtras } from './extras.js';
-import { checkRisk, helpList } from './safety.js';
+import { checkRisk, softOnly, softLine, helpList } from './safety.js';
 import { MODELS as AI_MODELS } from './ai-models.js';
 import { DAILY, promptOfDay } from './prompts.js';
 import { breatheSheet } from './breathe.js';
@@ -16,9 +16,13 @@ import { cleanEntry, cleanNight, cleanSession } from './validate.js';
 import { LENSES } from './lenses.js';
 import { calmSheet } from './calm.js';
 import { mascot, setMascot, restingState } from './mascot.js';
+import { createComposer } from './composer.js';
+import { allQuestions, AREAS, areaById } from './questions.js';
+import { startLocalDictation } from './dictate.js';
 
 const MIN_SECONDS = 5;
 const MAX_SECONDS = 90;
+const TARGET_SECONDS = 30; // the arc on the record button closes here; it is a guide, not a rule
 const BASELINE_MIN = 10;
 const LINKS_MIN = 20;
 const MIN_DISTINCT = 5; // distinct feature values needed for a correlation
@@ -198,6 +202,13 @@ async function startRecording() {
   }
   state.levels.fill(0);
   state.phase = 'recording';
+  // words from speech only where the browser recognises speech on this device (js/dictate.js)
+  state.dictation = null;
+  const track = state.recorder.stream && state.recorder.stream.getAudioTracks()[0];
+  startLocalDictation(getLang(), track).then((d) => {
+    if (state.recorder === rec && state.phase === 'recording') state.dictation = d;
+    else if (d) d.cancel();
+  });
   // If the microphone is taken away (a call, another app, the phone locked), end here: a
   // silent tail would otherwise be measured as pauses.
   const rec = state.recorder;
@@ -221,6 +232,8 @@ function tick() {
   const secs = state.recorder.elapsed();
   const timer = $('#timer');
   if (timer) timer.textContent = `${Math.floor(secs / 60)}:${String(Math.floor(secs % 60)).padStart(2, '0')}`;
+  const fill = $('#rec-arc-fill');
+  if (fill) fill.style.strokeDashoffset = String(289 * (1 - Math.min(1, secs / TARGET_SECONDS)));
   const hint = $('#rec-hint');
   if (hint) hint.textContent = secs < MIN_SECONDS ? t('tooShortHint') : secs > MAX_SECONDS - 10 ? t('autoStopSoon', Math.ceil(MAX_SECONDS - secs)) : t('tapToStop');
   requestAnimationFrame(tick);
@@ -239,6 +252,9 @@ async function stopRecording(force = false) {
   state.phase = 'analyzing';
   render();
   const capture = rec.settings;
+  const dictation = state.dictation;
+  state.dictation = null;
+  const heard = dictation ? await dictation.stop().catch(() => '') : '';
   const blob = await rec.stop();
   try {
     if (!blob) throw new Error('empty');
@@ -249,7 +265,9 @@ async function stopRecording(force = false) {
       state.phase = 'error';
       state.error = features.reason === 'too_short' ? t('tooShort') : t('noSpeech');
     } else {
-      state.pending = { features, blob, mood: null, energy: null, note: '', capture };
+      // what was typed before speaking, then the words heard on this device, if any
+      const d = composer.draft();
+      state.pending = { features, blob, mood: null, energy: null, note: [d.text, heard].filter(Boolean).join(' ').slice(0, 2000), capture, topic: d.topic, qid: d.qid, prompt: d.prompt, heard: !!heard };
       state.phase = 'result';
     }
   } catch (err) {
@@ -264,23 +282,30 @@ async function stopRecording(force = false) {
 function cancelRecording() {
   clearTimeout(state.maxTimer);
   if (state.recorder) state.recorder.cancel();
+  if (state.dictation) state.dictation.cancel();
+  state.dictation = null;
   state.recorder = null;
   state.phase = 'idle';
   render();
 }
 
-async function savePending() {
-  if (state.phase !== 'result' || !state.pending || savePending.busy) return;
+async function savePending({ quiet = false } = {}) {
+  if (state.phase !== 'result' || !state.pending || savePending.busy) return false;
   savePending.busy = true;
   const p = state.pending;
-  const prompts = DAILY[getLang()] || DAILY.en;
+  const prompts = allQuestions(getLang());
   // a note that suggests risk is kept (it is the person's own journal), and help is shown
-  const noteRisk = checkRisk(p.note).risk;
+  const noteFound = checkRisk(p.note);
+  const noteRisk = noteFound.risk;
   const entry = {
     id: uid(),
     createdAt: Date.now(),
     // a silent check-in does not answer the day's prompt, so it neither stores nor uses it up
-    prompt: p.silent ? '' : prompts[(state.askIndex ?? state.promptIndex) % prompts.length],
+    prompt: p.prompt || (p.silent ? '' : prompts[(state.askIndex ?? state.promptIndex) % prompts.length].text),
+    topic: p.topic || null,
+    // words that came from speech recognised on this device, not typed
+    noteSource: p.heard && p.note.trim() ? 'speech' : undefined,
+    qid: p.prompt ? p.qid || null : null,
     lang: getLang(),
     mood: p.mood,
     energy: p.energy,
@@ -297,7 +322,8 @@ async function savePending() {
     state.pending = null;
     state.phase = 'idle';
     toast(t('silentEmpty'));
-    return render();
+    render();
+    return false;
   }
   let message = t('saved');
   try {
@@ -313,12 +339,20 @@ async function savePending() {
   } catch (_) {
     savePending.busy = false;
     toast(t('saveFailed'));
-    return;
+    return false;
   }
   savePending.busy = false;
   if (!p.silent) {
     state.askIndex = null;
-    state.promptIndex = (state.promptIndex + 1) % prompts.length;
+    state.promptIndex = (state.promptIndex + 1) % DAILY[getLang() === 'en' ? 'en' : 'zh-TW'].length;
+  }
+  // an answered question is used up; a mood-only check-in leaves the composer as it was
+  if (p.prompt) {
+    if (p.silent) {
+      state.askIndex = null;
+      state.promptIndex = promptOfDay(getLang()).index;
+    }
+    composer.reset();
   }
   state.entries.push(entry);
   journalSearch.entrySaved(entry);
@@ -326,9 +360,12 @@ async function savePending() {
   state.pending = null;
   state.phase = 'idle';
   toast(message);
+  if (quiet) return !noteRisk || (render(), extras.showHelp({ found: noteFound }), false);
   render();
-  if (noteRisk) extras.showHelp();
-  else celebrate();
+  if (noteRisk) extras.showHelp({ found: noteFound });
+  // a heavy entry is met quietly: no hop
+  else if (!(Number.isFinite(entry.mood) && entry.mood <= 2)) celebrate();
+  return true;
 }
 
 // A small moment when something is done: Mumu hops under the toast for about two seconds.
@@ -493,9 +530,6 @@ function latestRated() {
 
 function viewToday() {
   if (nightView.active()) return nightView.view();
-  const prompts = DAILY[getLang()] || DAILY.en;
-  const promptIdx = (state.askIndex ?? state.promptIndex) % prompts.length;
-  const prompt = prompts[promptIdx];
   const wrap = h('section', { class: 'view today' });
 
   if (state.phase === 'result' && state.pending) {
@@ -512,14 +546,43 @@ function viewToday() {
       render();
     };
     add(wrap, 
-      // a silent check-in has no voice to show: just the check-in itself
-      p.silent ? h('h2', { tabindex: '-1', 'data-key': 'silent-title' }, t('silentTitle')) : null,
-      p.silent ? h('p', { class: 'muted small' }, t('silentBody')) : null,
+      // a silent check-in has no voice to show: just the check-in itself. Words from the
+      // composer come with their doors: the same line, looked at in more than one way.
+      p.silent ? h('h2', { tabindex: '-1', 'data-key': 'silent-title' }, p.prompt ? t('doorsTitle') : t('silentTitle')) : null,
+      p.silent && !p.prompt ? h('p', { class: 'muted small' }, t('silentBody')) : null,
+      p.silent && p.prompt ? doorsQuote(p) : null,
       p.silent ? null : h('div', { class: 'result-head' }, glyph(f, 200, { width: 120, label: t('shapeLabel') }), h('h2', {}, t('yourVoiceToday'))),
       p.silent ? null : qualityNote(f),
       // once there is a usual range the numbers say something, so they come first; before that they
       // are raw values, folded below the check-in so a tired first visit ends in two taps
       p.silent || early ? null : numbers(),
+      // spoken with no words yet: one line here opens the other two doors
+      p.silent || !p.prompt
+        ? null
+        : h(
+            'div',
+            { class: 'voice-line' },
+            h('label', { class: 'note-label', for: 'note' }, p.note ? t('noteVoice') : t('noteVoiceAsk')),
+            h('input', {
+              id: 'note',
+              type: 'text',
+              maxlength: '2000',
+              value: p.note,
+              'data-key': 'note',
+              'aria-describedby': 'note-how',
+              oninput: (e) => {
+                p.note = e.target.value;
+                p.heard = false; // edited by hand from here on
+                for (const d of document.querySelectorAll('.door-lens, .door-clues')) {
+                  d.classList.toggle('is-locked', !p.note.trim());
+                  if (p.note.trim()) d.removeAttribute('aria-disabled');
+                  else d.setAttribute('aria-disabled', 'true');
+                }
+              },
+            }),
+            h('p', { class: 'muted small', id: 'note-how', 'data-key': 'note-how' }, p.heard ? t('heardLocal') : t('notHeard'))
+          ),
+      p.prompt ? doors(p) : null,
       h(
         'div',
         { class: 'checkin' },
@@ -527,15 +590,18 @@ function viewToday() {
         p.silent ? null : h('p', { class: 'muted small' }, t('checkInOptional')),
         scale7('mood', p.mood, t('moodLow'), t('moodHigh'), pick('mood')),
         scale7('energy', p.energy, t('energyLow'), t('energyHigh'), pick('energy')),
-        h('label', { class: 'note-label', for: 'note' }, t('note')),
-        h('input', {
-          id: 'note',
-          type: 'text',
-          maxlength: '140',
-          value: p.note,
-          'data-key': 'note',
-          oninput: (e) => (p.note = e.target.value),
-        })
+        // a mood-only check-in keeps its one optional line; words from the composer are above
+        p.prompt ? null : h('label', { class: 'note-label', for: 'note' }, t('note')),
+        p.prompt
+          ? null
+          : h('input', {
+              id: 'note',
+              type: 'text',
+              maxlength: '140',
+              value: p.note,
+              'data-key': 'note',
+              oninput: (e) => (p.note = e.target.value),
+            })
       ),
       h(
         'div',
@@ -561,10 +627,10 @@ function viewToday() {
   }
 
   const idle = state.phase === 'idle' || state.phase === 'error';
-  const welcoming = idle && !state.welcomed && !state.entries.length;
-  if (welcoming) add(wrap, welcomeCard());
+  // the composer is the first screen for a new person too; one line says what matters
+  const firstVisit = idle && !state.welcomed && !state.entries.length;
   // in the evening the bedtime card comes first, and a low check-in adds a short note under it
-  const evening = idle && isEvening() && !welcoming;
+  const evening = idle && isEvening();
   // at the lowest rating the note, with help first, stays on top even in the evening
   const lowest = latestRated();
   const helpFirst = lowest && lowest.mood <= 1;
@@ -575,130 +641,52 @@ function viewToday() {
   if (lowCard) add(wrap, lowCard);
   if (evening && helpFirst) add(wrap, nightView.card());
   if (idle) add(wrap, iosInstallNote());
-  // 換角度 is the heart of Today; on a first visit the welcome card already offers it.
-  // One Mumu per screen: in the evening the bedtime card has the sleepy one.
-  if (!welcoming) add(wrap, lensHero(!evening));
-  // the second headline: the language mirror, as large as the hero; then the voice journal,
-  // smaller, and the small tools last
-  if (idle && !welcoming) add(wrap, mirrorHero());
-  add(wrap, voiceCard(prompt, promptIdx, prompts));
+  // One composer is the heart of Today: a line typed or spoken, then three ways of looking
+  // at it. One Mumu per screen: in the evening the bedtime card has the sleepy one.
+  add(wrap, composerHero(!evening, firstVisit));
   if (idle) add(wrap, toolRow(lowCard));
-  // the demo offer is for a first visit only; it sits last and quiet
-  if (idle && !state.entries.length) {
-    add(wrap, h('button', { type: 'button', class: 'link center demo-offer', onclick: loadDemo }, t('loadDemoShort')));
-  }
   return wrap;
 }
 
-// The hero: one question and one big button into 換角度. What it is sits behind a small tap.
-function lensHero(withMumu) {
+// The hero: the hill scene and, on the ticket, the composer (js/composer.js).
+function composerHero(withMumu, firstVisit = false) {
+  const idle = state.phase === 'idle' || state.phase === 'error';
   const mood = state.phase === 'recording' ? 'listen' : state.phase === 'analyzing' ? 'think' : restingState();
   const now = new Date();
   const tod = timeOfDay(now);
   return h(
     'div',
-    { class: 'lens-hero' + (withMumu ? '' : ' no-mumu') },
-    // the day's colour block: 玉, with the solid Mumu sitting among a circle, a half circle and a square
+    { class: 'lens-hero composer-hero' + (withMumu ? '' : ' no-mumu') },
     withMumu ? h('div', { class: `cblock cblock--${SKY[tod]} hero-block` }, world('today', { time: tod }), mascot(mood === 'idle' && tod === 'night' ? 'sleepy' : mood, { size: 150, variant: 'solid' })) : null,
-    // the day's ticket: the date large, a small rule, the question and the one way in
     h(
       'div',
       { class: 'ticket hero-ticket' },
       h('p', { class: 'ticket-date' }, h('span', { class: 'ticket-num' }, `${now.getMonth() + 1}/${now.getDate()}`), h('span', { class: 'ticket-day' }, h('b', {}, t('tabToday')), now.toLocaleDateString(getLang() === 'zh-TW' ? 'zh-TW' : 'en-US', { weekday: 'long' }))),
       ornament(),
-      h('h2', { class: 'hero-title' }, h('span', { class: 'lettered' }, t('heroTitle'))),
-      h('button', { type: 'button', class: 'btn primary hero-btn', 'data-key': 'hero-lens', onclick: startLens }, t('heroStart'))
+      composer.view()
     ),
-    h('details', { class: 'hero-what' }, h('summary', { 'data-key': 'hero-what' }, t('heroWhat')), h('p', {}, t('heroWhatBody')))
+    idle ? h('p', { class: 'muted small composer-how' }, composer.how()) : null,
+    firstVisit ? h('p', { class: 'small composer-first', 'data-key': 'first-note' }, t('welcomeNote')) : null,
+    // for nights when speaking aloud is not possible, and days with no words: mood alone
+    idle
+      ? h('button', { type: 'button', class: 'link center', 'data-key': 'silent-checkin', onclick: () => {
+          state.pending = { silent: true, features: null, mood: null, energy: null, note: '' };
+          state.phase = 'result';
+          // choosing a way in counts as having seen the welcome
+          state.welcomed = true;
+          db.setSetting('welcomed', true).catch(() => {});
+          render();
+          window.scrollTo(0, 0);
+          focusKey('silent-title');
+        } }, t('silentLink'))
+      : null
   );
 }
 
-// The second headline on Today: the language mirror (語言鏡). A 黃 field with a paper glass in
-// it; in the glass one famous public-domain line (one a day), its counted words lit in the seven marks by
-// the mirror's own code (js/langlab/clues.js, loaded after Today has drawn), and one way in.
-// Only the app's own sample lines are shown here, never the person's text.
-let cluesMod = null;
-let cluesWait = null;
-function mirrorHero() {
-  const lang = getLang();
-  const day = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0)) / 86400000);
-  const text = h('p', { class: 'mirror-line', 'data-key': 'mirror-line' });
-  const by = h('p', { class: 'mirror-by', 'data-key': 'mirror-by' });
-  const fill = () => {
-    // the interface language's own lines first, one a day
-    const lines = cluesMod.TEASERS[lang === 'en' ? 'en' : 'zh'];
-    const line = lines[day % lines.length];
-    text.lang = /[\u4e00-\u9fff]/.test(line.text) ? 'zh-Hant' : 'en';
-    text.replaceChildren(...cluesMod.litNodes(h, line.text, cluesMod.findClues(line.text).spans));
-    by.textContent = line.by;
-  };
-  if (cluesMod) fill();
-  else {
-    cluesWait = cluesWait || import('./langlab/clues.js').then((m) => (cluesMod = m));
-    cluesWait.then(() => text.isConnected && fill()).catch(() => (cluesWait = null));
-  }
-  return h(
-    'div',
-    { class: 'mirror-hero', role: 'group', 'aria-labelledby': 'mirror-title' },
-    h('p', { class: 'mirror-tag' }, h('span', { class: 'mirror-tag-icon', 'aria-hidden': 'true' }, icon('mirror', { size: 22 })), t('wordsDoorTitle')),
-    h('h2', { class: 'mirror-title', id: 'mirror-title' }, t('wordsDoorLine')),
-    h('div', { class: 'mirror-glass' }, h('span', { class: 'mirror-sample' }, t('mirrorSample')), text, by),
-    h('a', { class: 'btn primary hero-btn mirror-btn', href: '#words', 'data-key': 'words-door' }, t('mirrorOpen'))
-  );
-}
-
-// Breathe, too much, write and bedtime as a row of round tiles. The data-keys stay as they were.
-function toolRow(lowCard) {
-  const tile = (key, icon, label, onclick, extra = '') =>
-    h('button', { type: 'button', class: 'tool-tile' + extra, 'data-key': key, onclick }, h('span', { class: 'tool-icon', 'aria-hidden': 'true' }, icon), h('span', { class: 'tool-label' }, label));
-  return h(
-    'div',
-    { class: 'tool-row', role: 'group', 'aria-label': t('toolsLabel') },
-    lowCard ? null : tile('breathe-link', icon('breathe', { size: 26 }), t('toolBreathe'), () => openSheet(breatheSheet({ h, getLang }))),
-    tile('calm-link', icon('calm', { size: 26 }), t('toolCalm'), openCalm),
-    lowCard ? null : tile('writing-link', icon('write', { size: 26 }), t('toolWrite'), openWriting),
-    lowCard || isEvening() ? null : tile('night-link', icon('moon', { size: 26 }), t('toolNight'), () => nightView.begin(), ' night-link')
-  );
-}
-
-// The voice journal, now a smaller card under the hero: the day's prompt, the record button,
-// and the way in without speaking. Every data-key and the recording flow are unchanged.
-function voiceCard(prompt, promptIdx, prompts) {
-  const idle = state.phase === 'idle' || state.phase === 'error';
+// The microphone: the record button, and while recording the timer and the way out.
+function recStage() {
   const recording = state.phase === 'recording';
   const analyzing = state.phase === 'analyzing';
-  const card = h('div', { class: 'voice-card' + (recording || analyzing ? ' is-busy' : '') });
-  add(
-    card,
-    h(
-      'div',
-      { class: 'voice-head' },
-      h('h2', { class: 'voice-title' }, h('span', { class: 'voice-dot', 'aria-hidden': 'true' }), t('voiceTitle'))
-    ),
-    h(
-      'div',
-      { class: 'prompt' },
-      h('p', { class: 'prompt-text' }, prompt),
-      idle
-        ? h(
-            'button',
-            {
-              type: 'button',
-              class: 'link',
-              'data-key': 'new-prompt',
-              onclick: () => {
-                state.askIndex = null;
-                state.promptIndex = (state.promptIndex + 1) % prompts.length;
-                render();
-              },
-            },
-            t('newPrompt')
-          )
-        : null,
-      idle ? extras.exchangeBox(prompt, promptIdx, state.askIndex !== null) : null
-    )
-  );
-
   const stage = h('div', { class: 'stage' + (recording ? ' is-recording' : '') + (analyzing ? ' is-analyzing' : '') });
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
@@ -724,61 +712,173 @@ function voiceCard(prompt, promptIdx, prompts) {
       h('span', { class: 'rec-icon' })
     )
   );
-  card.appendChild(stage);
-
   if (recording) {
-    add(card, 
+    // a quiet target: the arc closes at 30 seconds; shorter and longer are both fine
+    const arc = document.createElementNS(ns, 'svg');
+    arc.setAttribute('viewBox', '0 0 100 100');
+    arc.setAttribute('class', 'rec-arc');
+    arc.setAttribute('aria-hidden', 'true');
+    for (const cls of ['rec-arc-track', 'rec-arc-fill']) {
+      const c = document.createElementNS(ns, 'circle');
+      c.setAttribute('cx', '50');
+      c.setAttribute('cy', '50');
+      c.setAttribute('r', '46');
+      c.setAttribute('class', cls);
+      if (cls === 'rec-arc-fill') c.setAttribute('id', 'rec-arc-fill');
+      arc.appendChild(c);
+    }
+    stage.appendChild(arc);
+    return [
+      stage,
       h('div', { class: 'timer', id: 'timer', 'aria-live': 'off' }, '0:00'),
       h('p', { class: 'hint', id: 'rec-hint' }, t('tooShortHint')),
-      h('button', { type: 'button', class: 'link center', onclick: cancelRecording }, t('discard'))
-    );
-  } else if (analyzing) {
-    add(card, h('p', { class: 'hint', role: 'status' }, t('analyzing')));
-  } else {
-    if (state.phase === 'error') add(card, h('p', { class: 'error', role: 'alert' }, state.error));
-    add(card, h('p', { class: 'hint' }, t('tapToRecord')));
-    // for nights when speaking aloud is not possible (family or roommates asleep nearby)
-    add(
-      card,
-      h('button', { type: 'button', class: 'link center', 'data-key': 'silent-checkin', onclick: () => {
-        state.pending = { silent: true, features: null, mood: null, energy: null, note: '' };
-        state.phase = 'result';
-        // choosing a way in counts as having seen the welcome
-        state.welcomed = true;
-        db.setSetting('welcomed', true).catch(() => {});
-        render();
-        window.scrollTo(0, 0);
-        focusKey('silent-title');
-      } }, t('silentLink'))
-    );
-    const recent = state.entries.filter(usable).slice(-7);
-    if (recent.length) {
-      add(card, 
-        h(
-          'div',
-          { class: 'recent', role: 'list', 'aria-label': t('recentLabel') },
-          recent.map((e) =>
-            h(
-              'div',
-              { role: 'listitem' },
-              h(
-                'button',
-                {
-                  type: 'button',
-                  class: 'recent-item',
-                  'data-key': `recent-${e.id}`,
-                  'aria-label': fmtDate(e.createdAt, { dateStyle: 'medium', timeStyle: 'short' }),
-                  onclick: (ev) => openDetail(e.id, ev.currentTarget),
-                },
-                glyph(e.features, 60, { width: 40 })
-              )
+      h('button', { type: 'button', class: 'link center', onclick: cancelRecording }, t('discard')),
+    ];
+  }
+  if (analyzing) return [stage, h('p', { class: 'hint', role: 'status' }, t('analyzing'))];
+  return stage;
+}
+
+// 下一步 from the composer with typed words: the doors, the optional check-in, and one save.
+function composeNext(d) {
+  state.pending = { silent: true, features: null, mood: null, energy: null, note: d.text, topic: d.topic, qid: d.qid, prompt: d.prompt };
+  state.phase = 'result';
+  state.welcomed = true;
+  db.setSetting('welcomed', true).catch(() => {});
+  render();
+  window.scrollTo(0, 0);
+  focusKey('silent-title');
+}
+
+// The person's own words, quoted exactly, with the counted words marked. Text that matches the
+// risk check is shown plain: nothing is lit or counted from it.
+function litQuote(text, cls = 'doors-quote') {
+  const box = h('blockquote', { class: cls, 'data-key': 'doors-quote' }, h('p', {}, text));
+  if (checkRisk(text).risk) return box;
+  const fill = () => box.firstChild.replaceChildren(...cluesMod.litNodes(h, text, cluesMod.findClues(text).spans));
+  if (cluesMod) fill();
+  else loadClues().then(() => cluesMod && fill());
+  return box;
+}
+function doorsQuote(p) {
+  const area = areaById(p.topic);
+  return [
+    h('p', { class: 'muted small doors-q', 'data-key': 'doors-question' }, area ? h('span', { class: 'doors-area' }, getLang() === 'en' ? area.en : area.zh) : null, p.prompt),
+    litQuote(p.note),
+    h('button', { type: 'button', class: 'link doors-edit', 'data-key': 'doors-edit', onclick: () => {
+      composer.edit(p.note);
+      state.pending = null;
+      state.phase = 'idle';
+      render();
+      focusKey('composer-text');
+    } }, t('doorsEdit')),
+  ];
+}
+
+// Three doors on the same content: 換角度, 字裡的線索 and, when the person spoke, 聲音.
+function doors(p) {
+  const words = () => (p.note || '').trim();
+  const needWords = () => {
+    toast(t('doorsNeedWords'));
+    focusKey('note');
+  };
+  // after a recording with no words, the two word doors wait for one line
+  const locked = (key) => key !== 'voice' && !words();
+  const voiceDoor = () =>
+    door('voice', 'mic', t('doorVoice'), t('doorVoiceBody'), () => {
+      const more = document.querySelector('.result-numbers');
+      if (more) more.open = true;
+      const rows = document.querySelector('.view.today .rows');
+      if (rows) {
+        rows.setAttribute('tabindex', '-1');
+        rows.scrollIntoView({ block: 'center' });
+        rows.focus({ preventScroll: true });
+      }
+    }, 0);
+  const door = (key, name, title, body, onclick, i) =>
+    h('button', { type: 'button', class: `door door-${key}` + (locked(key) ? ' is-locked' : ''), 'data-key': `door-${key}`, 'aria-disabled': locked(key) ? 'true' : null, style: `--i:${i}`, onclick }, h('span', { class: 'door-icon', 'aria-hidden': 'true' }, icon(name, { size: 26 })), h('span', { class: 'door-text' }, h('span', { class: 'door-title' }, title), h('span', { class: 'door-body' }, body)));
+  // the doors slide up once, when they first appear, not each time the check-in redraws
+  const arriving = !p.doorsShown;
+  p.doorsShown = true;
+  return h(
+    'div',
+    { class: 'doors' + (arriving ? ' is-arriving' : ''), role: 'group', 'aria-label': t('doorsLabel'), 'data-key': 'doors' },
+    p.silent ? null : h('h3', { class: 'doors-head' }, t('doorsTitle')),
+    // the voice door leads when the person spoke
+    p.features ? voiceDoor() : null,
+    door('lens', 'lens', t('doorLens'), t('doorLensBody'), async () => {
+      const text = words();
+      if (!text) return needWords();
+      const area = areaById(p.topic);
+      // stored once, here; the exercise then starts from the same words
+      if (!(await savePending({ quiet: true }))) return;
+      const lv = await loadLens().catch(() => null);
+      if (!lv) return render();
+      lv.begin({ concern: text, topics: area ? area.topics : [], fromToday: true });
+      if (location.hash !== '#lens') location.hash = '#lens';
+      else render();
+    }, 0),
+    door('clues', 'mirror', t('wordsDoorTitle'), t('doorCluesBody'), () => (words() ? openSheet(cluesSheet(words())) : needWords()), 1),
+    null
+  );
+}
+
+// 字裡的線索 for one piece of text: the words lit, each kind with its count and the exact
+// words behind it, and what this cannot tell. The full mirror is one tap away.
+function cluesSheet(text) {
+  return () => {
+    const zh = getLang() !== 'en';
+    const out = [h('h2', { 'data-key': 'clues-title' }, t('wordsDoorTitle'))];
+    const found = checkRisk(text);
+    if (found.risk) {
+      out.push(h('div', { class: 'll-help', role: 'note', 'data-key': 'clues-help' }, h('p', {}, t('cluesRisk')), helpList(h, getLang(), found)));
+      return out;
+    }
+    if (softOnly(found)) out.push(softLine(h, getLang()));
+    if (!cluesMod) {
+      loadClues().then(() => cluesMod && state.sheetFn && renderSheet());
+      out.push(h('p', { class: 'muted', role: 'status' }, t('loading')));
+      return out;
+    }
+    const c = cluesMod.findClues(text);
+    const F = cluesMod.FAMILY_TEXT[zh ? 'zh' : 'en'];
+    out.push(
+      litQuote(text, 'doors-quote clues-quote'),
+      c.total
+        ? h(
+            'ul',
+            { class: 'plain-list clues-list', 'data-key': 'clues-list' },
+            cluesMod.FAMILIES.filter((f) => c.counts[f]).map((f, i) =>
+              h('li', { style: `--i:${i}` }, h('span', { class: `ll-m ll-m-${f}` }, F[f].name), h('span', { class: 'clues-n' }, String(c.counts[f])), h('span', { class: 'clues-words' }, cluesMod.topWords(c.words[f], 6).map(([w, n]) => (n > 1 ? `${w} ×${n}` : w)).join(zh ? '、' : ', ')), h('span', { class: 'muted small clues-note' }, F[f].note))
             )
           )
-        )
-      );
-    }
-  }
-  return card;
+        : h('p', { class: 'muted', 'data-key': 'clues-none' }, t('cluesNone')),
+      h('p', { class: 'muted small' }, t('cluesHonest')),
+      h('a', { class: 'link', href: '#words', 'data-key': 'clues-more', onclick: () => closeDetailUI() }, t('cluesMore'))
+    );
+    return out;
+  };
+}
+let cluesMod = null;
+let cluesWait = null;
+function loadClues() {
+  cluesWait = cluesWait || import('./langlab/clues.js').then((m) => (cluesMod = m)).catch(() => (cluesWait = null));
+  return cluesWait;
+}
+
+// Breathe, too much, write and bedtime as a row of round tiles. The data-keys stay as they were.
+function toolRow(lowCard) {
+  const tile = (key, icon, label, onclick, extra = '') =>
+    h('button', { type: 'button', class: 'tool-tile' + extra, 'data-key': key, onclick }, h('span', { class: 'tool-icon', 'aria-hidden': 'true' }, icon), h('span', { class: 'tool-label' }, label));
+  // the low-mood card already offers these, and 好慌 is in the header on every screen
+  if (lowCard) return null;
+  return h(
+    'div',
+    { class: 'tool-row', role: 'group', 'aria-label': t('toolsLabel') },
+    lowCard ? null : tile('breathe-link', icon('breathe', { size: 26 }), t('toolBreathe'), () => openSheet(breatheSheet({ h, getLang }))),
+    lowCard ? null : tile('writing-link', icon('write', { size: 26 }), t('toolWrite'), openWriting),
+    lowCard || isEvening() ? null : tile('night-link', icon('moon', { size: 26 }), t('toolNight'), () => nightView.begin(), ' night-link')
+  );
 }
 
 // Safari on iPhone may clear a site's data after about a week without a visit; a home-screen
@@ -794,43 +894,6 @@ function iosInstallNote() {
     render();
   };
   return h('div', { class: 'demo-banner', role: 'note' }, h('span', {}, t('iosInstall')), h('button', { type: 'button', class: 'link', 'data-key': 'ios-install-ok', onclick: dismiss }, t('gotIt')));
-}
-
-// First visit only: Mumu, one line, three ways in as small tiles, and the one note that matters
-// (it stays on this phone; it is not counseling; help is under About). Dismissed with one tap.
-function welcomeCard() {
-  const dismiss = () => {
-    state.welcomed = true;
-    db.setSetting('welcomed', true).catch(() => {});
-  };
-  const door = (key, icon, title, body, onclick) =>
-    h('button', { type: 'button', class: 'welcome-door', 'data-key': key, onclick }, h('span', { class: 'welcome-door-icon', 'aria-hidden': 'true' }, icon), h('span', { class: 'welcome-door-title' }, title), h('span', { class: 'welcome-door-body' }, body));
-  return h(
-    'section',
-    { class: 'welcome', 'aria-labelledby': 'welcome-title' },
-    h('div', { class: 'welcome-head' }, mascot(restingState(), { size: 76 }), h('h2', { id: 'welcome-title' }, t('welcomeTitle'))),
-    h(
-      'div',
-      { class: 'welcome-doors' },
-      door('welcome-lens', icon('lens', { size: 26 }), t('welcomeLens'), t('welcomeLensBody'), () => {
-        dismiss();
-        startLens();
-      }),
-      door('welcome-voice', icon('mic', { size: 26 }), t('welcomeVoice'), t('welcomeVoiceBody'), () => {
-        dismiss();
-        render();
-        const rec = document.querySelector('[data-key="rec"]');
-        if (rec) rec.scrollIntoView({ block: 'center', behavior: 'smooth' });
-        focusKey('rec');
-      }),
-      door('welcome-night', icon('moon', { size: 26 }), t('welcomeNight'), t('welcomeNightBody'), () => {
-        dismiss();
-        nightView.begin();
-      })
-    ),
-    h('p', { class: 'muted small welcome-note' }, t('welcomeNote')),
-    h('button', { type: 'button', class: 'link', 'data-key': 'welcome-close', onclick: () => { dismiss(); render(); window.scrollTo(0, 0); } }, t('welcomeClose'))
-  );
 }
 
 function viewJournal() {
@@ -927,7 +990,7 @@ function silentSection() {
   if (!list.length) return null;
   const rating = (label, v) => (Number.isFinite(v) ? `${label} ${v}/7` : null);
   return [
-    h('h2', { class: 'month' }, t('silentEntries')),
+    h('h2', { class: 'month' }, list.some((e) => e.prompt && e.note) ? t('answersTitle') : t('silentEntries')),
     h(
       'ul',
       { class: 'plain-list silent-list' },
@@ -936,7 +999,18 @@ function silentSection() {
           'li',
           {},
           h('span', { class: 'muted small' }, fmtDate(e.createdAt, { dateStyle: 'medium', timeStyle: 'short' }), ' · ', [rating(t('mood'), e.mood), rating(t('energy'), e.energy)].filter(Boolean).join(' · ')),
-          e.note ? h('span', {}, ' ', e.note) : null,
+          // an answer from Today's composer shows the question it answered and its area
+          e.prompt && e.note ? h('span', { class: 'answer-q muted small', 'data-key': `answer-q-${e.id}` }, areaById(e.topic) ? h('span', { class: 'doors-area' }, getLang() === 'en' ? areaById(e.topic).en : areaById(e.topic).zh) : null, e.prompt) : null,
+          e.note ? h('span', { class: 'answer-text' }, ' ', e.note) : null,
+          ' ',
+          // any answer can be kept out of the follow-up questions that quote earlier words
+          e.qid && e.note
+            ? h('button', { type: 'button', class: 'link small-link', 'data-key': `answer-noquote-${e.id}`, 'aria-pressed': e.noQuote ? 'true' : 'false', onclick: async () => {
+                e.noQuote = e.noQuote ? undefined : true;
+                await db.updateEntry(e).catch(() => {});
+                render();
+              } }, e.noQuote ? t('quoteOff') : t('quoteOn'))
+            : null,
           ' ',
           h('button', { type: 'button', class: 'link small-link', 'data-key': `silent-del-${e.id}`, onclick: async () => {
             if (!confirm(t('confirmDelete'))) return;
@@ -1711,6 +1785,25 @@ function viewAbout() {
             : null
         )
       : null,
+    // a separate choice: whether a question on Today may be written from recent notes, which
+    // sends those notes to Anthropic. Off unless the person turns it on.
+    state.aiEnabled
+      ? h(
+          'label',
+          { class: 'toggle' },
+          h('input', {
+            type: 'checkbox',
+            checked: state.aiUseNotes,
+            'data-key': 'ai-use-notes',
+            onchange: async (e) => {
+              state.aiUseNotes = e.target.checked;
+              await db.setSetting('aiUseNotes', state.aiUseNotes);
+              render();
+            },
+          }),
+          h('span', {}, t('aiUseNotes'))
+        )
+      : null,
     h(
       'details',
       { class: 'about-more' },
@@ -1760,7 +1853,18 @@ function viewWords() {
   if (languageView) return languageView.view();
   if (!viewWords.p) {
     viewWords.p = import('./language-view.js').then(({ createLanguageView }) => {
-      languageView = createLanguageView({ h, add, getLang, toast, openSheet });
+      languageView = createLanguageView({
+        h,
+        add,
+        getLang,
+        toast,
+        openSheet,
+        // everything already written in Murmur, for "all your words" (js/langlab/written.js)
+        getWritten: async () => {
+          const [sessions, nights] = await Promise.all([db.listLensSessions().catch(() => []), db.listNights().catch(() => [])]);
+          return { entries: state.entries, sessions, nights };
+        },
+      });
       if (state.tab === 'words') render();
     });
     viewWords.p.catch(() => {
@@ -1821,6 +1925,47 @@ const extras = createExtras({
   },
   openBreathe: () => openCalm(),
   openWriting: () => openWriting(),
+});
+// whether the browser's own model is ready (asked once; Chrome's Prompt API, guarded)
+function deviceModelReady() {
+  if (deviceModelReady.v === undefined) {
+    deviceModelReady.v = false;
+    const LM = globalThis.LanguageModel;
+    if (LM && typeof LM.availability === 'function') {
+      const languages = [getLang() === 'en' ? 'en' : 'zh'];
+      Promise.resolve(LM.availability({ expectedInputs: [{ type: 'text', languages }], expectedOutputs: [{ type: 'text', languages }] }))
+        .then((a) => (deviceModelReady.v = a === 'available'))
+        .catch(() => {});
+    }
+  }
+  return deviceModelReady.v;
+}
+const composer = createComposer({
+  h,
+  add,
+  getLang,
+  render: () => render(),
+  toast,
+  db,
+  getState: () => state,
+  recStage,
+  onNext: composeNext,
+  exchangeBox: (...a) => extras.exchangeBox(...a),
+  // a question written by a language model from recent writing: only on the person's own tap,
+  // only with the on-device model or their own key, and checked in js/lens-llm.js
+  aiQuestion: {
+    // offered once there is some writing to draw on, and a model the person has allowed
+    // The on-device model sends nothing anywhere. With the person's own key the recent notes
+    // would go to Anthropic, so that path needs its own switch (About), off by default.
+    available: () => state.entries.filter((e) => !e.demo && e.note).length >= 2 && (deviceModelReady() || (state.aiEnabled && state.aiKeySet && state.aiUseNotes === true)),
+    ask: async () => {
+      const [{ pickProvider, personalQuestion }, { callModel }] = await Promise.all([import('./lens-llm.js'), import('./ai-chat.js')]);
+      const [key, model] = await Promise.all([db.getSetting('aiKey', ''), db.getSetting('aiModel', AI_MODELS[0].id)]);
+      const provider = await pickProvider({ lang: getLang(), aiEnabled: state.aiEnabled && state.aiUseNotes === true, key, model, callModel });
+      const writing = state.entries.filter((e) => !e.demo && e.note).slice(-6).map((e) => e.note);
+      return personalQuestion({ provider, lang: getLang(), writing });
+    },
+  },
 });
 // "I'm panicking": breathing, then grounding, then self-compassion phrases (js/calm.js)
 function openCalm() {
@@ -1934,6 +2079,12 @@ function render() {
   $('#brand-tag').textContent = t('tagline');
   const help = $('#brand-help');
   if (help) help.textContent = t('helpLink');
+  // 好慌 sits next to the help lines on every screen
+  const calm = $('#brand-calm');
+  if (calm) {
+    calm.textContent = t('toolCalm');
+    calm.onclick = openCalm;
+  }
   $('.skip').textContent = t('skip');
   const main = $('#main');
   main.innerHTML = '';
@@ -1954,7 +2105,8 @@ function render() {
         'a',
         {
           href: `#${tab}`,
-          class: 'tab' + (state.tab === tab ? ' on' : ''),
+          // the bounce plays once, when the tab is chosen, not on every redraw
+          class: 'tab' + (state.tab === tab ? ' on' : '') + (state.tab === tab && render.lastTab !== tab ? ' just-on' : ''),
           // tapping the tab you are on goes back to its top page, as phone apps do
           onclick: (e) => {
             if (state.tab !== tab) return;
@@ -1970,6 +2122,7 @@ function render() {
       )
     );
   }
+  render.lastTab = state.tab;
   enhanceRadios(main);
   if (focusedKey) focusKey(focusedKey);
 }
@@ -1977,7 +2130,7 @@ function render() {
 // A shared prompt link carries only the prompt's number, never free text.
 function parseAsk(tab) {
   const n = Number.parseInt(tab.slice(4), 10);
-  const len = (DAILY[getLang()] || DAILY.en).length;
+  const len = allQuestions(getLang()).length;
   return Number.isInteger(n) && n >= 0 && n < len ? n : null;
 }
 
@@ -1987,6 +2140,11 @@ function onHash() {
     state.askIndex = parseAsk(tab);
     history.replaceState(null, '', '#today');
     state.tab = 'today';
+    // a shared question opens ready to answer
+    if (state.askIndex !== null) {
+      composer.follow();
+      composer.write();
+    }
     render();
     return;
   }
@@ -2026,6 +2184,7 @@ function onHash() {
 async function init() {
   // read everything at once rather than one setting after another, so Today appears sooner
   const get = (k, d) => db.getSetting(k, d).catch(() => d);
+  db.getSetting('aiUseNotes', false).then((v) => (state.aiUseNotes = v === true)).catch(() => {});
   const [savedLang, keepAudio, welcomed, lastBackup, installNoted, aiEnabled, aiKey, aiModel, entries] = await Promise.all([
     get('lang', null),
     get('keepAudio', true),
@@ -2070,6 +2229,7 @@ async function init() {
     state.askIndex = parseAsk(tab);
     state.tab = 'today';
     history.replaceState(null, '', '#today');
+    if (state.askIndex !== null) composer.write();
   }
   window.addEventListener('hashchange', onHash);
   // leaving the app mid-recording ends the recording (iOS silences the microphone in the background)

@@ -182,9 +182,40 @@ const screens = [
     await skipWelcome(page);
     await page.locator('.night-card.evening').waitFor();
   }],
-  ['welcome', async (page) => {
+  ['first visit (the composer, nine-grid)', async (page) => {
     await page.goto('/');
-    await page.locator('.welcome').waitFor();
+    await page.locator('[data-key="first-note"]').waitFor();
+  }],
+  ['composer, typing with words lit', async (page) => {
+    await page.goto('/');
+    await page.locator('[data-key="area-money"]').click();
+    await page.locator('#composer-text').fill(await page.evaluate(() => (navigator.language.startsWith('en') ? 'I should save first, maybe next month' : '我應該先存錢，也許下個月')));
+    await page.locator('[data-key="composer-lit"] mark').first().waitFor();
+  }],
+  ['the three doors', async (page) => {
+    await page.goto('/');
+    await page.locator('[data-key="composer-skip"]').click();
+    await page.locator('#composer-text').fill(await page.evaluate(() => (navigator.language.startsWith('en') ? 'I should save first, maybe next month' : '我應該先存錢，也許下個月')));
+    await page.locator('[data-key="composer-next"]').click();
+    await page.locator('[data-key="door-clues"]').waitFor();
+  }],
+  ['語言鏡 door sheet', async (page) => {
+    await page.goto('/');
+    await page.locator('[data-key="composer-skip"]').click();
+    await page.locator('#composer-text').fill(await page.evaluate(() => (navigator.language.startsWith('en') ? 'I should save first, maybe next month' : '我應該先存錢，也許下個月')));
+    await page.locator('[data-key="composer-next"]').click();
+    await page.locator('[data-key="door-clues"]').click();
+    await page.locator('[data-key="clues-list"]').waitFor();
+  }],
+  ['語言鏡, all your words', async (page) => {
+    await page.goto('/');
+    await page.locator('[data-key="area-money"]').click();
+    await page.locator('#composer-text').fill(await page.evaluate(() => (navigator.language.startsWith('en') ? 'I should save first, maybe next month. I always say I never have enough, and we worry about it.' : '我應該先存錢，也許下個月。我總是說我永遠不夠，我們都很擔心，我以前也是，我明天再想。')));
+    await page.locator('[data-key="composer-next"]').click();
+    await page.locator('[data-key="save"]').click();
+    await page.locator('[data-key="composer"]').waitFor();
+    await page.goto('/#words');
+    await page.locator('[data-key="nine-overview"]').waitFor();
   }],
   ['silent check-in', async (page) => {
     await page.goto('/');

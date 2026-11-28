@@ -2,7 +2,7 @@
 // jar in the Journal, a low-mood card on Today, and exchanging today's prompt with someone.
 import { cardSvg } from './postcard.js';
 import { trackById } from './bedtime.js';
-import { checkRisk, helpList } from './safety.js';
+import { checkRisk, holdsBack, helpList } from './safety.js';
 import { mascot } from './mascot.js';
 
 // The featured-item policy (js/policy.js) is optional and off by default; loaded on its own
@@ -538,9 +538,11 @@ export function createExtras({ h, add, getLang, render, toast, db, getState, ope
             const a = ex.exchangeText.trim();
             if (!a) return;
             // sharing with someone you trust is good; still make help visible first (once per text)
-            if (checkRisk(a).risk && ex.helpShownFor !== a) {
+            // what is shared leaves the private page, so a denied or past phrase counts too
+            const found = checkRisk(a);
+            if (holdsBack(found) && ex.helpShownFor !== a) {
               ex.helpShownFor = a;
-              showHelp({ sharing: true });
+              showHelp({ sharing: true, found });
               return;
             }
             const url = `${location.origin}${location.pathname}#ask=${promptIndex}`;
@@ -570,14 +572,14 @@ export function createExtras({ h, add, getLang, render, toast, db, getState, ope
     );
   }
 
-  function showHelp({ sharing = false } = {}) {
+  function showHelp({ sharing = false, found } = {}) {
     // risk language was just seen (in a note or an answer to share): only the time is kept, so
     // that nothing is tried out or learned from for the next 36 hours
     policyModule.then((mod) => mod && mod.createPolicyStore(db).noteRisk()).catch(() => {});
     openSheet(() => [
       h('h2', {}, L().helpTitle),
       h('p', {}, sharing ? L().helpBodyShare : L().helpBody),
-      helpList(h, getLang()),
+      helpList(h, getLang(), found),
       h('button', { type: 'button', class: 'btn', onclick: closeSheet }, L().close),
     ]);
   }

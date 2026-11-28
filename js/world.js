@@ -114,7 +114,11 @@ function today(tod) {
   const skyBits = night
     ? stars([[36, 96, 2], [74, 132, 5], [128, 84, 1.6], [176, 110, 2.2], [212, 150, 1.6], [318, 92, 6], [352, 196, 2], [22, 176, 1.8], [150, 168, 4]], SUN)
     : spark(84, 100, 6, tod === 'day' ? SUN : WHITE, 0) + spark(196, 92, 4, WHITE, 2) + spark(346, 104, 5, tod === 'dusk' ? WHITE : tod === 'dawn' ? WHITE : PINK, 3);
-  const clouds = cloud(18, 128, 0.9, p.cloud, '') + cloud(296, 84, 0.62, p.cloud, ' w-drift--b');
+  // The header (brand, 好慌, 求助專線) lies over the top of this sky, and the picture is cropped
+  // from the top as the screen gets wider, so nothing in the cloud's colour may sit above
+  // y = 126: the small cloud floats by the sun or moon instead, clear of the help link at
+  // every width from 320 to 430 and with its drift.
+  const clouds = cloud(18, 128, 0.9, p.cloud, '') + cloud(284, 136, 0.62, p.cloud, ' w-drift--b');
   return {
     h: 340,
     layers: [

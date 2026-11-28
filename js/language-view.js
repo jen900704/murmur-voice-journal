@@ -2,7 +2,7 @@
 // used, with every number traced back to the exact words. Everything runs on this device.
 // Nothing typed or imported here is sent anywhere, and nothing is saved unless you choose
 // "keep in Murmur".
-import { checkRisk, helpList } from './safety.js';
+import { checkRisk, softOnly, softLine, helpList } from './safety.js';
 import { analyze, findScore, compare, timeSeries, sourcesOf, highlightSpans, GROUPS, INDICES, CI_LEVEL, MIN_HITS_FOR_RATE, MIN_WORDS } from './langlab/score.js';
 import { scoreMeta, groupLabel, groupNote, NOTICE, OBS_TEMPLATES, chooseObservations, observationText, validationNote } from './langlab/meta.js';
 import { parseFile, wantedInArchive, dedupe, sortByTime } from './langlab/importers.js';
@@ -14,9 +14,11 @@ const MAX_PASTE_CHARS = 200000;
 import { buildReportData, buildReportHtml, sha256Hex } from './langlab/report.js';
 import { keepTexts, listKept, deleteKept } from './langlab/store.js';
 import { FAMILIES, FAMILY_TEXT, FAMILY_SCORES, findClues, tallyAnalysis, topWords, topFamily, famousLines, litNodes as litNodesWith } from './langlab/clues.js';
-import { fingerprintSvg, FP_W, FP_H } from './langlab/fingerprint.js';
+import { fingerprintSvg, fingerprintWords, FP_W, FP_H } from './langlab/fingerprint.js';
 import { sharePng } from './postcard.js';
 import { mascot } from './mascot.js';
+import { collectWritten, inRange, summarise, analysable } from './langlab/written.js';
+import { AREAS } from './questions.js';
 
 // the live playground lights at most this much text; the full analysis counts everything
 const LIVE_MAX = 4000;
@@ -29,6 +31,20 @@ const PCT = Math.round(CI_LEVEL * 100);
 const S = {
   'zh-TW': {
     title: '語言鏡',
+    allTitle: '你寫過的所有字',
+    allLead: '不用另外寫。這裡自動整理你在 Murmur 寫過的字：每天的回答、換角度的煩惱和回答、睡前放下的心事和對自己好的事。都在這支手機上算。',
+    allRange: '時間範圍',
+    ranges: { 7: '7 天', 30: '30 天', all: '全部' },
+    allEmpty: '這段時間還沒有寫過字。到「今天」寫一句，這裡就會有。',
+    allGo: '去今天寫一句',
+    allSum: (n, chars) => `${n} 段文字，共 ${chars} 個字`,
+    allHeld: (n) => `有 ${n} 段文字提到想死、受到傷害或想傷害別人，沒有算進來，也不會畫進圖裡。如果那是你現在的狀況，這些電話可以打：`,
+    allFull: '看這些字的完整結果',
+    allBars: '七種字各數到幾個',
+    allNone: '這些文字裡沒有數到這七種字。',
+    nineTitle: '九個方面各出現幾次',
+    nineCell: (name, n) => `${name}，${n} 次`,
+    playTitle: '試一句',
     lead: '打一句話，看哪些字亮起來。',
     playLabel: '寫一句，或貼上一大段',
     litLabel: '亮起來的字',
@@ -67,6 +83,8 @@ const S = {
     fpIntro: '這次亮起來的字，各類有幾個。',
     fpAlt: (parts) => `用字指紋：${parts}`,
     fpTop: '最常亮起來',
+    fpWords: '最常出現的字',
+    fpWordOf: (w, name) => `${w}（${name}）`,
     fpFoot: '在數詞，不是測驗',
     fpUnit: '個',
     fpSave: '存成圖片',
@@ -184,6 +202,20 @@ const S = {
   },
   en: {
     title: 'Language mirror',
+    allTitle: 'All your words',
+    allLead: 'No extra writing needed. This gathers what you have already written in Murmur: daily answers, worries and answers from 換角度, and bedtime notes. Counted on this phone.',
+    allRange: 'Time range',
+    ranges: { 7: '7 days', 30: '30 days', all: 'All' },
+    allEmpty: 'Nothing written in this period yet. Write a line on Today and it will show here.',
+    allGo: 'Write a line on Today',
+    allSum: (n, chars) => `${n} ${n === 1 ? 'piece' : 'pieces'} of writing, ${chars} characters`,
+    allHeld: (n) => `${n} ${n === 1 ? 'piece mentions' : 'pieces mention'} wanting to die, being hurt, or hurting someone. ${n === 1 ? 'It was' : 'They were'} left out of the counts and will not be drawn. If that is true for you now, these lines are open:`,
+    allFull: 'See full results for these words',
+    allBars: 'How many of each of the seven kinds were counted',
+    allNone: 'None of the seven kinds of words were counted in this writing.',
+    nineTitle: 'How often each of the nine areas came up',
+    nineCell: (name, n) => `${name}, ${n} ${n === 1 ? 'time' : 'times'}`,
+    playTitle: 'Try a sentence',
     lead: 'Type a sentence and watch the words light up.',
     playLabel: 'Write a sentence, or paste a long piece',
     litLabel: 'Words that lit up',
@@ -222,6 +254,8 @@ const S = {
     fpIntro: 'How many words of each kind lit up this time.',
     fpAlt: (parts) => `Word fingerprint: ${parts}`,
     fpTop: 'Lit up most',
+    fpWords: 'Words that came up most',
+    fpWordOf: (w, name) => `${w} (${name})`,
     fpFoot: 'Counts words. Not a test.',
     fpUnit: '',
     fpSave: 'Save as picture',
@@ -362,7 +396,7 @@ function loadLexica() {
   return lexiconPromise;
 }
 
-export function createLanguageView({ h, add, getLang, toast, openSheet }) {
+export function createLanguageView({ h, add, getLang, toast, openSheet, getWritten = null }) {
   const L = () => S[getLang()] || S['zh-TW'];
   const root = h('section', { class: 'view language' });
   const st = {
@@ -393,6 +427,10 @@ export function createLanguageView({ h, add, getLang, toast, openSheet }) {
     howOpen: false,
     clues: null,
     family: null,
+    // all your words: the range chosen, and what was gathered from Murmur itself
+    range: 30,
+    written: null,
+    writtenAt: 0,
   };
 
   const num = (x, d = 2) => (Number.isFinite(x) ? x.toFixed(d) : '');
@@ -498,7 +536,11 @@ export function createLanguageView({ h, add, getLang, toast, openSheet }) {
     const clean = sortByTime(dedupe(items));
     st.items = clean;
     st.analysis = analyze(clean, data);
-    st.risk = clean.some((it) => checkRisk(it.text).risk);
+    // every kind found across the texts, so the help list leads with the lines that fit
+    const kinds = new Set();
+    for (const it of clean) for (const k of checkRisk(it.text).kinds) kinds.add(k);
+    st.risk = kinds.size > 0;
+    st.riskKinds = [...kinds];
     st.clues = tallyAnalysis(st.analysis);
     st.lang = st.analysis.langs[0] || null;
     st.earlier = null;
@@ -718,9 +760,10 @@ export function createLanguageView({ h, add, getLang, toast, openSheet }) {
       clearInterval(typeTimer);
       delete lit.dataset.typing;
       lit.classList.remove('is-sample');
-      if (checkRisk(text).risk) {
+      const found = checkRisk(text);
+      if (found.risk) {
         // nothing is lit or counted from text that matches; the words stay in the field
-        lit.replaceChildren(h('div', { class: 'll-help', role: 'note', 'data-key': 'll-live-help' }, h('h3', {}, s.riskTitle), h('p', {}, s.riskBody), helpList(h, getLang())));
+        lit.replaceChildren(h('div', { class: 'll-help', role: 'note', 'data-key': 'll-live-help' }, h('h3', {}, s.riskTitle), h('p', {}, s.riskBody), helpList(h, getLang(), found)));
         setCounts(null);
         guess.hidden = true;
         return;
@@ -732,6 +775,8 @@ export function createLanguageView({ h, add, getLang, toast, openSheet }) {
           h('p', { class: 'll-lit-text' }, litNodes(shown, c.spans, LIT_SHOWN), shown.length > LIT_SHOWN ? '…' : ''),
           shown.length > LIT_SHOWN ? h('p', { class: 'muted small' }, s.litMore) : null,
           !c.total && c.units >= 4 ? h('p', { class: 'muted small', 'data-key': 'll-lit-none' }, s.litNone) : null,
+          // a phrase that was denied or is in the past: no pause, one quiet line under the marks
+          softOnly(found) ? softLine(h, getLang()) : null,
         ].filter(Boolean)
       );
       setCounts(c);
@@ -755,8 +800,10 @@ export function createLanguageView({ h, add, getLang, toast, openSheet }) {
     });
     live();
     setLegend();
+    if (getWritten && (st.written === null || Date.now() - st.writtenAt > 1500)) loadWritten();
     return [
-      h('div', { class: 'll-head' }, h('div', {}, h('h2', {}, s.title), h('p', { class: 'll-lead' }, s.lead)), mumu),
+      getWritten ? allWords() : null,
+      h('div', { class: 'll-head' }, h('div', {}, h('h2', {}, getWritten ? s.playTitle : s.title), h('p', { class: 'll-lead' }, s.lead)), mumu),
       h(
         'div',
         { class: 'll-play', 'data-key': 'll-play' },
@@ -892,6 +939,109 @@ export function createLanguageView({ h, add, getLang, toast, openSheet }) {
     return st.picked.length > 3 ? s.fileMore(names, st.picked.length - 3) : names;
   }
 
+  // ---------- all your words ----------
+  // Runs by itself over what is already written in Murmur. Counting is done after the page has
+  // drawn, and again each time the tab is opened, so new writing shows up without a step.
+  function loadWritten() {
+    if (!getWritten) return;
+    const at = (st.writtenAt = Date.now());
+    Promise.resolve(getWritten())
+      .then((src) => {
+        if (st.writtenAt !== at) return;
+        st.written = collectWritten(src);
+        if (st.screen === 'home') drawAll();
+      })
+      .catch(() => (st.written = []));
+  }
+  function drawAll() {
+    const old = root.querySelector('[data-key="ll-all"]');
+    if (old) old.replaceWith(allWords());
+  }
+  function allWords() {
+    const s = L();
+    const F = FAMILY_TEXT[fl()];
+    const box = h('section', { class: 'll-all', 'data-key': 'll-all', 'aria-labelledby': 'll-all-title' });
+    add(
+      box,
+      h('h2', { id: 'll-all-title' }, s.allTitle),
+      h('p', { class: 'll-lead' }, s.allLead),
+      h(
+        'div',
+        { class: 'seg ll-ranges', role: 'group', 'aria-label': s.allRange },
+        [7, 30, 'all'].map((r) => h('button', { type: 'button', class: 'seg-btn' + (st.range === r ? ' on' : ''), 'aria-pressed': st.range === r ? 'true' : 'false', 'data-key': `ll-range-${r}`, onclick: () => ((st.range = r), drawAll(), root.querySelector(`[data-key="ll-range-${r}"]`).focus()) }, s.ranges[r]))
+      )
+    );
+    if (st.written === null) return add(box, h('p', { class: 'muted', role: 'status' }, s.working));
+    const items = inRange(st.written, st.range === 'all' ? null : st.range);
+    const sum = summarise(items, { findClues, checkRisk, families: FAMILIES });
+    if (!sum.n && !sum.held && !Object.keys(sum.topics).length) {
+      return add(box, h('p', { class: 'muted', 'data-key': 'll-all-empty' }, s.allEmpty), h('a', { class: 'link', href: '#today', 'data-key': 'll-all-go' }, s.allGo));
+    }
+    add(box, h('p', { class: 'll-all-sum', 'data-key': 'll-all-sum' }, s.allSum(sum.n, sum.chars)));
+    if (sum.held) add(box, h('div', { class: 'll-help', role: 'note', 'data-key': 'll-all-held' }, h('p', {}, s.allHeld(sum.held)), helpList(h, getLang())));
+    const top = Math.max(1, ...FAMILIES.map((f) => sum.counts[f]));
+    if (sum.n) {
+      add(
+        box,
+        sum.total
+          ? h(
+              'ul',
+              { class: 'plain-list ll-bars', 'aria-label': s.allBars, 'data-key': 'll-all-bars' },
+              FAMILIES.map((f, i) =>
+                h(
+                  'li',
+                  { class: 'll-abar-row', style: `--i:${i}` },
+                  h('span', { class: `ll-m ll-m-${f}` }, F[f].name),
+                  h('span', { class: 'll-abar', 'aria-hidden': 'true' }, h('span', { class: 'll-abar-fill', style: `--w:${(sum.counts[f] / top).toFixed(3)}` })),
+                  h('span', { class: 'll-abar-n' }, String(sum.counts[f])),
+                  h('span', { class: 'll-abar-words' }, topWords(sum.words[f], 3).map(([w]) => w).join(getLang() === 'en' ? ', ' : '、'))
+                )
+              )
+            )
+          : h('p', { class: 'muted' }, s.allNone)
+      );
+    }
+    // the nine-grid: how often each area came up, as a square that grows with the count
+    const areaTop = Math.max(0, ...AREAS.map((a) => sum.topics[a.id] || 0));
+    if (areaTop) {
+      add(
+        box,
+        h('h3', { id: 'll-nine-title' }, s.nineTitle),
+        h(
+          'ul',
+          { class: 'plain-list nine-over', 'aria-labelledby': 'll-nine-title', 'data-key': 'nine-overview' },
+          AREAS.map((a, i) => {
+            const n = sum.topics[a.id] || 0;
+            const name = fl() === 'en' ? a.en : a.zh;
+            return h('li', { class: 'nine-cell' + (n ? ' has' : ''), style: `--i:${i}`, 'data-key': `nine-cell-${a.id}`, 'aria-label': s.nineCell(name, n) }, h('span', { class: 'nine-sq', 'aria-hidden': 'true', style: `--s:${n ? (0.35 + 0.65 * (n / areaTop)).toFixed(3) : 0}` }), h('span', { class: 'nine-cell-n', 'aria-hidden': 'true' }, String(n)), h('span', { class: 'nine-cell-name', 'aria-hidden': 'true' }, name));
+          })
+        )
+      );
+    }
+    if (sum.total >= FP_MIN) {
+      const date = new Date().toISOString().slice(0, 10).replace(/-/g, '.');
+      // the bars above already give the seven counts, so this poster shows another view of the
+      // same writing: the counted words that came up most, each with its mark, no numbers again
+      const art = h('div', { class: 'll-fp-art ll-all-fp', role: 'img', 'data-key': 'll-all-fp', 'aria-label': s.fpAlt(`${s.fpWords}${getLang() === 'en' ? ': ' : '：'}${fingerprintWords(sum.words).map((x) => s.fpWordOf(x.w, F[x.f].name)).join(getLang() === 'en' ? ', ' : '、')}`) });
+      // built by js/langlab/fingerprint.js from counts and counted words only, every text escaped
+      art.innerHTML = fingerprintSvg({ counts: sum.counts, words: sum.words, uiLang: getLang(), date, title: s.fpTitle, topLabel: s.fpTop, foot: s.fpFoot, rows: 'words', rowsLabel: s.fpWords });
+      add(box, art);
+    }
+    if (sum.n) {
+      add(
+        box,
+        h('button', { type: 'button', class: 'btn', 'data-key': 'll-all-full', disabled: !!st.busy, onclick: () => {
+          st.text = '';
+          st.files = [];
+          st.picked = [];
+          st.imported = analysable(items, checkRisk);
+          run();
+        } }, s.allFull)
+      );
+    }
+    return box;
+  }
+
   function keptList() {
     const s = L();
     if (!st.kept || !st.kept.length) return null;
@@ -1018,7 +1168,7 @@ export function createLanguageView({ h, add, getLang, toast, openSheet }) {
     const pct = res.scores.filter((x) => x.enough && x.count >= MIN_HITS_FOR_RATE);
     const max = Math.max(1, ...pct.map((x) => (x.ci ? x.ci[1] : x.value)));
     const out = [h('h2', {}, s.results), h('p', { class: 'll-notice', role: 'note', 'data-key': 'll-notice' }, NOTICE[getLang() === 'en' ? 'en' : 'zh'])];
-    if (st.risk) out.push(h('div', { class: 'll-help', role: 'note', 'data-key': 'll-help' }, h('h3', {}, s.riskTitle), h('p', {}, s.riskBody), helpList(h, getLang())));
+    if (st.risk) out.push(h('div', { class: 'll-help', role: 'note', 'data-key': 'll-help' }, h('h3', {}, s.riskTitle), h('p', {}, s.riskBody), helpList(h, getLang(), st.riskKinds)));
     out.push(observations(res, cmp));
     out.push(fingerprint());
     if (!openSheet && st.family && st.clues) out.push(h('div', { class: 'll-how', 'data-key': 'll-fp-family' }, familyContent(st.family)));
@@ -1092,7 +1242,7 @@ export function createLanguageView({ h, add, getLang, toast, openSheet }) {
           },
           h('summary', {}, h('span', { class: 'll-group-name' }, groupLabel(g.id, getLang()), allShort ? h('span', { class: 'll-group-need' }) : null)),
           h('p', { class: 'muted small' }, groupNote(g.id, getLang())),
-          g.id === 'loss' && st.risk ? h('div', { class: 'll-help', role: 'note' }, h('p', {}, s.lossHelp), helpList(h, getLang())) : null,
+          g.id === 'loss' && st.risk ? h('div', { class: 'll-help', role: 'note' }, h('p', {}, s.lossHelp), helpList(h, getLang(), st.riskKinds)) : null,
           body
         );
       if (allShort) locked.push({ node: group, need });

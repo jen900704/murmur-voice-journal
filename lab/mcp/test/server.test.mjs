@@ -161,7 +161,9 @@ test('check_risk: a match always includes help lines and says it is not an asses
 test('check_risk: no match agrees with the app and never claims the person is safe', async () => {
   for (const text of ORDINARY) {
     const d = await call('check_risk', { text });
-    assert.deepEqual({ risk: d.risk, kinds: d.kinds }, checkRisk(text));
+    // the app's result carries more fields (negated, past, speaker, soft, mentions); the tool gives risk and kinds
+    const app = checkRisk(text);
+    assert.deepEqual({ risk: d.risk, kinds: d.kinds }, { risk: app.risk, kinds: app.kinds });
     assert.equal(d.risk, false);
     assert.equal(d.is_assessment, false);
     assert.match(d.guidance, /does not mean the person is safe/);

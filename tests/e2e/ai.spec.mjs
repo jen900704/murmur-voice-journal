@@ -45,7 +45,7 @@ test('with a key, the conversation uses the lens and sends only what it should',
     expect(req.headers()['x-api-key']).toBe('sk-ant-test');
     expect(req.headers()['anthropic-dangerous-direct-browser-access']).toBe('true');
     bodies.push(JSON.parse(req.postData()));
-    await route.fulfill({ json: { content: [{ type: 'text', text: '你提到報告一直拖著。當你想到要開始寫，腦中第一個想法是什麼？[cognitive.concepts]' }] } });
+    await route.fulfill({ json: { content: [{ type: 'text', text: '你提到報告一直拖著。當你想到要開始寫，腦中第一個想法是什麼？[cognitive.why4]' }] } });
   });
   await enableAi(page);
   // something in the journal, which must never reach the model
@@ -67,7 +67,8 @@ test('with a key, the conversation uses the lens and sends only what it should',
   await expect(page.locator('.ai-msg.assistant')).toContainText('第一個想法');
   // passage ids are not shown; the line under the reply names what it was based on
   await expect(page.locator('.ai-msg.assistant')).not.toContainText('cognitive.');
-  await expect(page.locator('.ai-msg.assistant .ai-based')).toHaveText('根據：認知取向｜自動化思考、認知扭曲、證據檢驗');
+  // (the reply cites the thought-record passage, which is among the three it was given: see below)
+  await expect(page.locator('.ai-msg.assistant .ai-based')).toHaveText('根據：認知取向｜想法紀錄');
   expect(bodies).toHaveLength(1);
   expect(bodies[0].system).toContain('Cognitive');
   expect(bodies[0].system).toContain('Never use:');
@@ -81,6 +82,8 @@ test('with a key, the conversation uses the lens and sends only what it should',
   expect(block).not.toBeNull();
   const lines = block[1].split('\n');
   expect(lines).toHaveLength(3);
+  // the passage the reply pointed to was one of them; an id outside the block would not narrow the line
+  expect(lines.some((line) => line.startsWith('[cognitive.why4] '))).toBe(true);
   const content = await page.evaluate(async () => (await import('./js/rag.js')).buildChunks('TW').map((c) => `[${c.id}] ${c.text.zh}`));
   for (const line of lines) {
     expect(line).toMatch(/^\[cognitive\.(idea|concepts|misses|why\d)\] /);
@@ -99,7 +102,7 @@ test('with a key, the conversation uses the lens and sends only what it should',
   await expect(page.locator('.ai-msg.assistant')).toHaveCount(2);
   expect(bodies).toHaveLength(2);
   expect(bodies[1].messages.map((m) => Object.keys(m).sort().join())).toEqual(['content,role', 'content,role', 'content,role']);
-  expect(bodies[1].messages[1].content).toContain('[cognitive.concepts]');
+  expect(bodies[1].messages[1].content).toContain('[cognitive.why4]');
   expect(bodies[1].system).toMatch(/<murmur_reference>\n[\s\S]*\n<\/murmur_reference>$/);
   expect(bodies[1].system).not.toContain('室友');
   expect(JSON.stringify(bodies[1])).not.toContain(JOURNAL_NOTE);

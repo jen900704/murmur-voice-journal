@@ -51,20 +51,24 @@ test('bedtime reminder downloads a valid daily calendar event', async ({ page })
   expect(ics).toContain('BEGIN:VALARM');
 });
 
-test('first visit shows three ways in; dismissing it is remembered', async ({ page }) => {
+test('first visit: the composer is the way in, with one line about privacy; it goes once something is saved', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('.welcome')).toBeVisible();
-  await page.locator('[data-key="welcome-lens"]').click();
-  await expect(page).toHaveURL(/#lens/);
-  await page.goto('/#today');
+  await expect(page.locator('.welcome')).toHaveCount(0);
+  await expect(page.locator('[data-key="nine-grid"]')).toBeVisible();
+  await expect(page.locator('[data-key="first-note"]')).toContainText(/Stays on this phone|只存在這支手機上/);
+  await page.locator('[data-key="composer-skip"]').click();
+  await page.locator('#composer-text').fill('a quiet day');
+  await page.locator('[data-key="composer-next"]').click();
+  await page.locator('[data-key="save"]').click();
+  await expect(page.locator('[data-key="nine-grid"]')).toBeVisible();
+  await expect(page.locator('[data-key="first-note"]')).toHaveCount(0);
   await page.reload();
   await expect(page.locator('.prompt-text')).toBeVisible();
-  await expect(page.locator('.welcome')).toHaveCount(0);
+  await expect(page.locator('[data-key="first-note"]')).toHaveCount(0);
 });
 
 test('breathing pacer starts, shows the phase, and stops when closed', async ({ page }) => {
   await page.goto('/');
-  await page.locator('[data-key="welcome-close"]').click();
   await page.locator('[data-key="breathe-link"]').click();
   await page.locator('[data-key="breathe-start"]').click();
   await expect(page.locator('.breathe-phase')).toHaveText(/Breathe in|吸氣/);
@@ -219,32 +223,21 @@ test.describe('tabs: the two headline features, and Trends inside the Journal', 
     await expect(page.locator('.view.about')).toBeVisible();
   });
 
-  test('Today: 換角度 first, 語言鏡 second with a lit famous line, then the voice journal, then the small tools', async ({ page }) => {
-    // the teaser shows one line a day; fix the day
-    await page.clock.install({ time: new Date('2026-11-28T10:00:00+08:00') });
+  test('Today is one composer: the hero with the nine-grid first, the small tools after, 好慌 in the header', async ({ page }) => {
     await page.goto('/#today');
-    const close = page.locator('[data-key="welcome-close"]');
-    if (await close.count()) await close.click();
+    await page.locator('.prompt-text').waitFor();
     const order = await page.locator('.view.today > *').evaluateAll((els) => els.map((e) => e.className.split(' ')[0]));
-    const at = (c) => order.indexOf(c);
-    expect(at('lens-hero')).toBeGreaterThanOrEqual(0);
-    expect(at('lens-hero')).toBeLessThan(at('mirror-hero'));
-    expect(at('mirror-hero')).toBeLessThan(at('voice-card'));
-    expect(at('voice-card')).toBeLessThan(at('tool-row'));
-    // the teaser is lit by the mirror's own code: marks around counted words, plain text nodes otherwise
-    const line = page.locator('[data-key="mirror-line"]');
-    await expect(line.locator('mark.ll-m').first()).toBeVisible();
-    await expect(line).toHaveText('我不知道他們給了我多少日子；但我的手確乎是漸漸空虛了。');
-    await expect(line.locator('mark.ll-m-self')).toHaveCount(3);
-    await expect(page.locator('[data-key="mirror-by"]')).toHaveText('朱自清〈匆匆〉');
-    expect(await line.evaluate((n) => [...n.querySelectorAll('*')].every((x) => x.tagName === 'MARK'))).toBe(true);
-    // one button opens the playground
-    const door = page.locator('[data-key="words-door"]');
-    await expect(door).toHaveText('打開語言鏡');
-    expect((await door.boundingBox()).height).toBeGreaterThanOrEqual(44);
-    await door.click();
-    await expect(page).toHaveURL(/#words$/);
-    await expect(page.locator('[data-key="ll-famous-tag"]')).toBeVisible();
+    expect(order.filter((c) => ['lens-hero', 'tool-row'].includes(c))).toEqual(['lens-hero', 'tool-row']);
+    await expect(page.locator('.view.today .mirror-hero, .view.today .voice-card, .view.today .welcome, .view.today .demo-offer')).toHaveCount(0);
+    // the header keeps 好慌 next to the help lines on every tab
+    for (const tab of ['today', 'lens', 'words', 'journal', 'about']) {
+      await page.goto('/#' + tab);
+      await expect(page.locator('.brand [data-key="calm-link"]')).toHaveText('好慌');
+      await expect(page.locator('#brand-help')).toBeVisible();
+    }
+    await page.locator('.brand [data-key="calm-link"]').click();
+    await expect(page.locator('[data-key="calm-start"]')).toBeVisible();
+    await page.keyboard.press('Escape');
     // the same place from a link
     await page.goto('/#about');
     await page.goto('/#words');

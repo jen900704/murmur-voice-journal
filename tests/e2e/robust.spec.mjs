@@ -206,8 +206,9 @@ test.describe('backup import', () => {
   });
 
   test('importing with demo data loaded keeps both and marks the mix', async ({ page }) => {
-    await openToday(page);
-    await page.getByRole('button', { name: /示範|範例|demo/i }).first().click();
+    // the demo is offered where the journal is empty, not on Today
+    await page.goto('/#journal');
+    await page.locator('[data-key="journal-demo"]').click();
     await expect(page.locator('.view.trends')).toBeVisible();
     const demoCount = (await storedEntries(page)).length;
     expect(demoCount).toBeGreaterThan(5);
@@ -703,6 +704,7 @@ test.describe('long text', () => {
 
   test('a long note on a silent check-in and a long exchange answer stay on screen', async ({ page }) => {
     await openToday(page);
+    await page.locator('[data-key="composer-skip"]').click();
     await page.locator('[data-key="exchange-open"]').click();
     await page.fill('[data-key="exchange-text"]', MIXED + LONG);
     expect(await overflow(page)).toBeNull();
@@ -812,7 +814,7 @@ test.describe('language and time', () => {
     await page.locator('[data-key="night-done"]').click();
     await expect(page.locator('.night-card h2')).toHaveText('今晚完成了，晚安');
     await page.clock.fastForward('20:00');
-    await page.locator('[data-key="new-prompt"]').click();
+    await page.locator('[data-key="composer-skip"]').click(); // any tap that redraws Today
     const live = await page.locator('.night-card h2').textContent();
     await page.reload();
     await page.locator('.prompt-text').waitFor();
@@ -831,7 +833,7 @@ test.describe('language and time', () => {
     await page.locator('[data-key="night-done"]').click();
     await expect(page.locator('.night-card h2')).toHaveText('今晚完成了，晚安');
     await page.clock.fastForward('20:00:00');
-    await page.locator('[data-key="new-prompt"]').click();
+    await page.locator('[data-key="composer-skip"]').click(); // any tap that redraws Today
     await expect(page.locator('.night-card h2')).toHaveText('睡前儀式');
   });
 

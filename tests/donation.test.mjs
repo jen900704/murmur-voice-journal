@@ -34,7 +34,7 @@ test('text only when asked, with identifiers masked', () => {
 });
 console.log(`donation: ${passed} passed`);
 const { lookBack } = await import('../js/lookback.js');
-test('look back counts everything and averages only with enough sessions', () => {
+test('look back counts everything, averages helpfulness only with enough ratings, and gives no average change in heaviness', () => {
   const d = 86400000;
   const s = [
     { createdAt: 1 * d, lensId: 'cognitive', topics: ['work'], before: 7, after: 5, rating: 4 },
@@ -45,9 +45,11 @@ test('look back counts everything and averages only with enough sessions', () =>
   const r = lookBack(s, { now: 10 * d });
   assert.equal(r.sessions, 4);
   assert.equal(r.lenses[0].lensId, 'cognitive');
-  assert.equal(r.lenses[0].meanShift, -0.3);
+  // three ratings: the helpfulness average is given; the average change in heaviness never is
+  assert.equal(r.lenses[0].meanRating, 4);
+  for (const row of r.lenses) assert.ok(!('meanShift' in row));
   assert.deepEqual([r.lenses[0].lighter, r.lenses[0].same, r.lenses[0].heavier], [1, 1, 1]);
-  assert.equal(r.lenses[1].meanShift, null); // one session is not enough for an average
+  assert.equal(r.lenses[1].meanRating, null); // no rating there, so no average
   assert.deepEqual(r.topics[0], { topic: 'work', n: 3 });
 });
 console.log(`donation + lookback: ${passed} passed`);

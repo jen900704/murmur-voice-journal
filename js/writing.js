@@ -7,7 +7,7 @@
 //
 // A saved text is a normal Murmur entry in the silent check-in shape (silent: true,
 // features: null), with the prompt text in `prompt` and the writing in `note`.
-import { checkRisk, helpList } from './safety.js';
+import { checkRisk, softOnly, softLine, helpList } from './safety.js';
 
 export const NOTE_MAX = 4000; // the whole stored note
 export const BODY_MAX = 3600; // the writing itself; the rest is room for the closing lines
@@ -374,7 +374,7 @@ export function writingSheet({ h, getLang, db, toast, onSaved, onUpdated }) {
     return [
       h('h2', {}, L().helpTitle),
       h('p', {}, L().helpBody),
-      helpList(h, getLang()),
+      helpList(h, getLang(), checkRisk(st.helpShownFor || '')),
       h(
         'div',
         { class: 'actions left wrap writing-actions' },
@@ -424,7 +424,7 @@ export function writingSheet({ h, getLang, db, toast, onSaved, onUpdated }) {
       h('p', { class: 'writing-label' }, L().closeLine),
       field('writing-self-line', L().closeLineLabel, c.line, (x) => (c.line = x)),
       st.saved ? null : h('p', { class: 'muted small' }, L().closeNotKept),
-      st.closingHelp ? h('div', { class: 'writing-note', role: 'note' }, h('p', { class: 'small' }, L().helpBody), helpList(h, getLang())) : null,
+      st.closingHelp ? h('div', { class: 'writing-note', role: 'note' }, h('p', { class: 'small' }, L().helpBody), helpList(h, getLang(), checkRisk(st.helpShownFor || ''))) : null,
       h(
         'div',
         { class: 'actions left wrap writing-actions' },
@@ -439,6 +439,8 @@ export function writingSheet({ h, getLang, db, toast, onSaved, onUpdated }) {
       h('h2', {}, L().doneTitle),
       h('p', { 'data-key': 'writing-done-line' }, st.saved ? L().doneSaved : L().doneUnsaved),
       st.wasDeep ? h('p', {}, L().doneDeep) : null,
+      // a phrase that was denied or is in the past: no pause before saving, one quiet line after
+      st.saved && softOnly(st.saved.note || '') ? softLine(h, getLang()) : null,
       h(
         'div',
         { class: 'actions left' },

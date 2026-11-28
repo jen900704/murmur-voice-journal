@@ -5,7 +5,7 @@
 // Before each call, a few passages of the app's own lens text are looked up for the latest
 // message (js/rag.js) and added to the system prompt. The journal is never read or sent.
 import { lensById } from './lenses.js';
-import { checkRisk, helpList as regionHelpList, hasHelpLine } from './safety.js';
+import { checkRisk, holdsBack, helpList as regionHelpList, hasHelpLine } from './safety.js';
 import { retrieve, referenceBlock, basedOn, stripCitations } from './rag.js';
 
 import { MODELS } from './ai-models.js';
@@ -175,7 +175,10 @@ export function createAiChat({ h, add, getLang, db, onClose }) {
     st.busy = true; // set before any await, so a quick double tap cannot send twice
     const chat = st.chat; // which conversation this send belongs to
     // risk language: pause with help first; the person can still send if it was something else
-    if (!confirmed && checkRisk(text).risk) {
+    // the stricter reading: a denied or past phrase also pauses before anything goes to a model
+    const found = checkRisk(text);
+    if (!confirmed && holdsBack(found)) {
+      st.found = found;
       // the on-device learner must not explore or learn around a risky moment
       import('./policy.js').then((m) => m.createPolicyStore(db).noteRisk()).catch(() => {});
       st.busy = false;
@@ -224,7 +227,7 @@ export function createAiChat({ h, add, getLang, db, onClose }) {
         st.messages.pop();
         st.draft = text;
         st.error = L().error(L().tooLong);
-      } else if (checkRisk(reply).risk && !hasHelpLine(reply)) {
+      } else if (holdsBack(reply) && !hasHelpLine(reply)) {
         // hold this one reply back and show help; what the person wrote stays, and they can continue
         st.crisis = true;
         st.messages.pop();
@@ -274,7 +277,7 @@ export function createAiChat({ h, add, getLang, db, onClose }) {
         ),
       ];
     }
-    const helpList = () => regionHelpList(h, getLang());
+    const helpList = () => regionHelpList(h, getLang(), st.found);
     if (st.pause) {
       return [
         h('div', { class: 'crisis', role: 'alert' }, h('h2', {}, L().crisisTitle), h('p', {}, L().pauseBody), helpList()),

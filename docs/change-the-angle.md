@@ -8,13 +8,19 @@ This page explains what each part does, why it is there, what is measured, and w
 
 1. **Name the worry.** One or two sentences, and one or more kinds of worry (work or school, relationships, family, self, loss, other). Optionally, how heavy it feels right now, 0 to 10.
 2. **Choose an angle.** Three ways: a compact list that puts the approaches often used for that kind of worry first, a random draw, or three side by side. When the person's own words carry a cue for an approach (for example 應該 / should, 一直想 / can't stop thinking, 從小 / since I was a kid), the angle is suggested with the exact words that matched. When nothing matches, nothing is suggested.
-3. **Three questions in that approach's style.** "Not sure" is a fine answer and is never quoted back.
+3. **Three or four questions in that approach's style.** "Not sure" is a fine answer and is never quoted back. When the worry is a loss, the five approaches allowed for loss use wording written for loss (see below).
 4. **Optional change of distance.** What would you tell a good friend in this spot, or how might this look a year from now. Not offered by default for loss.
 5. **Summary.** Each question with the person's answer verbatim, the approach's perspective in a few plain sentences, something small to try, key ideas, and what this approach can miss. No sentences are built around the person's answers.
 6. **How heavy now.** The same 0 to 10 question again. The change is shown as it is ("7 → 5"); heavier or unchanged is described as common, never as failure.
 7. **A card to keep.** A small picture drawn from what the person wrote, with a short animation.
 8. **A small plan.** Optionally, when to try the small thing ("before the next meeting"). The next visit, at least half a day later, asks once: tried it, not yet, or not for me.
 9. **Same worry, another angle.** Earlier looks at a similar worry are listed, and what this angle brought up that the earlier one did not.
+
+## Arriving from Today
+
+Most exercises now start on Today, not on this tab. The person answers one question in the composer (typed or spoken), presses 下一步, and takes the 換角度 door. The entry is saved once, and the exercise opens on the worry screen with those words already in the field and the kinds of worry chosen from the nine-grid area (work or study maps to work; people and love to relationships; family to family; body and sleep and myself to self; money, small things and "not sure" to other). The worry screen still comes first, so the words can be changed and the risk screen runs there as it always has. Suggestions then read the same words as before; nothing new is inferred from the area beyond the kind of worry.
+
+Reason: asking for a worry in one place and a journal entry in another made each feel like a task. One act now feeds the exercise, the word marks and the voice measures.
 
 ## Why each part is there
 
@@ -27,6 +33,27 @@ This page explains what each part does, why it is there, what is measured, and w
 | One short, complete session | Single-session interventions | Schleider & Weisz (2017), *JAACAP* |
 | A small plan ("I'll try it when ...") | Implementation intentions | Gollwitzer & Sheeran (2006), *Advances in Experimental Social Psychology* |
 | The 14 approaches and their questions | Each approach's core questions | Corey, *Theory and Practice of Counseling and Psychotherapy* |
+| Disputing questions in the REBT angle | Disputing tests a demand with questions; the person writes the answer | Ellis; DiGiuseppe, Doyle, Dryden & Backx (2014), *A Practitioner's Guide to Rational Emotive Behavior Therapy* |
+| "How would you write the thought now" | The last column of a thought record, with no set conclusion | J. Beck (2011) |
+| Wording for loss | Grieving and getting on with daily life take turns; a bond with the person can continue | Stroebe & Schut (1999), *Death Studies*; Klass, Silverman & Nickman (1996), *Continuing Bonds* |
+
+## Clinical wording changes (2026-11-28)
+
+A review from the clinical counseling seat of the expert panel led to these changes in `js/lenses.js`.
+
+**Two scales that run opposite ways.** Heaviness runs from 0 (light) to 10 (very heavy). The solution-focused scaling question runs from 0 (nothing like what the person wants) to 10 (satisfied). The scaling question now names both ends in its own text and says that higher is better here, its step carries `ends` labels that are drawn under the 0 to 10 buttons, and its short form on the summary reads "10 is satisfied". The two numbers are never averaged, compared or drawn on one axis.
+
+**REBT no longer supplies a belief.** The fourth question used to hand over a replacement sentence ("I would really like ..., and if not, I am not a failure"). It now asks three disputing questions and leaves the answer to the person: what would actually happen, is that unbearable or very unpleasant and survivable, and does one thing not done make a whole person a failure. The third question is worded to fit demands on oneself and demands on other people. The small thing to try asks one of the three questions in the moment, in place of swapping "must" for "would like". Finding that the "should" still holds after checking is named as a valid answer, because some demands are duties a person values or point to real unfairness.
+
+The order is still event, belief, feeling. Asking for the feeling before the belief (C before B) is common in REBT practice and was considered. It is not done yet, because saved exercises label each answer by its position, and swapping two questions would mislabel answers already saved. It needs a content version on saved sessions first.
+
+**The cognitive angle no longer scripts a self-statement.** The small thing to try used to give a ready coping sentence. The angle now ends with a fourth question, "把兩邊的證據放在一起，現在你會怎麼寫這個想法？", and says outright that "還是覺得原本的想法是對的" is an acceptable answer. The small thing to try repeats the same three moves on a later thought. Exercises saved before this change show the fourth question as left open.
+
+**Wording for loss.** Five approaches are offered for a loss (person-centered, mindfulness and acceptance, family systems, psychoanalytic, feminist). When loss is among the kinds of worry, `lensForTopics(lens, topics)` returns the same approach with questions written for loss. There is no separate "grief approach" and no new name: each approach keeps its questions' intent and order. The wording makes room for remembering, for what the person wants to keep, and for both grieving and ordinary tasks. The psychoanalytic first question no longer asks "when have you felt this before"; for loss it asks what comes to mind most often when thinking of the person. One line (`LOSS_NOTE`) says that grief has no timetable and that missing someone and getting on with the day take turns. The wording describes; it does not promise that anything gets easier.
+
+**No average change in heaviness per approach.** The look-back list used to show one (`meanShift` in `js/lookback.js`). It was removed: with a few sessions per approach, a lower number after a high start is mostly regression to the mean, the second rating is given seconds after supportive text, and an average invites reading it as "this approach works for me". The counts (lighter, same, heavier) and the helpfulness average (from three ratings) stay.
+
+**Where the loss wording is read.** `js/lens-view.js` reads questions, short forms and the small thing to try through `lensForTopics` (its `worded()` helper) on the question screens, the summary, saved exercises and the text sent to a model, and shows `lossNote` under the small thing to try. The object from `lensById` is still the one used for identity (id, colour, place in the list).
 
 ## The card picture
 
@@ -53,7 +80,18 @@ Fixed questions read the same for everyone. When a model is available, `js/lens-
 
 Where it runs: the browser's on-device model when one exists for the language (nothing leaves the device), otherwise the person's own API key if they turned the AI option on (the text of this one exercise is sent, and the screen says so first, with a switch back to the fixed version), otherwise nowhere: the fixed content is used.
 
-What keeps it safe: no call at all when the risk screen matches; the person's text is fenced as data and cannot act as instructions; every reply is parsed and checked field by field (length, a question mark where a question is expected, no praise, no diagnosis words, no em dashes, the risk screen again, every quoted phrase must be an exact piece of what the person wrote, pictures only from the allowlist and each tied to a word they wrote); a field that fails is replaced by the fixed text, not shown. Replies are cached so reopening shows the same words. Tests with a mocked model cover each check (`tests/llm.test.mjs`).
+What keeps it safe:
+
+- No call at all when the risk screen matches.
+- The person's text is fenced as data and cannot act as instructions.
+- Every system prompt tells the model to return an empty object when the text suggests danger. This is a second net for wording the risk screen does not know, and an empty object means the fixed text is shown.
+- Every reply is parsed and checked field by field: length, a question mark where a question is expected, no praise, no diagnosis words, no em dashes, and the risk screen again in its stricter reading (a denied mention such as "你不想死" also fails).
+- Every quoted phrase must be an exact piece of what the person wrote, in any of the marks a model may use: 「」, 『』, straight and curly double quotes, straight and curly single quotes.
+- The perspective and the small thing to try pass a deny list that does not depend on the risk screen. Anything about medication or doses, alcohol, fasting or skipping meals, contacting or confronting a particular person, or ending or staying in a relationship or a job is dropped. The list is wide on purpose: a dropped sentence is replaced by reviewed wording.
+- Pictures come only from the allowlist, each tied to a word the person wrote.
+- A field that fails is replaced by the fixed text, not shown. Replies are cached so reopening shows the same words.
+
+Tests with a mocked model cover each check (`tests/llm.test.mjs`, `lab/eval/llm/run.mjs`). The mock shows the checks hold against replies written to break them. How often a real model follows the risk instruction is not yet measured.
 
 ## What is measured
 
@@ -70,4 +108,13 @@ With one person's data these are descriptions, not evidence that anything works.
 
 - This is not therapy and does not replace a counselor. Only techniques reasonable to try alone are included.
 - A worry can feel heavier after looking at it closely; that is common and the app says so.
-- The risk screen is a coarse net. Help lines are one tap away on every step.
+- The risk screen is a coarse net. Help lines are one tap away on every step. `tests/safety.test.mjs` pins what it must catch and must let pass, and prints a short list of lines it is known to miss.
+
+## Professional ethics references
+
+The owner is a student in a clinical mental health counseling program, so the ACA Code of Ethics (2014) applies to how this project presents itself. The panel pointed to these parts. The section numbers are from the reviewers' notes and still have to be checked against the text of the code before they are cited anywhere else.
+
+- **C.4.a (accurate representation of credentials), to be checked.** The app says who made it: a graduate student, not a licensed counselor or psychologist.
+- **C.6.c (media presentations), to be checked.** Material offered through an app should rest on the professional literature and should not lead the reader to think a counseling relationship exists. This is why every approach is written as psychoeducation, with sources, and why the wording rules in [wording-and-law.md](wording-and-law.md) keep service words out.
+- **F.5 (student and supervisee responsibilities), to be checked.** A student project stays inside what the student is trained and supervised to do. Anything that would put the owner in the position of responding to other people's crises (a live social feature, for example) waits for sign-off from a licensed supervisor and the program.
+- **Section G (research and publication), to be checked.** Any study that uses the app (the voice self-study, the content-validity panel, donated data) follows the research sections: review, consent, and honest reporting, including results that did not work.

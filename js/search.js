@@ -4,7 +4,7 @@
 //
 // Ranking is BM25 over weighted fields, with a boost when the whole query appears as written
 // and a small nudge toward newer items. See docs/search-and-rag.md for the formula.
-import { lensById, isNonAnswer } from './lenses.js';
+import { lensById, isNonAnswer, lensForTopics } from './lenses.js';
 import { mascot } from './mascot.js';
 
 // k1 is the usual value. b is kept low because journal items are short: a one-line check-in
@@ -549,7 +549,8 @@ export function createJournalSearch({ h, getLang, db, getEntries, openEntry, ope
       const s = src.sessions.find((x) => x.id === doc.ref);
       if (!s) return null;
       const lens = lensById(s.lensId);
-      const steps = lens ? lens[lk()].steps : [];
+      // a saved loss shows the questions as they were asked (the loss wording)
+      const steps = lens ? lensForTopics(lens, s)[lk()].steps : [];
       return [
         h('h2', {}, lens ? lens[lk()].name : L().types.lens),
         h('p', { class: 'muted' }, `${L().types.lens} · ${fmt(s.createdAt)}`),

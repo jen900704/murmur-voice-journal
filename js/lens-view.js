@@ -2,7 +2,7 @@
 // Offline: nothing typed here leaves the device, and nothing is saved unless asked.
 import { icon } from './icons.js';
 import { world } from './world.js';
-import { LENSES, TOPICS, lensById, lensesForTopics, commonForTopics, answerRows, fill, rewriteText, quote, isNonAnswer } from './lenses.js';
+import { LENSES, TOPICS, lensById, lensForTopics, lensesForTopics, commonForTopics, answerRows, fill, rewriteText, quote, isNonAnswer } from './lenses.js';
 import { cardSvg, postcardPng, sharePng } from './postcard.js';
 import { readScene, sceneNotes } from './scene.js';
 import { suggestLenses, heavinessShift, onlyHere, relatedSessions } from './lens-insight.js';
@@ -36,8 +36,8 @@ const S = {
     },
     map: {
       title: (n, k) => `回頭看：${n} 次練習，用過 ${k} 個角度`,
-      note: (m) => `只是整理你自己的紀錄，不代表哪個取向比較有效。前後輕重至少有 ${m} 次才算平均。`,
-      row: (r) => [`${r.sessions} 次`, r.withShift ? `輕了 ${r.lighter}・差不多 ${r.same}・重了 ${r.heavier}` : null, r.meanShift !== null ? `平均 ${r.meanShift > 0 ? '+' : ''}${r.meanShift}` : null, r.meanRating !== null ? `幫助程度平均 ${r.meanRating}` : null].filter(Boolean).join('，'),
+      note: (m) => `只是整理你自己的紀錄，不代表哪個取向比較有效。輕重是你當下自己打的分數。幫助程度至少有 ${m} 次評分才算平均。`,
+      row: (r) => [`${r.sessions} 次`, r.withShift ? `輕了 ${r.lighter}・差不多 ${r.same}・重了 ${r.heavier}` : null, r.meanRating !== null ? `幫助程度平均 ${r.meanRating}` : null].filter(Boolean).join('，'),
     },
     saveFailed: '沒有存成功，請再試一次。',
     broken: '剛才那一頁出了問題，先回到這裡。你存下的練習都還在。',
@@ -138,6 +138,7 @@ const S = {
     cardSave: '存成圖片',
     cardSaveFailed: '沒辦法存成圖片，請再試一次。',
     suggestTitle: '從你寫的話看，這些角度可能合適',
+    editWords: '改一下這段話',
     because: '因為你寫了',
     relatedLine: (date, name) => `你在 ${date} 用「${name}」看過類似的事`,
     relatedOpen: '打開那次的練習',
@@ -175,8 +176,8 @@ const S = {
     },
     map: {
       title: (n, k) => `Looking back: ${n} exercises, ${k} approaches`,
-      note: (m) => `A summary of your own records, not a sign that one approach works better. Averages need at least ${m} sessions with both ratings.`,
-      row: (r) => [`${r.sessions} ${r.sessions === 1 ? 'time' : 'times'}`, r.withShift ? `lighter ${r.lighter}, same ${r.same}, heavier ${r.heavier}` : null, r.meanShift !== null ? `average ${r.meanShift > 0 ? '+' : ''}${r.meanShift}` : null, r.meanRating !== null ? `helpfulness ${r.meanRating}` : null].filter(Boolean).join('; '),
+      note: (m) => `A summary of your own records, not a sign that one approach works better. Heaviness is your own rating in the moment. The helpfulness average needs at least ${m} ratings.`,
+      row: (r) => [`${r.sessions} ${r.sessions === 1 ? 'time' : 'times'}`, r.withShift ? `lighter ${r.lighter}, same ${r.same}, heavier ${r.heavier}` : null, r.meanRating !== null ? `helpfulness ${r.meanRating}` : null].filter(Boolean).join('; '),
     },
     saveFailed: 'Could not save. Please try again.',
     broken: 'That page ran into a problem, so you are back here. Saved exercises are still here.',
@@ -278,6 +279,7 @@ const S = {
     cardSave: 'Save as image',
     cardSaveFailed: 'Could not save the image. Please try again.',
     suggestTitle: 'From your words, these angles may fit',
+    editWords: 'Edit these words',
     because: 'Because you wrote',
     relatedLine: (date, name) => `On ${date} you looked at something similar through ${name}`,
     relatedOpen: 'Open that exercise',
@@ -423,6 +425,11 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
     rerender();
   }
 
+  // quiet mode: the worry felt heavy (8 or more), got heavier, or the risk screen paused
+  function quietNow() {
+    return st.riskSeen === true || (Number.isFinite(st.before) && st.before >= 8) || (Number.isFinite(st.before) && Number.isFinite(st.after) && st.after > st.before);
+  }
+
   function go(stage) {
     st.stage = stage;
     st.sheet = false; // the More sheet belongs to the summary it was opened on
@@ -456,6 +463,7 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
     st.cardAnimated = null;
     st.savedReturn = null;
     st.riskSeen = false;
+    st.fromToday = false;
     // language-model help: provider undefined until worked out, null for none
     st.llm = { provider: undefined, resolving: false, off: false, shown: false, adapt: null, lock: {}, orig: {}, sum: null };
     st.pol.dec = null;
@@ -465,7 +473,9 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
   // Text that suggests risk pauses the exercise and shows help. Nothing is deleted: if it
   // was something else (the check also matches some ordinary phrases), the person can go on.
   function guard(text, onContinue) {
-    if (checkRisk(text).risk) {
+    const found = checkRisk(text);
+    if (found.risk) {
+      st.riskFound = found; // the help list leads with the lines that fit what was written
       // from here on nothing in this exercise is used to adjust suggestions
       st.riskSeen = true;
       if (st.pol.store) st.pol.store.noteRisk();
@@ -551,7 +561,7 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
   }
 
   function resourceList() {
-    return helpList(h, getLang());
+    return helpList(h, getLang(), st.stage === 'crisis' ? st.riskFound : undefined);
   }
 
   // Mumu leans in while the person types, and settles back a moment after they stop.
@@ -662,6 +672,14 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
     );
   }
 
+  // The approach as it reads for this worry: the loss wording when loss is among its kinds,
+  // otherwise the approach itself. Used wherever questions, short forms or the small thing to
+  // try are read. The object from lensById stays the one used for identity (its id, its place
+  // in LENSES, its colour), since the worded one is a different object.
+  function worded(lens, topics = st.topics) {
+    return lensForTopics(lens, topics);
+  }
+
   function startAdapt(lens) {
     const m = llmState();
     m.adapt = null;
@@ -671,7 +689,7 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
     const provider = activeProvider();
     if (!provider) return;
     const id = lens.id;
-    adaptQuestions({ provider, lens, lang: lk(), concern: st.concern, topics: st.topics })
+    adaptQuestions({ provider, lens: worded(lens), lang: lk(), concern: st.concern, topics: st.topics })
       .then((res) => {
         if (st.llm !== m || st.lensId !== id || !res || res.source === 'fixed') return;
         m.adapt = res;
@@ -711,7 +729,7 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
       }
     };
     setTimeout(() => done('timeout', null), 8000);
-    personalSummary({ provider, lens, lang: lk(), concern: st.concern, answers: st.answers.map((a) => String(a ?? '')) })
+    personalSummary({ provider, lens: worded(lens), lang: lk(), concern: st.concern, answers: st.answers.map((a) => String(a ?? '')) })
       .then((r) => done(r && r.source !== 'fixed' ? 'done' : 'fixed', r))
       .catch(() => done('fixed', null));
     return sum;
@@ -720,6 +738,19 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
   // The worry in three short screens: the words, the kinds of worry, how heavy it feels.
   // The risk check runs when the words are done, before anything else uses them.
   function concern(onNext) {
+    const out = concernScreen(onNext);
+    if (!st.fromToday || !(st.cstep > 0)) return out;
+    return [
+      h(
+        'div',
+        { class: 'lens-from-today', 'data-key': 'lens-from-today' },
+        h('blockquote', { class: 'doors-quote' }, h('p', {}, st.concern)),
+        h('button', { type: 'button', class: 'link', 'data-key': 'lens-concern-edit', onclick: () => ((st.cstep = 0), go(st.stage)) }, L().editWords)
+      ),
+      out,
+    ];
+  }
+  function concernScreen(onNext) {
     const cs = Math.min(2, Math.max(0, st.cstep || 0));
     const here = st.stage;
     const to = (i) => {
@@ -913,7 +944,7 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
   }
 
   function lensCard(lens, { first = false, action, primary = false } = {}) {
-    const c = lens[lk()];
+    const c = worded(lens)[lk()];
     return h(
       'article',
       { class: 'lens-card', style: `--lens-hue:${HUES[LENSES.indexOf(lens) % HUES.length]}` },
@@ -1136,7 +1167,7 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
 
   function step() {
     const lens = lensById(st.lensId);
-    const c = lens[lk()];
+    const c = worded(lens)[lk()];
     const s = c.steps[st.step];
     const n = c.steps.length;
     const prevAnswer = st.answers[st.step - 1];
@@ -1255,6 +1286,8 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
         : null,
       adapted && llmState().orig[st.step] ? h('p', { class: 'muted small lens-original', 'data-key': 'lens-original' }, fixedQ) : null,
       field,
+      // the 0 and 10 of this scale in words (10 is good here, the opposite of heaviness)
+      s.scale && s.ends ? h('div', { class: 'scale-ends scale-ends-satisfaction', 'aria-hidden': 'true', 'data-key': 'scale-ends' }, h('span', {}, s.ends[0]), h('span', {}, s.ends[1])) : null,
       dunno,
       h('details', { class: 'lens-why' }, h('summary', {}, L().why), h('p', {}, s.why)),
       nav(h('button', { type: 'button', class: 'btn primary', 'data-key': 'lens-next', disabled: !String(answer).trim(), onclick: advance }, isLast ? L().seeSummary : L().next), () => {
@@ -1520,8 +1553,8 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
   // The person's answers, exactly as written: each question in its short form, then the answer
   // as a quotation. Nothing here puts their words inside a sentence of ours.
   // collapsible: only the first answer shows, the rest one tap away ("see all").
-  function answerList(lens, answers, { collapsible = false } = {}) {
-    const rows = answerRows(lens, lk(), answers);
+  function answerList(lens, answers, { collapsible = false, topics = st.topics } = {}) {
+    const rows = answerRows(worded(lens, topics), lk(), answers);
     // nothing written at all: one line, rather than the same note under every question
     if (rows.every((r) => r.open)) return h('div', { class: 'lens-answers' }, h('p', { class: 'lens-answer-open muted' }, L().allOpen));
     const row = (r) => [
@@ -1551,7 +1584,7 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
   // a quotation; nothing is drawn from text that matches the risk check.
   let cluesMod = null;
   function cluesBlock(lens) {
-    const texts = [st.concern, ...answerRows(lens, lk(), st.answers).filter((r) => !r.open).map((r) => r.text)].filter((x) => x && x.trim());
+    const texts = [st.concern, ...answerRows(worded(lens), lk(), st.answers).filter((r) => !r.open).map((r) => r.text)].filter((x) => x && x.trim());
     const box = h('section', { class: 'lens-clues', 'data-key': 'lens-clues', hidden: true, 'aria-labelledby': 'lens-clues-title' });
     // with no answer written there is nothing to look at again, and the summary stays short
     if (texts.length < 2 || texts.some((x) => checkRisk(x).risk)) return box;
@@ -1671,7 +1704,7 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
 
   function summary() {
     const lens = lensById(st.lensId);
-    const c = lens[lk()];
+    const c = worded(lens)[lk()];
     const hue = `--lens-hue:${HUES[LENSES.indexOf(lens) % HUES.length]}`;
     const sum = startSummary(lens);
     const loading = sum && sum.status === 'loading';
@@ -1694,13 +1727,14 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
       ? h('section', { class: 'lens-celebrate thinking', style: hue, 'aria-busy': 'true', 'data-key': 'lens-llm-loading' }, h('div', { class: 'lens-celebrate-head' }, h('span', { class: 'mumu-seat' }, mascot('think', { size: 76, variant: 'solid' })), title))
       : h(
           'section',
-          { class: 'lens-celebrate' + (fresh ? ' fresh' : ''), style: hue },
-          h('div', { class: 'lens-celebrate-head' }, h('span', { class: 'mumu-seat' }, mascot('happy', { size: 76, variant: 'solid' })), title),
+          // a heavy entry is met quietly: no confetti, and Mumu settles instead of cheering
+          { class: 'lens-celebrate' + (fresh ? ' fresh' : ''), style: hue, 'data-motion': quietNow() ? 'quiet' : null },
+          h('div', { class: 'lens-celebrate-head' }, h('span', { class: 'mumu-seat' }, mascot(quietNow() ? 'idle' : 'happy', { size: 76, variant: 'solid' })), title),
           parts
             ? h(
                 'div',
                 { class: 'lens-card-stage' },
-                fresh ? h('span', { class: 'lens-confetti', 'aria-hidden': 'true' }, Array.from({ length: 9 }, (_, i) => h('i', { style: `--i:${i}` }))) : null,
+                fresh && !quietNow() ? h('span', { class: 'lens-confetti', 'aria-hidden': 'true' }, Array.from({ length: 9 }, (_, i) => h('i', { style: `--i:${i}` }))) : null,
                 h('div', { class: 'lens-keepsake' }, cardArt(parts, { animate: fresh, onPlayed: () => (st.cardAnimated = key) }))
               )
             : null
@@ -1718,6 +1752,8 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
         loading ? skel() : [genPerspective ? genLabel() : null, h('p', { 'data-key': 'lens-perspective' }, genPerspective || c.perspective)],
         h('h3', {}, L().tryThis),
         loading ? skel() : [genTry ? genLabel() : null, h('p', { 'data-key': 'lens-try' }, genTry || c.tryThis)],
+        // for a loss: one line that grief has no timetable (LOSS_NOTE in js/lenses.js)
+        c.lossNote ? h('p', { class: 'lens-loss-note', role: 'note', 'data-key': 'lens-loss-note' }, c.lossNote) : null,
         planInput()
       ),
       relatedBlock(lens),
@@ -2044,7 +2080,7 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
   }
 
   // A plain look back over saved exercises: how many times each approach was used, and how
-  // the heaviness changed (lighter / same / heavier counts; an average only from three on).
+  // the heaviness changed (lighter / same / heavier counts, and no average of the change: see js/lookback.js).
   function angleMap() {
     const known = st.sessions.filter((s) => lensById(s.lensId));
     if (known.length < 2) return null;
@@ -2078,7 +2114,7 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
       [...st.sessions].reverse().map((s) => {
         const l = lensById(s.lensId);
         if (!l) return null; // from a lens that no longer exists; "delete all data" still removes it
-        const c = l[lk()];
+        const c = worded(l, s)[lk()]; // a saved loss keeps its loss wording
         return h(
           'article',
           { class: 'lens-summary compact', id: `lens-saved-${s.id}`, style: `--lens-hue:${HUES[LENSES.indexOf(l) % HUES.length]}` },
@@ -2086,7 +2122,7 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
           h('p', { class: 'muted small' }, new Intl.DateTimeFormat(getLang(), { dateStyle: 'medium' }).format(new Date(s.createdAt))),
           h('blockquote', { class: 'lens-concern-quote' }, s.concern),
           h('h4', {}, L().wrote),
-          answerList(l, s.answers),
+          answerList(l, s.answers, { topics: s }),
           distanceBlock(s.distance, 'h4'),
           Number.isInteger(s.before) && Number.isInteger(s.after) ? h('p', { class: 'muted small heavy-nums-small' }, `${s.before} → ${s.after}`) : null,
           h(
@@ -2272,6 +2308,19 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
   return {
     view,
     go,
+    // from Today's composer: a new exercise with the worry already written and its kinds chosen.
+    // The worry screen still comes first, so the person can change the words and the risk check runs.
+    // What is already known is not asked again: with the kinds known it opens on how heavy it
+    // feels, the quoted line on top with a way to edit it. The composer has already run the
+    // risk check on these words, and editing them goes back through the worry screen's own.
+    begin: ({ concern = '', topics = [], fromToday = false } = {}) => {
+      reset();
+      st.concern = String(concern).slice(0, 400);
+      st.topics = topics.filter((x) => TOPICS.includes(x)).slice(0, 3);
+      st.fromToday = fromToday && !!st.concern.trim();
+      st.cstep = st.fromToday ? (st.topics.length ? 2 : 1) : 0;
+      go('concern');
+    },
     reset: () => {
       reset();
       st.stage = 'home';

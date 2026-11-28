@@ -231,7 +231,9 @@ export function createNightView({ h, add, getLang, rerender, toast, db, onExit, 
 
   // Pause with help instead of deleting; the person can carry on if it was something else.
   function guard(text, onContinue) {
-    if (checkRisk(text).risk) {
+    const found = checkRisk(text);
+    if (found.risk) {
+      st.riskFound = found; // the help list leads with the lines that fit what was written
       // from here on nothing tonight is used to adjust suggestions
       st.riskSeen = true;
       if (pol.store) pol.store.noteRisk();
@@ -779,7 +781,7 @@ export function createNightView({ h, add, getLang, rerender, toast, db, onExit, 
         { class: 'crisis', role: 'alert' },
         h('h2', {}, L().crisisTitle),
         h('p', {}, L().crisisBody),
-        helpList(h, getLang()),
+        helpList(h, getLang(), st.riskFound),
         h('p', { class: 'muted small' }, L().crisisKept)
       ),
       h(
