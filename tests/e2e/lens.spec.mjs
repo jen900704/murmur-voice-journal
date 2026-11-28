@@ -411,4 +411,75 @@ test.describe('theory lens', () => {
     await expect(saved).not.toContainText('{');
     expect(errors).toEqual([]);
   });
+
+  test('REBT: feeling before belief; an exercise saved under the old order keeps each answer under its label', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+    await page.goto('/#lens');
+    await page.locator('[data-key="lens-start"]').waitFor();
+    // saved before the order changed: no contentVersion, answers in the order A, B, C, D
+    await page.evaluate(
+      () =>
+        new Promise((resolve) => {
+          const q = indexedDB.open('murmur');
+          q.onsuccess = () => {
+            const t = q.result.transaction('lensSessions', 'readwrite');
+            t.objectStore('lensSessions').put({ id: 'rebt-v1', createdAt: Date.now() - 86400000, lensId: 'rebt', topics: ['work'], concern: '舊的報告', answers: ['舊事件', '舊信念', '舊感受', '舊檢查'], rating: 4 });
+            t.oncomplete = () => {
+              q.result.close();
+              resolve();
+            };
+          };
+        })
+    );
+    await page.reload();
+    await page.locator('[data-key="lens-start"]').click();
+    await enterConcern(page, '報告被退回來了', ['work']);
+    await page.locator('[data-key="lens-pick-all"]').click();
+    await page.locator('[data-key="pick-rebt"]').click();
+    const asked = [];
+    for (const a of ['新事件', '新感受', '新信念', '新檢查']) {
+      asked.push(await page.locator('#lens-q').textContent());
+      await page.fill('#lens-answer', a);
+      await page.locator('[data-key="lens-next"]').click();
+    }
+    expect(asked.map((t) => /（([ABCD])，/.exec(t)[1])).toEqual(['A', 'C', 'B', 'D']);
+    await page.locator('[data-key="lens-save"]').click();
+    await expect(page.locator('[data-key="lens-start"]')).toBeVisible();
+    const stored = await page.evaluate(
+      () =>
+        new Promise((resolve) => {
+          const q = indexedDB.open('murmur');
+          q.onsuccess = () => {
+            const r = q.result.transaction('lensSessions').objectStore('lensSessions').get('rebt-v1');
+            const all = q.result.transaction('lensSessions').objectStore('lensSessions').getAll();
+            all.onsuccess = () => resolve({ old: r.result, fresh: all.result.find((s) => s.id !== 'rebt-v1') });
+          };
+        })
+    );
+    expect(stored.old.contentVersion).toBeUndefined();
+    expect(stored.fresh.contentVersion).toBe(2);
+    expect(stored.fresh.stepIds).toEqual(['a', 'c', 'b', 'd']);
+    expect(stored.fresh.answers).toEqual(['新事件', '新感受', '新信念', '新檢查']);
+    await page.getByRole('button', { name: /我存下的練習/ }).click();
+    const pairs = (id) =>
+      page.locator(`#lens-saved-${id} .lens-answers`).first().evaluate((el) => {
+        const out = [];
+        for (const q of el.querySelectorAll('.lens-answer-q')) out.push([q.textContent, q.nextElementSibling.textContent]);
+        return out;
+      });
+    expect(await pairs('rebt-v1')).toEqual([
+      ['事件（A）', '舊事件'],
+      ['「應該」或「必須」（B）', '舊信念'],
+      ['感受和反應（C）', '舊感受'],
+      ['用三個問題檢查之後（D）', '舊檢查'],
+    ]);
+    expect(await pairs(stored.fresh.id)).toEqual([
+      ['事件（A）', '新事件'],
+      ['感受和反應（C）', '新感受'],
+      ['「應該」或「必須」（B）', '新信念'],
+      ['用三個問題檢查之後（D）', '新檢查'],
+    ]);
+    expect(errors).toEqual([]);
+  });
 });

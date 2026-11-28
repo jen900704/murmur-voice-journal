@@ -48,6 +48,8 @@ export function buildDonation({ entries = [], sessions = [], nights = [] } = {},
       .map((s) => ({
         day: day(s.createdAt),
         lens: s.lensId,
+        // answers are listed by position; the version says which order the lens's questions were in
+        contentVersion: Number.isInteger(s.contentVersion) ? s.contentVersion : 1,
         topics: s.topics || (s.topic ? [s.topic] : []),
         rating: s.rating ?? null,
         before: s.before ?? null,

@@ -405,13 +405,16 @@ export function createComposer({ h, add, getLang, render, toast, getState, recSt
       c.recent = [];
       db.getSetting(RECENT_KEY, []).then((r) => (c.recent = Array.isArray(r) ? r.filter((x) => typeof x === 'string').slice(-24) : [])).catch(() => {});
     }
-    if (c.local === null) {
+    // Ask the browser about on-device speech only once the person reaches for the microphone,
+    // not on every visit: the check is not needed until then.
+    const probeLocal = () => {
+      if (c.local !== null) return;
       c.local = false;
       canDictateLocally(getLang()).then((ok) => {
         c.local = ok;
         if (ok && getState().phase === 'idle') render();
       });
-    }
+    };
     add(wrap, idle && c.stage === 'grid' ? grid() : write(idle));
     if (st.phase === 'error') add(wrap, h('p', { class: 'error', role: 'alert' }, st.error));
     // the microphone and the way on
@@ -420,7 +423,7 @@ export function createComposer({ h, add, getLang, render, toast, getState, recSt
       h(
         'div',
         { class: 'composer-actions' },
-        h('div', { class: 'composer-mic' }, recStage(), idle ? h('span', { class: 'composer-mic-label', 'data-key': 'mic-label' }, c.local ? s.speakLocal : s.speak) : null),
+        h('div', { class: 'composer-mic', onpointerdown: probeLocal, onfocusin: probeLocal }, recStage(), idle ? h('span', { class: 'composer-mic-label', 'data-key': 'mic-label' }, c.local ? s.speakLocal : s.speak) : null),
         idle && c.stage === 'write' ? h('button', { type: 'button', class: 'btn primary hero-btn composer-next', 'data-key': 'composer-next', onclick: next }, s.next) : null
       )
     );

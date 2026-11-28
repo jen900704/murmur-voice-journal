@@ -279,15 +279,13 @@
         "automatic thoughts",
         "cognitive distortions",
         "examining evidence",
-        "balanced thoughts",
-        "coping self-statements"
+        "thought record"
       ],
       "concepts_zh": [
         "自動化思考",
         "認知扭曲",
         "證據檢驗",
-        "平衡的想法",
-        "因應自我對話"
+        "想法紀錄"
       ],
       "allowed": "catching the automatic thought; evidence for and against; \"what would you tell a friend?\"; coping self-statements",
       "avoid": "labelling the person's thinking as distorted or defective; core-belief or schema work"

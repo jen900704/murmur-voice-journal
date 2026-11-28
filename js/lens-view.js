@@ -2,7 +2,7 @@
 // Offline: nothing typed here leaves the device, and nothing is saved unless asked.
 import { icon } from './icons.js';
 import { world } from './world.js';
-import { LENSES, TOPICS, lensById, lensForTopics, lensesForTopics, commonForTopics, answerRows, fill, rewriteText, quote, isNonAnswer } from './lenses.js';
+import { LENSES, TOPICS, lensById, lensForTopics, lensForSession, lensVersion, stepIdsOf, lensesForTopics, commonForTopics, answerRows, fill, rewriteText, quote, isNonAnswer } from './lenses.js';
 import { cardSvg, postcardPng, sharePng } from './postcard.js';
 import { readScene, sceneNotes } from './scene.js';
 import { suggestLenses, heavinessShift, onlyHere, relatedSessions } from './lens-insight.js';
@@ -1553,8 +1553,9 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
   // The person's answers, exactly as written: each question in its short form, then the answer
   // as a quotation. Nothing here puts their words inside a sentence of ours.
   // collapsible: only the first answer shows, the rest one tap away ("see all").
-  function answerList(lens, answers, { collapsible = false, topics = st.topics } = {}) {
-    const rows = answerRows(worded(lens, topics), lk(), answers);
+  // session: a saved exercise, read in the order its questions were asked when it was saved.
+  function answerList(lens, answers, { collapsible = false, topics = st.topics, session = null } = {}) {
+    const rows = answerRows(session ? lensForSession(worded(lens, topics), session) : worded(lens, topics), lk(), answers);
     // nothing written at all: one line, rather than the same note under every question
     if (rows.every((r) => r.open)) return h('div', { class: 'lens-answers' }, h('p', { class: 'lens-answer-open muted' }, L().allOpen));
     const row = (r) => [
@@ -1812,11 +1813,15 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
                 id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
                 createdAt: Date.now(),
                 lensId: lens.id,
+                // answers are stored by position: the version (and step ids, when the lens has
+                // them) say which order the questions were in
+                contentVersion: lensVersion(lens),
                 topics: st.topics.slice(),
                 concern: st.concern,
                 answers: st.answers.slice(),
                 rating: st.rating,
               };
+              if (stepIdsOf(lens)) session.stepIds = stepIdsOf(lens);
               if (Number.isInteger(st.before)) session.before = st.before;
               if (Number.isInteger(st.after)) session.after = st.after;
               const dist = distanceOf(st.distance);
@@ -2122,7 +2127,7 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
           h('p', { class: 'muted small' }, new Intl.DateTimeFormat(getLang(), { dateStyle: 'medium' }).format(new Date(s.createdAt))),
           h('blockquote', { class: 'lens-concern-quote' }, s.concern),
           h('h4', {}, L().wrote),
-          answerList(l, s.answers, { topics: s }),
+          answerList(l, s.answers, { topics: s, session: s }),
           distanceBlock(s.distance, 'h4'),
           Number.isInteger(s.before) && Number.isInteger(s.after) ? h('p', { class: 'muted small heavy-nums-small' }, `${s.before} → ${s.after}`) : null,
           h(

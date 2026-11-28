@@ -5,7 +5,8 @@ import { expectedCache, shellFiles } from '../tools/bump-cache.mjs';
 import { checkRisk, hasHelpLine } from '../js/safety.js';
 import { cleanEntry, cleanNight, cleanSession } from '../js/validate.js';
 import { TRACKS, THEMES, buildScript, themeLine } from '../js/bedtime.js';
-import { LENSES, fill, rewriteText, lensesForTopic, lensesForTopics, commonForTopics, topicList, answerRows, lensById, TOPICS, TOPIC_COMMON } from '../js/lenses.js';
+import { LENSES, fill, rewriteText, lensesForTopic, lensesForTopics, lensForTopics, lensForSession, lensVersion, sessionVersion, stepIdsOf, firstStepNumber, commonForTopics, topicList, answerRows, lensById, TOPICS, TOPIC_COMMON } from '../js/lenses.js';
+import { buildChunks } from '../js/rag.js';
 import { topicsContext, gateReason } from '../js/policy.js';
 
 let passed = 0;
@@ -483,6 +484,86 @@ test('nights keep a themes list, and older nights with one theme stay valid', ()
   const none = cleanNight({ id: 'n', createdAt: 5, themes: 'work' });
   assert.deepEqual(none.themes, []);
   assert.equal(none.theme, null);
+});
+
+// REBT changed the order of its questions (version 1: A, B, C, D; version 2: A, C, B, D). Saved
+// answers are stored by position, so each session is read in the order it was answered.
+const REBT_V1 = { id: 'r1', createdAt: 5, lensId: 'rebt', topics: ['work'], concern: 'the report', answers: ['event one', 'belief one', 'feeling one', 'dispute one'], rating: 4 };
+const REBT_V2 = { id: 'r2', createdAt: 6, lensId: 'rebt', contentVersion: 2, stepIds: ['a', 'c', 'b', 'd'], topics: ['work'], concern: 'the report', answers: ['event two', 'feeling two', 'belief two', 'dispute two'], rating: 4 };
+
+test('REBT asks for the feeling (C) before the belief (B), then disputes (D)', () => {
+  const rebt = lensById('rebt');
+  assert.equal(lensVersion(rebt), 2);
+  assert.deepEqual(stepIdsOf(rebt), ['a', 'c', 'b', 'd']);
+  for (const lang of ['zh', 'en']) {
+    assert.deepEqual(rebt[lang].steps.map((s) => s.id), ['a', 'c', 'b', 'd'], lang);
+    assert.deepEqual(rebt[lang].steps.map((s) => /[（(]([ABCD])[，,]/.exec(s.q)[1]), ['A', 'C', 'B', 'D'], `${lang} questions`);
+    assert.deepEqual(rebt[lang].steps.map((s) => /[（(]([ABCD])[）)]/.exec(s.short)[1]), ['A', 'C', 'B', 'D'], `${lang} short forms`);
+    // the old summary template names each answer by its letter in the new places
+    assert.ok(/A[）)].*\{1\}.*C[）)].*\{2\}.*B[）)].*\{3\}.*\{4\}/.test(rebt[lang].noticed), `${lang} noticed`);
+  }
+  assert.ok(/can't stand/.test(rebt.en.steps[2].q) && /failure/.test(rebt.en.steps[2].q));
+  assert.ok(/受不了/.test(rebt.zh.steps[2].q));
+  // every other lens is at version 1 and has no order to look up
+  for (const l of LENSES) if (l.id !== 'rebt') assert.equal(lensVersion(l), 1, l.id);
+});
+
+test('cleanSession keeps the content version and step ids; a session without a version is version 1', () => {
+  const v1 = cleanSession(REBT_V1);
+  assert.equal(v1.contentVersion, 1);
+  assert.equal(v1.stepIds, undefined);
+  const v2 = cleanSession(REBT_V2);
+  assert.equal(v2.contentVersion, 2);
+  assert.deepEqual(v2.stepIds, ['a', 'c', 'b', 'd']);
+  assert.deepEqual(v2.answers, REBT_V2.answers);
+  for (const bad of [0, -1, 1.5, '2', null, NaN, 1e9]) assert.equal(cleanSession({ ...REBT_V1, contentVersion: bad }).contentVersion, 1, String(bad));
+  for (const bad of ['a,c,b,d', ['a', 7], ['A b'], ['__proto__'], Array(11).fill('a')]) assert.equal(cleanSession({ ...REBT_V2, stepIds: bad }).stepIds, undefined, JSON.stringify(bad));
+  assert.equal(sessionVersion({}), 1);
+  assert.equal(sessionVersion(null), 1);
+  assert.equal(sessionVersion(v2), 2);
+});
+
+test('an REBT session saved under either order shows each answer under its own label', () => {
+  const rebt = lensById('rebt');
+  const labelled = (session, lang) => Object.fromEntries(answerRows(lensForSession(rebt, session), lang, session.answers).map((r) => [/[（(]([ABCD])[）)]/.exec(r.q)[1], r.text]));
+  for (const lang of ['zh', 'en']) {
+    for (const raw of [REBT_V1, cleanSession(REBT_V1)]) assert.deepEqual(labelled(raw, lang), { A: 'event one', B: 'belief one', C: 'feeling one', D: 'dispute one' }, lang);
+    for (const raw of [REBT_V2, cleanSession(REBT_V2)]) assert.deepEqual(labelled(raw, lang), { A: 'event two', C: 'feeling two', B: 'belief two', D: 'dispute two' }, lang);
+  }
+  // version 1 rows come in the order they were answered, with the full questions in step too
+  const old = lensForSession(rebt, REBT_V1);
+  assert.deepEqual(old.en.steps.map((s) => s.id), ['a', 'b', 'c', 'd']);
+  assert.deepEqual(answerRows(old, 'en', REBT_V1.answers).map((r) => r.text), REBT_V1.answers);
+  assert.ok(/\(B, the belief\)/.test(old.en.steps[1].q) && /\(C, the consequence\)/.test(old.en.steps[2].q));
+  assert.equal(lensForSession(rebt, REBT_V1), old, 'the same object each time');
+  assert.equal(lensById('rebt').en.steps[1].id, 'c', 'the lens itself is not changed');
+  // the current version, with or without step ids, is the lens itself
+  assert.equal(lensForSession(rebt, REBT_V2), rebt);
+  assert.equal(lensForSession(rebt, { contentVersion: 2 }), rebt);
+  // step ids decide when present, whatever the version says
+  assert.deepEqual(lensForSession(rebt, { contentVersion: 2, stepIds: ['a', 'b', 'c', 'd'] }).en.steps.map((s) => s.id), ['a', 'b', 'c', 'd']);
+  // ids this app does not know, or a version from a newer app: the current order, never a crash
+  assert.equal(lensForSession(rebt, { contentVersion: 2, stepIds: ['a', 'x', 'b', 'd'] }), rebt);
+  assert.equal(lensForSession(rebt, { contentVersion: 2, stepIds: ['a', 'a', 'b', 'd'] }), rebt);
+  assert.equal(lensForSession(rebt, { contentVersion: 7 }), rebt);
+  // a short old session: what was answered keeps its label, the rest is open
+  const short = answerRows(lensForSession(rebt, { answers: ['e', 'b'] }), 'en', ['e', 'b']);
+  assert.deepEqual(short.map((r) => [r.q, r.open]), [['The event (A)', false], ['The "should" or "must" (B)', false], ['Feelings and reactions (C)', true], ['After the three disputing questions (D)', true]]);
+  // lenses that never changed order come back as they are, loss wording included
+  const pc = lensById('person-centered');
+  assert.equal(lensForSession(pc, { answers: ['a'] }), pc);
+  assert.equal(lensForSession(lensForTopics(pc, ['loss']), { topics: ['loss'] }), lensForTopics(pc, ['loss']));
+  assert.equal(lensForSession(undefined, REBT_V1), undefined);
+});
+
+test('passage ids for the reasons behind REBT questions did not move with the reorder', () => {
+  const rebt = lensById('rebt');
+  assert.deepEqual(rebt.zh.steps.map((_, i) => firstStepNumber(rebt, i)), [1, 3, 2, 4]);
+  assert.deepEqual(lensById('cognitive').zh.steps.map((_, i) => firstStepNumber(lensById('cognitive'), i)), [1, 2, 3, 4]);
+  const byId = new Map(buildChunks('TW').map((c) => [c.id, c]));
+  assert.ok(/\(B, the belief\)/.test(byId.get('rebt.why2').text.en));
+  assert.ok(/\(C, the consequence\)/.test(byId.get('rebt.why3').text.en));
+  assert.equal(new Set(buildChunks('TW').map((c) => c.id)).size, buildChunks('TW').length);
 });
 
 test('saved sessions keep before/after heaviness (0-10) and the distance answer; old sessions stay valid', () => {

@@ -86,6 +86,10 @@ export function cleanSession(s) {
     id: s.id.slice(0, 80),
     createdAt: s.createdAt,
     lensId: s.lensId.slice(0, 40),
+    // which version of the lens's questions was answered, and the ids of its steps in the order
+    // asked (js/lenses.js lensForSession). Sessions saved before versions existed are version 1.
+    contentVersion: Number.isInteger(s.contentVersion) && s.contentVersion >= 1 && s.contentVersion <= 999 ? s.contentVersion : 1,
+    stepIds: Array.isArray(s.stepIds) && s.stepIds.length <= 10 && s.stepIds.every((x) => typeof x === 'string' && /^[a-z0-9-]{1,20}$/.test(x)) ? s.stepIds.slice() : undefined,
     topic: optStr(s.topic, 30), // sessions saved before topics could be combined
     topics: (Array.isArray(s.topics) ? s.topics : typeof s.topic === 'string' ? [s.topic] : []).filter((t) => typeof t === 'string' && t).slice(0, 6).map((t) => t.slice(0, 30)),
     concern: str(s.concern, 400),

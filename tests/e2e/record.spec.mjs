@@ -135,6 +135,9 @@ test('speech becomes words only through on-device recognition, and is tagged as 
     };
   });
   await page.goto('/');
+  // the browser is asked only once the person reaches for the microphone
+  await expect(page.locator('[data-key="mic-label"]')).not.toContainText('on this device');
+  await page.dispatchEvent('.composer-mic', 'pointerdown');
   await expect(page.locator('[data-key="mic-label"]')).toContainText('on this device');
   await record(page);
   await expect(page.locator('#note')).toHaveValue('I should call my sister');

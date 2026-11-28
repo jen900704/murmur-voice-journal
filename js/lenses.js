@@ -11,6 +11,10 @@
 // LOSS_TEXT (below the lenses) holds wording used instead when the worry is a loss; read it
 // through lensForTopics().
 // A step with `rewrite` shows the previous answer transformed, before its question.
+// Saved exercises store answers by position. A lens whose questions change order gets an `id`
+// on each step, a higher `contentVersion`, and the earlier orders in `stepOrders`; new sessions
+// are saved with the version and the step ids, and lensForSession() reads an older session in
+// the order it was answered. A lens without `contentVersion` is at version 1.
 // `noticed` and `experiment` (with placeholders) are no longer shown in the app; the content
 // review export and lab/mcp still read them. The summary page uses SUMMARY_TEXT below.
 
@@ -247,16 +251,19 @@ export const LENSES = [
     chapter: 10,
     people: 'Albert Ellis',
     excludeTopics: ['loss'],
+    // version 1 asked A, B, C, D; version 2 asks for the feeling (C) before the belief (B)
+    contentVersion: 2,
+    stepOrders: { 1: ['a', 'b', 'c', 'd'] },
     zh: {
       name: '理情行為取向（REBT）',
       idea: '讓我們困擾的，常常不只是事件本身，而是我們對事件的信念，特別是那些絕對的「應該」和「必須」。',
       steps: [
-        { q: '發生了什麼事？只寫事實，像攝影機拍到的那樣。（A，觸發事件）', why: '這是 Ellis 的 ABC 模式：REBT 先把事件和我們對事件的解讀分開。' },
-        { q: '關於這件事，你心裡有沒有一個「應該」或「必須」？例如「他應該要……」「我必須……」。（B，信念）', why: '它認為絕對化的要求，常讓合理的失望變成難以承受的痛苦。' },
-        { q: '帶著這個信念，你的感受和反應是什麼？（C，結果）', why: 'REBT 認為感受主要來自 B，而不只是 A。' },
-        { q: '用三個問題看這個「應該」：沒照它發生，實際上會怎樣？是無法忍受，還是很不舒服但撐得過？一件事沒做到，就代表整個人很糟嗎？（D，駁斥）', why: '這是 Ellis 的駁斥：用問題去檢查信念裡「一定要」「受不了」「整個人很糟」這三個部分，答案由你自己寫，這裡不替你準備一句新的想法。第三題對自己和對別人都可以問：沒做到的不管是你還是對方，都一樣。有些「應該」是你真心看重的責任，或指向真實的不公平；檢查之後覺得它仍然成立，也是一種答案。駁斥之後如果出現新的感受或想法，Ellis 叫它 E（效果）。' },
+        { id: 'a', q: '發生了什麼事？只寫事實，像攝影機拍到的那樣。（A，觸發事件）', why: '這是 Ellis 的 ABC 模式：REBT 先把事件和我們對事件的解讀分開。' },
+        { id: 'c', q: '這件事之後，你的感受是什麼？你做了什麼？（C，結果）', why: 'REBT 先記下事件和結果，再回頭找兩者之間的信念。它認為感受主要來自 B，而不只是 A。' },
+        { id: 'b', q: '關於這件事，你心裡有沒有一個「應該」或「必須」？例如「他應該要……」「我必須……」「我受不了……」「我很失敗」。（B，信念）', why: '它認為絕對化的要求，常讓合理的失望變成難以承受的痛苦。' },
+        { id: 'd', q: '用三個問題看這個「應該」：沒照它發生，實際上會怎樣？是無法忍受，還是很不舒服但撐得過？一件事沒做到，就代表整個人很糟嗎？（D，駁斥）', why: '這是 Ellis 的駁斥：用問題去檢查信念裡「一定要」「受不了」「整個人很糟」這三個部分，答案由你自己寫，這裡不替你準備一句新的想法。第三題對自己和對別人都可以問：沒做到的不管是你還是對方，都一樣。有些「應該」是你真心看重的責任，或指向真實的不公平；檢查之後覺得它仍然成立，也是一種答案。駁斥之後如果出現新的感受或想法，Ellis 叫它 E（效果）。' },
       ],
-      noticed: '事件（A）：「{1}」。你帶著的信念（B）：「{2}」。帶來的感受和反應（C）：「{3}」。用三個問題檢查它之後，你寫到：「{4}」。',
+      noticed: '事件（A）：「{1}」。你的感受和反應（C）：「{2}」。你帶著的信念（B）：「{3}」。用三個問題檢查它之後，你寫到：「{4}」。',
       experiment: '這週每次發現自己說「應該」或「必須」，先停一下，從這三個問題裡挑一個問自己：實際上會怎麼樣？是受不了，還是很不舒服？這能代表整個人嗎？把當下的答案記下來。',
       concepts: ['ABC 模式', '非理性信念', '偏好與要求', '駁斥'],
       misses: '有時太直接。有些「應該」反映的是真實的不公平，問題不只在想法；這時更需要的是改變處境或找到支持。',
@@ -265,12 +272,12 @@ export const LENSES = [
       name: 'Rational emotive behavior (REBT)',
       idea: 'What upsets us is often less the event itself than our beliefs about it, especially absolute "shoulds" and "musts".',
       steps: [
-        { q: 'What happened? Only the facts, as a camera would have recorded them. (A, the activating event)', why: 'This is Ellis\'s ABC model: REBT first separates the event from our interpretation of it.' },
-        { q: 'Is there a "should" or "must" in your mind about it? For example, "He should have ...", "I must ...". (B, the belief)', why: 'It holds that absolute demands turn reasonable disappointment into unbearable distress.' },
-        { q: 'Holding that belief, how did you feel and react? (C, the consequence)', why: 'REBT holds that feelings come mainly from B, not only from A.' },
-        { q: 'Take that "should" or "must" and three questions. If it does not happen, what would actually follow? Is that unbearable, or very unpleasant and survivable? Does one thing not done make a whole person a failure? (D, disputing)', why: 'This is disputing, from Ellis: questions that test the "it has to be", "I cannot stand it" and "that makes a person worthless" parts of a belief. The answers are yours to write; no replacement belief is supplied here. The third question works for demands on yourself and on others: it is the same whether the one who fell short is you or someone else. Some "shoulds" are duties you truly value, or point to real unfairness, and finding that the belief still holds after checking is also an answer. Ellis called any new feeling or outlook that follows disputing E, the effect.' },
+        { id: 'a', q: 'What happened? Only the facts, as a camera would have recorded them. (A, the activating event)', why: 'This is Ellis\'s ABC model: REBT first separates the event from our interpretation of it.' },
+        { id: 'c', q: 'After it happened, how did you feel, and what did you do? (C, the consequence)', why: 'REBT notes the event and the consequence first, then looks for the belief between them. It holds that feelings come mainly from B, not only from A.' },
+        { id: 'b', q: 'Is there a "should" or "must" in your mind about it? For example, "He should have ...", "I must ...", "I can\'t stand ...", "I am a failure". (B, the belief)', why: 'It holds that absolute demands turn reasonable disappointment into unbearable distress.' },
+        { id: 'd', q: 'Take that "should" or "must" and three questions. If it does not happen, what would actually follow? Is that unbearable, or very unpleasant and survivable? Does one thing not done make a whole person a failure? (D, disputing)', why: 'This is disputing, from Ellis: questions that test the "it has to be", "I cannot stand it" and "that makes a person worthless" parts of a belief. The answers are yours to write; no replacement belief is supplied here. The third question works for demands on yourself and on others: it is the same whether the one who fell short is you or someone else. Some "shoulds" are duties you truly value, or point to real unfairness, and finding that the belief still holds after checking is also an answer. Ellis called any new feeling or outlook that follows disputing E, the effect.' },
       ],
-      noticed: 'The event (A): "{1}". The belief you carried (B): "{2}". How you felt and reacted (C): "{3}". After checking it with the three questions, you wrote: "{4}".',
+      noticed: 'The event (A): "{1}". How you felt and reacted (C): "{2}". The belief you carried (B): "{3}". After checking it with the three questions, you wrote: "{4}".',
       experiment: 'Whenever you catch yourself saying "should" or "must" this week, pause and ask one of the three questions: what would actually happen, is it unbearable or very unpleasant, does this make a whole person a failure? Note the answer you have in that moment.',
       concepts: ['the ABC model', 'irrational beliefs', 'preferences versus demands', 'disputing'],
       misses: 'It can be blunt. Some "shoulds" point to real unfairness, and then the problem is not only in your thinking; changing the situation or finding support matters more.',
@@ -565,12 +572,12 @@ const SUMMARY_TEXT = {
   },
   rebt: {
     zh: {
-      shorts: ['事件（A）', '「應該」或「必須」（B）', '感受和反應（C）', '用三個問題檢查之後（D）'],
+      shorts: ['事件（A）', '感受和反應（C）', '「應該」或「必須」（B）', '用三個問題檢查之後（D）'],
       perspective: '理情行為取向把事件（A）、對事件的信念（B）和隨之而來的感受（C）分開來看。它認為讓失望變成難以承受的，常常是信念裡「一定要、不然就完了」的那一部分。它不否定人想要的東西，而是用問題去檢查那一部分：實際上會怎麼樣、是無法忍受還是非常不舒服、一件事能不能代表整個人。這些問題對自己的要求和對別人的要求都適用。有些「應該」是真心看重的責任，有些指向真實的不公平，這個取向不會把這些都當成想法的問題。',
       tryThis: '這週每次發現自己說「應該」或「必須」，先停一下，從這三個問題裡挑一個問自己：實際上會怎麼樣？是受不了，還是很不舒服？這能代表整個人嗎？把當下的答案記下來。',
     },
     en: {
-      shorts: ['The event (A)', 'The "should" or "must" (B)', 'Feelings and reactions (C)', 'After the three disputing questions (D)'],
+      shorts: ['The event (A)', 'Feelings and reactions (C)', 'The "should" or "must" (B)', 'After the three disputing questions (D)'],
       perspective: 'REBT separates the event (A), the belief about it (B), and the feelings that follow (C). It holds that the "it has to happen, or it is all over" part of a belief is often what turns disappointment into something unbearable. It does not dismiss what a person wants. It tests that part with questions: what would actually happen, whether it is unbearable or very unpleasant, and whether one thing can stand for a whole person. The questions apply to demands on oneself and to demands on other people. Some "shoulds" are duties a person truly values, and some point to real unfairness. This approach does not treat those as thinking errors.',
       tryThis: 'Whenever you catch yourself saying "should" or "must" this week, pause and ask one of the three questions: what would actually happen, is it unbearable or very unpleasant, does this make a whole person a failure? Note the answer you have in that moment.',
     },
@@ -777,6 +784,56 @@ export function lensForTopics(lens, topics) {
     lossCache.set(lens.id, out);
   }
   return lossCache.get(lens.id);
+}
+
+// Which version of a lens's questions a lens has now, and which one a saved session answered.
+// Sessions saved before versions existed have no `contentVersion` and are version 1.
+export function lensVersion(lens) {
+  return lens && Number.isInteger(lens.contentVersion) ? lens.contentVersion : 1;
+}
+export function sessionVersion(session) {
+  const v = session && session.contentVersion;
+  return Number.isInteger(v) && v >= 1 ? v : 1;
+}
+// The step ids of a lens in the order they are asked now (null for a lens whose steps have no
+// ids, which has never changed order). Saved on new sessions as `stepIds`.
+export function stepIdsOf(lens) {
+  const ids = lens ? lens.zh.steps.map((s) => s.id) : [];
+  return ids.length && ids.every((id) => typeof id === 'string' && id) ? ids : null;
+}
+// A step's number in the first version of its lens (1-based). It names the step wherever a
+// number has to stay the same across versions, such as the passage ids in js/rag.js.
+export function firstStepNumber(lens, i) {
+  const first = lens.stepOrders && lens.stepOrders[1];
+  const at = first ? first.indexOf(lens.zh.steps[i].id) : -1;
+  return at >= 0 ? at + 1 : i + 1;
+}
+
+const sessionCache = new WeakMap();
+// The lens with its steps in the order this saved session answered them, so answers[i] still
+// belongs to steps[i]. The session's own `stepIds` decide when they are all known steps of the
+// lens; otherwise its version is looked up in `stepOrders`. A session at the lens's current
+// version, a lens that never changed order, or a version this app does not know returns the
+// lens itself. Works on a lens from lensForTopics() too. Same object each time for one order.
+export function lensForSession(lens, session) {
+  const now = stepIdsOf(lens);
+  if (!now) return lens;
+  const known = (ids) => Array.isArray(ids) && ids.length === now.length && new Set(ids).size === ids.length && ids.every((id) => now.includes(id));
+  let order = session && known(session.stepIds) ? session.stepIds : null;
+  if (!order) {
+    const v = sessionVersion(session);
+    order = v === lensVersion(lens) ? now : (lens.stepOrders || {})[v];
+  }
+  if (!known(order) || order.every((id, i) => id === now[i])) return lens;
+  const key = order.join(' ');
+  if (!sessionCache.has(lens)) sessionCache.set(lens, new Map());
+  const made = sessionCache.get(lens);
+  if (!made.has(key)) {
+    const out = { ...lens, savedOrder: true };
+    for (const lang of ['zh', 'en']) out[lang] = { ...lens[lang], steps: order.map((id) => lens[lang].steps.find((s) => s.id === id)) };
+    made.set(key, out);
+  }
+  return made.get(key);
 }
 
 export function lensById(id) {

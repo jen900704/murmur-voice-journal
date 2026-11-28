@@ -3,7 +3,7 @@
 // lens's idea, key concepts, what it may miss, the reason behind each question, and the help
 // lines. This module never reads storage and is never given the journal; the one piece of the
 // person's text it sees is the message they are sending anyway, used only to choose passages.
-import { LENSES, lensById, fill } from './lenses.js';
+import { LENSES, lensById, fill, firstStepNumber } from './lenses.js';
 import { resourcesFor, getRegion } from './safety.js';
 import { createIndex, parseQuery, tokenize } from './search.js';
 
@@ -30,7 +30,8 @@ function lensChunks(lens) {
     if (!lens.zh.steps[i].why || !lens.en.steps[i] || !lens.en.steps[i].why) return;
     // the question gives the reason its context; a quoted earlier answer becomes "it"
     const text = both((c) => `${fill(c.steps[i].q, [], { inQuestion: true })} ${c.steps[i].why}`);
-    chunks.push(make(`why${i + 1}`, 'why', text, named(both((c) => c.steps[i].why))));
+    // numbered as in the lens's first version, so a passage keeps its id when questions change order
+    chunks.push(make(`why${firstStepNumber(lens, i)}`, 'why', text, named(both((c) => c.steps[i].why))));
   });
   return chunks;
 }
