@@ -7,6 +7,7 @@
 //   node tools/record-demo.mjs en         one language
 // Options (environment):
 //   CHROME_PATH   Chrome to use (default /usr/bin/google-chrome)
+//   PORT          port of the local server (default 8799); one already serving there is used
 //   FAST=1        short pauses, for checking the script; the video is not for publishing
 //   SHOTS=dir     also save a screenshot at every caption into dir
 import { chromium } from 'playwright';
@@ -18,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'docs', 'demo');
-const PORT = 8811;
+const PORT = Number(process.env.PORT) || 8799;
 const BASE = `http://localhost:${PORT}/`;
 const CHROME = process.env.CHROME_PATH || '/usr/bin/google-chrome';
 const FAST = process.env.FAST === '1';
@@ -127,6 +128,11 @@ function run(cmd, args) {
 }
 
 async function startServer() {
+  try {
+    if ((await fetch(BASE)).ok) return null; // already being served
+  } catch {
+    /* nothing there: start one */
+  }
   const server = spawn('python3', ['-m', 'http.server', String(PORT)], { cwd: ROOT, stdio: 'ignore' });
   for (let i = 0; i < 50; i++) {
     try {
@@ -146,11 +152,13 @@ async function recordOne(lang) {
   const tmp = mkdtempSync(path.join(tmpdir(), 'murmur-demo-'));
   const browser = await chromium.launch({
     executablePath: CHROME,
-    args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', `--use-file-for-fake-audio-capture=${path.join(ROOT, 'tests', 'fixtures', 'speech.wav')}`, '--hide-scrollbars'],
+    args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', `--use-file-for-fake-audio-capture=${path.join(ROOT, 'tests', 'fixtures', 'speech.wav')}`, '--hide-scrollbars', `--force-device-scale-factor=${SCALE}`],
   });
   const ctx = await browser.newContext({
+    // No deviceScaleFactor here: Playwright's recorder takes the page at 1x and would leave the
+    // rest of a 2x frame grey. The scale is forced on the browser instead (see the launch flags),
+    // so the recording fills the frame at 2x.
     viewport: VIEW,
-    deviceScaleFactor: SCALE,
     locale: T.locale,
     timezoneId: lang === 'zh' ? 'Asia/Taipei' : 'America/New_York',
     permissions: ['microphone'],
@@ -259,7 +267,6 @@ async function recordOne(lang) {
 
   // 1. Today
   await say(C.problem1);
-  await page.screenshot({ path: path.join(OUT, `demo-${lang}-poster.png`) });
   await say(C.problem2);
 
   // 2. Voice journal: record through Chrome's fake microphone
@@ -314,11 +321,18 @@ async function recordOne(lang) {
   await caption(C.worry);
   await type('#lens-concern', T.concern);
   await pause(600);
+  await key('lens-worry-next').click();
+  await key('topic-family').waitFor();
+  await pause(900);
   await key('topic-family').click();
   await pause(1500);
+  await key('lens-topics-next').click();
+  await key('lens-concern-next').waitFor();
+  await pause(1400);
   await key('lens-concern-next').click();
-  await pause(900);
-  await page.getByRole('button', { name: lang === 'zh' ? /自己選/ : /Choose myself/ }).click();
+  await key('lens-pick-all').waitFor();
+  await pause(1400);
+  await key('lens-pick-all').click();
   await key('pick-family-systems').waitFor();
   await say(C.first);
   await key('pick-family-systems').click();
@@ -382,23 +396,19 @@ async function recordOne(lang) {
 
   // 6. Calm now, briefly
   await caption(C.calm);
-  await key('calm-link').scrollIntoViewIfNeeded();
+  await key('breathe-link').scrollIntoViewIfNeeded();
   await pause(900);
-  await key('calm-link').click();
-  await key('calm-start').waitFor();
+  await key('breathe-link').click();
+  await key('breathe-start').waitFor();
   await pause(1800);
-  await key('calm-start').click();
+  await key('breathe-start').click();
   await pause(8500);
   await page.locator('#sheet .back').first().click();
   await pause(500);
 
   // 7. Language mirror: pasted sample text, one evidence panel
   await caption('');
-  await page.locator('#tabs a[href="#journal"]').click();
-  await key('jmode-words').waitFor();
-  await key('jmode-words').scrollIntoViewIfNeeded();
-  await pause(900);
-  await key('jmode-words').click();
+  await page.locator('#tabs a[href="#words"]').click();
   await page.locator('#ll-text').waitFor();
   await caption(C.mirror);
   await page.locator('#ll-text').scrollIntoViewIfNeeded();
@@ -422,11 +432,13 @@ async function recordOne(lang) {
   await pause(500);
 
   // 8. Journal search
+  await caption('');
+  await page.locator('#tabs a[href="#journal"]').click();
+  await page.locator('#journal-search-input').waitFor();
   await caption(C.search);
-  await key('jmode-voice').click().catch(() => {});
   await top();
   await pause(900);
-  await type('[data-key="journal-search"]', T.query);
+  await type('#journal-search-input', T.query);
   await page.locator('.search-hit').first().waitFor();
   await pause(3800);
 
@@ -445,8 +457,13 @@ async function recordOne(lang) {
   // H.264, 30 fps, no audio track; the loading time at the start is cut
   const mp4 = path.join(OUT, `demo-${lang}.mp4`);
   const part = path.join(OUT, `demo-${lang}.part.mp4`);
-  run('ffmpeg', ['-y', '-loglevel', 'error', '-ss', lead.toFixed(2), '-i', webm, '-an', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '28', '-r', '30', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', part]);
+  run('ffmpeg', ['-y', '-loglevel', 'error', '-ss', lead.toFixed(2), '-i', webm, '-an', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '32', '-r', '30', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', part]);
   run('mv', [part, mp4]);
+  // The poster is a frame of the video itself, from the first caption, so the two always match.
+  // With Pillow it is reduced to a 256-colour palette (flat colours, so nothing visible changes).
+  const poster = path.join(OUT, `demo-${lang}-poster.png`);
+  run('ffmpeg', ['-y', '-loglevel', 'error', '-ss', '1.5', '-i', mp4, '-frames:v', '1', poster]);
+  spawnSync('python3', ['-c', "import sys\nfrom PIL import Image\nim = Image.open(sys.argv[1]).convert('RGB')\nim.quantize(colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(sys.argv[1], optimize=True)", poster]);
   rmSync(tmp, { recursive: true, force: true });
   const seconds = Number(run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', mp4]).trim());
   console.log(`${path.relative(ROOT, mp4)}  ${(statSync(mp4).size / 1e6).toFixed(2)} MB  ${seconds.toFixed(1)} s  (recorded ${total.toFixed(0)} s)`);
@@ -460,5 +477,5 @@ const server = await startServer();
 try {
   for (const lang of langs.length ? langs : ['en', 'zh']) await recordOne(lang);
 } finally {
-  server.kill();
+  if (server) server.kill();
 }
