@@ -316,7 +316,8 @@
 .smap-node-meta { grid-column: 2; font-size: 13px; line-height: 1.45; color: var(--muted); }
 .smap-node-meta:empty { display: none; }
 .smap-nobody { margin: 0; color: var(--muted); }
-.smap-nobody .link { min-height: 44px; }
+.smap-nobody p { margin: 0 0 var(--s2); }
+.smap-nobody .smap-find { min-height: 44px; color: var(--ink); }
 .smap-who { display: grid; gap: var(--s3); }
 .smap-out { display: grid; gap: var(--s2); justify-items: start; }
 .smap-out p { margin: 0; }

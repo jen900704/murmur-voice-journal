@@ -82,7 +82,11 @@ export const TEXT = {
     loading: '載入中',
     broken: '資源資料沒有載入成功。上面的專線還是可以打。',
     more: '找其他資源',
-    moreBody: '錢、住的地方、照顧家人、不知道該找誰。',
+    doorBody: '心理師、補助、住的地方、照顧家人、不知道該找誰',
+    doorOpen: '打開',
+    helpTitle: '需要幫忙',
+    helpNow: '現在就想找人說',
+    unsafeNote: '這頁只列專線，可以快速離開。',
   },
   en: {
     title: 'Find resources',
@@ -162,7 +166,11 @@ export const TEXT = {
     loading: 'Loading',
     broken: 'The resource data did not load. The help lines above still work.',
     more: 'Find other resources',
-    moreBody: 'Money, a place to live, caring for family, not sure who to ask.',
+    doorBody: 'A therapist, money, housing, caring for family, not sure who to ask',
+    doorOpen: 'Open',
+    helpTitle: 'Need help',
+    helpNow: 'Talk to someone now',
+    unsafeNote: 'Phone and text lines only, with a quick exit.',
   },
 };
 

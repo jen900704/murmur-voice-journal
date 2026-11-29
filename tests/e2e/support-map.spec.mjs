@@ -88,9 +88,10 @@ test.describe('support map', () => {
     await key(page, 'map-save').click();
     await expect(key(page, 'map-ring-list-1')).toContainText('媽媽');
     await expect(key(page, 'map-who-practical').locator('.smap-nobody')).toBeVisible();
-    // an empty kind points to the help lines
+    // an empty kind has a chip to the resource finder, opened on that need
+    await expect(key(page, 'map-help-link-practical')).toContainText('找資源');
     await key(page, 'map-help-link-practical').click();
-    await expect(page.locator('.resource-list')).toBeVisible();
+    await expect(page.locator('#sheet .res-crisis-row')).toBeVisible();
     await page.goBack();
     await key(page, 'map-add').waitFor();
     // remove

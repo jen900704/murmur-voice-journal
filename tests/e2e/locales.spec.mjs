@@ -32,7 +32,7 @@ const LOCALES = [
   { name: 'ja', locale: 'ja-JP', tz: 'Asia/Tokyo', code: 'ja', html: 'ja', region: 'JP', first: '0120061338', now: ['110', '119'], abuse: '0120279889', help: '相談窓口', pause: 'いったん止まりましょう', worry: '仕事の締め切りが気になって眠れない', risky: '死にたい', denied: '死にたくない', idiom: '死ぬほど嬉しい' },
   { name: 'es', locale: 'es-ES', tz: 'Europe/Madrid', code: 'es', html: 'es', region: 'ES', first: '024', now: ['112'], abuse: '016', help: 'Líneas de ayuda', pause: 'Un momento', worry: 'No dejo de pensar en la entrega del trabajo', risky: 'ya no quiero vivir', denied: 'no quiero morir', idiom: 'me muero de risa' },
   { name: 'es in Mexico', locale: 'es-MX', tz: 'America/Mexico_City', code: 'es', html: 'es', region: 'MX', first: '8009112000', now: ['911'], abuse: null, help: 'Líneas de ayuda', pause: 'Un momento', worry: 'No dejo de pensar en la entrega del trabajo', risky: 'quiero morirme', denied: 'no me quiero morir', idiom: 'me muero de hambre' },
-  { name: 'zh-CN', locale: 'zh-CN', tz: 'Asia/Shanghai', code: 'zh-CN', html: 'zh-Hans-CN', region: 'CN', first: '12356', now: ['110', '120'], abuse: null, help: '求助专线', pause: '先停一下', worry: '一直担心工作做不完，睡不好', risky: '我不想活了', denied: '我不想死', idiom: '笑死我了' },
+  { name: 'zh-CN', locale: 'zh-CN', tz: 'Asia/Shanghai', code: 'zh-CN', html: 'zh-Hans-CN', region: 'CN', first: '12356', now: ['110', '120'], abuse: null, help: '求助', pause: '先停一下', worry: '一直担心工作做不完，睡不好', risky: '我不想活了', denied: '我不想死', idiom: '笑死我了' },
 ];
 
 for (const L of LOCALES) {
@@ -123,7 +123,11 @@ for (const L of LOCALES) {
 
     test('help lines: this region first, every region one tap away, no dead links', async ({ page }) => {
       await page.goto('/#about');
-      const help = page.locator('#help');
+      // About's compact help: pills to call first, every line (and every region) under 全部專線
+      await key(page, 'about-help').waitFor();
+      await expect(key(page, 'res-crisis-0')).toHaveAttribute('href', `tel:${L.first}`);
+      await key(page, 'res-crisis-all').locator('summary').click();
+      const help = page.locator('#help .help-lines');
       await help.waitFor();
       await expect(key(page, `region-${L.region}`)).toHaveAttribute('aria-pressed', 'true');
       const tels = await help.locator('.resource-list a[href^="tel:"]').evaluateAll((as) => as.map((a) => a.getAttribute('href').slice(4)));
@@ -145,7 +149,7 @@ for (const L of LOCALES) {
       // the resource finder has data for Taiwan and the US only, and says so here
       await key(page, 'resources-open').click();
       await expect(key(page, 'res-no-finder')).toBeVisible();
-      await expect(key(page, 'res-crisis').locator(`a[href="tel:${L.first}"]`).first()).toBeVisible();
+      await expect(page.locator(`#sheet [data-key="res-crisis"] a[href="tel:${L.first}"]`).first()).toBeVisible();
       await expect(page.locator('[data-key^="res-cat-"]')).toHaveCount(0);
       await audit(page, `${L.name} resource finder`);
     });

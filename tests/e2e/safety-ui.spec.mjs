@@ -71,6 +71,13 @@ test('a phrase that is denied does not pause: the words are used as usual, with 
   await expect(lit.locator('mark').first()).toBeVisible();
   await expect(key(page, 'soft-line-link')).toHaveAttribute('href', '#about');
   expect((await key(page, 'soft-line-link').boundingBox()).height).toBeGreaterThanOrEqual(44);
+  // the link keeps its address (it works without the sheet); a tap opens the help sheet in place
+  await key(page, 'soft-line-link').click();
+  await expect(page.locator('#sheet [data-key="help-sheet"] .res-crisis-row a[href="tel:1925"]')).toBeVisible();
+  await expect(page.locator('.view.about')).toHaveCount(0);
+  await page.goBack();
+  await expect(page.locator('#sheet')).toBeHidden();
+  await expect(page.locator('#composer-text')).toHaveValue('我不想死，只是今天真的很累');
   // Next goes on without a pause
   await key(page, 'composer-next').click();
   await expect(key(page, 'composer-pause')).toHaveCount(0);

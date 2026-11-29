@@ -870,7 +870,7 @@ function loadClues() {
   return cluesWait;
 }
 
-// Breathe, too much, write and bedtime as a row of round tiles. The data-keys stay as they were.
+// Breathe, write, bedtime and 找資源 as a row of tiles. The data-keys stay as they were.
 function toolRow(lowCard) {
   const tile = (key, icon, label, onclick, extra = '') =>
     h('button', { type: 'button', class: 'tool-tile' + extra, 'data-key': key, onclick }, h('span', { class: 'tool-icon', 'aria-hidden': 'true' }, icon), h('span', { class: 'tool-label' }, label));
@@ -881,7 +881,9 @@ function toolRow(lowCard) {
     { class: 'tool-row', role: 'group', 'aria-label': t('toolsLabel') },
     lowCard ? null : tile('breathe-link', icon('breathe', { size: 26 }), t('toolBreathe'), () => openSheet(breatheSheet({ h, getLang }))),
     lowCard ? null : tile('writing-link', icon('write', { size: 26 }), t('toolWrite'), openWriting),
-    lowCard || isEvening() ? null : tile('night-link', icon('moon', { size: 26 }), t('toolNight'), () => nightView.begin(), ' night-link')
+    lowCard || isEvening() ? null : tile('night-link', icon('moon', { size: 26 }), t('toolNight'), () => nightView.begin(), ' night-link'),
+    // 找資源: the finder (help lines first, then official places to ask), same weight as its siblings
+    tile('resources-link', icon('compass', { size: 26 }), t('toolResources'), () => openResources('today'))
   );
 }
 
@@ -1611,19 +1613,48 @@ function supportMapRow() {
   return holder;
 }
 
-// 找資源 (js/resources/): after the help lines, a door to other official places to ask. The
-// finder opens as a sheet and is given only where it was opened from (a fixed id), never text.
+// 找資源 (js/resources/): the finder opens as a sheet and is given only where it was opened
+// from (a fixed id), never text. Opened from inside the help sheet it takes that sheet's place,
+// and focus still returns to whatever opened the first one.
 async function openResources(from = 'about') {
   try {
     const { resourcesSheet } = await import('./resources/view.js');
+    const opener = state.sheetFn && !$('#sheet').hidden ? state.detailOpener : undefined;
     openSheet(resourcesSheet({ h, getLang, close: closeSheet, from }));
+    if (opener !== undefined) state.detailOpener = opener;
   } catch (_) {
     toast(t('loadFailed'));
   }
 }
-function resourcesRow() {
-  const holder = h('div', { class: 'res-more-holder' });
-  import('./resources/view.js').then((m) => holder.replaceChildren(m.moreRow({ h, lang: getLang(), onOpen: () => openResources('about') }))).catch(() => {});
+// 求助: the header link (and the quiet line's link) opens the help sheet in place, on every
+// screen: lines to call first, then the door to the finder and 家裡不安全. If the sheet cannot
+// be loaded, About has the same lines.
+async function openHelp() {
+  try {
+    const { helpSheet } = await import('./resources/view.js');
+    openSheet(helpSheet({ h, getLang, openResources }));
+  } catch (_) {
+    location.hash = '#about';
+  }
+}
+function onHelpLink(e) {
+  // a modified click (new tab) keeps the link's own address
+  if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  openHelp();
+}
+// the quiet line (softLine in js/safety.js) keeps href="#about"; on a page its link opens the
+// help sheet instead. Inside a sheet it goes to About as before: a sheet does not replace a sheet.
+document.addEventListener('click', (e) => {
+  const a = e.target && e.target.closest ? e.target.closest('a[data-key="soft-line-link"]') : null;
+  if (!a || a.closest('#sheet')) return;
+  onHelpLink(e);
+});
+// About: the lines to call are drawn at once; when the finder's module has loaded, the compact
+// layout takes their place (pills, the door to the finder, every line and 家裡不安全 folded).
+function aboutHelpBlock() {
+  const holder = h('div', { class: 'about-help-holder' }, h('p', { class: 'help-title' }, t('helpTitle')), helpList(h, getLang()));
+  import('./resources/view.js').then((m) => holder.replaceChildren(m.aboutHelp({ h, getLang, openResources }))).catch(() => {});
   return holder;
 }
 
@@ -1647,7 +1678,7 @@ function viewAbout() {
     h('div', { class: 'about-intro' }, mascot('idle', { size: 64 }), h('div', {}, h('h2', {}, t('aboutTitle')), h('p', {}, t('aboutShort')))),
     h('p', { class: 'muted small' }, t('notMedicalShort')),
     // help lines near the top: the welcome card and other screens point here
-    h('div', { class: 'help', id: 'help' }, h('p', { class: 'help-title' }, t('helpTitle')), helpList(h, getLang()), resourcesRow()),
+    h('div', { class: 'help', id: 'help' }, aboutHelpBlock()),
     h('h2', {}, t('privacyTitle')),
     h('p', {}, t('privacyBody')),
     more('about-storage', t('storageTitle'), h('ul', { class: 'plain-list' }, t('storageNotes').map((s) => h('li', {}, s)))),
@@ -1928,7 +1959,7 @@ let lensView = null;
 function loadLens() {
   if (!loadLens.p) {
     loadLens.p = import('./lens-view.js').then(({ createLensView }) => {
-      lensView = createLensView({ h, add, getLang, rerender: render, toast, db, openGentle: () => extras.openGentle(), openCalm, openWriting, openResources });
+      lensView = createLensView({ h, add, getLang, rerender: render, toast, db, openGentle: () => extras.openGentle(), openCalm, openWriting, openResources, openHelp });
       if (state.tab === 'lens') render();
       return lensView;
     });
@@ -2158,7 +2189,10 @@ function render() {
   $('#brand-name').textContent = t('appName');
   $('#brand-tag').textContent = t('tagline');
   const help = $('#brand-help');
-  if (help) help.textContent = t('helpLink');
+  if (help) {
+    help.textContent = t('helpLink');
+    help.onclick = onHelpLink;
+  }
   // 好慌 sits next to the help lines on every screen
   const calm = $('#brand-calm');
   if (calm) {

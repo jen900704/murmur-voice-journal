@@ -27,18 +27,32 @@ REGION = {
     '記憶體': '内存', '數位': '数字', '行動電話': '手机', '部落格': '博客', '光碟': '光盘', '滑鼠': '鼠标',
     '計程車': '出租车', '捷運': '地铁', '公車': '公交车', '腳踏車': '自行车', '馬鈴薯': '土豆', '鳳梨': '菠萝',
     '什麼': '什么', '甚麼': '什么', '這裡': '这里', '那裡': '那里', '哪裡': '哪里',
+    # added with the zh-CN review of 2026-11-29: words that came up again and again
+    '紀錄': '记录', '想像': '想象', '金鑰': '密钥', '身分': '身份', '支援': '支持', '載入': '加载', '辨識': '识别',
+    '行事曆': '日历', '程式碼': '代码', '應用程式': '应用', '選單': '菜单', '主畫面': '主屏幕', '貼文': '帖子', '私訊': '私信',
+    '演算法': '算法', '音訊': '音频', '視訊': '视频', '訊噪比': '信噪比', '雜訊': '噪声', '取樣': '采样', '變異數': '方差',
+    '內建': '内置', '內插': '插值', '亂數': '随机数', '解壓縮': '解压', '逐字稿': '文字稿', '偵測': '检测', '篩檢': '筛查',
+    '郵遞區號': '邮政编码', '傳簡訊': '发短信', '免付費': '免费', '帳單': '账单', '外送': '外卖', '滑手機': '刷手机',
+    '便利商店': '便利店', '統合分析': '元分析', '代名詞': '代词', '介系詞': '介词', '連接詞': '连词', '主詞': '主语',
+    '斷詞': '分词', '專案': '项目', '護理師': '护士', '諮商心理師': '心理咨询师', '臨床心理師': '临床心理师',
+    '文字檔': '文本文件', '錄音檔': '录音文件', '備份檔': '备份文件', '匯出檔': '导出文件', '儲存空間': '存储空间',
+    '重新整理': '刷新',
 }
 EXCEPT = {
     '彷彿': '仿佛', '計畫': '计划', '回覆': '回复', '反覆': '反复', '答覆': '答复', '重覆': '重复',
     '著名': '著名', '著作': '著作', '顯著': '显著', '卓著': '卓著', '名著': '名著', '原著': '原著', '編著': '编著', '土著': '土著',
     '乾坤': '乾坤', '瞭望': '瞭望', '藉口': '借口', '憑藉': '凭借', '藉由': '借由', '藉著': '借着', '慰藉': '慰藉', '狼藉': '狼藉',
     '了解': '了解', '瞭解': '了解', '明瞭': '明了', '一目瞭然': '一目了然',
+    '紀錄片': '纪录片', '破紀錄': '破纪录',
 }
 
 # tw2s reads Taiwan-standard characters (著 as 着 where it is the particle)
 cc = opencc.OpenCC('tw2s')
 # characters OpenCC leaves alone that mainland text does not use, and the quotation marks
-EXTRA_CHARS = {'妳': '你', '牠': '它', '「': '“', '」': '”', '『': '‘', '』': '’'}
+EXTRA_CHARS = {'妳': '你', '牠': '它', '暱': '昵', '「': '“', '」': '”', '『': '‘', '』': '’'}
+# characters tw2s turns the wrong way when given alone (it reads them as mainland forms to restore):
+# 抬 must stay 抬 (not 擡) and 么 must stay 么 (not 幺)
+SKIP_CHARS = {'抬', '么'}
 src = json.load(open('locales/_source.json', encoding='utf8'))
 zh = [v['zh'] for v in src.values() if isinstance(v.get('zh'), str)]
 chars = set(''.join(zh)) | set(open('tools/big5-common.txt', encoding='utf8').read())
@@ -46,7 +60,7 @@ chars |= set(''.join(REGION) + ''.join(EXCEPT))
 cmap = {}
 for c in sorted(chars):
     s = cc.convert(c)
-    if len(s) == 1 and s != c:
+    if len(s) == 1 and s != c and c not in SKIP_CHARS:
         cmap[c] = s
 cmap.update(EXTRA_CHARS)
 

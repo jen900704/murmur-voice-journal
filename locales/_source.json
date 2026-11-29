@@ -3831,8 +3831,8 @@
   "en": "The words above were made from your voice on this device; no audio was sent anywhere. You can edit them."
  },
  "i18n.helpLink": {
-  "zh": "求助專線",
-  "en": "Help lines"
+  "zh": "求助",
+  "en": "Get help"
  },
  "i18n.helpTitle": {
   "zh": "需要馬上找人說話",
@@ -4328,6 +4328,10 @@
  "i18n.toolNight": {
   "zh": "睡前",
   "en": "Bedtime"
+ },
+ "i18n.toolResources": {
+  "zh": "找資源",
+  "en": "Resources"
  },
  "i18n.toolWrite": {
   "zh": "寫一寫",
@@ -7053,13 +7057,17 @@
   "zh": "拖動來選",
   "en": "Slide to choose"
  },
+ "lensView.text.helpAsk": {
+  "zh": "還想找人或找資源？",
+  "en": "Still want someone to talk to, or a resource?"
+ },
  "lensView.text.helpBar": {
   "zh": "覺得這不只是一般的煩惱？",
   "en": "More than an everyday worry?"
  },
  "lensView.text.helpOpen": {
-  "zh": "求助專線",
-  "en": "See where to get help"
+  "zh": "求助和資源",
+  "en": "Help and resources"
  },
  "lensView.text.homeLine": {
   "zh": "心裡有什麼事？換個角度看看。",
@@ -11217,10 +11225,6 @@
   "zh": "記下來了。",
   "en": "Noted."
  },
- "paths.view.toHelp": {
-  "zh": "看專線和資源",
-  "en": "See help lines and resources"
- },
  "paths.view.toLens": {
   "zh": "用換角度看這件事",
   "en": "Look at this through another angle"
@@ -12004,6 +12008,14 @@
   "zh": "資料查證日期",
   "en": "Data checked on"
  },
+ "resources.text.doorBody": {
+  "zh": "心理師、補助、住的地方、照顧家人、不知道該找誰",
+  "en": "A therapist, money, housing, caring for family, not sure who to ask"
+ },
+ "resources.text.doorOpen": {
+  "zh": "打開",
+  "en": "Open"
+ },
  "resources.text.dvExt": {
   "zh": "分機",
   "en": "ext."
@@ -12030,6 +12042,14 @@
  "resources.text.foot": {
   "zh": "列出不代表推薦或背書。服務、費用和時間可能已經改變，請打去確認。",
   "en": "Listing is not endorsement or a recommendation. Services, fees and hours may have changed. Call to confirm."
+ },
+ "resources.text.helpNow": {
+  "zh": "現在就想找人說",
+  "en": "Talk to someone now"
+ },
+ "resources.text.helpTitle": {
+  "zh": "需要幫忙",
+  "en": "Need help"
  },
  "resources.text.hidden": {
   "zh": "有 {n} 項太久沒有重新查證，先不列出。",
@@ -12061,10 +12081,6 @@
  "resources.text.more": {
   "zh": "找其他資源",
   "en": "Find other resources"
- },
- "resources.text.moreBody": {
-  "zh": "錢、住的地方、照顧家人、不知道該找誰。",
-  "en": "Money, a place to live, caring for family, not sure who to ask."
  },
  "resources.text.order.0": {
   "zh": "最上面永遠是求助專線。",
@@ -12269,6 +12285,10 @@
  "resources.text.unknown": {
   "zh": "這次沒有查到。接通後可以先問。",
   "en": "Not confirmed in this check. You can ask at the start of the call."
+ },
+ "resources.text.unsafeNote": {
+  "zh": "這頁只列專線，可以快速離開。",
+  "en": "Phone and text lines only, with a quick exit."
  },
  "resources.text.unsureHint.TW": {
   "zh": "台灣先打 1957",
@@ -13574,8 +13594,8 @@
   "en": "Nobody here yet for this. Some people use a line or a group."
  },
  "supportMap.text.nobodyLink": {
-  "zh": "看專線和資源",
-  "en": "See help lines and resources"
+  "zh": "找資源",
+  "en": "Find resources"
  },
  "supportMap.text.picture": {
   "zh": "存成圖片",

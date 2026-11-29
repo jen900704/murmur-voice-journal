@@ -8,8 +8,10 @@ const DAY = new Date('2026-11-29T15:00:00+08:00');
 
 async function home(page) {
   await page.clock.install({ time: DAY });
-  await page.goto('/#about');
-  await key(page, 'resources-open').click();
+  // from Today's tile: About has the same crisis block on the page under the sheet, and these
+  // tests read the finder alone
+  await page.goto('/#today');
+  await key(page, 'resources-link').click();
   await key(page, 'res-cat-talk').waitFor();
 }
 async function cat(page, c, place) {
@@ -18,11 +20,35 @@ async function cat(page, c, place) {
   await page.locator('.res-card').first().waitFor();
   if (place) await key(page, 'res-place').fill(place);
 }
+async function helpSheet(page, tab = 'today') {
+  await page.clock.install({ time: DAY });
+  await page.goto('/#' + tab);
+  await page.locator('.view').first().waitFor();
+  await page.locator('#brand-help').click();
+  await key(page, 'help-sheet').waitFor();
+}
 const screens = [
   ['resources-about', async (page) => {
     await page.clock.install({ time: DAY });
     await page.goto('/#about');
     await key(page, 'resources-open').waitFor();
+  }],
+  ['resources-about-all', async (page) => {
+    await page.clock.install({ time: DAY });
+    await page.goto('/#about');
+    await key(page, 'res-crisis-all').locator('summary').click();
+    await page.locator('#help .help-lines').waitFor();
+  }],
+  ['help-sheet-tall', (page) => helpSheet(page)],
+  ['help-sheet-all', async (page) => {
+    await helpSheet(page, 'journal');
+    await key(page, 'res-crisis-all').locator('summary').click();
+    await page.locator('#sheet .help-lines').waitFor();
+  }],
+  ['help-sheet-elsewhere', async (page) => {
+    await helpSheet(page, 'lens');
+    await key(page, 'res-region-other').click();
+    await expect(page.locator('#sheet .res-crisis')).toContainText('findahelpline.com');
   }],
   ['resources-home', home],
   ['resources-talk', async (page) => {
@@ -85,6 +111,51 @@ for (const [locale, scheme, tz] of [
         }
       });
     }
+  });
+}
+
+// The help sheet on a small phone (375 x 667): the lines to call, the door to the finder and
+// 家裡不安全 are all on the first screen, with no 朱 anywhere in the sheet.
+for (const [locale, scheme, tz] of [
+  ['zh-TW', 'light', 'Asia/Taipei'],
+  ['zh-TW', 'dark', 'Asia/Taipei'],
+  ['en-US', 'light', 'America/Chicago'],
+  ['en-US', 'dark', 'America/Chicago'],
+]) {
+  test.describe(`help sheet layout ${locale} ${scheme}`, () => {
+    test.use({ locale, colorScheme: scheme, timezoneId: tz, viewport: { width: 375, height: 667 } });
+    test('all three parts above the fold at 375px, crisis pills first, no 朱', async ({ page }) => {
+      await helpSheet(page);
+      await page.evaluate(() => document.fonts.ready);
+      const box = await page.evaluate(() => {
+        const q = (s) => document.querySelector('#sheet ' + s).getBoundingClientRect();
+        return { crisis: q('.res-crisis'), door: q('.res-door'), unsafe: q('.res-unsafe-row'), note: q('.res-unsafe .res-small') };
+      });
+      expect(box.crisis.top).toBeLessThan(box.door.top);
+      expect(box.door.top).toBeLessThan(box.unsafe.top);
+      expect(box.unsafe.bottom).toBeLessThanOrEqual(locale === 'zh-TW' ? 600 : 640);
+      expect(box.note.bottom).toBeLessThanOrEqual(667);
+      expect(box.unsafe.height).toBeGreaterThanOrEqual(48);
+      // the first focusable thing after the region row is a line to call
+      const first = await page.evaluate(() => document.querySelector('#sheet .res-crisis a').getAttribute('href'));
+      expect(first).toMatch(/^tel:/);
+      // white text of at least 16px on 玉, and no 朱 as a fill, a line or text
+      const door = await key(page, 'resources-open').evaluate((el) => [...el.querySelectorAll('.res-door-title, .res-door-body')].map((n) => ({ c: getComputedStyle(n).color, s: parseFloat(getComputedStyle(n).fontSize) })));
+      for (const d of door) {
+        expect(d.c).toBe('rgb(255, 255, 255)');
+        expect(d.s).toBeGreaterThanOrEqual(16);
+      }
+      const red = await page.evaluate(() => {
+        const hit = [];
+        for (const el of document.querySelectorAll('#sheet *')) {
+          const cs = getComputedStyle(el);
+          for (const p of ['color', 'backgroundColor', 'borderTopColor', 'fill', 'stroke']) if (cs[p] === 'rgb(234, 75, 45)') hit.push(`${el.tagName}.${el.getAttribute('class') || ''} ${p}`);
+        }
+        return hit;
+      });
+      expect(red).toEqual([]);
+      if (process.env.UX_SHOTS) await page.screenshot({ path: `/tmp/ux/help-sheet-${locale === 'zh-TW' ? 'zh' : 'en'}-${scheme}.png` });
+    });
   });
 }
 

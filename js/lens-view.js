@@ -122,7 +122,8 @@ const S = {
     delete: '刪除',
     confirmDelete: '確定刪除這筆練習嗎？',
     helpBar: '覺得這不只是一般的煩惱？',
-    helpOpen: '求助專線',
+    helpOpen: '求助和資源',
+    helpAsk: '還想找人或找資源？',
     crisisTitle: '先停一下',
     crisisBody:
       '你寫的內容裡，有些字詞可能代表你現在很辛苦。如果是這樣，先找一個人說說話，可能會比這個練習更有幫助。',
@@ -266,7 +267,8 @@ const S = {
     delete: 'Delete',
     confirmDelete: 'Delete this exercise?',
     helpBar: 'More than an everyday worry?',
-    helpOpen: 'See where to get help',
+    helpOpen: 'Help and resources',
+    helpAsk: 'Still want someone to talk to, or a resource?',
     crisisTitle: 'Let us pause here',
     crisisBody:
       'Some words in what you wrote can mean things are very hard right now. If so, this exercise is not the right tool; you deserve to talk with a real person now, more than to look at things from a new angle.',
@@ -394,7 +396,7 @@ const RATE_FACES = ['face1', 'face2', 'face3', 'face4', 'face5'];
 // how heavy, as weather: clear when light, rain when heavy
 const weather = (v) => (v === null || v === undefined ? 'partly' : v <= 1 ? 'sun' : v <= 3 ? 'partly' : v <= 5 ? 'cloud' : v <= 7 ? 'rain' : 'storm');
 
-export function createLensView({ h, add, getLang, rerender, toast, db, openGentle, openCalm, openWriting, openResources }) {
+export function createLensView({ h, add, getLang, rerender, toast, db, openGentle, openCalm, openWriting, openResources, openHelp }) {
   const st = {
     stage: 'home',
     concern: '',
@@ -439,12 +441,12 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
         h, add, getLang, rerender, toast, db, guard, openCalm, openWriting,
         exit: () => go(st[name + 'From'] || 'home'),
         toMap: () => openExt('map', st.stage),
-        // the resource finder (js/resources/) as a sheet; `kind` is a fixed id (an empty kind
-        // of help on the map), never anything the person wrote. Without it, the help-lines page.
+        // an empty kind of help on the map opens the resource finder (js/resources/) on that
+        // need: `kind` is a fixed id, never anything the person wrote. Without a kind, the help
+        // sheet (lines first, then the door to the finder); without either, the help-lines page.
         toHelp: (kind) => {
-          if (openResources) return openResources(typeof kind === 'string' ? kind : 'help');
-          st.prevStage = st.stage;
-          go('resources');
+          if (typeof kind === 'string' && openResources) return openResources(kind);
+          return toHelpSheet();
         },
         // a new 換角度 exercise; the worry screen comes first and runs its own risk check
         toLens: (text) => {
@@ -614,15 +616,20 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
     return svg;
   }
 
+  function toHelpSheet() {
+    if (openHelp) return openHelp();
+    st.prevStage = st.stage;
+    go('resources');
+  }
+  // Under every page of 換角度: one line and the way to the help sheet. At an end (a summary,
+  // the end of a path) it asks plainly and the way in is a button.
   function helpBar() {
+    const end = st.stage === 'summary' || (st.stage === 'paths' && !!(ext.paths && ext.paths.atEnd && ext.paths.atEnd()));
     return h(
       'div',
-      { class: 'lens-help' },
-      h('span', {}, L().helpBar),
-      h('button', { type: 'button', class: 'link', onclick: () => {
-        st.prevStage = st.stage;
-        go('resources');
-      } }, L().helpOpen)
+      { class: 'lens-help' + (end ? ' lens-help--ask' : ''), 'data-key': 'lens-help' },
+      h('span', {}, end ? L().helpAsk : L().helpBar),
+      h('button', { type: 'button', class: end ? 'btn' : 'link', 'data-key': 'help-ask', onclick: toHelpSheet }, L().helpOpen)
     );
   }
 

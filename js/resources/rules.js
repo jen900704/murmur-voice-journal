@@ -29,7 +29,8 @@ export const CATEGORIES = ['talk', 'clinician', 'money', 'housing', 'unsafe', 'c
 export const ORDER = ['free24', 'line', 'official'];
 export const STALE_DAYS = 180;
 // where a caller may open the finder from, and the need it starts on (null: the need list)
-export const FROM = { listen: 'talk', company: 'talk', practical: 'money', advice: 'unsure', help: null, about: null };
+// 'unsafe' is the 家裡不安全 row of the help sheet: straight into safe mode
+export const FROM = { listen: 'talk', company: 'talk', practical: 'money', advice: 'unsure', help: null, about: null, today: null, unsafe: 'unsafe' };
 
 const DAY = 86400000;
 export function ageDays(checked, today = new Date()) {

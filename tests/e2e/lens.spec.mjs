@@ -85,9 +85,14 @@ test.describe('theory lens', () => {
     await enterConcern(page, '主管一直改需求', ['work']);
     await page.locator('[data-key="lens-pick-all"]').click();
     await page.locator('.lens-row').first().click();
-    await page.getByRole('button', { name: '求助專線' }).click();
+    // help opens as a sheet over the exercise; closing it leaves the exercise where it was
+    await page.getByRole('button', { name: '求助和資源' }).click();
+    await expect(page.locator('#sheet .res-crisis-row a[href="tel:1925"]')).toBeVisible();
+    await page.goBack();
+    await expect(page.locator('#sheet')).toBeHidden();
+    await expect(page.locator('[data-key="lens-next"]')).toBeVisible();
     await page.locator('#tabs a[href="#lens"]').click();
-    await page.getByRole('button', { name: '上一步' }).click();
+    await expect(page.locator('[data-key="lens-next"]')).toBeVisible();
     await expect(page.locator('.lens-concern-quote')).toContainText('主管一直改需求');
   });
 
@@ -259,8 +264,8 @@ test.describe('theory lens', () => {
 
   test('help resources are always reachable', async ({ page }) => {
     await page.goto('/#lens');
-    await page.getByRole('button', { name: '求助專線' }).click();
-    await expect(page.locator('.resource-list a[href="tel:113"]')).toBeVisible();
+    await page.getByRole('button', { name: '求助和資源' }).click();
+    await expect(page.locator('#sheet .resource-list.res-crisis-row a[href="tel:113"]')).toBeVisible();
   });
   test('answering "不知道" everywhere is never quoted back, and saving is in reach', async ({ page }) => {
     await page.goto('/#lens');

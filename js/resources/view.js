@@ -82,6 +82,66 @@ function caption(r) {
   return num && !s.includes(num) ? `${s} ${num}` : s || num;
 }
 
+const callLink = (h, number, label, key) => h('a', { class: 'btn call', href: `tel:${number}`, 'data-key': key }, label);
+const textLink = (h, href, label, key) => h('a', { class: 'btn call text-route', href, 'data-key': key }, label);
+
+// The pinned crisis block: one flat 黃 field, a row of one-tap pills (js/resources/rules.js
+// crisisRow), then every line of the region folded under 全部專線. The finder, the help sheet
+// and About all draw it here, so the lines look the same wherever they are met.
+//   title  the block's heading (the finder's own by default)
+//   full   a node for the fold (the help sheet passes the whole helpList, with every region);
+//          without it the fold lists the region's lines
+//   compact  the help sheet and About: two pills to a row, the number large and what the line
+//          is under it, and the fold's summary on the title's row, so the block stays short
+function crisisBlock({ h, lang, region, cat = null, title = null, full = null, compact = false }) {
+  const T = TEXT[lkey(lang)];
+  const row = crisisRow(lang, region, cat);
+  const two = (r) => {
+    const all = caption(r);
+    const num = r.text ? '' : r.display || r.number || '';
+    const name = num ? all.replace(num, '').trim() : '';
+    return num && name ? [h('span', { class: 'res-pill-num' + (num.length > 9 ? ' res-pill-num--long' : '') }, num), ' ', h('span', { class: 'res-pill-name' }, name)] : h('span', { class: 'res-pill-num' }, r.number || /^sms:/.test(r.href || '') ? all : r.display || all);
+  };
+  const pill = (r, i) => {
+    const label = compact ? two(r) : caption(r);
+    if (r.number) return callLink(h, r.number, label, `res-crisis-${i}`);
+    if (r.href && /^sms:/.test(r.href)) return textLink(h, r.href, label, `res-crisis-${i}`);
+    if (r.href) return h('a', { class: 'btn call', href: r.href, target: '_blank', rel: 'noopener noreferrer', 'data-key': `res-crisis-${i}` }, compact ? label : r.display || label);
+    return h('span', { class: 'res-crisis-note' }, r.label);
+  };
+  const all = resourcesFor(lang, region, cat === 'unsafe' ? ['abuse'] : undefined);
+  const line = (r) =>
+    h('li', {}, h('span', {}, r.label), r.number ? callLink(h, r.number, r.display || r.number) : r.href && /^sms:/.test(r.href) ? textLink(h, r.href, r.display || r.href) : r.href ? h('a', { class: 'btn call', href: r.href, target: '_blank', rel: 'noopener noreferrer' }, r.display || r.href) : null);
+  const fold = full
+    ? h('details', { class: 'mini-more res-crisis-all res-crisis-full', 'data-key': 'res-crisis-all' }, h('summary', {}, T.crisisAll), full)
+    : all.length > row.length
+      ? h('details', { class: 'mini-more res-crisis-all', 'data-key': 'res-crisis-all' }, h('summary', {}, T.crisisAll), h('ul', { class: 'res-all-lines' }, all.map(line)))
+      : null;
+  const name = title || T.crisisTitle;
+  // (a named region, as a div: About's page is itself the one <section> of #main)
+  return h(
+    'div',
+    { class: 'res-crisis' + (compact ? ' res-crisis--compact' : ''), role: 'region', 'data-key': 'res-crisis', 'aria-label': name },
+    h('p', { class: 'res-crisis-title' }, name),
+    h('ul', { class: 'resource-list res-crisis-row' }, row.map((r, i) => h('li', {}, pill(r, i)))),
+    fold
+  );
+}
+
+// The region switch. `regions` is every region by default; the help sheet passes a short row.
+function regionRow({ h, lang, region, regions = REGIONS, onPick }) {
+  return h(
+    'div',
+    { class: 'chips wrap region-chips res-region', role: 'group', 'aria-label': TEXT[lkey(lang)].regionTitle },
+    regions.map((r) =>
+      h('button', { type: 'button', class: 'chip small' + (r === region ? ' on' : ''), 'aria-pressed': r === region ? 'true' : 'false', 'data-key': `res-region-${r}`, onclick: () => {
+        setRegion(r);
+        onPick(r);
+      } }, regionLabel(r, lang))
+    )
+  );
+}
+
 export function resourcesSheet({ h, getLang, close, from = null }) {
   ensureCss();
   const k = () => lkey(getLang());
@@ -164,52 +224,19 @@ export function resourcesSheet({ h, getLang, close, from = null }) {
   }
 
   // ----- pieces -----
-  const callBtn = (number, label, key) => h('a', { class: 'btn call', href: `tel:${number}`, 'data-key': key }, label);
-  const textBtn = (href, label, key) => h('a', { class: 'btn call text-route', href, 'data-key': key }, label);
+  const callBtn = (number, label, key) => callLink(h, number, label, key);
+  const textBtn = (href, label, key) => textLink(h, href, label, key);
   const outLink = (url, label, key) => h('a', { class: 'btn res-out', href: url, target: '_blank', rel: 'noopener noreferrer', referrerpolicy: 'no-referrer', 'data-key': key }, label);
 
-  function crisis() {
-    const lang = getLang();
-    const row = crisisRow(lang, st.region, st.cat);
-    const pill = (r, i) => {
-      const label = caption(r);
-      if (r.number) return callBtn(r.number, label, `res-crisis-${i}`);
-      if (r.href && /^sms:/.test(r.href)) return textBtn(r.href, label, `res-crisis-${i}`);
-      if (r.href) return h('a', { class: 'btn call', href: r.href, target: '_blank', rel: 'noopener noreferrer', 'data-key': `res-crisis-${i}` }, r.display || label);
-      return h('span', { class: 'res-crisis-note' }, r.label);
-    };
-    const all = resourcesFor(lang, st.region, st.cat === 'unsafe' ? ['abuse'] : undefined);
-    return h(
-      'section',
-      { class: 'res-crisis', 'data-key': 'res-crisis', 'aria-label': T().crisisTitle },
-      h('p', { class: 'res-crisis-title' }, T().crisisTitle),
-      h('ul', { class: 'resource-list res-crisis-row' }, row.map((r, i) => h('li', {}, pill(r, i)))),
-      all.length > row.length
-        ? h(
-            'details',
-            { class: 'mini-more res-crisis-all', 'data-key': 'res-crisis-all' },
-            h('summary', {}, T().crisisAll),
-            h('ul', { class: 'res-all-lines' }, all.map((r) => h('li', {}, h('span', {}, r.label), r.number ? callBtn(r.number, r.display || r.number) : r.href && /^sms:/.test(r.href) ? textBtn(r.href, r.display || r.href) : r.href ? h('a', { class: 'btn call', href: r.href, target: '_blank', rel: 'noopener noreferrer' }, r.display || r.href) : null)))
-          )
-        : null
-    );
-  }
+  const crisis = () => crisisBlock({ h, lang: getLang(), region: st.region, cat: st.cat });
 
-  function regionChips() {
-    return h(
-      'div',
-      { class: 'chips wrap region-chips res-region', role: 'group', 'aria-label': T().regionTitle },
-      REGIONS.map((r) =>
-        h('button', { type: 'button', class: 'chip small' + (r === st.region ? ' on' : ''), 'aria-pressed': r === st.region ? 'true' : 'false', 'data-key': `res-region-${r}`, onclick: () => {
-          setRegion(r);
-          st.region = r;
-          st.place = null;
-          if (st.text) rematch();
-          draw();
-        } }, regionLabel(r, getLang()))
-      )
-    );
-  }
+  const regionChips = () =>
+    regionRow({ h, lang: getLang(), region: st.region, onPick: (r) => {
+      st.region = r;
+      st.place = null;
+      if (st.text) rematch();
+      draw();
+    } });
 
   function foot(item) {
     const src = item.source || {};
@@ -498,9 +525,97 @@ export function resourcesSheet({ h, getLang, close, from = null }) {
   };
 }
 
-// The row under the help lines in About: crisis lines first, then this door.
-export function moreRow({ h, lang, onOpen }) {
+// The door to the finder: the one large block of the help sheet and of About. A flat 玉 field
+// with white text, a quarter circle holding the compass, and the whole block is one button.
+export function finderCard({ h, lang, onOpen }) {
   ensureCss();
   const t = TEXT[lkey(lang)];
-  return h('div', { class: 'res-more' }, h('p', { class: 'res-small' }, t.moreBody), h('button', { type: 'button', class: 'btn', 'data-key': 'resources-open', onclick: onOpen }, t.more));
+  return h(
+    'button',
+    { type: 'button', class: 'res-door', 'data-key': 'resources-open', onclick: onOpen },
+    h('span', { class: 'res-door-mark', 'aria-hidden': 'true' }, icon('compass', { size: 30 })),
+    h('span', { class: 'res-door-title' }, t.more),
+    h('span', { class: 'res-door-body' }, t.doorBody),
+    h('span', { class: 'res-door-go' }, t.doorOpen, icon('arrow', { size: 18 }))
+  );
+}
+
+// 家裡不安全: one outlined row straight into the finder's safe mode (lines only, quick exit).
+function unsafeRow({ h, lang, onOpen, id }) {
+  const t = TEXT[lkey(lang)];
+  return h(
+    'div',
+    { class: 'res-unsafe' },
+    h('button', { type: 'button', class: 'res-unsafe-row', 'data-key': 'help-unsafe', 'aria-describedby': id, onclick: onOpen }, icon('lock', { size: 22 }), h('span', { class: 'res-unsafe-name' }, t.cats.unsafe), h('span', { class: 'res-unsafe-go', 'aria-hidden': 'true' }, '›')),
+    h('p', { class: 'res-small', id }, t.unsafeNote)
+  );
+}
+
+// The sheet's short region row: Taiwan, the US and elsewhere, led by the region in use when
+// it is another one. Every region is in the switch inside 全部專線.
+const shortRegions = (region) => (['TW', 'US', 'other'].includes(region) ? ['TW', 'US', 'other'] : [region, 'TW', 'US', 'other']);
+
+// The three parts shared by the help sheet and About: the 黃 crisis block (pills first, every
+// line folded), the 玉 door to the finder, and the 家裡不安全 row. `st` holds the region and
+// whether the fold is open, so a redraw (a region tap) keeps both.
+function helpParts({ h, lang, st, redraw, openResources, from }) {
+  const t = TEXT[lkey(lang)];
+  // the full list has its own switch with every region; a tap there moves this block too
+  const full = h('div', { class: 'res-full', onclick: () => {
+    const now = getRegion(lang);
+    if (now === st.region) return;
+    st.region = now;
+    st.open = true;
+    redraw('region-' + now);
+  } }, helpList(h, lang));
+  const block = crisisBlock({ h, lang, region: st.region, title: t.helpNow, full, compact: true });
+  const fold = block.querySelector('details');
+  if (fold) {
+    fold.open = !!st.open;
+    fold.addEventListener('toggle', () => (st.open = fold.open));
+  }
+  return [block, finderCard({ h, lang, onOpen: () => openResources(from) }), unsafeRow({ h, lang, onOpen: () => openResources('unsafe'), id: `${from}-unsafe-note` })];
+}
+
+// 求助: the help sheet the header link opens in place, on every screen. Region, the lines to
+// call now, the door to the finder and 家裡不安全, all above the fold on a small phone. It is
+// given nothing but the element helper and the language, and holds no text of the person's.
+export function helpSheet({ h, getLang, openResources }) {
+  ensureCss();
+  const st = { region: getRegion(getLang()), open: false };
+  const root = h('div', { class: 'res help-sheet', 'data-key': 'help-sheet' });
+  function draw(focus) {
+    const lang = getLang();
+    const t = TEXT[lkey(lang)];
+    root.replaceChildren(
+      h('h2', { tabindex: '-1' }, t.helpTitle),
+      regionRow({ h, lang, region: st.region, regions: shortRegions(st.region), onPick: (r) => {
+        st.region = r;
+        draw('res-region-' + r);
+      } }),
+      ...helpParts({ h, lang, st, redraw: draw, openResources, from: 'help' })
+    );
+    const again = focus && root.querySelector(`[data-key="${focus}"]`);
+    if (again) again.focus();
+  }
+  // the app calls this again when it redraws the sheet (a language change, say)
+  return () => {
+    draw();
+    return root;
+  };
+}
+
+// About's compact help: the same three parts under the page's own heading, so the door to
+// the finder sits near the top of the page instead of under every line.
+export function aboutHelp({ h, getLang, openResources }) {
+  ensureCss();
+  const st = { region: getRegion(getLang()), open: false };
+  const root = h('div', { class: 'res res-about', 'data-key': 'about-help' });
+  function draw(focus) {
+    root.replaceChildren(...helpParts({ h, lang: getLang(), st, redraw: draw, openResources, from: 'about' }));
+    const again = focus && root.querySelector(`[data-key="${focus}"]`);
+    if (again) again.focus();
+  }
+  draw();
+  return root;
 }

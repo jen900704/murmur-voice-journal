@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-29 (evening): the help sheet and more ways into 找資源
+
+- The header link is 求助 / Get help and opens a help sheet in place on every screen: region chips, a 黃 block of one-tap lines (every line folded under 全部專線), the 玉 door to the finder, and a 家裡不安全 row straight into safe mode. The link keeps `href="#about"`.
+- More ways in: a 找資源 tile on Today, 還想找人或找資源？ with a button at the end of a 換角度 summary and of a path, a 找資源 chip on an empty kind of help on the support map, and a compact About where the door to the finder sits at about 420px instead of about 900px.
+- Risk pauses, 好慌 and bedtime keep their help list inline.
+
 ## 2026-11-29: Japanese, Spanish and Simplified Chinese (architecture and safety)
 
 - Five languages: `zh-TW`, `zh-CN`, `en`, `ja`, `es`. The written tables stay as they are; `js/locale.js` gives every string an id, and `locales/ja.json`, `es.json` and `zh-CN.json` hold translations (most still `null`: Japanese and Spanish show English until filled, Simplified Chinese is converted from Traditional by `js/zh-t2s.js`). `tools/i18n-extract.mjs` keeps the files in step; `tests/i18n.test.mjs` reports coverage.

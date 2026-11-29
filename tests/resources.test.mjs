@@ -337,14 +337,24 @@ test('import graph: journal, lens and voice text never reaches the resource modu
   assert.ok(!/^import /m.test(read('js/resources/places.js')));
   assert.deepEqual([...read('js/resources/text.js').matchAll(/^import .* from '([^']+)';$/gm)].map((m) => m[1]), ['../locale.js']);
   // what the callers hand over: where it was opened from, a fixed id, and nothing else
-  assert.deepEqual(Object.keys(FROM).sort(), ['about', 'advice', 'company', 'help', 'listen', 'practical']);
+  assert.deepEqual(Object.keys(FROM).sort(), ['about', 'advice', 'company', 'help', 'listen', 'practical', 'today', 'unsafe']);
+  // the only id that starts in safe mode is the help sheet's 家裡不安全 row
+  assert.deepEqual(Object.keys(FROM).filter((k) => FROM[k] === 'unsafe'), ['unsafe']);
   const app = read('js/app.js');
   const sheet = app.match(/resourcesSheet\(\{([^}]*)\}\)/);
   assert.equal(sheet[1].trim(), 'h, getLang, close: closeSheet, from');
-  for (const m of app.matchAll(/openResources\(([^)]*)\)/g)) assert.ok(/^(?:|'about'|from = 'about')$/.test(m[1].trim()), `js/app.js: openResources(${m[1]})`);
+  for (const m of app.matchAll(/openResources\(([^)]*)\)/g)) assert.ok(/^(?:|'about'|'today'|from = 'about')$/.test(m[1].trim()), `js/app.js: openResources(${m[1]})`);
+  // the help sheet and About are handed the opener itself and pass fixed ids only
+  assert.equal(app.match(/helpSheet\(\{([^}]*)\}\)/)[1].trim(), 'h, getLang, openResources');
+  assert.equal(app.match(/aboutHelp\(\{([^}]*)\}\)/)[1].trim(), 'h, getLang, openResources');
+  const view = read('js/resources/view.js');
+  for (const m of view.matchAll(/openResources\(([^)]*)\)/g)) assert.ok(/^(?:from|'unsafe')$/.test(m[1].trim()), `js/resources/view.js: openResources(${m[1]})`);
+  for (const m of view.matchAll(/from: '([a-z]+)'/g)) assert.ok(Object.prototype.hasOwnProperty.call(FROM, m[1]), `js/resources/view.js: from '${m[1]}'`);
   const lens = read('js/lens-view.js');
   const calls = [...lens.matchAll(/openResources\(([^)]*)\)/g)].map((m) => m[1].trim());
-  assert.deepEqual(calls, ["typeof kind === 'string' ? kind : 'help'"]);
+  // the lens passes on a kind of help from the map (a fixed id) or opens the help sheet
+  assert.deepEqual(calls, ['kind']);
+  assert.ok(/if \(typeof kind === 'string' && openResources\) return openResources\(kind\);/.test(lens));
   assert.ok(/onclick: \(\) => ctx\.toHelp\(k\.id\)/.test(read('js/support-map-view.js')));
   for (const f of readdirSync(new URL('../js/paths/', import.meta.url))) for (const m of read(`js/paths/${f}`).matchAll(/ctx\.toHelp\(([^)]*)\)/g)) assert.equal(m[1].trim(), '', `js/paths/${f} passes something to the finder`);
   // an id that is not in the list opens the need list, never a need made from text

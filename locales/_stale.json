@@ -1,5 +1,13 @@
 {
- "ja": {},
- "es": {},
+ "ja": {
+  "i18n.helpLink": "Help lines",
+  "lensView.text.helpOpen": "See where to get help",
+  "supportMap.text.nobodyLink": "See help lines and resources"
+ },
+ "es": {
+  "i18n.helpLink": "Help lines",
+  "lensView.text.helpOpen": "See where to get help",
+  "supportMap.text.nobodyLink": "See help lines and resources"
+ },
  "zh-CN": {}
 }

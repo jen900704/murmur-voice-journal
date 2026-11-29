@@ -9,8 +9,10 @@ const DAY = new Date('2026-11-29T15:00:00+08:00');
 
 async function open(page) {
   await page.clock.install({ time: DAY });
-  await page.goto('/#about');
-  await key(page, 'resources-open').click();
+  // from Today's tile: About has the same crisis block on the page under the sheet, and these
+  // tests read the finder alone
+  await page.goto('/#today');
+  await key(page, 'resources-link').click();
   await key(page, 'res-cat-talk').waitFor();
 }
 const idbCounts = (page) =>
@@ -211,14 +213,17 @@ test.describe('resource finder, place and privacy', () => {
     page.on('request', (r) => requests.push(r.url()));
     await page.clock.install({ time: DAY });
     await page.goto('/');
+    // the header link opens the help sheet in place: the page under it does not change
+    await expect(page.locator('#brand-help')).toHaveAttribute('href', '#about');
     await page.locator('#brand-help').click();
+    await key(page, 'help-sheet').waitFor();
+    await expect(page.locator('.view.today')).toHaveCount(1);
+    await expect(page.locator('.view.about')).toHaveCount(0);
     // crisis lines first, then the door
-    await expect(page.locator('#help .resource-list a[href="tel:1925"]')).toBeVisible();
-    // the door's module loads on first use, a moment after the lines are drawn
-    await key(page, 'resources-open').waitFor();
+    await expect(page.locator('#sheet .res-crisis-row a[href="tel:1925"]')).toBeVisible();
     expect(await page.evaluate(() => {
-      const list = document.querySelector('#help .resource-list');
-      const door = document.querySelector('[data-key="resources-open"]');
+      const list = document.querySelector('#sheet .res-crisis-row');
+      const door = document.querySelector('#sheet [data-key="resources-open"]');
       return !!(list.compareDocumentPosition(door) & Node.DOCUMENT_POSITION_FOLLOWING);
     })).toBe(true);
     await key(page, 'resources-open').click();

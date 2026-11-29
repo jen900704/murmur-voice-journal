@@ -36,7 +36,6 @@ const TEXT = {
     done: '回到下一步',
     handTitle: '還想接著做什麼？',
     toLens: '用換角度看這件事',
-    toHelp: '看專線和資源',
     toMap: '打開我身邊有什麼',
     stays: '寫的內容只留在這台裝置上，不會傳給 AI。',
     savedList: '存下的路',
@@ -80,7 +79,6 @@ const TEXT = {
     done: 'Back to next steps',
     handTitle: 'Something to do next?',
     toLens: 'Look at this through another angle',
-    toHelp: 'See help lines and resources',
     toMap: 'Open who and what is around me',
     stays: 'What you write stays on this device and is never sent to AI.',
     savedList: 'Saved paths',
@@ -810,7 +808,6 @@ export function createPathsView(ctx) {
           const first = path.steps[0] && typeof ps.a[path.steps[0].id] === 'string' ? ps.a[path.steps[0].id] : '';
           ctx.toLens(first);
         }),
-        hand('hand-help', T().toHelp, () => ctx.toHelp()),
         hand('hand-map', T().toMap, () => ctx.toMap())
       ),
       h('div', { class: 'actions left' }, h('button', { type: 'button', class: 'btn ghost', 'data-key': 'paths-end', onclick: () => {
@@ -899,6 +896,8 @@ export function createPathsView(ctx) {
   return {
     view,
     back,
+    // the end of a path: the page under it asks 還想找人或找資源？ (js/lens-view.js helpBar)
+    atEnd: () => ps.screen === 'done',
     // from a door: a path under way is kept; anything else starts at the first question
     enter: () => {
       if (!['optin', 'step', 'branch', 'done'].includes(ps.screen)) ps.screen = 'home';
