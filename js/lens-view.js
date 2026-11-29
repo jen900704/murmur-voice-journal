@@ -1,8 +1,8 @@
 // Theory lens: a self-guided exercise that looks at one worry through a counseling theory.
 // Offline: nothing typed here leaves the device, and nothing is saved unless asked.
 import { lkey, loc, pick as pickText, marks, isWide, mirrorOk } from './locale.js';
-import { icon } from './icons.js';
-import { world } from './world.js';
+import { icon, lineIcon } from './icons.js';
+import { world, worldFront } from './world.js';
 import { LENSES, TOPICS, lensById, lensForTopics, lensForSession, lensVersion, stepIdsOf, lensesForTopics, commonForTopics, answerRows, fill, rewriteText, quote, isNonAnswer, peopleOf } from './lenses.js';
 import { cardSvg, postcardPng, sharePng } from './postcard.js';
 import { readScene, sceneNotes } from './scene.js';
@@ -664,7 +664,7 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
   // the home heading on two lines: the question, then the invitation
   function twoLines(text) {
     const m = /^(.+?[？?])\s*(.+)$/.exec(String(text));
-    return m ? [h('span', { class: 'lens-hero-l' }, m[1]), ' ', h('span', { class: 'lens-hero-l' }, m[2])] : text;
+    return m ? [h('span', { class: 'lens-hero-l lens-hero-l1' }, m[1]), ' ', h('span', { class: 'lens-hero-l lens-hero-l2' }, m[2])] : [h('span', { class: 'lens-hero-l lens-hero-l2' }, String(text))];
   }
 
   // ----- stages -----
@@ -676,24 +676,24 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
       h(
         'div',
         { class: 'lens-hero' },
-        h('div', { class: 'cblock cblock--pink hero-block' }, world('lens'), mascot('idle', { size: 80 })),
+        h('div', { class: 'cblock cblock--pink hero-block' }, world('lens'), mascot('curious', { size: 88, prop: false }), worldFront('lens')),
         h('h2', { class: 'lens-hero-line' }, twoLines(L().homeLine)),
         h('button', { type: 'button', class: 'btn primary lens-hero-btn', 'data-key': 'lens-start', onclick: () => {
           st.cstep = 0;
           go('concern');
         } }, L().start),
-        h('p', { class: 'muted small lens-stays' }, L().stays)
+        h('p', { class: 'muted small lens-stays' }, icon('lock', { size: 14 }), L().stays)
       ),
       planCheck(),
       h(
         'div',
         { class: 'lens-home-links lens-tiles' },
-        tile(icon('deck', { size: 24 }), L().deck, L().explored(explored), () => go('deck'), 'lens-tile-deck'),
-        tile(icon('compass', { size: 24 }), L().fit, null, () => go('fit'), 'lens-tile-fit'),
-        tile(icon('bookmark', { size: 24 }), L().saved, L().savedCount(st.sessions.length), () => go('saved'), 'lens-tile-saved'),
+        tile(lineIcon('deck', { size: 28 }), L().deck, L().explored(explored), () => go('deck'), 'lens-tile-deck'),
+        tile(lineIcon('fit', { size: 28 }), L().fit, null, () => go('fit'), 'lens-tile-fit'),
+        tile(lineIcon('saved', { size: 28 }), L().saved, L().savedCount(st.sessions.length), () => go('saved'), 'lens-tile-saved'),
         // 一起玩 (js/modes/): cards and small games with a partner, friends or family; opens as a sheet
-        tile(icon('people', { size: 24 }), DOOR_TEXT[lk()], null, () => (location.hash = DOOR_HASH), 'lens-tile-play'),
-        openGentle ? tile(icon('gentle', { size: 24 }), L().gentle, null, openGentle, 'lens-tile-gentle') : null
+        tile(lineIcon('play', { size: 28 }), DOOR_TEXT[lk()], null, () => (location.hash = DOOR_HASH), 'lens-tile-play'),
+        openGentle ? tile(lineIcon('gentle', { size: 28 }), L().gentle, null, openGentle, 'lens-tile-gentle') : null
       ),
       pathsEntry ? pathsEntry.homeRow({ h, lang: getLang(), onPaths: () => openExt('paths', 'home'), onMap: () => openExt('map', 'home') }) : null,
       h(

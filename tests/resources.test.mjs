@@ -372,7 +372,8 @@ test('import graph: journal, lens and voice text never reaches the resource modu
   assert.equal(sheet[1].trim(), 'h, getLang, close: closeSheet, from');
   for (const m of app.matchAll(/openResources\(([^)]*)\)/g)) assert.ok(/^(?:|'about'|'today'|from = 'about')$/.test(m[1].trim()), `js/app.js: openResources(${m[1]})`);
   // the help sheet and About are handed the opener itself and pass fixed ids only
-  assert.equal(app.match(/helpSheet\(\{([^}]*)\}\)/)[1].trim(), 'h, getLang, openResources');
+  // (the help sheet also gets the opener of 好慌, its first row: a function, no text)
+  assert.equal(app.match(/helpSheet\(\{([^}]*)\}\)/)[1].trim(), 'h, getLang, openResources, openCalm');
   assert.equal(app.match(/aboutHelp\(\{([^}]*)\}\)/)[1].trim(), 'h, getLang, openResources');
   const view = read('js/resources/view.js');
   for (const m of view.matchAll(/openResources\(([^)]*)\)/g)) assert.ok(/^(?:from|'unsafe')$/.test(m[1].trim()), `js/resources/view.js: openResources(${m[1]})`);

@@ -18,6 +18,7 @@ async function openCalm(page) {
   await page.clock.install({ time: new Date('2026-11-24T15:00:00+08:00') });
   await page.goto('/');
   await skipWelcome(page);
+  await page.locator('#brand-help').click();
   await key(page, 'calm-link').click();
   await key(page, 'calm-start').waitFor();
 }

@@ -37,7 +37,11 @@ for (const [locale, l, tz, scheme] of [
         await page.goto('/#' + tab);
         await page.locator(`.view.${tab === 'words' ? 'language, .view.words' : tab}`).first().waitFor();
         const help = page.locator('#brand-help');
-        await expect(help).toHaveText(zh ? '求助' : 'Get help');
+        // one quiet round icon, named for screen readers, at least 44px to tap
+        await expect(help).toHaveAttribute('aria-label', zh ? '求助與好慌' : 'Help and calm');
+        const hb = await help.boundingBox();
+        expect(Math.min(hb.width, hb.height)).toBeGreaterThanOrEqual(44);
+        await expect(page.locator('#brand-calm')).toHaveCount(0);
         await expect(help).toHaveAttribute('href', '#about');
         await help.click();
         await sheetOpen(page);
@@ -100,25 +104,17 @@ for (const [locale, l, tz, scheme] of [
       await expect(page.locator('.view.today')).toBeVisible();
     });
 
-    test('Today: a 找資源 tile opens the finder', async ({ page }) => {
+    test('Today: no 找資源 tile; the tool row keeps equal tiles', async ({ page }) => {
       await page.clock.install({ time: DAY });
       await page.goto('/#today');
-      const tile = key(page, 'resources-link');
-      await expect(tile).toHaveText(zh ? '找資源' : 'Resources');
-      // same weight as its siblings: one row, equal squares
+      // help stays one tap away in the header, not among the things to play with
+      await expect(key(page, 'resources-link')).toHaveCount(0);
       const boxes = await page.locator('.tool-row .tool-tile').evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => ({ y: Math.round(r.top), w: Math.round(r.width) })));
-      // bedtime leaves the row in the evening (its card is above), so three or four tiles
-      expect(boxes.length).toBe(await key(page, 'night-link').count() ? 4 : 3);
+      // bedtime leaves the row in the evening (its card is above), so two or three tiles
+      expect(boxes.length).toBe(await key(page, 'night-link').count() ? 3 : 2);
       expect(new Set(boxes.map((b) => b.y)).size).toBe(1);
       expect(Math.max(...boxes.map((b) => b.w)) - Math.min(...boxes.map((b) => b.w))).toBeLessThanOrEqual(1);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-      await tile.scrollIntoViewIfNeeded();
-      await shot(page, `help-today-tile-${l}-${scheme}`);
-      await tile.click();
-      await key(page, 'res-cat-talk').waitFor();
-      await expect(page.locator('#sheet .res-crisis-row a[href^="tel:"]').first()).toBeVisible();
-      await closeSheet(page);
-      await expect(tile).toBeFocused();
     });
 
     test('About: pills, then the finder card near the top; every line and 家裡不安全 under it', async ({ page }) => {
@@ -133,7 +129,8 @@ for (const [locale, l, tz, scheme] of [
       });
       expect(top.pills).toBeLessThan(top.door);
       // about 420px down in Chinese (it was about 900); English copy above it runs longer
-      expect(top.door).toBeLessThanOrEqual(zh ? 440 : 500);
+      // (round 2: the panel is as wide as the cards, not wider, so English labels wrap once more)
+      expect(top.door).toBeLessThanOrEqual(zh ? 440 : 550);
       expect(top.door).toBeLessThan(top.unsafe);
       await expect(page.locator('#help .res-crisis-row a[href^="tel:"]').first()).toBeVisible();
       await expect(page.locator('#help .help-lines')).toBeHidden();
@@ -251,7 +248,9 @@ test.describe('help stays inline where a sheet would cover a sheet or a pause', 
     await expect(key(page, 'lens-help')).toHaveCount(0);
     // 好慌 is a sheet: its help opens inside it
     await page.goto('/#today');
-    await page.locator('.brand [data-key="calm-link"]').click();
+    await page.locator('.view.today').waitFor();
+    await page.locator('#brand-help').click();
+    await page.locator('#sheet [data-key="calm-link"]').click();
     await key(page, 'calm-help').click();
     await expect(page.locator('#sheet .help-lines a[href="tel:1925"]')).toBeVisible();
     await expect(key(page, 'help-sheet')).toHaveCount(0);

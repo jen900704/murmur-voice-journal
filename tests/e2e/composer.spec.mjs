@@ -21,7 +21,7 @@ test('nine-grid → composer → doors: the words light up as typed, the area an
   // the grid: nine areas in both the poster and the accessibility tree, one tap to skip
   await expect(page.locator('.composer-grid-title')).toHaveText('想說哪方面的事？');
   await expect(page.locator('[data-key="nine-grid"] button')).toHaveText(['工作課業', '人際', '家人', '感情', '身體睡眠', '錢', '自己', '今天的小事', '說不上來']);
-  await expect(page.locator('[data-key="nine-grid"] svg.ic')).toHaveCount(9);
+  await expect(page.locator('[data-key="nine-grid"] svg.ic-line')).toHaveCount(9);
   for (const b of await page.locator('[data-key="nine-grid"] button').all()) expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);
   await expect(key(page, 'composer-skip')).toBeVisible();
 

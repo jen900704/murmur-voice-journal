@@ -7,7 +7,7 @@
 // the risk check is never lit, counted or drawn: help lines are shown and the words stay.
 import { loc, pick, mirrorOk } from './locale.js';
 import { checkRisk, holdsBack, softOnly, softLine, helpList } from './safety.js';
-import { icon } from './icons.js';
+import { icon, lineIcon } from './icons.js';
 import { AREAS, areaById, allQuestions, pickQuestion, DECK } from './questions.js';
 import { canDictateLocally } from './dictate.js';
 import { setMascot, restingState } from './mascot.js';
@@ -216,7 +216,7 @@ export function createComposer({ h, add, getLang, render, toast, getState, recSt
                 focusField();
               },
             },
-            h('span', { class: 'nine-icon', 'aria-hidden': 'true' }, icon(a.icon, { size: 26 })),
+            h('span', { class: 'nine-icon', 'aria-hidden': 'true' }, lineIcon(a.id, { size: 26 })),
             h('span', { class: 'nine-name' }, pick(a, getLang()))
           )
         )

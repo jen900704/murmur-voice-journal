@@ -8,10 +8,14 @@ const DAY = new Date('2026-11-29T15:00:00+08:00');
 
 async function home(page) {
   await page.clock.install({ time: DAY });
-  // from Today's tile: About has the same crisis block on the page under the sheet, and these
+  // from Today: About has the same crisis block on the page under the sheet, and these
   // tests read the finder alone
   await page.goto('/#today');
-  await key(page, 'resources-link').click();
+  // the finder opens from the header's help sheet (Today has no 找資源 tile); the button
+  // is wired when the page is drawn, and until then its href would go to About
+  await page.locator('.view.today').waitFor();
+  await page.locator('#brand-help').click();
+  await key(page, 'resources-open').click();
   await key(page, 'res-cat-talk').waitFor();
 }
 async function cat(page, c, place) {
@@ -114,8 +118,8 @@ for (const [locale, scheme, tz] of [
   });
 }
 
-// The help sheet on a small phone (375 x 667): the lines to call, the door to the finder and
-// 家裡不安全 are all on the first screen, with no 朱 anywhere in the sheet.
+// The help sheet on a small phone (375 x 667): 好慌, the lines to call and the door to the finder
+// are on the first screen, 家裡不安全 too in Chinese (its top in English), with no 朱 anywhere.
 for (const [locale, scheme, tz] of [
   ['zh-TW', 'light', 'Asia/Taipei'],
   ['zh-TW', 'dark', 'Asia/Taipei'],
@@ -124,7 +128,7 @@ for (const [locale, scheme, tz] of [
 ]) {
   test.describe(`help sheet layout ${locale} ${scheme}`, () => {
     test.use({ locale, colorScheme: scheme, timezoneId: tz, viewport: { width: 375, height: 667 } });
-    test('all three parts above the fold at 375px, crisis pills first, no 朱', async ({ page }) => {
+    test('the parts above the fold at 375px, crisis pills first, no 朱', async ({ page }) => {
       await helpSheet(page);
       await page.evaluate(() => document.fonts.ready);
       const box = await page.evaluate(() => {
@@ -133,8 +137,16 @@ for (const [locale, scheme, tz] of [
       });
       expect(box.crisis.top).toBeLessThan(box.door.top);
       expect(box.door.top).toBeLessThan(box.unsafe.top);
-      expect(box.unsafe.bottom).toBeLessThanOrEqual(locale === 'zh-TW' ? 600 : 640);
-      expect(box.note.bottom).toBeLessThanOrEqual(667);
+      // 好慌 is the sheet's first row now, so everything sits about 60px lower. Chinese still has
+      // all three parts and the note on the first screen; English (longer labels) has the lines
+      // and the door whole and the top of the 家裡不安全 row, with the rest one short scroll away.
+      if (locale === 'zh-TW') {
+        expect(box.unsafe.bottom).toBeLessThanOrEqual(620);
+        expect(box.note.bottom).toBeLessThanOrEqual(667);
+      } else {
+        expect(box.door.bottom).toBeLessThanOrEqual(667);
+        expect(box.unsafe.top).toBeLessThanOrEqual(660);
+      }
       expect(box.unsafe.height).toBeGreaterThanOrEqual(48);
       // the first focusable thing after the region row is a line to call
       const first = await page.evaluate(() => document.querySelector('#sheet .res-crisis a').getAttribute('href'));

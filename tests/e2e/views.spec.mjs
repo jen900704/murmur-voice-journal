@@ -232,10 +232,15 @@ test.describe('tabs: the two headline features, and Trends inside the Journal', 
     // the header keeps 好慌 next to the help lines on every tab
     for (const tab of ['today', 'lens', 'words', 'journal', 'about']) {
       await page.goto('/#' + tab);
-      await expect(page.locator('.brand [data-key="calm-link"]')).toHaveText('好慌');
+      await expect(page.locator('.brand [data-key="calm-link"]')).toHaveCount(0);
       await expect(page.locator('#brand-help')).toBeVisible();
+      await expect(page.locator('#brand-help')).toHaveAttribute('aria-label', '求助與好慌');
     }
-    await page.locator('.brand [data-key="calm-link"]').click();
+    // one tap on the icon, and 好慌 is the first row of the sheet
+    await page.locator('#brand-help').click();
+    await expect(page.locator('#sheet [data-key="calm-link"] .res-calm-name')).toHaveText('好慌');
+    expect(await page.evaluate(() => { const s = document.querySelector('#sheet [data-key="help-sheet"]'); return [...s.querySelectorAll('button, a')][0].dataset.key; })).toBe('calm-link');
+    await page.locator('#sheet [data-key="calm-link"]').click();
     await expect(page.locator('[data-key="calm-start"]')).toBeVisible();
     await page.keyboard.press('Escape');
     // the same place from a link
@@ -252,8 +257,9 @@ test('calm and writing open from Today', async ({ page }) => {
   await page.locator('.prompt-text').waitFor();
   const w = page.locator('[data-key="welcome-close"]');
   if (await w.count()) await w.click();
-  await page.locator('[data-key="calm-link"]').click();
-  await expect(page.locator('#sheet')).toBeVisible();
+  await page.locator('#brand-help').click();
+  await page.locator('#sheet [data-key="calm-link"]').click();
+  await expect(page.locator('#sheet [data-key="calm-start"]')).toBeVisible();
   await page.keyboard.press('Escape');
   await page.locator('[data-key="writing-link"]').click();
   await expect(page.locator('#sheet [role="tablist"]')).toBeVisible();

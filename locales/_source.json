@@ -3830,9 +3830,9 @@
   "zh": "上面的字是在這台裝置上從你的聲音轉出來的，聲音沒有傳出去。可以改。",
   "en": "The words above were made from your voice on this device; no audio was sent anywhere. You can edit them."
  },
- "i18n.helpLink": {
-  "zh": "求助",
-  "en": "Get help"
+ "i18n.helpIcon": {
+  "zh": "求助與好慌",
+  "en": "Help and calm"
  },
  "i18n.helpTitle": {
   "zh": "需要馬上找人說話",
@@ -4329,10 +4329,6 @@
   "zh": "睡前",
   "en": "Bedtime"
  },
- "i18n.toolResources": {
-  "zh": "找資源",
-  "en": "Resources"
- },
  "i18n.toolWrite": {
   "zh": "寫一寫",
   "en": "Write"
@@ -4418,8 +4414,8 @@
   "en": "Bedtime ritual"
  },
  "i18n.welcomeNote": {
-  "zh": "只存在這支手機上。這不是諮商，求助專線在上方的「求助」。",
-  "en": "Stays on this phone. This isn't counseling; help lines are under Get help, at the top."
+  "zh": "只存在這支手機上。這不是諮商，求助專線在上方的圓形按鈕裡。",
+  "en": "Stays on this phone. This isn't counseling; help lines are behind the round button at the top right."
  },
  "i18n.welcomeTitle": {
   "zh": "嗨，我是姆姆。從哪裡開始？",
@@ -5805,8 +5801,12 @@
   "en": "How many of each of the seven kinds were counted"
  },
  "languageView.allEmpty": {
-  "zh": "這段時間還沒有寫過字。到「今天」寫一句，這裡就會有。",
-  "en": "Nothing written in this period yet. Write a line on Today and it will show here."
+  "zh": "這段時間還沒有文字紀錄。",
+  "en": "No writing in this period yet."
+ },
+ "languageView.allEmptyBody": {
+  "zh": "可以從今天的一句話開始。",
+  "en": "You can start with one line today."
  },
  "languageView.allFull": {
   "zh": "看這些字的完整結果",
@@ -6331,7 +6331,7 @@
   "en": "Chinese"
  },
  "languageView.lead": {
-  "zh": "打一句話，看哪些字亮起來。",
+  "zh": "打一句話，看看哪些字亮起來。",
   "en": "Type a sentence and watch the words light up."
  },
  "languageView.legendCount": {
@@ -6548,6 +6548,10 @@
  "languageView.riskTitle": {
   "zh": "先說一件事",
   "en": "One thing first"
+ },
+ "languageView.sampleNote": {
+  "zh": "示意文字，非實際分析結果。",
+  "en": "Sample text, not a real analysis result."
  },
  "languageView.samples.0.name": {
   "zh": "趕報告",
@@ -11948,6 +11952,14 @@
   "zh": "打電話或傳簡訊，對方會看到你的號碼。",
   "en": "Calling or texting shares your phone number with that service."
  },
+ "resources.text.calmNow": {
+  "zh": "好慌",
+  "en": "Too much"
+ },
+ "resources.text.calmNowBody": {
+  "zh": "先呼吸，慢慢穩下來。",
+  "en": "Breathe first, then steady."
+ },
  "resources.text.cats.care": {
   "zh": "照顧家人",
   "en": "Caring for family"
@@ -12029,8 +12041,8 @@
   "en": "Quick exit"
  },
  "resources.text.exitNote": {
-  "zh": "按下去會離開 Murmur，換成氣象網站。",
-  "en": "This leaves Murmur and opens a weather site."
+  "zh": "按下去會離開 Murmur，換成氣象網站。瀏覽紀錄不會被清除。",
+  "en": "This leaves Murmur and opens a weather site. It does not erase browser history."
  },
  "resources.text.finderOnly": {
   "zh": "找資源目前只有台灣和美國的資料。{place}的求助專線在上面。",
@@ -12187,8 +12199,8 @@
   "en": "This page lists phone and text lines only. No addresses."
  },
  "resources.text.safeNotes.1": {
-  "zh": "這一頁不會存下任何東西，也不會留在瀏覽紀錄裡。",
-  "en": "Nothing on this page is saved, and it does not stay in the browser history."
+  "zh": "這一頁不會存下任何東西，打開它也不會在瀏覽紀錄裡多留一筆。之前的瀏覽紀錄不會被清除。",
+  "en": "Nothing on this page is saved, and opening it adds no entry to the browser history. Earlier history is not erased."
  },
  "resources.text.safeNotes.2": {
   "zh": "打出去的電話和簡訊可能留在手機的通話紀錄裡，需要的話記得刪掉。",

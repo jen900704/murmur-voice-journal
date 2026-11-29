@@ -113,8 +113,8 @@ test('translations: placeholders match the source, no em dashes, no leftover bra
   assert.ok(checked >= 80, 'the safety strings are translated');
 });
 
-test('safety copy is translated in ja and es: pause screens, help link, the mirror and finder notes', () => {
-  const must = ['i18n.helpLink', 'i18n.helpTitle', 'i18n.cluesRisk', 'i18n.aiLangNote', 'composer.riskTitle', 'composer.riskBody', 'lensView.text.crisisTitle', 'lensView.text.crisisBody', 'lensView.text.crisisKept', 'lensView.text.crisisContinue', 'night.crisisTitle', 'night.crisisBody', 'modes.riskTitle', 'modes.riskBody', 'languageView.riskTitle', 'languageView.riskBody', 'languageView.notYet', 'resources.text.crisisTitle', 'resources.text.finderOnly', 'resources.text.other', 'resources.text.placeRisk', 'aiChat.pauseBody', 'writing.text.helpTitle'];
+test('safety copy is translated in ja and es: pause screens, the help button, the mirror and finder notes', () => {
+  const must = ['i18n.helpIcon', 'resources.text.calmNow', 'i18n.helpTitle', 'i18n.cluesRisk', 'i18n.aiLangNote', 'composer.riskTitle', 'composer.riskBody', 'lensView.text.crisisTitle', 'lensView.text.crisisBody', 'lensView.text.crisisKept', 'lensView.text.crisisContinue', 'night.crisisTitle', 'night.crisisBody', 'modes.riskTitle', 'modes.riskBody', 'languageView.riskTitle', 'languageView.riskBody', 'languageView.notYet', 'resources.text.crisisTitle', 'resources.text.finderOnly', 'resources.text.other', 'resources.text.placeRisk', 'aiChat.pauseBody', 'writing.text.helpTitle'];
   for (const key of ['ja', 'es']) for (const id of must) assert.equal(typeof FILES[key][id], 'string', `${key}: ${id}`);
 });
 

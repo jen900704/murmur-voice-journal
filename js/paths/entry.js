@@ -2,7 +2,7 @@
 // 換角度 summary ("想往下一步走？"). Loaded by dynamic import from js/lens-view.js, so the
 // lens still works if this file cannot be fetched. It also loads css/paths.css.
 import { lkey, loc } from '../locale.js';
-import { icon } from '../icons.js';
+import { icon, lineIcon } from '../icons.js';
 
 export function ensureCss() {
   if (typeof document === 'undefined' || document.querySelector('link[data-paths-css]')) return;
@@ -46,8 +46,8 @@ export function homeRow({ h, lang, onPaths, onMap }) {
   ensureCss();
   const t = T(lang);
   const door = (key, ic, label, meta, onclick) =>
-    h('button', { type: 'button', class: 'paths-door', 'data-key': key, onclick }, h('span', { class: 'paths-door-icon', 'aria-hidden': 'true' }, icon(ic, { size: 24 })), h('span', { class: 'paths-door-text' }, h('strong', {}, label), h('span', { class: 'paths-door-meta' }, meta)));
-  return h('div', { class: 'paths-doors', 'data-key': 'paths-doors' }, door('paths-open', 'arrow', t.paths, t.pathsMeta, onPaths), door('map-open', 'people', t.map, t.mapMeta, onMap));
+    h('button', { type: 'button', class: 'paths-door', 'data-key': key, onclick }, h('span', { class: 'paths-door-icon', 'aria-hidden': 'true' }, lineIcon(ic, { size: 28 })), h('span', { class: 'paths-door-text' }, h('strong', {}, label), h('span', { class: 'paths-door-meta' }, meta)));
+  return h('div', { class: 'paths-doors', 'data-key': 'paths-doors' }, door('paths-open', 'next', t.paths, t.pathsMeta, onPaths), door('map-open', 'around', t.map, t.mapMeta, onMap));
 }
 
 // After a 換角度 summary, under its buttons.

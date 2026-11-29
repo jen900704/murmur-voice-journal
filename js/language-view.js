@@ -17,7 +17,8 @@ import { keepTexts, listKept, deleteKept } from './langlab/store.js';
 import { FAMILIES, FAMILY_TEXT, FAMILY_SCORES, findClues, tallyAnalysis, topWords, topFamily, famousLines, litNodes as litNodesWith } from './langlab/clues.js';
 import { fingerprintSvg, fingerprintWords, FP_W, FP_H } from './langlab/fingerprint.js';
 import { sharePng } from './postcard.js';
-import { mascot } from './mascot.js';
+import { mascot, setMascot } from './mascot.js';
+import { icon } from './icons.js';
 import { collectWritten, inRange, summarise, analysable } from './langlab/written.js';
 import { AREAS } from './questions.js';
 
@@ -37,7 +38,8 @@ const S = {
     allLead: '不用另外寫。這裡自動整理你在 Murmur 寫過的字：每天的回答、換角度的煩惱和回答、睡前放下的心事和對自己好的事。都在這支手機上算。',
     allRange: '時間範圍',
     ranges: { 7: '7 天', 30: '30 天', all: '全部' },
-    allEmpty: '這段時間還沒有寫過字。到「今天」寫一句，這裡就會有。',
+    allEmpty: '這段時間還沒有文字紀錄。',
+    allEmptyBody: '可以從今天的一句話開始。',
     allGo: '去今天寫一句',
     allSum: (n, chars) => `${n} 段文字，共 ${chars} 個字`,
     allHeld: (n) => `有 ${n} 段文字提到想死、受到傷害或想傷害別人，沒有算進來，也不會畫進圖裡。如果那是你現在的狀況，這些電話可以打：`,
@@ -51,11 +53,12 @@ const S = {
     nineTitle: '九個方面各出現幾次',
     nineCell: (name, n) => `${name}，${n} 次`,
     playTitle: '試一句',
-    lead: '打一句話，看哪些字亮起來。',
+    lead: '打一句話，看看哪些字亮起來。',
     playLabel: '寫一句，或貼上一大段',
     litLabel: '亮起來的字',
     litSample: '範例',
     famousTag: '名句示範，不是你的資料',
+    sampleNote: '示意文字，非實際分析結果。',
     famousNext: '下一句',
     famousAt: (i, n) => `${i} / ${n}`,
     famousTop: (name, n) => `這句亮最多的是「${name}」，${n} 個。`,
@@ -213,7 +216,8 @@ const S = {
     allLead: 'No extra writing needed. This gathers what you have already written in Murmur: daily answers, worries and answers from 換角度, and bedtime notes. Counted on this phone.',
     allRange: 'Time range',
     ranges: { 7: '7 days', 30: '30 days', all: 'All' },
-    allEmpty: 'Nothing written in this period yet. Write a line on Today and it will show here.',
+    allEmpty: 'No writing in this period yet.',
+    allEmptyBody: 'You can start with one line today.',
     allGo: 'Write a line on Today',
     allSum: (n, chars) => `${n} ${n === 1 ? 'piece' : 'pieces'} of writing, ${chars} characters`,
     allHeld: (n) => `${n} ${n === 1 ? 'piece mentions' : 'pieces mention'} wanting to die, being hurt, or hurting someone. ${n === 1 ? 'It was' : 'They were'} left out of the counts and will not be drawn. If that is true for you now, these lines are open:`,
@@ -232,6 +236,7 @@ const S = {
     litLabel: 'Words that lit up',
     litSample: 'Sample',
     famousTag: 'A famous line, not your data',
+    sampleNote: 'Sample text, not a real analysis result.',
     famousNext: 'Next line',
     famousAt: (i, n) => `${i} / ${n}`,
     famousTop: (name, n) => `Lit up most in this line: ${name}, ${n}.`,
@@ -405,16 +410,6 @@ function loadLexica() {
     lexiconPromise = get('vader.json').then((vader) => (vader ? { vader } : {}));
   }
   return lexiconPromise;
-}
-
-// The empty state's small picture: a page with three lines, one word of it lit. Fixed
-// markup, no text from anyone. Colours come from css/style.css (.ll-empty-art).
-function emptyArt() {
-  const el = document.createElement('span');
-  el.className = 'll-empty-art';
-  el.setAttribute('aria-hidden', 'true');
-  el.innerHTML = '<svg viewBox="0 0 72 64" width="72" height="64" focusable="false"><rect class="lit" x="30" y="23" width="18" height="10"/><path class="ln" d="M12.75 6.75h46.5v50.5h-46.5zM22 16h28M22 28h6M50 28h0.01M22 40h20"/></svg>';
-  return el;
 }
 
 export function createLanguageView({ h, add, getLang, toast, openSheet, getWritten = null }) {
@@ -642,7 +637,8 @@ export function createLanguageView({ h, add, getLang, toast, openSheet, getWritt
     const lit = h('div', { class: 'll-lit', 'data-key': 'll-lit', role: 'group', 'aria-label': s.litLabel });
     const said = h('p', { class: 'sr-only', role: 'status', 'data-key': 'll-lit-status' });
     const note = h('p', { class: 'll-key-note', id: 'll-key-note', 'data-key': 'll-key-note' });
-    const mumu = mascot('idle', { size: 48 });
+    // Mumu reads along: its resting pose here is the reading one
+    const mumu = mascot('read', { size: 56 });
     const keys = {};
     const setLegend = () => {
       for (const f of FAMILIES) keys[f].btn.setAttribute('aria-expanded', st.legend === f ? 'true' : 'false');
@@ -734,6 +730,7 @@ export function createLanguageView({ h, add, getLang, toast, openSheet, getWritt
       lit.classList.add('is-sample');
       lit.replaceChildren(
         h('span', { class: 'll-lit-tag', 'data-key': 'll-famous-tag' }, s.famousTag),
+        h('p', { class: 'll-sample-note', 'data-key': 'll-sample-note' }, s.sampleNote),
         text,
         h('p', { class: 'll-famous-by muted small', 'data-key': 'll-famous-by' }, line.by),
         after,
@@ -777,13 +774,32 @@ export function createLanguageView({ h, add, getLang, toast, openSheet, getWritt
         for (const f of FAMILIES) keys[f].n.textContent = String(done.filter((sp) => sp.fam === f).length);
       }, 70);
     };
+    // The marks appear one after another when a text is first looked at (a sample, a paste);
+    // while typing, only a newly lit word fades in. The stagger is CSS (css/style.css,
+    // "ll-reveal") and sits inside prefers-reduced-motion: with reduced motion all show at once.
+    let litCount = 0;
+    let litFrom = '';
+    const reveal = (text) => {
+      const marks = lit.querySelectorAll('.ll-lit-text .ll-m');
+      const grown = litFrom && text.startsWith(litFrom);
+      const from = grown ? Math.min(litCount, marks.length) : 0;
+      marks.forEach((m, i) => {
+        if (i < from) return;
+        m.classList.add('ll-new');
+        m.style.setProperty('--k', String(Math.min(i - from, 24)));
+      });
+      litCount = marks.length;
+      litFrom = text;
+    };
     // light the words in place; the page is not redrawn, so the caret and the keyboard stay
     const live = () => {
       const text = st.text;
       playShare.hidden = true;
       if (!text.trim()) {
         guess.hidden = true;
-        if (mumu.dataset.state !== 'idle') setMumu('idle');
+        if (!atRest()) setMumu('idle');
+        litCount = 0;
+        litFrom = '';
         return famous(true);
       }
       clearInterval(typeTimer);
@@ -812,16 +828,13 @@ export function createLanguageView({ h, add, getLang, toast, openSheet, getWritt
       playShare.hidden = !c.total;
       guess.hidden = c.units < GUESS_FROM;
       if (c.total && mumu.dataset.state !== 'happy') setMumu('happy');
-      else if (!c.total && mumu.dataset.state !== 'idle') setMumu('idle');
+      else if (!c.total && !atRest()) setMumu('idle');
+      reveal(text);
       clearTimeout(sayTimer);
       sayTimer = setTimeout(() => (said.textContent = FAMILIES.filter((f) => c.counts[f]).map((f) => s.legendCount(F[f].name, c.counts[f])).join(marks(getLang()).semi)), 900);
     };
-    const setMumu = (state) => {
-      const fresh = mascot(state, { size: 48 });
-      mumu.dataset.state = state;
-      mumu.className = fresh.className;
-      mumu.replaceChildren(...fresh.childNodes);
-    };
+    const setMumu = (state) => setMascot(mumu, state);
+    const atRest = () => mumu.dataset.state === mumu.dataset.home;
     let liveTimer = 0;
     ta.addEventListener('input', (e) => {
       st.text = e.target.value;
@@ -1050,7 +1063,15 @@ export function createLanguageView({ h, add, getLang, toast, openSheet, getWritt
     const items = inRange(st.written, st.range === 'all' ? null : st.range);
     const sum = summarise(items, { findClues, checkRisk, families: FAMILIES });
     if (!sum.n && !sum.held && !Object.keys(sum.topics).length) {
-      return add(box, h('div', { class: 'll-all-none' }, emptyArt(), h('div', {}, h('p', { class: 'muted', 'data-key': 'll-all-empty' }, s.allEmpty), h('a', { class: 'link', href: '#today', 'data-key': 'll-all-go' }, s.allGo))));
+      return add(
+        box,
+        h(
+          'div',
+          { class: 'll-all-none' },
+          mascot('read', { size: 80 }),
+          h('div', {}, h('p', { class: 'll-none-title', 'data-key': 'll-all-empty' }, s.allEmpty), h('p', { class: 'll-none-body' }, s.allEmptyBody), h('a', { class: 'link ll-none-go', href: '#today', 'data-key': 'll-all-go' }, s.allGo, icon('arrow', { size: 16 })))
+        )
+      );
     }
     add(box, h('p', { class: 'll-all-sum', 'data-key': 'll-all-sum' }, s.allSum(sum.n, sum.chars)));
     if (sum.held) add(box, h('div', { class: 'll-help', role: 'note', 'data-key': 'll-all-held' }, h('p', {}, s.allHeld(sum.held)), helpList(h, getLang())));

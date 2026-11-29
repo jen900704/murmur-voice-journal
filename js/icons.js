@@ -1,12 +1,22 @@
-// One icon family for the whole app (靜圓方): 24 x 24, one colour. Each icon is one solid
-// mass in the current text colour (class m), built from circles, blocks and straight cuts.
-// Details inside the mass are knocked out in the ground colour (k is a 2 px square-capped
-// line, kf a fill; the ground comes from --ic-ground, the page colour by default). Details
-// outside the mass are 2.2 px square-capped lines in the text colour (o). Each icon has one
-// small dot (d): outside the mass it is drawn in the text colour, inside the mass (d di) it
-// is knocked out like the other details. No second colour. Nothing else in the interface
-// draws icons, and no emoji is used as an icon, so every symbol matches. Mumu (js/mascot.js)
-// and the card scenes (js/scene.js) are illustrations, not icons.
+// Two icon families (round 2, 2026-11-29), both drawn here and nowhere else:
+//
+// 1. Solid pictograms (P, icon()) for small interface marks: tabs, tools, buttons, tags.
+//    24 x 24, one colour. Each is one solid mass in the current text colour (class m), built
+//    from circles, blocks and straight cuts. Details inside the mass are knocked out in the
+//    ground colour (k is a 2 px square-capped line, kf a fill; the ground comes from
+//    --ic-ground, the page colour by default). Details outside the mass are 2.2 px
+//    square-capped lines in the text colour (o). Each has one small dot (d): outside the mass
+//    it is the text colour, inside the mass (d di) it is knocked out. The one exception to
+//    "one colour" is the current tab, whose dot is 金盞 (--marigold).
+//
+// 2. Illustrated line icons (T, lineIcon()) for topics and feature cards: Today's nine
+//    areas (26 px) and the cards on the 換角度 home (28 px). A 1.75 px round-capped 玉
+//    outline (ln; lg is the same outline filled with the ground, for a shape that overlaps
+//    another) and exactly one tiny coloured detail (a, with am 金盞, ap 柿, ab 粉 or ah the
+//    light hill green). The line keeps its width at every size.
+//
+// No emoji is used as an icon and no other icon set is drawn, so every symbol matches.
+// Mumu (js/mascot.js) and the card scenes (js/scene.js) are illustrations, not icons.
 
 const P = {
   // tools
@@ -60,7 +70,49 @@ const P = {
   about: '<circle class="m" cx="12" cy="12" r="8.5"/><path class="k" d="M12 11.5v5"/><circle class="d di" cx="12" cy="7.8" r="1.7"/>',
 };
 
+// The illustrated family. Keys are topic and card names, not the solid family's names.
+const BUBBLE = 'M6.5 4.5h11a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H11l-4.5 3.5v-3.5a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3z';
+const T = {
+  // Today's nine areas
+  work: '<path class="ln" d="M9 8V6.5A1.5 1.5 0 0 1 10.5 5h3A1.5 1.5 0 0 1 15 6.5V8"/><rect class="ln" x="3.5" y="8" width="17" height="11.5" rx="2.5"/><path class="ln" d="M3.5 13h7M13.5 13h7"/><rect class="ln a am" x="10.5" y="11.5" width="3" height="3" rx="0.8"/>',
+  people: '<path class="ln" d="M11 4h7a3 3 0 0 1 3 3v3a3 3 0 0 1-3 3h-7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z"/><path class="lg" d="M6.5 9.5h7a3 3 0 0 1 3 3V15a3 3 0 0 1-3 3H9l-3 2.5V18a3 3 0 0 1-2.5-3v-2.5a3 3 0 0 1 3-3z"/><circle class="a am" cx="10" cy="13.8" r="1.5"/>',
+  family: '<path class="ln" d="M5.5 11.5v8h13v-8"/><path class="ln" d="M10.5 19.5V15h3v4.5"/><path class="ln a ap" d="M3.5 11.5L12 4.5l8.5 7z"/>',
+  love: '<path class="ln" d="M12 19.5s-7.5-4.4-7.5-9.7A4.1 4.1 0 0 1 12 7.4a4.1 4.1 0 0 1 7.5 2.4c0 5.3-7.5 9.7-7.5 9.7z"/><circle class="a ap" cx="15.3" cy="10.4" r="1.5"/>',
+  body: '<path class="ln a am" d="M17.3 3.5a5 5 0 1 0 3.4 7.6a4.2 4.2 0 0 1-3.4-7.6z"/><rect class="ln" x="3" y="13" width="15" height="7.5" rx="3.5"/><path class="ln" d="M7 16.5q3.5 1.6 7 0"/>',
+  money: '<circle class="ln" cx="12" cy="12" r="8.5"/><rect class="ln a am" x="9.8" y="9.8" width="4.4" height="4.4" rx="0.6"/>',
+  self: '<path class="ln" d="M12 20.5v-8M7.5 20.5h9"/><path class="ln a ah" d="M12 12.5C8 13 4.8 10.8 4 6.5c4.3-.6 7.5 1.6 8 6z"/><path class="ln" d="M12 14.5c.4-3.6 3.2-5.6 7-5.2-.4 3.6-3.2 5.6-7 5.2z"/>',
+  small: '<path class="ln" d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.5 1.5M16.9 16.9l1.5 1.5M5.6 18.4l1.5-1.5M16.9 7.1l1.5-1.5"/><circle class="ln a am" cx="12" cy="12" r="4"/>',
+  unsure: `<path class="ln" d="${BUBBLE}"/><circle class="dot" cx="8.5" cy="10.5" r="1.1"/><circle class="dot" cx="12" cy="10.5" r="1.1"/><circle class="a ap" cx="15.6" cy="10.5" r="1.4"/>`,
+  // 換角度 home
+  deck: '<rect class="ln" x="8.5" y="3.5" width="11" height="14" rx="2"/><rect class="lg" x="4.5" y="6.5" width="11" height="14" rx="2"/><circle class="a am" cx="10" cy="13.5" r="1.7"/>',
+  fit: '<circle class="ln" cx="12" cy="12" r="8.5"/><path class="ln a ap" d="M15.6 8.4l-2.1 5.1-5.1 2.1 2.1-5.1z"/>',
+  saved: '<path class="ln" d="M7 4h10v16.5l-5-3.8-5 3.8z"/><circle class="a am" cx="12" cy="9.5" r="1.7"/>',
+  play: '<rect class="ln" x="4" y="4" width="16" height="16" rx="3.5"/><circle class="dot" cx="8.5" cy="8.5" r="1.2"/><circle class="dot" cx="15.5" cy="15.5" r="1.2"/><circle class="a am" cx="12" cy="12" r="1.6"/>',
+  gentle: '<path class="ln" d="M12 6.5c-2-1.5-5-1.8-8-1.2v12.2c3-.6 6-.3 8 1.2 2-1.5 5-1.8 8-1.2V5.3c-3-.6-6-.3-8 1.2zM12 6.5v12.2"/><path class="ln a ab" d="M14.8 5.6v5l1.3-1 1.3 1V5.2"/>',
+  // the header's quiet way to help and calm: a life ring, with no coloured detail
+  help: '<circle class="ln" cx="12" cy="12" r="8.5"/><circle class="ln" cx="12" cy="12" r="3.6"/><path class="ln" d="M6 6l3.4 3.4M18 6l-3.4 3.4M6 18l3.4-3.4M18 18l-3.4-3.4"/>',
+  next: '<path class="ln" d="M9 20.5V4M6 20.5h6"/><path class="ln a am" d="M9 6h8l2.5 2.75L17 11.5H9z"/>',
+  around: '<circle class="ln" cx="12" cy="12" r="8.5"/><circle class="lg" cx="12" cy="3.5" r="1.8"/><circle class="lg" cx="4.7" cy="16.2" r="1.8"/><circle class="lg" cx="19.3" cy="16.2" r="1.8"/><circle class="ln a ab" cx="12" cy="12" r="3"/>',
+};
+
 export const ICON_NAMES = Object.keys(P);
+export const LINE_ICON_NAMES = Object.keys(T);
+
+export function lineIconSvg(name, size = 26) {
+  return `<svg class="ic-line" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true" focusable="false">${T[name] || T.unsure}</svg>`;
+}
+
+// <span class="icon icon-line"> holding an illustrated icon, for topics and feature cards.
+export function lineIcon(name, { size = 26, label = '' } = {}) {
+  const el = document.createElement('span');
+  el.className = `icon icon-line icon-line-${name}`;
+  if (label) {
+    el.setAttribute('role', 'img');
+    el.setAttribute('aria-label', label);
+  } else el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = lineIconSvg(name, size);
+  return el;
+}
 
 export function iconSvg(name, size = 24) {
   return `<svg class="ic" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true" focusable="false">${P[name] || P.other}</svg>`;

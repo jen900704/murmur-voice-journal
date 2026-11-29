@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-11-29 (later still): character, design round 2
+
+- Mumu is one character in poses (`js/mascot.js`): the same cloud body, sprout, eyes, two 柿 cheeks and 1.6px line in every drawing. Three feature poses: peeking over a hill on Today, leaning around a window on 換角度, reading a note in 語言鏡. No pose follows a mood, a streak or a count.
+- A motif per feature (`js/world.js`): Today has two hills, a 金盞 sun whose place follows the hour and two sprouts; 換角度 has two capsule windows with a small landscape in one, which lean apart a little under a pointer or a finger; 語言鏡 has paper and butter highlighting. Scenes are inset to the content column and drawn whole.
+- A second icon family for topics and feature cards (`lineIcon` in `js/icons.js`): 玉 outlines with one tiny coloured detail, on Today's nine tiles, the 換角度 cards, 下一步 and 我身邊有什麼. The current tab's icon sits on a 玉 soft pill with a 金盞 dot.
+- Type: a sprout mark beside "Murmur" in the wordmark with the local name smaller after it, Today's date at 36/800 with 今天 and the weekday stacked, a two-weight 換角度 heading (20 regular, 28 bold), 54px primary buttons.
+- 語言鏡: a compact empty state (Mumu reading, one heading, one line, a link), the sample labelled 示意文字，非實際分析結果。, butter highlights that appear one after another (all at once with reduced motion).
+- Help is quieter and still one tap away: the header's 好慌 and 求助 links are one round icon button (求助與好慌) that opens a sheet with 好慌 first and the help lines under it. Today no longer has a 找資源 tile. Risk pauses, the quiet line and About are unchanged.
+- The help sheet: one width for every block, a website as a full-width rectangle instead of a pill, one 20px chevron on every row, a 28px title. Quick exit and the safe page now say that browser history is not erased (the page adds no entry of its own).
+- Tokens: `--marigold` #EDC04D, `--persimmon` #E36B50, `--hill-light` #A6BFA8, `--control-line` #929B93; proportions restated as 80 / 12 / 6 / 2. The last element of every tab clears the tab bar (`main` has `padding-bottom: calc(96px + env(safe-area-inset-bottom))`).
+
 ## 2026-11-29 (late): 靜圓方, design round 1
 
 - A calmer palette and one hierarchy: paper #F7F4ED, ink #252B28, 玉 #356B59, 赭 #DFB552, 粉 #E9C2C5, 陶 #C65D46 and three soft tints, in about 78 / 10 / 8 / 4. One feature colour per screen (Today 玉, 換角度 粉, 語言鏡 赭, help neutral). Dark mode is warm near-black paper with the same hues.

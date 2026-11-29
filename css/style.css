@@ -36,7 +36,8 @@
 :root {
   /* 靜圓方 (quiet circle and square), 2026-11-29: paper first, then ink, then 玉, then a little
      of everything else (about 78 / 10 / 8 / 4). Saturated colour is for small accents; a large
-     area takes one of the three soft tints. One feature colour per screen:
+     area takes one of the three soft tints. Round 2 states the same thing as 80 / 12 / 6 / 2:
+     neutrals, soft feature tints, ink with 玉, and the brighter accents (金盞, 柿). One feature colour per screen:
      Today 玉, 換角度 粉, 語言鏡 赭, help pages neutral with 玉 soft for immediate support.
      Text is ink on paper, surface, 赭, 粉 and every tint; white only on 玉.
      No shadows, gradients, blur, translucency or texture. */
@@ -54,7 +55,12 @@
   --ochre-line: #8a6a14; /* 赭 dark enough for a line on paper */
   --pink: #e9c2c5; /* 粉: 換角度 and its illustrations */
   --pink-soft: #f3e1e2;
-  --terracotta: #c65d46; /* 陶: Mumu's cheek and tiny marks. Never a negative emotion or a score */
+  --terracotta: #c65d46; /* 陶: tiny marks. Never a negative emotion or a score */
+  /* round 2 micro-accents (about 2% of any screen): spot ink on stationery, never a background, never text */
+  --marigold: #edc04d; /* 金盞: the sun, one detail of an illustrated icon, the current tab's dot */
+  --persimmon: #e36b50; /* 柿: Mumu's cheeks, one detail of an illustrated icon */
+  --hill-light: #a6bfa8; /* the far hill, and the light sprout on the near one */
+  --control-line: #929b93; /* the 1px edge of a card you can tap (a card is known by its label, not by this line) */
   --terracotta-text: #98402e; /* 陶 dark enough for text on paper */
   --muted-tint: #566058; /* muted text on a soft tint */
   /* the page's feature colour; a view sets these (end of this file) */
@@ -131,6 +137,8 @@
     --terracotta-text: #e08c76;
     --muted-tint: #a9aea6;
     --accent-soft: #2f2e29;
+    --hill-light: #4b6453;
+    --control-line: #6c736c;
   }
 }
 
@@ -6741,3 +6749,188 @@ a.btn.call.text-route:active { background: var(--jade-soft); color: var(--ink); 
 /* the journal's four views are pills like every other segmented choice, not a four-column grid */
 .journal-modes { display: flex; flex-wrap: wrap; gap: var(--s2); }
 .journal-modes .seg-btn { padding: 0 var(--s4); font-size: 15px; white-space: nowrap; }
+
+/* ==========================================================================
+   Round 2 (2026-11-29): character, not decoration. The last layer.
+   Same palette and layout as 靜圓方; what is added:
+   - Mumu is one anatomy in poses (js/mascot.js): greet on Today, curious on 換角度,
+     read in 語言鏡. Cheeks are 柿, the line is 1.6px at 80px.
+   - A motif per feature (js/world.js): Today little hills and sprouts, 換角度 two capsule
+     windows, 語言鏡 paper, words and highlighting. Scenes are inset to the content column.
+   - Illustrated line icons (js/icons.js, T) for topics and feature cards.
+   - Type: the wordmark with its sprout, a 36px date, a two-weight 換角度 heading.
+   - 金盞 and 柿 as micro-accents only (about 2% of a screen).
+   Weights: the faces are Murmur Round 400, Murmur Bold 700, Murmur Black 900 and
+   Bricolage 400 to 800. A "500" in the brief is Round 400 and a "600" is Bold 700:
+   there is no synthetic bold.
+   ========================================================================== */
+@media (prefers-color-scheme: dark) { :root { --scene-jade: #2f6352; } }
+
+/* ---------- nothing sits behind the tab bar at the end of a page ---------- */
+body { padding-bottom: 0; }
+main { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+
+/* ---------- the wordmark: the sprout, Murmur, then the local name ---------- */
+.brand h1 { display: flex; align-items: baseline; gap: 6px; font: 900 20px/1.2 var(--wordmark); letter-spacing: 0.03em; white-space: nowrap; }
+:lang(en) .brand h1 { letter-spacing: 0.03em; }
+.brand-sprout { flex: none; align-self: center; width: 22px; height: 20px; margin: -4px 0 0; overflow: visible; }
+.brand-sprout .bm-leaf { fill: var(--jade-line); }
+.brand-sprout .bm-line { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.brand-sprout .bm-eye { fill: var(--ink); }
+.brand-zh { font: 700 14px/1.2 var(--display); letter-spacing: 0.06em; }
+.brand-zh:empty { display: none; }
+@media (max-width: 359px) { .brand h1 { font-size: 18px; gap: 4px; } .brand-zh { font-size: 13px; letter-spacing: 0.02em; } }
+
+/* ---------- Mumu: one anatomy ---------- */
+.mumu-v-line .mm-stroke, .mumu-v-line .mumu-leaf { stroke-width: 2.5; }
+.mumu-v-line .mumu-eyes.mm-stroke { stroke-width: 2.2; }
+.mumu-v-line .mm-cheek, .mumu-v-solid .mm-cheek { fill: var(--persimmon); }
+.mumu-v-line .mm-hand, .mumu-v-line .mm-arm, .mumu-v-line .mm-note { fill: var(--mumu-ground, var(--bg)); }
+.mumu-v-line .mm-note { fill: var(--surface); stroke-width: 2; }
+.mumu-v-line .mm-lit { fill: var(--marigold); }
+.mumu-v-line .mm-rule { fill: none; stroke: var(--control-line); stroke-width: 1.8; stroke-linecap: round; }
+.mumu-v-line .mm-hill { fill: var(--scene-jade); }
+.mumu-v-line .mm-win { fill: var(--scene-pink); }
+.mumu--greet .mumu-leaf, .mumu--curious .mumu-leaf, .mumu--read .mumu-leaf { animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+  /* the raised arm waves twice when Mumu appears, then rests */
+  .mumu--greet .mm-arm { transform-box: view-box; transform-origin: 101px 62px; animation: mumu-wave 0.9s ease-in-out 0.3s 2; }
+}
+@keyframes mumu-wave { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(12deg); } }
+
+/* ---------- scenes: inset to the content column, drawn whole (nothing is cropped) ---------- */
+.world--today .w-layer, .world--lens .w-layer { inset: 0; }
+.world-front { z-index: 4; }
+.cblock > .mumu { z-index: 3; }
+.world .w-hill-far { fill: var(--hill-light); }
+.world .w-hill { fill: var(--scene-jade); }
+.world .w-sun { fill: var(--marigold); }
+.world .w-sprout path { stroke: none; }
+.world .w-sprout .w-stem { fill: none; stroke-width: 1.6; stroke-linecap: round; }
+.world .w-on-far path { fill: var(--scene-jade); }
+.world .w-on-far .w-stem { fill: none; stroke: var(--scene-jade); }
+.world .w-on-near path { fill: var(--hill-light); }
+.world .w-on-near .w-stem { fill: none; stroke: var(--hill-light); }
+.world .w-win-a .w-pane { fill: var(--surface); }
+.world .w-win-b .w-pane { fill: var(--scene-pink); }
+.world .w-ring { fill: none; stroke: var(--jade-line); stroke-width: 1.5; }
+.world .w-land-sun { fill: var(--marigold); }
+.world .w-land-far { fill: var(--scene-pink); }
+.world .w-land-near { fill: var(--scene-jade); }
+.world .w-win { transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: no-preference) {
+  /* the two windows lean a little further apart under a pointer or a finger */
+  .world .w-win { transition: transform 220ms var(--e-out); }
+  .view.lens .hero-block:hover .w-win-a, .view.lens .hero-block:active .w-win-a { transform: translate(-3px, 1px) rotate(-2deg); }
+  .view.lens .hero-block:hover .w-win-b, .view.lens .hero-block:active .w-win-b { transform: translate(3px, -1px) rotate(2deg); }
+}
+
+/* ---------- illustrated line icons (js/icons.js, T) ---------- */
+.ic-line { display: block; overflow: visible; }
+.ic-line .ln, .ic-line .lg { fill: none; stroke: var(--jade-line); stroke-width: 1.75px; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.ic-line .lg { fill: var(--ic-ground, var(--surface)); }
+.ic-line .dot { fill: var(--jade-line); stroke: none; }
+.ic-line .a:not(.ln) { stroke: none; }
+.ic-line .am { fill: var(--marigold); }
+.ic-line .ap { fill: var(--persimmon); }
+.ic-line .ab { fill: var(--pink); }
+.ic-line .ah { fill: var(--hill-light); }
+
+/* ---------- type ---------- */
+h2 { font-size: 20px; }
+.hero-btn, .lens-hero-btn, .lens-nav .btn.primary, .view.night [data-key='night-next'] { min-height: 54px !important; font-size: 16px; letter-spacing: 0.03em; }
+.hero-btn::after, .lens-hero-btn::after, .lens-nav .btn.primary::after, .view.night [data-key='night-next']::after { width: 20px; height: 20px; -webkit-mask-size: 20px; mask-size: 20px; }
+.view.lens .lens-summary-actions .btn.primary { min-height: 54px; font-size: 16px; }
+
+/* ---------- tab bar: the current tab's icon sits on a 玉 soft pill, in 玉 with a 金盞 dot ---------- */
+.tab { gap: 2px; margin-top: 0; padding: 6px 0 4px; border-top: 0; font: 700 12px/1.3 var(--display); }
+.tab-icon { display: grid; place-items: center; width: 56px; height: 30px; border-radius: var(--pill); }
+.tab.on .tab-icon { background: var(--jade-soft); color: var(--jade-line); --ic-ground: var(--jade-soft); }
+.tab.on .ic .d, .tab.on .ic .d.di { fill: var(--marigold); }
+
+/* ---------- Today: little hills and sprouts ---------- */
+.view.today > .lens-hero .hero-block, .view.today > .composer-hero .hero-block { height: auto; aspect-ratio: 342 / 144; margin: 0 24px; }
+.view.today > .lens-hero .mumu, .view.today > .composer-hero .mumu { --mumu-size: 28cqw !important; left: 11.7cqw; bottom: 10.4cqw; }
+.ticket-date { align-items: center; gap: var(--s3); }
+.ticket-num, .view.today > .composer-hero .ticket-num { font: 800 36px/1 var(--num); letter-spacing: -0.01em; }
+.ticket-day { flex-direction: column; align-items: flex-start; gap: 2px; font: 400 14px/1.3 var(--body); color: var(--muted); }
+.ticket-day b { font: 700 14px/1.3 var(--display); letter-spacing: 0.06em; color: var(--ink); }
+.view.today > .lens-hero .hero-ticket .hero-title, .view.today > .composer-hero .composer-grid-title { font-size: 24px; }
+:lang(en) .view.today > .lens-hero .hero-ticket .hero-title, :lang(en) .view.today > .composer-hero .composer-grid-title { font-size: 22px; }
+.nine .nine-tile, .nine .nine-tile:nth-child(n) { min-height: 84px; padding: 12px; border: var(--hair) solid var(--control-line); font: 400 14px/1.3 var(--body); }
+.nine .nine-tile:nth-child(n):active, .nine .nine-tile.on { padding: 11px; border: 2px solid var(--jade-line); background: var(--jade-soft); --ic-ground: var(--jade-soft); }
+.nine-icon { display: grid; place-items: center; width: 26px; height: 26px; }
+.composer-skip { border-color: var(--control-line); }
+.composer-skip .prompt-text { font-size: 16px; }
+.q-tag, .composer-mic-label, .composer-skip-tag, .door-body { font-size: 13px; }
+.door-title { font-size: 16px; }
+
+/* ---------- 換角度: two windows ---------- */
+.view.lens .lens-hero .hero-block { height: auto; aspect-ratio: 342 / 160; margin: 0 24px; }
+.view.lens .lens-hero .mumu { --mumu-size: 25.7cqw !important; left: 59.4cqw; right: auto; bottom: 7cqw; }
+.view.lens .lens-hero-line { font: 400 20px/1.4 var(--body); letter-spacing: 0.01em; margin: var(--s5) 0 var(--s4); }
+.view.lens .lens-hero-l2 { margin-top: 2px; font: 700 28px/1.3 var(--display); }
+:lang(en) .view.lens .lens-hero-line { font-size: 18px; }
+:lang(en) .view.lens .lens-hero-l2 { font-size: 24px; }
+.view.lens .lens-hero .lens-stays { display: flex; align-items: center; gap: 6px; font-size: 13px; line-height: 1.5; }
+.view.lens .lens-hero .lens-stays .icon { flex: none; line-height: 0; }
+.view.lens .lens-tiles .lens-tile { min-height: 104px; gap: 2px; border-color: var(--control-line); }
+.view.lens .lens-tiles .lens-tile:nth-child(n) .lens-tile-icon { width: 28px; height: 28px; }
+.view.lens .lens-tile strong { font: 700 16px/1.4 var(--display); }
+.view.lens .lens-tile-meta { font-size: 13px; }
+/* 下一步 and 我身邊有什麼 are cards of the same rank as the five above them */
+.view.lens .paths-doors { gap: var(--s2); margin: var(--s2) 0 var(--s3); }
+.view.lens .paths-doors .paths-door { display: grid; align-content: start; justify-items: start; gap: var(--s2); min-height: 104px; padding: 14px 16px; border: var(--hair) solid var(--control-line); background: var(--surface); --ic-ground: var(--surface); }
+.view.lens .paths-doors .paths-door:nth-child(n) .paths-door-icon { flex: none; width: 28px; height: 28px; border: 0; background: none; }
+.view.lens .paths-doors .paths-door:active { padding: 13px 15px; border: 2px solid var(--jade-line); background: var(--pink-soft); --ic-ground: var(--pink-soft); }
+.view.lens .paths-doors .paths-door:active strong { text-decoration: none; }
+.view.lens .lens-tiles .lens-tile:active { --ic-ground: var(--pink-soft); }
+
+/* ---------- 語言鏡: paper, words and highlighting ---------- */
+/* a detected word is lit in butter with ink text; the seven shapes still tell the kinds apart */
+.ll-m-self { background: var(--ochre-soft); color: var(--ink); }
+.ll-m-feel { background: var(--ochre-soft); color: var(--ink); }
+.ll-all { margin-bottom: var(--s5); padding-bottom: var(--s5); }
+.ll-all-none { align-items: center; gap: var(--s4); margin-top: var(--s4); }
+.ll-all-none .mumu { --mumu-size: 80px; flex: none; }
+.ll-all-none p { margin: 0; }
+.ll-none-title { font: 700 16px/1.4 var(--display); }
+.ll-all-none .ll-none-body { margin-top: 2px; font: 400 14px/1.5 var(--body); color: var(--muted); }
+.ll-all-none .ll-none-go { gap: 6px; min-height: 44px; font: 700 14px/1.3 var(--display); }
+.ll-none-go .icon { line-height: 0; }
+/* one Mumu on the page: when the empty state shows the reading one, the heading goes without */
+.view.language:has(.ll-all-none .mumu) .ll-head .mumu { display: none; }
+.view.language .ll-head .mumu { margin-bottom: 0; }
+.view.language .ll-head h2, .ll-report h2 { font-size: 20px; }
+.view.language .ll-all > h2 { font-size: 20px; }
+.ll-sample-note { margin: 0 0 var(--s2); font-size: 13px; line-height: 1.5; color: var(--muted); }
+.ll-lit-tag { margin-bottom: 4px; }
+.view.language .ll-play .ll-text { min-height: 128px; }
+@media (prefers-reduced-motion: no-preference) {
+  .ll-lit-text .ll-m.ll-new { animation: ll-reveal 280ms var(--e-out) both; animation-delay: calc(var(--k, 0) * 70ms); }
+}
+@keyframes ll-reveal { from { background-color: transparent; border-color: transparent; } }
+
+/* ---------- small, shared ---------- */
+.view.today > .tool-row .tool-icon, .view.today > .tool-row [data-key] .tool-icon { border-color: var(--control-line); }
+/* one chevron everywhere: a fold's summary ends in the same 2px round-capped mark as a row that opens something */
+.hero-what summary::after, .mini-more summary::after {
+  content: '';
+  flex: none;
+  width: 20px;
+  height: 20px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M7.5 4.5l5.5 5.5-5.5 5.5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 20px no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M7.5 4.5l5.5 5.5-5.5 5.5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 20px no-repeat;
+}
+.mumu-v-line .mumu-sprout path:first-child { stroke: var(--ink); stroke-width: 2.5; }
+/* ---------- header: one quiet round button for help and 好慌 (owner feedback, round 2) ----------
+   Help is one tap away on every screen without asking for attention: a 44px circle, a muted
+   line icon, no label, no colour. Risk pauses still show their help lines in the page. */
+/* (the header's right padding is 13px, so the 22px glyph inside the 44px circle ends on the 24px content margin) */
+.brand { padding-right: 13px; }
+.brand-help-icon { justify-content: center; width: 44px; height: 44px; min-height: 44px; border-radius: 50%; color: var(--muted); text-decoration: none; }
+.brand-help-icon .icon { display: block; line-height: 0; }
+.brand-help-icon .ic-line .ln { stroke: currentColor; }
+.brand-help-icon:hover, .brand-help-icon:active { color: var(--ink); }
+.brand-help-icon:focus-visible { border-radius: 50%; }

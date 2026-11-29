@@ -2,12 +2,14 @@
 // (靜圓方, 2026-11-29): a scene has two to four shapes and at most three colours, and the
 // colours come from the page's tokens (css/style.css, "world"), so dark mode follows.
 //
-//   today   one hill, one small sun (a crescent at night), and Mumu, placed by CSS
-//   lens    two overlapping circles: two ways of looking at one thing
-//   step    the same two circles, small, behind Mumu on a question's header
+//   today   little hills and sprouts: two hills, one sun (a crescent at night), Mumu peeking
+//   lens    two capsule windows leaning together: two ways of looking at one thing
+//   step    the same two windows, small, behind Mumu on a question's header
 //   night, nightcard   the bedtime hill, which keeps its own night colours
 //
-// world(kind) returns the decorative element placed inside a .cblock. Nothing in a scene may
+// world(kind) returns the decorative element placed inside a .cblock. worldFront(kind)
+// returns the scene's front layer (the near hill, the near window) to place after Mumu, so
+// Mumu sits between the two and peeks. Nothing in a scene may
 // sit under the header: the blocks start below it.
 //
 // Motion: transforms only, one requestAnimationFrame per frame, passive listeners, and
@@ -95,38 +97,58 @@ export function timeOfDay(date = new Date()) {
 // Today's block is 玉 soft at every hour; only the sun moves (and becomes a crescent at night)
 export const SKY = { dawn: 'jade', day: 'jade', dusk: 'jade', night: 'jade' };
 
-// (shapes are coloured from CSS: w-hill and w-sun on Today; w-one, w-two (a ring) and w-both on 換角度)
+// (shapes are coloured from CSS, css/style.css "round 2": w-hill-far, w-hill, w-sun and w-sprout on
+// Today; w-win-a, w-win-b, w-land-* on 換角度)
 
+// a sprout: a stem and two leaves, the same mark as the one on Mumu's head
+const sprout = (x, y, s, cls) =>
+  `<g class="w-sprout ${cls}" transform="translate(${x} ${y}) scale(${s})"><path class="w-stem" d="M0 0V-7"/><path d="M0 -6C-5 -5 -9 -8 -10 -13C-5 -14 -1 -11 0 -6z"/><path d="M0 -7C4 -6 8 -9 9 -13C4 -14 1 -11 0 -7z"/></g>`;
+
+// Today: little hills and sprouts. A far hill at the right with the sun over it, a near hill
+// at the left that Mumu peeks over (the near hill is the front layer, drawn above Mumu). The
+// sun's place follows the hour, and at night it is a crescent; nothing here follows a mood.
+const SUN_AT = { dawn: [246, 70], day: [276, 34], dusk: [306, 66] };
 function today(tod) {
-  const sunY = { dawn: 96, day: 70, dusk: 96 }[tod];
-  const orb =
-    tod === 'night'
-      ? '<path class="w-sun" d="M318 52a20 20 0 1 0 14 34a16 16 0 0 1 -14 -34z"/>'
-      : `<circle class="w-sun" cx="312" cy="${sunY}" r="16"/>`;
+  const at = SUN_AT[tod];
+  const orb = at
+    ? `<circle class="w-sun" cx="${at[0]}" cy="${at[1]}" r="20"/>`
+    : '<path class="w-sun" d="M280 14a20 20 0 1 0 14 34a16 16 0 0 1 -14 -34z"/>';
   return {
-    h: 152,
+    w: 342,
+    h: 144,
+    fit: 'xMidYMid meet',
     layers: [
-      [0.1, orb],
-      [0, '<circle class="w-hill" cx="195" cy="624" r="520"/>'],
+      [0, orb + '<path class="w-hill-far" d="M118 144C158 98 212 64 262 64C300 64 328 80 342 94V144z"/>' + sprout(228, 71, 1, 'w-on-far')],
     ],
+    front: '<path class="w-hill" d="M0 144V104C30 94 60 92 90 92C140 92 200 116 244 144z"/>' + sprout(58, 132, 0.9, 'w-on-near'),
   };
 }
 
-// 換角度 home: two circles that overlap, and the part they share
+// one capsule window, w by h, leaning by deg around its own centre
+const capsule = (cls, cx, cy, w, hgt, deg, inside = '') =>
+  `<g class="w-win ${cls}"><g transform="rotate(${deg} ${cx} ${cy})"><rect class="w-pane" x="${cx - w / 2}" y="${cy - hgt / 2}" width="${w}" height="${hgt}" rx="${w / 2}"/>${inside}</g></g>`;
+
+// 換角度 home: two capsule windows leaning toward each other. One holds a small landscape
+// (the same hills, seen through it); Mumu peeks around the other, which is the front layer.
 function lensHome() {
+  const land =
+    '<clipPath id="w-clip-a"><rect x="76" y="18" width="84" height="124" rx="42"/></clipPath>' +
+    '<g clip-path="url(#w-clip-a)"><circle class="w-land-sun" cx="134" cy="62" r="8"/><path class="w-land-far" d="M70 150V96C92 80 118 82 166 108V150z"/><path class="w-land-near" d="M70 150V118C100 104 130 110 166 126V150z"/></g>' +
+    '<rect class="w-ring" x="76" y="18" width="84" height="124" rx="42"/>';
   return {
+    w: 342,
     h: 160,
-    layers: [
-      [0, '<circle class="w-one" cx="118" cy="82" r="52"/><path class="w-both" d="M152 42.7A52 52 0 0 1 152 121.3A52 52 0 0 1 152 42.7z"/><circle class="w-two" cx="186" cy="82" r="52"/>'],
-    ],
+    fit: 'xMidYMid meet',
+    layers: [[0, capsule('w-win-a', 118, 80, 84, 124, -15, land)]],
+    front: capsule('w-win-b', 182, 80, 84, 124, 15),
   };
 }
 
-// A question's header: the two circles, small, behind where Mumu listens
+// A question's header: the two windows, small, behind where Mumu listens
 function step() {
   return {
     h: 120,
-    layers: [[0, '<circle class="w-one" cx="330" cy="58" r="34"/><circle class="w-two" cx="296" cy="58" r="34"/>']],
+    layers: [[0, capsule('w-win-b', 300, 58, 40, 64, -15) + capsule('w-win-a', 332, 58, 40, 64, 15, '<rect class="w-ring" x="312" y="26" width="40" height="64" rx="20"/>')]],
   };
 }
 
@@ -197,9 +219,15 @@ function bind() {
   });
 }
 
+function scene(kind, time) {
+  const k = String(kind || 'today');
+  return k === 'today' ? today(time || timeOfDay()) : k === 'lens' ? lensHome() : k.startsWith('step-') ? step() : k === 'nightcard' ? night(true) : k === 'night' ? night(false) : today('day');
+}
+const frame0 = (sc, body) => `<svg viewBox="0 0 ${sc.w || 390} ${sc.h}" preserveAspectRatio="${sc.fit || 'xMidYMax slice'}" focusable="false">${body}</svg>`;
+
 export function world(kind, { time = null } = {}) {
   const k = String(kind || 'today');
-  const sc = k === 'today' ? today(time || timeOfDay()) : k === 'lens' ? lensHome() : k.startsWith('step-') ? step() : k === 'nightcard' ? night(true) : k === 'night' ? night(false) : today('day');
+  const sc = scene(k, time);
   const el = document.createElement('span');
   el.className = `cblock-art world world--${k}`;
   el.setAttribute('aria-hidden', 'true');
@@ -207,7 +235,7 @@ export function world(kind, { time = null } = {}) {
     const layer = document.createElement('span');
     layer.className = 'w-layer' + (body.includes('w-drift') ? ' w-layer--drift' : '');
     layer.style.zIndex = el.childElementCount ? '2' : '0';
-    layer.innerHTML = `<svg viewBox="0 0 390 ${sc.h}" preserveAspectRatio="xMidYMax slice" focusable="false">${body}</svg>`;
+    layer.innerHTML = frame0(sc, body);
     if (d) {
       layer._d = d;
       live.add(layer);
@@ -216,5 +244,17 @@ export function world(kind, { time = null } = {}) {
   }
   bind();
   ask();
+  return el;
+}
+
+// The front layer of a scene that has one (Today, 換角度 home); null otherwise.
+export function worldFront(kind, { time = null } = {}) {
+  const k = String(kind || 'today');
+  const sc = scene(k, time);
+  if (!sc.front) return null;
+  const el = document.createElement('span');
+  el.className = `cblock-art world world-front world--${k}`;
+  el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = frame0(sc, sc.front);
   return el;
 }

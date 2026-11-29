@@ -9,10 +9,14 @@ const DAY = new Date('2026-11-29T15:00:00+08:00');
 
 async function open(page) {
   await page.clock.install({ time: DAY });
-  // from Today's tile: About has the same crisis block on the page under the sheet, and these
+  // from Today: About has the same crisis block on the page under the sheet, and these
   // tests read the finder alone
   await page.goto('/#today');
-  await key(page, 'resources-link').click();
+  // the finder opens from the header's help sheet (Today has no 找資源 tile); the button
+  // is wired when the page is drawn, and until then its href would go to About
+  await page.locator('.view.today').waitFor();
+  await page.locator('#brand-help').click();
+  await key(page, 'resources-open').click();
   await key(page, 'res-cat-talk').waitFor();
 }
 const idbCounts = (page) =>

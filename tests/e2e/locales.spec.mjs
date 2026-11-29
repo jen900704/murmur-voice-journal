@@ -49,7 +49,7 @@ for (const L of LOCALES) {
       await expect(page.locator('html')).toHaveAttribute('lang', L.html);
       expect(await page.evaluate(() => document.documentElement.dataset.locale)).toBe(L.code);
       // the header's help link is one of the strings translated with the safety work
-      await expect(page.locator('header')).toContainText(L.help);
+      await expect(page.locator('#brand-help')).toHaveAttribute('aria-label', new RegExp(L.help));
       // a new person in one of the added languages sees the language choice on the first screen
       const first = key(page, 'lang-first');
       await expect(first).toBeVisible();

@@ -1,5 +1,5 @@
-import { icon } from './icons.js';
-import { world, timeOfDay, SKY } from './world.js';
+import { icon, lineIcon } from './icons.js';
+import { world, worldFront, timeOfDay, SKY } from './world.js';
 import { t, setLang, getLang, detectLang, offersNewLanguage, STRINGS, IMPORTED, STORAGE_DOWN } from './i18n.js';
 import { lkey, pick as pickText, marks, LOCALES, htmlLang, intlTag, loadLocale, fmtList, mirrorOk } from './locale.js';
 import { Recorder, decodeToMono16k, isSupported, TARGET_SR } from './recorder.js';
@@ -654,13 +654,20 @@ function viewToday() {
 // The hero: the hill scene, then the date and the composer (js/composer.js) on plain paper.
 function composerHero(withMumu, firstVisit = false) {
   const idle = state.phase === 'idle' || state.phase === 'error';
-  const mood = state.phase === 'recording' ? 'listen' : state.phase === 'analyzing' ? 'think' : restingState();
   const now = new Date();
   const tod = timeOfDay(now);
+  // Mumu peeks over the near hill: greeting by day, asleep at night, listening while a voice
+  // is recorded. The pose follows the hour and what is happening, never a mood.
+  const mood = state.phase === 'recording' ? 'listen' : state.phase === 'analyzing' ? 'think' : tod === 'night' || restingState() === 'sleepy' ? 'sleepy' : 'greet';
+  const heroMumu = () => {
+    const m = mascot('greet', { size: 96, prop: false });
+    setMascot(m, mood);
+    return m;
+  };
   return h(
     'div',
     { class: 'lens-hero composer-hero' + (withMumu ? '' : ' no-mumu') },
-    withMumu ? h('div', { class: `cblock cblock--${SKY[tod]} hero-block` }, world('today', { time: tod }), mascot(mood === 'idle' && tod === 'night' ? 'sleepy' : mood, { size: 88 })) : null,
+    withMumu ? h('div', { class: `cblock cblock--${SKY[tod]} hero-block` }, world('today', { time: tod }), heroMumu(), worldFront('today', { time: tod })) : null,
     h(
       'div',
       { class: 'ticket hero-ticket' },
@@ -869,20 +876,19 @@ function loadClues() {
   return cluesWait;
 }
 
-// Breathe, write, bedtime and 找資源 as a row of tiles. The data-keys stay as they were.
+// Breathe, write and bedtime as a row of tiles. 找資源 is not here: it is in the header's help
+// sheet, at the end of 換角度 summaries and paths, on the support map and in About.
 function toolRow(lowCard) {
   const tile = (key, icon, label, onclick, extra = '') =>
     h('button', { type: 'button', class: 'tool-tile' + extra, 'data-key': key, onclick }, h('span', { class: 'tool-icon', 'aria-hidden': 'true' }, icon), h('span', { class: 'tool-label' }, label));
-  // the low-mood card already offers these, and 好慌 is in the header on every screen
+  // the low-mood card already offers these, and 好慌 is one tap away behind the header's icon
   if (lowCard) return null;
   return h(
     'div',
     { class: 'tool-row', role: 'group', 'aria-label': t('toolsLabel') },
     lowCard ? null : tile('breathe-link', icon('breathe', { size: 26 }), t('toolBreathe'), () => openSheet(breatheSheet({ h, getLang }))),
     lowCard ? null : tile('writing-link', icon('write', { size: 26 }), t('toolWrite'), openWriting),
-    lowCard || isEvening() ? null : tile('night-link', icon('moon', { size: 26 }), t('toolNight'), () => nightView.begin(), ' night-link'),
-    // 找資源: the finder (help lines first, then official places to ask), same weight as its siblings
-    tile('resources-link', icon('compass', { size: 26 }), t('toolResources'), () => openResources('today'))
+    lowCard || isEvening() ? null : tile('night-link', icon('moon', { size: 26 }), t('toolNight'), () => nightView.begin(), ' night-link')
   );
 }
 
@@ -1625,13 +1631,13 @@ async function openResources(from = 'about') {
     toast(t('loadFailed'));
   }
 }
-// 求助: the header link (and the quiet line's link) opens the help sheet in place, on every
-// screen: lines to call first, then the door to the finder and 家裡不安全. If the sheet cannot
+// 求助: the header's icon (and the quiet line's link) opens the help sheet in place, on every
+// screen: 好慌 first, then lines to call, then the door to the finder and 家裡不安全. If the sheet cannot
 // be loaded, About has the same lines.
 async function openHelp() {
   try {
     const { helpSheet } = await import('./resources/view.js');
-    openSheet(helpSheet({ h, getLang, openResources }));
+    openSheet(helpSheet({ h, getLang, openResources, openCalm }));
   } catch (_) {
     location.hash = '#about';
   }
@@ -2048,7 +2054,10 @@ const composer = createComposer({
 });
 // "I'm panicking": breathing, then grounding, then self-compassion phrases (js/calm.js)
 function openCalm() {
+  // opened from the help sheet, closing it returns focus to what opened that sheet (the header icon)
+  const opener = state.sheetFn && !$('#sheet').hidden ? state.detailOpener : undefined;
   openSheet(calmSheet({ h, getLang }));
+  if (opener !== undefined) state.detailOpener = opener;
 }
 // 一起玩 (js/modes/): cards and small games for a couple, friends or family, as a sheet. The
 // door is on the 換角度 home (#play); an exchange link arrives as #x=... and its payload is
@@ -2185,18 +2194,16 @@ function render() {
   const focusedKey = active && active.dataset ? active.dataset.key : null;
 
   document.title = t('appName');
-  $('#brand-name').textContent = t('appName');
+  // the wordmark: the sprout mark and "Murmur" are fixed (index.html); the local name follows
+  $('#brand-zh').textContent = t('appName').replace(/^Murmur\s*/, '');
   $('#brand-tag').textContent = t('tagline');
+  // one quiet round button on every screen: it opens the sheet with 好慌 first, then the help lines
   const help = $('#brand-help');
   if (help) {
-    help.textContent = t('helpLink');
+    help.replaceChildren(lineIcon('help', { size: 22 }));
+    help.setAttribute('aria-label', t('helpIcon'));
+    help.title = t('helpIcon');
     help.onclick = onHelpLink;
-  }
-  // 好慌 sits next to the help lines on every screen
-  const calm = $('#brand-calm');
-  if (calm) {
-    calm.textContent = t('toolCalm');
-    calm.onclick = openCalm;
   }
   $('.skip').textContent = t('skip');
   const main = $('#main');

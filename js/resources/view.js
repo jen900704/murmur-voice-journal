@@ -93,9 +93,11 @@ function crisisBlock({ h, lang, region, cat = null, title = null, full = null, c
     const label = compact ? two(r) : caption(r);
     if (r.number) return callLink(h, r.number, label, `res-crisis-${i}`);
     if (r.href && /^sms:/.test(r.href)) return textLink(h, r.href, label, `res-crisis-${i}`);
-    if (r.href) return h('a', { class: 'btn call', href: r.href, target: '_blank', rel: 'noopener noreferrer', 'data-key': `res-crisis-${i}` }, compact ? label : r.display || label);
+    // a website is not a number to call: a full-width rectangle, not a pill
+    if (r.href) return h('a', { class: 'btn call res-web', href: r.href, target: '_blank', rel: 'noopener noreferrer', 'data-key': `res-crisis-${i}` }, compact ? label : r.display || label);
     return h('span', { class: 'res-crisis-note' }, r.label);
   };
+  const isWeb = (r) => !r.number && !!r.href && !/^sms:/.test(r.href);
   const all = resourcesFor(lang, region, cat === 'unsafe' ? ['abuse'] : undefined);
   const line = (r) =>
     h('li', {}, h('span', {}, r.label), r.number ? callLink(h, r.number, r.display || r.number) : r.href && /^sms:/.test(r.href) ? textLink(h, r.href, r.display || r.href) : r.href ? h('a', { class: 'btn call', href: r.href, target: '_blank', rel: 'noopener noreferrer' }, r.display || r.href) : null);
@@ -110,7 +112,7 @@ function crisisBlock({ h, lang, region, cat = null, title = null, full = null, c
     'div',
     { class: 'res-crisis' + (compact ? ' res-crisis--compact' : ''), role: 'region', 'data-key': 'res-crisis', 'aria-label': name },
     h('p', { class: 'res-crisis-title' }, name),
-    h('ul', { class: 'resource-list res-crisis-row' }, row.map((r, i) => h('li', {}, pill(r, i)))),
+    h('ul', { class: 'resource-list res-crisis-row' }, row.map((r, i) => h('li', isWeb(r) ? { class: 'res-crisis-web' } : {}, pill(r, i)))),
     fold
   );
 }
@@ -512,6 +514,15 @@ export function resourcesSheet({ h, getLang, close, from = null }) {
   };
 }
 
+// The one chevron of the help pages: 20px, a 2px line, the same on every row that opens
+// something. Drawn by css/resources.css (.res-chev), so this file writes no markup.
+function chevron() {
+  const el = document.createElement('span');
+  el.className = 'res-chev';
+  el.setAttribute('aria-hidden', 'true');
+  return el;
+}
+
 // The door to the finder: the one large block of the help sheet and of About. A flat 玉 field
 // with white text, a quarter circle holding the compass, and the whole block is one button.
 export function finderCard({ h, lang, onOpen }) {
@@ -523,7 +534,7 @@ export function finderCard({ h, lang, onOpen }) {
     h('span', { class: 'res-door-mark', 'aria-hidden': 'true' }, icon('compass', { size: 30 })),
     h('span', { class: 'res-door-title' }, t.more),
     h('span', { class: 'res-door-body' }, t.doorBody),
-    h('span', { class: 'res-door-go' }, t.doorOpen, icon('arrow', { size: 18 }))
+    h('span', { class: 'res-door-go' }, h('span', { class: 'sr-only' }, t.doorOpen), chevron())
   );
 }
 
@@ -533,7 +544,7 @@ function unsafeRow({ h, lang, onOpen, id }) {
   return h(
     'div',
     { class: 'res-unsafe' },
-    h('button', { type: 'button', class: 'res-unsafe-row', 'data-key': 'help-unsafe', 'aria-describedby': id, onclick: onOpen }, icon('lock', { size: 22 }), h('span', { class: 'res-unsafe-name' }, t.cats.unsafe), h('span', { class: 'res-unsafe-go', 'aria-hidden': 'true' }, '›')),
+    h('button', { type: 'button', class: 'res-unsafe-row', 'data-key': 'help-unsafe', 'aria-describedby': id, onclick: onOpen }, icon('lock', { size: 22 }), h('span', { class: 'res-unsafe-name' }, t.cats.unsafe), h('span', { class: 'res-unsafe-go' }, chevron())),
     h('p', { class: 'res-small', id }, t.unsafeNote)
   );
 }
@@ -567,7 +578,7 @@ function helpParts({ h, lang, st, redraw, openResources, from }) {
 // 求助: the help sheet the header link opens in place, on every screen. Region, the lines to
 // call now, the door to the finder and 家裡不安全, all above the fold on a small phone. It is
 // given nothing but the element helper and the language, and holds no text of the person's.
-export function helpSheet({ h, getLang, openResources }) {
+export function helpSheet({ h, getLang, openResources, openCalm = null }) {
   ensureCss();
   const st = { region: getRegion(getLang()), open: false };
   const root = h('div', { class: 'res help-sheet', 'data-key': 'help-sheet' });
@@ -576,6 +587,10 @@ export function helpSheet({ h, getLang, openResources }) {
     const t = TEXT[lkey(lang)];
     root.replaceChildren(
       h('h2', { tabindex: '-1' }, t.helpTitle),
+      // 好慌 first: one tap from the header's icon to breathing and steadying
+      openCalm
+        ? h('button', { type: 'button', class: 'res-calm-row', 'data-key': 'calm-link', onclick: openCalm }, icon('calm', { size: 24 }), h('span', { class: 'res-calm-text' }, h('span', { class: 'res-calm-name' }, t.calmNow), h('span', { class: 'res-calm-body' }, t.calmNowBody)), chevron())
+        : null,
       regionRow({ h, lang, region: st.region, regions: shortRegions(st.region), onPick: (r) => {
         st.region = r;
         draw('res-region-' + r);
