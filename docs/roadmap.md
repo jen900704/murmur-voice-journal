@@ -7,7 +7,7 @@
 - Preregistered validation against Praat on human speech, and a robustness study (codecs, gain, AGC, noise, reverberation, telephone band, Chrome's own recording path)
 - Confidence label for each feature, and a CSV codebook
 - Theory lens: 14 counseling approaches, draw a card, compare three, a compact pick list ordered by kind of worry, lens cards, "which lens fits me"; answers like "not sure" are not quoted back in summaries
-- Bedtime ritual: set a worry down, one kind thing, a wind-down track in the style of nine approaches (including a psychoanalytic "murmur": letting images drift up without interpreting them; and a family systems track on handing back other people's worries), each about three to five minutes, "Just listen", pastel postcard; the ritual uses the dark palette throughout, and its card comes first on Today from 8 pm to 4 am
+- Bedtime ritual: set a worry down, one kind thing, a wind-down track in the style of nine approaches (including a psychoanalytic "murmur": letting images drift up without interpreting them; and a family systems track on handing back other people's worries), each about three to five minutes, "Just listen", a postcard in bold flat color blocks; the ritual uses the dark palette throughout, and its card comes first on Today from 8 pm to 4 am
 - Kindness jar, low-mood card (shorter in the evening), daily prompt exchange by link, calendar reminder, goodnight card to one person
 - First-visit welcome with three ways in; help lines by region (Taiwan, US, elsewhere)
 - Breathe for a minute (4 in, 6 out); small general actions on the low-mood card; monthly backup reminder
@@ -48,7 +48,7 @@ Ideas come in over time; each gets reshaped for safety and ease of use before it
 | Idea | Status | Notes |
 |---|---|---|
 | Theory-based bedtime audio ("murmurs" from each school) | built | Written in the spirit of each approach, never in a real person's voice |
-| Pastel healing postcards | built | Procedural, original motifs |
+| Healing postcards (bold flat poster style) | built | Procedural, original motifs |
 | Recommendations: films, books, drama, musicals, opera, short films | built | Short animated films added; live short plays not included, since what is on stage changes too fast for a static list |
 | Messaging and social connection | design only | Starts with invite-code pairs; see `social-design.md` |
 | Goodnight card to one person | built | A fixed line the person picks, sent through the phone's share sheet; nothing written that night goes on it; no feed, counts, or receipts |
