@@ -226,9 +226,10 @@ test('games: truth or small dare, guess my answer, same or different, thank-you 
   expect(await stored(page)).toEqual({ exchanges: [], exclusions: [] });
 });
 
-test('sealed exchange between two phones: seal, open, reply, reveal; 還沒打開 until the key; the fragment is never sent', async ({ browser }) => {
+test('sealed exchange between two phones: seal, open, reply, reveal; 還沒打開 until the key; the fragment is never sent', async ({ browser, browserName }) => {
   const opts = { locale: 'zh-TW', timezoneId: 'Asia/Taipei', viewport: { width: 390, height: 844 }, baseURL: BASE };
-  const ctxA = await browser.newContext({ ...opts, permissions: ['clipboard-read', 'clipboard-write'] });
+  // WebKit has no clipboard permissions to grant; the test does not depend on them
+  const ctxA = await browser.newContext(browserName === 'chromium' ? { ...opts, permissions: ['clipboard-read', 'clipboard-write'] } : opts);
   const ctxB = await browser.newContext(opts);
   const A = await ctxA.newPage();
   const B = await ctxB.newPage();
@@ -257,7 +258,7 @@ test('sealed exchange between two phones: seal, open, reply, reveal; 還沒打�
   expect(invite).not.toContain('午餐');
   // copy puts the same link on the clipboard; the QR code is drawn here, black on white
   await key(A, 'x-copy').click();
-  expect(await A.evaluate(() => navigator.clipboard.readText())).toBe(invite);
+  if (browserName === 'chromium') expect(await A.evaluate(() => navigator.clipboard.readText())).toBe(invite);
   await expect(key(A, 'x-qr').locator('svg')).toHaveAttribute('aria-label', '這次交換的 QR');
   expect(await key(A, 'x-qr').locator('svg path').getAttribute('fill')).toBe('#000');
   expect(await key(A, 'x-qr').locator('svg image, svg text').count()).toBe(0);

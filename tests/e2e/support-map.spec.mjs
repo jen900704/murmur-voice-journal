@@ -133,6 +133,18 @@ test.describe('support map', () => {
     await key(page, 'map-cancel').click();
     await key(page, 'map-prompt-off').click();
     await expect(prompt).not.toHaveAttribute('data-prompt', 'talk');
+    // wait until "don't ask this one" is stored before reloading
+    await expect.poll(() => page.evaluate(() => new Promise((res) => {
+      const r = indexedDB.open('murmur');
+      r.onsuccess = () => {
+        try {
+          const all = r.result.transaction('settings').objectStore('settings').get('mapPromptOff');
+          all.onsuccess = () => res(JSON.stringify(all.result || []));
+          all.onerror = () => res('');
+        } catch (_) { res(''); }
+      };
+      r.onerror = () => res('');
+    }))).toContain('talk');
     await page.reload();
     await key(page, 'map-open').click();
     await key(page, 'map-prompt').waitFor();
