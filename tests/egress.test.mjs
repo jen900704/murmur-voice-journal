@@ -58,4 +58,69 @@ test('the consent text names what is sent, and no absolute "nothing leaves" line
   assert.ok(/aiEnabled: state\.aiEnabled && state\.aiUseNotes === true/.test(app));
 });
 
+test('一起玩 (js/modes/) never reaches model code, directly or through what it imports', () => {
+  const start = readdirSync(new URL('../js/modes/', import.meta.url)).filter((f) => f.endsWith('.js')).map((f) => `js/modes/${f}`);
+  assert.ok(start.length >= 8);
+  const seen = new Set();
+  const queue = [...start];
+  while (queue.length) {
+    const p = queue.pop();
+    if (seen.has(p)) continue;
+    seen.add(p);
+    for (const m of read(p).matchAll(/(?:from\s+|import\s*\(\s*)['"](\.{1,2}\/[^'"]+)['"]/g)) queue.push(new URL(m[1], `file:///${p}`).pathname.slice(1));
+  }
+  for (const p of seen) assert.ok(!/(?:ai-chat|lens-llm|rag|lens-view|language-view)\.js$/.test(p), `js/modes reaches ${p}`);
+  assert.ok(seen.has('js/safety.js'));
+});
+
+// ---------- next-step paths and the support map (js/paths/, js/support-map*.js) ----------
+// Everything a set of files can load, through static and dynamic imports.
+const reach = (start) => {
+  const seen = new Set();
+  const queue = [...start];
+  while (queue.length) {
+    const p = queue.pop();
+    if (seen.has(p)) continue;
+    seen.add(p);
+    for (const m of read(p).matchAll(/(?:from\s+|import\s*\(\s*)['"](\.{1,2}\/[^'"]+)['"]/g)) queue.push(new URL(m[1], `file:///${p}`).pathname.slice(1));
+  }
+  return seen;
+};
+const inDir = (dir) => readdirSync(new URL(`../${dir}/`, import.meta.url)).filter((f) => f.endsWith('.js')).map((f) => `${dir}/${f}`);
+
+test('the support map and the paths never reach model code, the donation export or the relationship modes', () => {
+  const mine = [...inDir('js/paths'), 'js/support-map.js', 'js/support-map-view.js'];
+  assert.ok(mine.length >= 12);
+  const seen = reach(mine);
+  for (const p of seen) assert.ok(!/(?:ai-chat|lens-llm|rag|donation|policy|lens-view|language-view|written|search)\.js$|^js\/modes\//.test(p), `the next-step tools reach ${p}`);
+  assert.ok(seen.has('js/safety.js'), 'free text there goes through the risk screen');
+  // the data file of the map imports nothing at all
+  assert.ok(!/^import |import\(/m.test(read('js/support-map.js')));
+});
+
+test('model code, the donation export, shared cards, the 語言鏡, search and the modes never load or read the support map', () => {
+  const others = ['js/ai-chat.js', 'js/lens-llm.js', 'js/rag.js', 'js/donation.js', 'js/postcard.js', 'js/scene.js', 'js/search.js', 'js/language-view.js', 'js/composer.js', 'js/extras.js', 'js/night-view.js', ...inDir('js/langlab'), ...inDir('js/modes')];
+  const seen = reach(others);
+  for (const p of seen) {
+    assert.ok(!/support-map|^js\/paths\//.test(p), `${p} is reachable from model, donation, sharing or modes code`);
+    const src = read(p);
+    assert.ok(!/supportMap|listRecords\(|['"]paths['"]/.test(src), `${p} reads the support map or the saved paths`);
+  }
+  // the two files that call a model directly do not pass anything of the tools along: the
+  // only place js/app.js names them is the backup file, About's row and delete-all
+  const app = read('js/app.js');
+  const named = app.split('\n').filter((l) => /paths\/|\bsupportMap\b|support-map/.test(l) && !/^\s*\/\//.test(l));
+  for (const l of named) assert.ok(/paths\/store\.js'\)\.then\(\(m\) => m\.(?:exportForBackup|importFromBackup)\(db|paths\/entry\.js'\)\.then\(\(m\) => holder\.replaceChildren\(m\.aboutRow|data\.paths \|\| data\.supportMap/.test(l), `js/app.js: ${l.trim()}`);
+  const lens = read('js/lens-view.js');
+  // js/lens-view.js also imports the model helpers, so what it hands the tools is listed here:
+  // no provider, no key, no model call; and nothing comes back from them into its own state
+  const ctx = lens.slice(lens.indexOf('const ctx = {'), lens.indexOf('const load = name ==='));
+  assert.ok(ctx.length > 100 && !/provider|callModel|aiEnabled|llm|ai\b|st\.answers|sessions/.test(ctx), 'the tools get no model access');
+  for (const fn of ['adaptQuestions', 'followUp', 'personalSummary', 'personalQuestion']) {
+    for (const m of lens.matchAll(new RegExp(`${fn}\\(\\{[^}]*\\}`, 'g'))) assert.ok(!/\bext[.[]|pathsEntry|supportMap/.test(m[0]), `${fn} is given something of the tools`);
+  }
+  // the donation package is built from entries, sessions and nights only
+  assert.ok(/buildDonation\(\{ entries = \[\], sessions = \[\], nights = \[\] \}/.test(read('js/donation.js')));
+});
+
 console.log(`\n${passed} passed`);

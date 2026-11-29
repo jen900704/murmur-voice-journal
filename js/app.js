@@ -1461,7 +1461,10 @@ async function exportJson() {
   const [nights, lensSessions, lensStats] = await Promise.all([db.listNights().catch(() => []), db.listLensSessions().catch(() => []), db.getSetting('lensStats', {}).catch(() => ({}))]);
   // the learner's decision log and state travel with the backup when the feature has been used
   const policy = await import('./policy.js').then((m) => m.createPolicyStore(db).exportForBackup()).catch(() => null);
-  const data = { app: 'murmur', version: 1, exportedAt: new Date().toISOString(), entries: state.entries, nights, lensSessions, lensStats: cleanLensStats(lensStats) || {}, ...(policy || {}) };
+  // finished next-step paths, and the support map only when the person switched that on (js/paths/store.js)
+  const steps = await import('./paths/store.js').then((m) => m.exportForBackup(db)).catch(() => null);
+  // schemaVersion is the IndexedDB version the file was written from (MIGRATIONS in js/db.js)
+  const data = { app: 'murmur', version: 1, schemaVersion: db.SCHEMA_VERSION, exportedAt: new Date().toISOString(), entries: state.entries, nights, lensSessions, lensStats: cleanLensStats(lensStats) || {}, ...(policy || {}), ...(steps || {}) };
   if (!(await saveFile(`murmur-backup-${localDate()}.json`, JSON.stringify(data), 'application/json'))) return false;
   state.lastBackup = Date.now();
   db.setSetting('lastBackup', state.lastBackup).catch(() => {});
@@ -1575,6 +1578,7 @@ async function importJson(file) {
     const sessions = await putNew((Array.isArray(data.lensSessions) ? data.lensSessions : []).map(cleanSession).filter(Boolean), await db.listLensSessions().catch(() => []), db.saveLensSession);
     const stats = cleanLensStats(data.lensStats);
     if (data.policyLog || data.policyState) await import('./policy.js').then((m) => m.createPolicyStore(db).importFromBackup(data)).catch(() => {});
+    if (data.paths || data.supportMap) await import('./paths/store.js').then((m) => m.importFromBackup(db, data)).catch(() => {});
     if (lensView && lensView.active()) {
       // an exercise is in progress: leave it alone and bring the lens view up to date afterwards
       if (stats) lensImport = stats;
@@ -1590,6 +1594,20 @@ async function importJson(file) {
   } catch (_) {
     toast(t('importFailed'));
   }
+}
+
+// 我身邊有什麼 (the support map, js/support-map-view.js) opens inside the 換角度 tab; this is
+// its row in About. The row's text lives in js/paths/entry.js and loads with it.
+function supportMapRow() {
+  const holder = h('div', { class: 'paths-about-holder' });
+  const onMap = () =>
+    loadLens().then((lv) => {
+      lv.reset();
+      lv.openMap();
+      if (location.hash !== '#lens') location.hash = '#lens';
+    }, () => {});
+  import('./paths/entry.js').then((m) => holder.replaceChildren(m.aboutRow({ h, lang: getLang(), onMap }))).catch(() => {});
+  return holder;
 }
 
 function viewAbout() {
@@ -1616,6 +1634,7 @@ function viewAbout() {
     h('h2', {}, t('privacyTitle')),
     h('p', {}, t('privacyBody')),
     more('about-storage', t('storageTitle'), h('ul', { class: 'plain-list' }, t('storageNotes').map((s) => h('li', {}, s)))),
+    supportMapRow(),
     h('h2', {}, t('settingsTitle')),
     h(
       'div',
@@ -1692,6 +1711,8 @@ function viewAbout() {
             await db.clearAll();
             // texts kept in the language mirror live in their own small database
             await import('./langlab/store.js').then((m) => m.clearLanguageData()).catch(() => {});
+            // exchanges from 一起玩 hold another person's words; they go too
+            await import('./modes/store.js').then((m) => m.clearModesData()).catch(() => {});
             state.entries = [];
             journalSearch.reset();
             state.aiKeySet = false;
@@ -1897,7 +1918,7 @@ let lensView = null;
 function loadLens() {
   if (!loadLens.p) {
     loadLens.p = import('./lens-view.js').then(({ createLensView }) => {
-      lensView = createLensView({ h, add, getLang, rerender: render, toast, db, openGentle: () => extras.openGentle() });
+      lensView = createLensView({ h, add, getLang, rerender: render, toast, db, openGentle: () => extras.openGentle(), openCalm, openWriting });
       if (state.tab === 'lens') render();
       return lensView;
     });
@@ -1988,6 +2009,18 @@ const composer = createComposer({
 // "I'm panicking": breathing, then grounding, then self-compassion phrases (js/calm.js)
 function openCalm() {
   openSheet(calmSheet({ h, getLang }));
+}
+// 一起玩 (js/modes/): cards and small games for a couple, friends or family, as a sheet. The
+// door is on the 換角度 home (#play); an exchange link arrives as #x=... and its payload is
+// taken out of the address bar before anything else happens. Loaded on first use.
+const PLAY_HASH = /^(?:play$|x=)/;
+async function openModes(incoming = null) {
+  try {
+    const { modesSheet } = await import('./modes/modes-view.js');
+    openSheet(modesSheet({ h, getLang, toast, close: closeSheet, incoming }));
+  } catch (_) {
+    toast(t('loadFailed'));
+  }
 }
 // Writing by weight, with Pennebaker-style deep prompts and a closing (js/writing.js)
 // loaded on first use, so the first visit stays light
@@ -2166,6 +2199,11 @@ function onHash() {
     render();
     return;
   }
+  if (PLAY_HASH.test(tab)) {
+    history.replaceState(null, '', '#' + state.tab);
+    openModes(tab.startsWith('x=') ? tab.slice(2) : null);
+    return;
+  }
   if (tab === 'entry') {
     // reached with the Forward button after closing a detail view
     if ($('#sheet').hidden) {
@@ -2245,6 +2283,10 @@ async function init() {
     history.replaceState(null, '', '#journal');
   }
   if (tab === 'entry') history.replaceState(null, '', '#today');
+  if (PLAY_HASH.test(tab)) {
+    history.replaceState(null, '', '#today');
+    setTimeout(() => openModes(tab.startsWith('x=') ? tab.slice(2) : null), 0);
+  }
   if (tab.startsWith('ask=')) {
     state.askIndex = parseAsk(tab);
     state.tab = 'today';

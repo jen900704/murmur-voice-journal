@@ -152,7 +152,7 @@ export function createComposer({ h, add, getLang, render, toast, getState, recSt
       return;
     }
     // a phrase that was denied or is in the past: no pause, one quiet line under the marks
-    const quiet = softOnly(found) ? softLine(h, getLang()) : null;
+    const quiet = softOnly(found) ? softLine(h, getLang(), found) : null;
     if (!clues) {
       // one redraw when the word lists arrive, however many keys were pressed while waiting:
       // a second redraw would find nothing new and take the pop away from the first marks

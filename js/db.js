@@ -1,6 +1,35 @@
 // IndexedDB storage. Everything stays in this browser on this device.
 const DB_NAME = 'murmur';
-const DB_VERSION = 3;
+const DB_VERSION = 4;
+// The same number travels in a backup file as schemaVersion (exportJson in js/app.js).
+export const SCHEMA_VERSION = DB_VERSION;
+
+// Schema changes, one step per version. MIGRATIONS[n] takes the database from version n - 1
+// to n; a device that is several versions behind runs each step in turn, inside the one
+// upgrade transaction. To change the schema: raise DB_VERSION by one and add one entry here.
+// A step is never edited after release. Which store arrived with which of the first three
+// versions was not recorded, so step 3 makes sure all five of that time exist.
+export const MIGRATIONS = {
+  3: (db) => {
+    if (!db.objectStoreNames.contains('entries')) {
+      const s = db.createObjectStore('entries', { keyPath: 'id' });
+      s.createIndex('createdAt', 'createdAt');
+    }
+    if (!db.objectStoreNames.contains('audio')) db.createObjectStore('audio');
+    if (!db.objectStoreNames.contains('settings')) db.createObjectStore('settings');
+    if (!db.objectStoreNames.contains('lensSessions')) db.createObjectStore('lensSessions', { keyPath: 'id' });
+    if (!db.objectStoreNames.contains('nights')) db.createObjectStore('nights', { keyPath: 'id' });
+  },
+  // next-step paths the person finished (js/paths/) and the support map (js/support-map.js)
+  4: (db) => {
+    if (!db.objectStoreNames.contains('paths')) db.createObjectStore('paths', { keyPath: 'id' });
+    if (!db.objectStoreNames.contains('supportMap')) db.createObjectStore('supportMap', { keyPath: 'id' });
+  },
+};
+export function migrate(db, from, to = DB_VERSION) {
+  // versions 1 and 2 have no step of their own: a device on either starts at step 3
+  for (let v = from < 3 ? 3 : from + 1; v <= to; v++) if (MIGRATIONS[v]) MIGRATIONS[v](db);
+}
 
 // Some browsers (seen on iOS) now and then never answer an open request. After this long the
 // app goes on without storage rather than waiting on a blank page.
@@ -23,17 +52,7 @@ function open() {
       reject(new Error('timeout'));
     }, OPEN_TIMEOUT_MS);
     const req = indexedDB.open(DB_NAME, DB_VERSION);
-    req.onupgradeneeded = () => {
-      const db = req.result;
-      if (!db.objectStoreNames.contains('entries')) {
-        const s = db.createObjectStore('entries', { keyPath: 'id' });
-        s.createIndex('createdAt', 'createdAt');
-      }
-      if (!db.objectStoreNames.contains('audio')) db.createObjectStore('audio');
-      if (!db.objectStoreNames.contains('settings')) db.createObjectStore('settings');
-      if (!db.objectStoreNames.contains('lensSessions')) db.createObjectStore('lensSessions', { keyPath: 'id' });
-      if (!db.objectStoreNames.contains('nights')) db.createObjectStore('nights', { keyPath: 'id' });
-    };
+    req.onupgradeneeded = (e) => migrate(req.result, e.oldVersion);
     req.onsuccess = () => {
       clearTimeout(timer);
       const db = req.result;
@@ -149,12 +168,14 @@ export async function deleteAudio(id) {
 }
 
 export async function clearAll() {
-  await tx(['entries', 'audio', 'lensSessions', 'nights', 'settings'], 'readwrite', (t) => {
+  await tx(['entries', 'audio', 'lensSessions', 'nights', 'settings', 'paths', 'supportMap'], 'readwrite', (t) => {
     t.objectStore('entries').clear();
+    t.objectStore('paths').clear();
+    t.objectStore('supportMap').clear();
     t.objectStore('audio').clear();
     t.objectStore('lensSessions').clear();
     t.objectStore('nights').clear();
-    for (const k of ['lensStats', 'aiKey', 'aiEnabled', 'aiModel', 'nightKeep', 'lastBackup', 'welcomed', 'policyOptIn', 'policyState', 'policyLog', 'policyRiskAt', 'localSpeech']) t.objectStore('settings').delete(k);
+    for (const k of ['lensStats', 'aiKey', 'aiEnabled', 'aiModel', 'nightKeep', 'lastBackup', 'welcomed', 'policyOptIn', 'policyState', 'policyLog', 'policyRiskAt', 'localSpeech', 'mapHidden', 'mapInBackup', 'mapPromptOff', 'cardsNoted']) t.objectStore('settings').delete(k);
   });
 }
 
@@ -223,4 +244,19 @@ export async function listNights() {
 
 export async function deleteNight(id) {
   await tx('nights', 'readwrite', (t) => t.objectStore('nights').delete(id));
+}
+
+// Stores added from version 4 on (paths, supportMap) are read and written through these three.
+export async function putRecord(store, record) {
+  await tx(store, 'readwrite', (t) => t.objectStore(store).put(record));
+}
+
+export async function listRecords(store) {
+  const db = await open();
+  const all = await req2p(db.transaction(store).objectStore(store).getAll());
+  return all.sort((a, b) => a.createdAt - b.createdAt);
+}
+
+export async function deleteRecord(store, id) {
+  await tx(store, 'readwrite', (t) => t.objectStore(store).delete(id));
 }

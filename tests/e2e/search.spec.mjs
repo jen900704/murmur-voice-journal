@@ -152,7 +152,7 @@ test('a deleted check-in leaves the results, and nothing about the search is sto
     const dbs = indexedDB.databases ? (await indexedDB.databases()).map((d) => d.name) : ['murmur'];
     return { stores, dbs, local: JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }), url: location.href };
   });
-  expect(stored.stores.sort()).toEqual(['audio', 'entries', 'lensSessions', 'nights', 'settings']);
+  expect(stored.stores.sort()).toEqual(['audio', 'entries', 'lensSessions', 'nights', 'paths', 'settings', 'supportMap']);
   expect(stored.dbs).toEqual(['murmur']);
   expect(stored.local).not.toContain('exam');
   expect(stored.url).not.toContain('exam');

@@ -109,7 +109,7 @@ test('a low mood check-in shows things that helped before', async ({ page }) => 
   await page.evaluate(
     () =>
       new Promise((res) => {
-        const q = indexedDB.open('murmur', 3);
+        const q = indexedDB.open('murmur');
         q.onsuccess = () => {
           const t = q.result.transaction(['entries', 'nights'], 'readwrite');
           t.objectStore('nights').put({ id: 'n1', createdAt: Date.now() - 86400000, kindness: '早點睡', seed: 's', lang: 'zh-TW' });
@@ -256,7 +256,7 @@ test('the journal shows a quiet look back at the last seven days, and nothing wh
   await page.evaluate(
     () =>
       new Promise((res) => {
-        const q = indexedDB.open('murmur', 3);
+        const q = indexedDB.open('murmur');
         q.onsuccess = () => {
           const t = q.result.transaction('nights', 'readwrite');
           t.objectStore('nights').put({ id: 'w1', createdAt: Date.now() - 86400000, kindness: '散步回家', seed: 's', lang: 'zh-TW' });

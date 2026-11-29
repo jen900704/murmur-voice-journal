@@ -440,7 +440,7 @@ export function writingSheet({ h, getLang, db, toast, onSaved, onUpdated }) {
       h('p', { 'data-key': 'writing-done-line' }, st.saved ? L().doneSaved : L().doneUnsaved),
       st.wasDeep ? h('p', {}, L().doneDeep) : null,
       // a phrase that was denied or is in the past: no pause before saving, one quiet line after
-      st.saved && softOnly(st.saved.note || '') ? softLine(h, getLang()) : null,
+      st.saved && softOnly(st.saved.note || '') ? softLine(h, getLang(), checkRisk(st.saved.note || '')) : null,
       h(
         'div',
         { class: 'actions left' },

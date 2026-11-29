@@ -15,6 +15,7 @@ This page explains what each part does, why it is there, what is measured, and w
 7. **A card to keep.** A small picture drawn from what the person wrote, with a short animation.
 8. **A small plan.** Optionally, when to try the small thing ("before the next meeting"). The next visit, at least half a day later, asks once: tried it, not yet, or not for me.
 9. **Same worry, another angle.** Earlier looks at a similar worry are listed, and what this angle brought up that the earlier one did not.
+10. **A next step, if wanted.** Under the summary, and on the 換角度 home, one line asks "想往下一步走？". It opens the next-step tools described below. Nothing there is required and nothing is carried over without the person choosing it.
 
 ## Arriving from Today
 
@@ -114,9 +115,95 @@ All on the device, nothing sent anywhere.
 
 With one person's data these are descriptions, not evidence that anything works. No percentages or trends are shown for very few sessions.
 
+## Next-step tools and the support map
+
+換角度 ends with a way of looking at a worry. Some people then want to do something about it, sort out what matters, or think about who is around them. These tools are for that. They are stages of the 換角度 tab, not a tab of their own. The design brief is [design-modes.md](design-modes.md), sections 2 and 3, with its decisions of 2026-11-29; the code is in `js/paths/` and `js/support-map*.js` ([architecture.md](architecture.md) has the file list).
+
+### How the citations below were checked
+
+The marks are the ones from design-modes.md and mean the same here.
+
+- **[P]** Matched in PubMed by journal, year, volume, first page and first author. Title wording is from memory.
+- **[W]** Confirmed on a web page read for the brief.
+- **[C]** Found in the Consensus paper index with matching title, authors, year and journal. Volume and pages not checked.
+- **[U]** Not checked. Written from memory. Check before citing in public.
+
+Full references are in the reference list of design-modes.md.
+
+### The quiz
+
+One question, "現在比較想要什麼？", with five answers: do something (動一動), understand it (弄懂), feel it or be steadied (感受), look back (回頭看), reach someone (找個人). "Do something" asks one more thing: a clear problem, a wish, or low and stuck. Then one place is shown as suggested, with the reason in the words the person tapped, and every other place is listed on the same screen. The mapping is a written table (`TABLE` in `js/paths/quiz.js`), the same for everyone. It is not learned and reads nothing the person has written. The word is "suggested", never "recommended for you".
+
+| Choice | Suggested | Also shown |
+|---|---|---|
+| Do something, one clear problem | Solve one problem | One small action, Wish to plan |
+| Do something, a wish or a goal | Wish to plan | One small action |
+| Do something, low and stuck | One small action | Solve one problem |
+| Understand it | 換角度 | What matters to me |
+| Feel it | 好慌, Write it out | Next-step cards |
+| Look back | Looking back | Write it out |
+| Reach someone | The support map | Help lines and resources |
+
+The brief's table also lists "One complete sitting" and the relationship modes. The first is not built. The second (一起玩) has its own door on the 換角度 home and is kept apart from these tools on purpose: the support map must not be reachable from couple mode.
+
+### 下一步卡 (next-step cards)
+
+A deck of 18 cards drawn at random. A card has a flat 圓方 picture, one word, one open question and one small step that leads to a path.
+
+| Decision | Why | Source |
+|---|---|---|
+| Cards carry questions and small steps, never a statement about the person or the future | Vague statements are easily accepted as personally accurate (the Barnum effect). A question cannot be "accurate" | Forer (1949) [U]; Ivtzan (2007) [U] |
+| One line on every screen of the draw: these are prompts for reflection, not prediction | There is no controlled evidence that card readings improve any outcome. What exists is small and descriptive | Hofer (2009), a thesis with four interviewees [W]; Semetsky (2005) [C], (2006) [C] |
+| Unlimited redraw, and all cards can be turned face up and chosen | So no draw feels fated | Design choice |
+| No reversed or dark cards, no borrowed names or images; the word 塔羅 is not used | The feature is play with prompts, in the tradition of card prompts counselors use to open a conversation | Miller et al. (2001), the values card sort [U] |
+| Drawn with `crypto.getRandomValues`, and "how this card was picked" is one tap away | The draw reads nothing the person wrote, and says so | Design choice |
+| After a low mood rating or a risk pause, only cards about what is here right now are out, with no flip | The same quiet rule as the rest of the app | Design choice |
+
+`tests/paths.test.mjs` runs every card, in both languages, through a pattern for statements about the person or the future, a banned-word list, the advice deny list of `js/lens-llm.js`, `NEVER_ASK` and the risk screen.
+
+### The paths
+
+Each path is one short sitting, on the device, named after what the person does. The name of the therapy a path borrows from appears only in its closing note. Each ends with one concrete next step in the person's own words, shown as labelled quotations and never built into a sentence, then two fixed notes (what it borrows from, what it cannot do), then ways on to 換角度, the help lines and the support map. A path is saved only when the person presses save. The next visit, at least half a day later, asks once about the saved step: tried it, not yet, or not for me.
+
+| Path | What the person does | Borrows from | Limit stated in the app |
+|---|---|---|---|
+| Solve one problem (解一個問題) | One sentence for the problem; how much of it can change; what "a bit better" looks like; at least three options without judging; one good point and one cost each; pick one; the first step and when | The stages of problem solving: D'Zurilla & Goldfried (1971) [P]; D'Zurilla & Nezu (2007) [U]; Nezu, Nezu & D'Zurilla (2013) [U]. Meta-analyses of problem-solving therapy as a treatment: Malouff et al. (2007) [P]; Cuijpers et al. (2018) [P] | Those trials tested a treatment led by trained people over several sessions. A worksheet filled in alone is not that. When the answer is "nothing can change right now", the path says that some things are not problems to solve and offers 換角度 or writing |
+| One small action (一個小行動) | An area of life; what matters there; up to three things from easy to harder; pick one; when; optionally what could get in the way and a way around it | Behavioural activation: Jacobson et al. (1996) [P]; Lejuez et al. (2011) [P]; Ekers et al. (2014) [P]; Richards et al. (2016) [P]. The three-activity ladder with an obstacle and a way around it: Schleider et al. (2020) [W] | The evidence is for treatment of depression, led by a person. The app does not say the path treats anything |
+| Wish to plan (願望到計畫) | 願望、最好的結果、阻礙、如果…就… | Mental contrasting with implementation intentions: Oettingen (2012) [U]; Gollwitzer (1999) [U]; Gollwitzer & Sheeran (2006) [U]; meta-analysis Wang et al. (2021) [P] | Built for wishes that are feasible. Seeing that a wish is not feasible and putting it down is offered as a complete ending. The studies measured reaching goals, not mood. The label WOOP is not used (decision 4) |
+| What matters to me (我在乎什麼) | Sort 20 of Murmur's own cards into very, somewhat, not now; choose up to three; say in words how close last week came to each; pick one; one small thing this week | Values work in acceptance and commitment therapy: Hayes, Strosahl & Wilson (2012) [U]; importance and action looked at separately: Wilson et al. (2010) [U]; the card-sort format: Miller et al. (2001) [U]; meta-analysis of ACT: A-Tjak et al. (2015) [P] | The cards are Murmur's own and no questionnaire is reproduced. Nothing is scored: the "how close" answer is one of three words and is never turned into a number |
+| Looking back (回頭看) | Opt in first. A period; three or four chapters; a high point; a turning point; optionally a hard stretch and what helped; what this says about what matters now; one small thing this week | Life review: Butler (1963) [P]; Westerhof & Bohlmeijer (2014) [P]; meta-analyses Bohlmeijer et al. (2007) [P]; Pinquart & Forstmeier (2012) [P]; narrative practice: White & Epston (1990) [U]; the life story interview: McAdams [U] | Most of the evidence is with older adults and with a person leading. This is reflection; a counselor is the place for working through trauma |
+
+**Why Looking back is held back.** Going over the past can turn into brooding (Nolen-Hoeksema et al., 2008 [P]). So its questions ask what happened and what helped, from a step back, and none asks "why" (Kross et al., 2005 [P]); the hard-stretch question is optional and its skip button comes before the field. The path is never suggested unprompted. It is put away, with the reason shown, for 36 hours after a mood rating of 2 or lower, for 36 hours after a pause on the risk screen, and from 20:00 to 04:00 (the hours of the bedtime ritual, which is offered instead). A pause on the risk screen inside the path stops it: the person sees the help lines first, then steadier choices, and nothing is saved. `lookBackHeld` in `js/paths/quiz.js` is the whole rule.
+
+"One complete sitting" from the brief (after Schleider's single-session programs) is deferred. Its evidence is with adolescents, and its example stories need the content panel.
+
+### 我身邊有什麼 (the support map)
+
+A picture of who and what is around the person, and a list of who helps with what.
+
+| Part | Idea it borrows | Source |
+|---|---|---|
+| Three rings: closest, closer, a little further out | The social convoy: the people who travel with a person through life, placed by closeness | Kahn & Antonucci (1980) [W; page ranges differ between reference lists]; Antonucci, Ajrouch & Birditt (2014) [P][W] |
+| A circle for a person, a square for a place, group or service | The ecomap's drawing convention, which is also the app's 圓方 | Hartman (1978) [W for the article and year; U for volume and pages]; used as a research tool, Ray & Street (2005) [P] |
+| Four kinds of help: someone to talk to, practical help, advice, good company | The kinds of support in the support literature | Cohen & Wills (1985) [P]; Sherbourne & Stewart (1991) [P] |
+| Optional prompts, one at a time ("Who would notice if you had a rough week?") | Sources of support, places and services, meaning, language | The sources named in the MSPSS: Zimet et al. (1988) [W]; ecomap; person-in-environment: Karls & Wandrei (1994) [U]; FICA and HOPE: Puchalski & Romer (2000) [P], Anandarajah & Hight (2001) [P] |
+| Why it is worth a screen at all | Social ties are linked to health and survival | Holt-Lunstad et al. (2010) [P] |
+
+What it does not do, on purpose:
+
+- **No score, total, label or comparison**, and no questionnaire (decision 5: the map stays scale-free). A number would read as an assessment. An empty kind of help reads "nobody here yet" and links to the help lines.
+- **No family tree.** A genogram (McGoldrick, Gerson & Shellenberger, 1999 [W]) holds illness and family history, which is health information about other people.
+- **No service words.** In the app it is "我身邊有什麼" and "who and what is around me", never an assessment, intake or screening.
+- **Not asked directly:** safety at home, substance use, health, religion.
+
+Where the map lives: one IndexedDB store on the device. It holds other people's names, so it is not read by any AI feature, the data donation, the 語言鏡, the journal search or 一起玩, and it goes into a backup file only when the person switches that on, next to a line that the file is not encrypted. It can be put away with one tap and stays put away until opened. A nickname goes through the risk screen like any other text. The picture can be saved as a PNG; a name that the stricter risk reading stops is left off the saved picture.
+
+A gap in the brief still stands: no single review listing everything counselors and social workers gather was verified, so the prompt list should be checked against the owner's course texts and by the content panel in plan-next Step 2.
+
 ## Limits
 
 - This is not therapy and does not replace a counselor. Only techniques reasonable to try alone are included.
+- The next-step paths, the cards and the support map have not been through the expert content-validity panel yet (plan-next Step 2). The brief placed them after that step; they were built first at the owner's request, and their text should go to the same panel.
 - A worry can feel heavier after looking at it closely; that is common and the app says so.
 - The risk screen is a coarse net. Help lines are one tap away on every step. `tests/safety.test.mjs` pins what it must catch and must let pass, and prints a short list of lines it is known to miss.
 

@@ -15,6 +15,7 @@ import { fitText } from './postcard.js';
 import { stripCitations } from './rag.js';
 import { createFlowHistory } from './flow-history.js';
 import { mascot, setMascot } from './mascot.js';
+import { DOOR_TEXT, DOOR_HASH } from './modes/door.js';
 
 // The featured-row policy (js/policy.js) is optional and off by default. It is loaded on its
 // own so the lens screens still work if that one file cannot be fetched.
@@ -382,7 +383,7 @@ const RATE_FACES = ['face1', 'face2', 'face3', 'face4', 'face5'];
 // how heavy, as weather: clear when light, rain when heavy
 const weather = (v) => (v === null || v === undefined ? 'partly' : v <= 1 ? 'sun' : v <= 3 ? 'partly' : v <= 5 ? 'cloud' : v <= 7 ? 'rain' : 'storm');
 
-export function createLensView({ h, add, getLang, rerender, toast, db, openGentle }) {
+export function createLensView({ h, add, getLang, rerender, toast, db, openGentle, openCalm, openWriting }) {
   const st = {
     stage: 'home',
     concern: '',
@@ -403,8 +404,57 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
   const lk = () => (getLang() === 'en' ? 'en' : 'zh');
   const ai = createAiChat({ h, add, getLang, db, onClose: () => go('summary') });
 
+  // ----- next-step tools (js/paths/) and the support map (js/support-map-view.js) -----
+  // Two stages of this tab, `paths` and `map`, each drawn by its own module, loaded on first
+  // use. They get the element helper, storage and this view's risk pause; their text never
+  // reaches the model code this file imports.
+  let pathsEntry = null; // the doors on the home page and under a summary (js/paths/entry.js)
+  import('./paths/entry.js').then((m) => {
+    pathsEntry = m;
+    if ((st.stage === 'home' || st.stage === 'summary') && document.querySelector('.view.lens')) rerender();
+  }, () => {});
+  const ext = { paths: null, map: null };
+  function openExt(name, from) {
+    st[name + 'From'] = from;
+    if (ext[name] && ext[name].enter) ext[name].enter();
+    go(name);
+  }
+  function extStage(name) {
+    if (ext[name] && ext[name].view) return ext[name].view();
+    if (!ext[name]) {
+      const ctx = {
+        h, add, getLang, rerender, toast, db, guard, openCalm, openWriting,
+        exit: () => go(st[name + 'From'] || 'home'),
+        toMap: () => openExt('map', st.stage),
+        toHelp: () => {
+          st.prevStage = st.stage;
+          go('resources');
+        },
+        // a new 換角度 exercise; the worry screen comes first and runs its own risk check
+        toLens: (text) => {
+          reset();
+          st.concern = String(text || '').slice(0, 400);
+          st.cstep = 0;
+          go('concern');
+        },
+      };
+      const load = name === 'paths' ? import('./paths/paths-view.js').then((m) => m.createPathsView(ctx)) : import('./support-map-view.js').then((m) => m.createSupportMapView(ctx));
+      ext[name] = { pending: true };
+      load.then((v) => {
+        ext[name] = v;
+        rerender();
+      }, () => {
+        ext[name] = null;
+        toast(L().broken);
+        go('home');
+      });
+    }
+    return [h('p', { class: 'muted', role: 'status' }, '…')];
+  }
+
   // after "delete all data": forget what was loaded, so nothing deleted is shown or written back
   function reload() {
+    for (const k of Object.keys(ext)) if (ext[k] && ext[k].reload) ext[k].reload();
     reset();
     st.loaded = false;
     st.stats = {};
@@ -612,8 +662,11 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
         tile(icon('deck', { size: 24 }), L().deck, L().explored(explored), () => go('deck'), 'lens-tile-deck'),
         tile(icon('compass', { size: 24 }), L().fit, null, () => go('fit'), 'lens-tile-fit'),
         tile(icon('bookmark', { size: 24 }), L().saved, L().savedCount(st.sessions.length), () => go('saved'), 'lens-tile-saved'),
+        // 一起玩 (js/modes/): cards and small games with a partner, friends or family; opens as a sheet
+        tile(icon('people', { size: 24 }), DOOR_TEXT[lk()], null, () => (location.hash = DOOR_HASH), 'lens-tile-play'),
         openGentle ? tile(icon('gentle', { size: 24 }), L().gentle, null, openGentle, 'lens-tile-gentle') : null
       ),
+      pathsEntry ? pathsEntry.homeRow({ h, lang: getLang(), onPaths: () => openExt('paths', 'home'), onMap: () => openExt('map', 'home') }) : null,
       h(
         'details',
         { class: 'lens-more lens-about', 'data-key': 'lens-about' },
@@ -1854,6 +1907,8 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
       ),
       // what this exercise is not, right under the buttons rather than between the summary and them
       h('p', { class: 'lens-talk' }, L().talk),
+      // "想往下一步走？": the next-step tools, after the exercise's own buttons
+      pathsEntry && !loading ? pathsEntry.afterSummary({ h, lang: getLang(), onPaths: () => openExt('paths', 'summary') }) : null,
       st.sheet ? moreSheet(lens, parts) : null,
     ];
   }
@@ -2235,6 +2290,8 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
       crisis,
       resources,
       ai: () => ai.view(rerender),
+      paths: () => extStage('paths'),
+      map: () => extStage('map'),
     };
     // stages that show a lens need one; anything stale falls back to the lens home page
     const needsLens = ['step', 'summary', 'ai'];
@@ -2299,6 +2356,10 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
       st.onContinue = null;
       go(st.crisisFrom && st.crisisFrom !== 'crisis' ? st.crisisFrom : 'home');
     } else if (s === 'resources') go(st.prevStage && st.prevStage !== 'resources' ? st.prevStage : 'home');
+    else if (s === 'paths' || s === 'map') {
+      // each of the two handles its own inner pages first; from its first page, back to where it was opened
+      if (!(ext[s] && ext[s].back && ext[s].back())) go(st[s + 'From'] && st[s + 'From'] !== s ? st[s + 'From'] : 'home');
+    }
     else go('home');
   }
 
@@ -2339,6 +2400,9 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
     active: () => {
       // on the help page, what matters is the page the person came from
       const stage = st.stage === 'resources' ? st.prevStage || 'home' : st.stage;
+      // the next-step tools count only while a path is being answered; the map never does
+      if (stage === 'paths') return !!(ext.paths && ext.paths.busy && ext.paths.busy());
+      if (stage === 'map') return false;
       return !['home', 'deck', 'saved', 'lensinfo', 'fit', 'resources', 'drawn', 'choose', 'pick', 'compare'].includes(stage) || !!st.concern.trim();
     },
     reload: () => {
@@ -2346,5 +2410,7 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
       st.stage = 'home';
       flow.sync();
     },
+    // from About: 我身邊有什麼 (the support map)
+    openMap: () => openExt('map', 'home'),
   };
 }

@@ -83,7 +83,7 @@ test('after ten real entries the journal offers a backup, then waits a month', a
   await page.evaluate(async () => {
     const data = await fetch('./demo/demo-data.json').then((r) => r.json());
     await new Promise((res) => {
-      const q = indexedDB.open('murmur', 3);
+      const q = indexedDB.open('murmur');
       q.onsuccess = () => {
         const t = q.result.transaction('entries', 'readwrite');
         data.entries.slice(0, 12).forEach((e, i) => t.objectStore('entries').put({ ...e, id: 'r' + i, demo: false, hasAudio: false, createdAt: Date.now() - i * 86400000 }));
@@ -106,7 +106,7 @@ test.describe('on iPhone Safari', () => {
     await page.evaluate(async () => {
       const data = await fetch('./demo/demo-data.json').then((r) => r.json());
       await new Promise((res) => {
-        const q = indexedDB.open('murmur', 3);
+        const q = indexedDB.open('murmur');
         q.onsuccess = () => {
           const t = q.result.transaction('entries', 'readwrite');
           data.entries.slice(0, 2).forEach((e, i) => t.objectStore('entries').put({ ...e, id: 'i' + i, demo: false, hasAudio: false, createdAt: Date.now() - i * 86400000 }));

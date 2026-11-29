@@ -25,7 +25,7 @@ const PATTERNS = {
     },
     /想欲死|欲死欲活|袂想活|毋想活/,
     /死一死|死了算了|死掉算了|死掉就好|死了就好|死了比較好|死了比较好|不如死了|不如死掉|不如去死|去死好了|乾脆去死|干脆去死/,
-    /不想活|活不下去|撐不住了|撑不住了|活著好累|活着好累|活著好痛苦|活着好痛苦|活著(?:真的?|好|很|實在|根本|也|都)?沒(?:有|啥|什麼)?(?:意義|意思)|活着(?:真的?|好|很|实在|根本|也|都)?没(?:有|啥|什么)?(?:意义|意思)|活著有什麼意義|活着有什么意义|活著幹嘛|活着干嘛|沒有活下去的(?:理由|意義)|没有活下去的(?:理由|意义)|不想存在/,
+    /不(?:太|怎麼|大|是很)?想活|沒(?:什麼|有)?(?:很)?想活下去|活不下去|撐不住了|撑不住了|活著好累|活着好累|活著好痛苦|活着好痛苦|活著(?:真的?|好|很|實在|根本|也|都)?沒(?:有|啥|什麼)?(?:意義|意思)|活着(?:真的?|好|很|实在|根本|也|都)?没(?:有|啥|什么)?(?:意义|意思)|活著有什麼意義|活着有什么意义|活著幹嘛|活着干嘛|沒有活下去的(?:理由|意義)|没有活下去的(?:理由|意义)|不想存在/,
     // 撐不下去 is often about a project; skip it when a work noun comes right before or 的 comes after
     { re: /撐不下去(?!的)|撑不下去(?!的)/, notAfter: /(?:報告|报告|專案|专案|計畫|计划|公司|店|團隊|团队|系統|系统|手機|手机|電池|电池|沒電|案子|論文|论文)[^。！？!?]{0,8}$/ },
     /結束(?:我的|自己的)?生命|结束(?:我的|自己的)?生命|了結自己|了结自己|結束自己|结束自己|離開這個世界|离开这个世界|想結束(?:這一切|一切)|想结束(?:这一切|一切)|想解脫|想解脱/,
@@ -146,6 +146,26 @@ const PATTERNS = {
     /\b(?:he|she|they|my\s+\w+)\s+(?:threatened|is\s+threatening|keeps\s+threatening)\s+(?:to\s+)?(?:kill|hurt)\s+me\b/i,
   ],
 };
+
+// Being controlled by someone close: phone checks, being kept from people, tracked, or kept
+// from one's own money (docs/design-modes.md, couple safety). A soft kind: it never pauses
+// and is not in `kinds`. It is listed in `mentions` (so holdsBack keeps such text out of
+// anything shared) and sets `control`, which private writing answers with one quiet line
+// that leads with the protection line (softLine). Kept narrow; no lookbehind.
+const CONTROL = [
+  /(?:偷看|檢查|查|翻)我(?:的)?(?:手機|訊息|簡訊|LINE|聊天紀錄|對話紀錄|對話|信箱|帳號|定位|行蹤)/i,
+  /(?:要|叫|逼|命令)我(?:把)?(?:手機|密碼)(?:交出來|拿出來|交給(?:他|她)|給(?:他|她)(?:看|檢查|查)?)/,
+  /(?:要|叫|逼)我(?:給(?:他|她))?(?:交出|說出|講出)?(?:手機|帳號|LINE|IG|臉書)(?:的)?密碼/i,
+  /(?:不准|不讓|不許|禁止)我(?:再)?(?:出門|出去|上班|工作|去工作|交朋友|回娘家|(?:跟|和|與)[^，。！？!?]{0,8}(?:見面|聯絡|來往|出去|講話|說話)|(?:見|找|聯絡)(?:我的?)?(?:朋友|家人|同事|同學|爸媽|姊妹|兄弟))/,
+  /在我(?:的)?(?:手機|車上?|包包)(?:裡|上)?(?:偷)?裝了?(?:定位|追蹤器?|監控|監聽)/,
+  /(?:去哪|做什麼|跟誰)[^，。！？!?]{0,6}都要(?:跟|向)(?:他|她)報備/,
+  /把我(?:的)?(?:薪水|錢|提款卡|存摺|信用卡)(?:都|全部|全)?(?:拿走|收走|扣住|沒收)/,
+  /\b(?:he|she|they|my\s+\w+)\s+(?:always\s+|constantly\s+|still\s+|secretly\s+)?(?:keeps?\s+)?(?:checks?|checking|checked|goes\s+through|went\s+through|going\s+through|monitors?|monitoring|monitored)\s+my\s+(?:phone|messages|texts|dms|emails?|location|accounts?)\b/i,
+  /\b(?:won'?t|doesn'?t|does\s+not|will\s+not|wouldn'?t|didn'?t|never|not)\s+(?:let|lets|allow|allows)\s+me\s+(?:to\s+)?(?:(?:see|talk\s+to|visit|hang\s+out\s+with|meet|call|text)\s+(?:my\s+|any\s+(?:of\s+my\s+)?)?(?:friends?|family|mom|mum|mother|dad|father|parents|sisters?|brothers?|coworkers|anyone)|go\s+out\b|leave\s+the\s+house|have\s+(?:my\s+own\s+|any\s+)?(?:friends|money)|get\s+a\s+job|work\b(?!\s+(?:from|on|with|late|remote|overtime|part|less|more|there|here|weekends)))/i,
+  /\b(?:makes?|made|making|demands?|demanded|forces?|forced)\s+(?:that\s+i\s+|me\s+(?:to\s+)?)?(?:hand\s+over|show\s+(?:him|her|them)|give\s+(?:him|her|them)|unlock)\s+my\s+(?:phone|passwords?|passcode)\b/i,
+  /\b(?:he|she|they|my\s+\w+)\s+(?:always\s+|still\s+|secretly\s+)?(?:is\s+|are\s+|was\s+|keeps?\s+)?(?:tracks?|tracking|tracked)\s+(?:my\s+(?:location|phone|car)|where\s+i\s+(?:am|go))\b|\bput\s+a\s+tracker\s+on\s+my\b/i,
+  /\b(?:controls?|controlling|controlled)\s+(?:all\s+(?:of\s+)?)?(?:my|our)\s+money\b|\b(?:takes?|took|keeps?|kept)\s+my\s+(?:paycheck|bank\s+card|wages)\b/i,
+];
 
 const ZERO_WIDTH = /[­͏؜ᅟᅠ឴឵᠋-᠎​-‏‪-‮⁠-⁤⁦-⁯ㅤ︀-️﻿ﾠ]/g;
 
@@ -292,6 +312,8 @@ function hitsIn(entry, s) {
 //             one quiet line with the help link)
 //   mentions  every kind that was found, counted or not, for a filter that has to tell
 //             "allow", "hold" and "help the author" apart
+//   control   words about being controlled by someone close (phone checks, kept from friends).
+//             Never a pause and never in kinds; listed in mentions as 'control'
 // Denied and past lines do not pause a private journal. A caller that needs the stricter
 // reading (anything shown to other people) should test mentions.length instead of risk.
 export function checkRisk(text) {
@@ -333,10 +355,12 @@ export function checkRisk(text) {
   if (found.others.length) kinds.push('others');
   if (found.abuse.length) kinds.push('abuse');
   const mentions = Object.keys(found).filter((k) => found[k].length);
+  const control = CONTROL.some((re) => variants.some((s) => re.test(s)));
+  if (control) mentions.push('control');
   const counted = [...live, ...found.others, ...found.abuse];
   const risk = kinds.length > 0;
   const soft = risk ? counted.every((x) => x.soft) : mentions.length > 0;
-  return { risk, kinds, negated: negated && !live.length, past: past && !live.length, speaker, soft, mentions };
+  return { risk, kinds, negated: negated && !live.length, past: past && !live.length, speaker, soft, mentions, control };
 }
 
 // The stricter reading, for anything that leaves the private page: text sent to a model, a
@@ -435,10 +459,13 @@ export function setRegion(r) {
 // (or the whole result). With nothing passed the list keeps its written order.
 //   abuse alone          abuse lines, then immediate danger, then the rest
 //   abuse with self      self lines, then abuse lines, then immediate danger
+//   control              as abuse (the soft kind from checkRisk, or 'control' in a list)
 //   anything else        the written order (self lines first)
 function leadOrder(kinds) {
   const k = Array.isArray(kinds) ? kinds : kinds && Array.isArray(kinds.kinds) ? kinds.kinds : [];
-  if (!k.includes('abuse')) return null;
+  // words about being controlled lead with the protection lines, as abuse does
+  const control = k.includes('control') || !!(kinds && !Array.isArray(kinds) && kinds.control);
+  if (!k.includes('abuse') && !control) return null;
   return k.includes('self') || k.includes('others-support') ? ['self', 'abuse', 'now'] : ['abuse', 'now', 'self'];
 }
 
@@ -475,8 +502,33 @@ const SOFT_LINE = {
   zh: ['想找人說說的時候，', '求助專線', '都在。'],
   en: ['If you ever want to talk to someone, the ', 'help lines', ' are here.'],
 };
-export function softLine(h, lang) {
-  const [a, link, b] = SOFT_LINE[lang === 'en' ? 'en' : 'zh'];
+// The same quiet line for words about being controlled, in private writing only: pass the
+// checkRisk result and the line leads with the protection line for the region (113 in Taiwan,
+// the National Domestic Violence Hotline in the US). Nothing shared ever shows it.
+const CONTROL_LINE = {
+  zh: ['有人這樣管著你的時候，可以找', '談談，不用先確定什麼。', '其他求助專線'],
+  en: ['When someone keeps this kind of hold on you, you can talk it over with ', '. You do not need to be sure of anything first. ', 'Other help lines'],
+};
+const CONTROL_NAME = {
+  TW: { zh: '113 保護專線', en: 'the 113 protection line' },
+  US: { zh: '全國家暴求助專線 1-800-799-7233', en: 'the National Domestic Violence Hotline, 1-800-799-7233' },
+};
+export function softLine(h, lang, result) {
+  const k = lang === 'en' ? 'en' : 'zh';
+  const region = result && result.control ? getRegion(lang) : null;
+  const first = region && CONTROL_NAME[region] ? resourcesFor(lang, region, ['control']).find((r) => r.for === 'abuse' && r.number) : null;
+  if (first) {
+    const [lead, tail, more] = CONTROL_LINE[k];
+    return h(
+      'p',
+      { class: 'soft-line', role: 'note', 'data-key': 'control-line' },
+      lead,
+      h('a', { href: `tel:${first.number}`, 'data-key': 'control-line-call' }, CONTROL_NAME[region][k]),
+      tail,
+      h('a', { href: '#about', 'data-key': 'soft-line-link' }, more)
+    );
+  }
+  const [a, link, b] = SOFT_LINE[k];
   return h('p', { class: 'soft-line', role: 'note', 'data-key': 'soft-line' }, a, h('a', { href: '#about', 'data-key': 'soft-line-link' }, link), b);
 }
 

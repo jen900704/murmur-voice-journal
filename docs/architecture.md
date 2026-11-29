@@ -15,7 +15,8 @@ Everything the app does: audio capture, decoding, resampling and feature extract
 | Route | What it carries | Code |
 |---|---|---|
 | Share sheet | A postcard or goodnight card image with a line the person picked; a prompt link whose hash holds only the prompt's number (`#ask=N`); a prompt answer the person chose to share | `js/postcard.js` `sharePng`, `js/extras.js`, `js/app.js` `parseAsk` |
-| Saved or shared files | Backup JSON (entries, nights, saved lens exercises, lens ratings, and the policy log and state when used; unencrypted, no audio); voice entries as CSV; the policy decision log as CSV; the language evidence report (HTML and JSON, without the text itself); a calendar file for the bedtime reminder | `js/app.js` `exportJson`, `saveFile`; `js/policy.js` `decisionsCsv`; `js/langlab/report.js` |
+| Exchange link or QR code (一起玩) | The card's id, a nickname, and one answer in sealed form, to the person it is sent to, through the app the person chooses. The payload sits only in the URL fragment, which a browser does not send to the host; nothing goes to Murmur | `js/modes/exchange.js` `seal`, `reply`, `readReply`; `js/modes/qr.js` |
+| Saved or shared files | Backup JSON (entries, nights, saved lens exercises, lens ratings, saved next-step paths, the policy log and state when used, and the support map only when the person switched that on in the map; unencrypted, no audio); the support map as a PNG when the person presses save; voice entries as CSV; the policy decision log as CSV; the language evidence report (HTML and JSON, without the text itself); a calendar file for the bedtime reminder | `js/app.js` `exportJson`, `saveFile`; `js/policy.js` `decisionsCsv`; `js/langlab/report.js` |
 | Optional AI chat | Off by default, needs the person's own Anthropic API key. Sends that one conversation, the worry and answers of that one lens exercise, and a few passages of the app's own reviewed lens text. Nothing from the journal | `js/ai-chat.js` `callModel`, `js/rag.js` |
 
 Nothing else is sent. The Content-Security-Policy in `index.html` enforces part of this: `connect-src 'self' https://api.anthropic.com`, `script-src 'self'`, `form-action 'none'`, `object-src 'none'`. Two things are outside the app's control and are stated in the README: the web host sees the IP address that loads the app's files, and tapping a help line opens the phone dialer or, for the "elsewhere" region, findahelpline.com.
@@ -90,7 +91,7 @@ Speech: `js/recorder.js` records for the voice measures as before. `js/dictate.j
 
 ### Storage
 
-`js/db.js` wraps one IndexedDB database, `murmur`, version 3:
+`js/db.js` wraps one IndexedDB database, `murmur`, version 4:
 
 | Store | Key | Holds |
 |---|---|---|
@@ -99,6 +100,10 @@ Speech: `js/recorder.js` records for the voice measures as before. `js/dictate.j
 | `settings` | setting name | `lang`, `keepAudio`, `welcomed`, `installNoted`, `lastBackup`, `nightKeep`, `lensStats`, `aiEnabled`, `aiKey`, `aiModel`, `policyOptIn`, `policyState`, `policyLog`, `policyRiskAt` |
 | `lensSessions` | `id` | Lens exercises the person chose to save |
 | `nights` | `id` | Bedtime ritual records; the worry text only if the person left "keep" on |
+| `paths` | `id` | Next-step paths the person finished and chose to save: answers by step id, the next step as labelled pieces of their own words, `contentVersion`, and the later "tried it / not yet / not for me" answer |
+| `supportMap` | `id` | One record per person or place on the support map: nickname, shape, ring, kinds of help, two optional switches. No health, phone or address fields |
+
+Schema changes are stepwise. `MIGRATIONS[n]` in `js/db.js` takes the database from version n - 1 to n, and `migrate(db, oldVersion)` runs every step a device is missing inside the one upgrade transaction. Step 3 makes sure the five stores of the first three versions exist (which arrived with which version was not recorded); step 4 adds `paths` and `supportMap`. To change the schema, raise `DB_VERSION` by one and add one entry; a released step is never edited. `SCHEMA_VERSION` is written into every backup file as `schemaVersion`. `putRecord`, `listRecords` and `deleteRecord` are the generic helpers the stores added from version 4 on use. `clearAll` clears both new stores and the map's settings (`mapHidden`, `mapInBackup`, `mapPromptOff`).
 
 `db.js` also handles browsers that never answer an open request: after 4 seconds the app carries on without storage and says so, and retries later. A transaction whose callback throws is aborted so nothing half-written is kept.
 
@@ -106,7 +111,7 @@ Speech: `js/recorder.js` records for the voice measures as before. `js/dictate.j
 
 `localStorage` holds three small keys: `murmur-region` (help-line region), `murmur-low-dismissed` (which low-mood note was dismissed) and `murmur-calm-voice` (voice on or off in the calm flow).
 
-`js/validate.js` checks every record of an imported backup (`cleanEntry`, `cleanNight`, `cleanSession`) before it reaches a store.
+`js/validate.js` checks every record of an imported backup (`cleanEntry`, `cleanNight`, `cleanSession`) before it reaches a store. Saved paths and map records are checked by `cleanPath` (`js/paths/store.js`) and `cleanNode` (`js/support-map.js`), on import and on every read.
 
 ### Audio pipeline
 
@@ -194,6 +199,56 @@ The analysis currently runs on the main thread after a short yield so the "worki
 `js/calm.js` is one sheet: paced breathing (delegated to `js/breathe.js`), then 5-4-3-2-1 grounding one step per screen, then self-compassion phrases, with an optional local voice. It takes no free text, so it does not call the risk screen, but it shows the help list. `js/breathe.js` is also the one-minute pacer on Today.
 
 `js/writing.js` offers prompts by weight (light, middle, deep). Deep prompts follow Pennebaker's expressive writing with a 15-minute timer and a short closing. A saved text is an ordinary entry in the silent check-in shape, so it appears in the journal and in search but never in voice trends. The text is screened before saving.
+
+### 一起玩: relationship modes (`js/modes/`)
+
+Cards and small games for a couple, friends or family, built from section 1 of [`design-modes.md`](design-modes.md) and its decisions of 2026-11-29. The door is one tile on the 換角度 home (`js/modes/door.js` holds its label); `#play` opens the sheet and `#x=...` is an exchange link. `js/app.js` only routes: it takes the payload out of the address bar with `history.replaceState` and loads `js/modes/modes-view.js` by dynamic import, with `css/modes.css` loaded by the view.
+
+| File | What it holds |
+|---|---|
+| `decks.js` | The cards as data (`[id, mode, level, kind, zh, en, flags]`), same-or-different pairs, the for-me-only cards, the never list (`NEVER`), the dare deny list (`DARE_NEVER`), `gentler`, `ceiling`, `sessionLevel`, `cardsFor`, and `deckProblems` (the rules next to the data) |
+| `games.js` | Same-phone play as plain state (`createTable`): take turns, truth or small dare, guess my answer, same or different, thank-you round, the 12-card ladder. Draws use `crypto.getRandomValues`. No score, streak or count of passes exists in the state |
+| `exchange.js` | The sealed exchange for two people over WebCrypto, with no server: `seal`, `parse`, `reply`, `readReply`, `readKey` |
+| `qr.js` | A local QR encoder (byte mode, level L, versions 1 to 40), so no library is fetched |
+| `store.js` | IndexedDB `murmur-modes`: `exchanges` (the other person's answer is marked `theirs: true`) and `exclusions` ("not with this person", per nickname); `unpair` and `clearModesData` |
+| `text.js` | Every string, zh and en (`MODES_TEXT`) |
+| `modes-view.js` | The sheet: home, table setup and play, compose, open, both answers, paste a link, for me only |
+
+Same-phone play types nothing, stores nothing and sends nothing. A session uses the gentler of two chosen levels; the family table stops at closer, and 有孩子一起 keeps every mode at light. Cards that presume a warm family are drawn only when switched on.
+
+The exchange is three links. The invite carries the card id, a nickname, the first answer encrypted with a one-time AES-GCM key, a commitment (SHA-256 of key, iv and ciphertext) and an ECDH P-256 public key. The reply is encrypted to that public key. The key link carries the one-time key, encrypted the same way; the receiver checks it against the commitment before opening, so the first sender cannot change the answer after reading the reply. The first sender can still withhold the key: the other side then keeps showing 還沒打開, and the screen says so. A family exchange needs an 18+ self-statement on both phones.
+
+Safety: every answer and nickname goes through `holdsBack` before it is sealed (`cleanText`), so text the risk screen stops is never in a link; an incoming answer that matches is paused with help lines before it is drawn. `js/safety.js` has a soft kind for words about being controlled (`CONTROL`): it never pauses and is not in `kinds`, it is in `mentions` (so `holdsBack` keeps it out of anything shared) and sets `control`, and `softLine(h, lang, result)` in private writing leads with the protection line (113, or the US domestic violence hotline). Couple mode has no location, phone or message checks, read receipts, activity view or streaks; unpairing deletes local records and sends nothing. Nothing in `js/modes/` imports model code (`tests/egress.test.mjs`), and no other module opens `murmur-modes` except "delete everything" in About.
+
+Not built yet: pairing with a long-lived pair key, the reply card, circles on several phones, and exchanges in the backup file.
+
+### Next-step tools and the support map (`js/paths/`, `js/support-map*.js`)
+
+Built from sections 2 and 3 of [`design-modes.md`](design-modes.md) and its decisions of 2026-11-29. Neither is a tab. Both are stages of the 換角度 tab (`paths` and `map` in `js/lens-view.js`), drawn by their own modules, which load on first use by dynamic `import()`. The doors are a row on the 換角度 home, one line under a 換角度 summary ("想往下一步走？"), and a row in About for the map (`js/paths/entry.js`, which also loads `css/paths.css`). `js/lens-view.js` hands the two views a small context: the element helper, storage, its own risk pause (`guard`), and ways out (`toLens`, `toMap`, `toHelp`, `openCalm`, `openWriting`). It hands over no model provider, and nothing comes back into the lens state.
+
+| File | What it holds |
+|---|---|
+| `paths/quiz.js` | The quiz as data: five wants, a second tap only after "do something", `TABLE` (the fixed written mapping), `suggest()` (suggested, also, and every other place, with the reason in the words chosen), `lookBackHeld()` and `wantOrder()`. No randomness and no imports |
+| `paths/cards.js` | 下一步卡: 18 cards (a flat 圓方 picture, a word, a question, a small step that leads to a path), `drawCard` over `crypto.getRandomValues`, the quiet deck (sensory cards only), and the two patterns the tests run every card through (`STATEMENT`, `BANNED`) |
+| `paths/solve.js`, `small-action.js`, `wish-plan.js`, `values.js`, `look-back.js` | One path each, as data: steps (`text`, `line`, `chips`, `list`, `pros`, `pickOwn`, `pair`, `sort`, `top`, `fit`, `pickValue`), which step gives the next step, and the two fixed notes (what it borrows from, what it cannot do) |
+| `paths/index.js` | `PATHS`, `fixedText` (every fixed sentence, for the tests), `nextOf` (the next step as labelled pieces), `freeText` (what a step's risk check reads) |
+| `paths/paths-view.js` | The screens: quiz, result, card draw, one step per screen, the branch and let-go endings, the summary, saved paths, the later check on a saved step |
+| `paths/store.js` | `cleanPath`, the two stores' read and write helpers, `exportForBackup` and `importFromBackup` |
+| `support-map.js` | The map as data and as one SVG string: three rings, circle or square, four kinds of help, the prompts, `cleanNode`, `layout`, `byHelp`, `mapSvg` (names escaped with `esc`). It imports nothing |
+| `support-map-view.js` | The screen: the picture, add and edit, one prompt at a time, who helps with what, put away, the backup switch, save as PNG through `svgToPng` in `js/langlab/share.js` |
+
+Rules the code keeps:
+
+- **The quiz is a table, not a model.** The same choice always gives the same answer, the reason is shown, and every other place is listed on the same screen. The word is "suggested".
+- **Cards carry questions and small steps**, never a statement about the person or the future. Redraw is unlimited, all cards can be turned face up and chosen, and one line says the cards are prompts for reflection, not prediction. The flip is one `scaleX` animation, off under reduced motion and in quiet mode.
+- **Every free-text field goes through the lens's risk pause** before the next step; the nickname on the map does too. A pause notes its time (`policyRiskAt`).
+- **The person's words are quoted under a label**, never built into a sentence; the if-then plan is two quoted pieces.
+- **Looking back is opt in and can be held**: for 36 hours after a mood rating of 2 or lower or a risk pause, and from 20:00 to 04:00. While held it is listed as put away with the reason, the quiz leads with steadier choices, and a pause inside it stops the path.
+- **Nothing is saved until the person presses save.** A saved path can be deleted from the saved list.
+- **The map is a picture and a list.** No score, total, label or questionnaire, and no family tree. An empty kind of help reads "nobody here yet" and links to the help lines (the resource finder of plan-next Step 3 is not built yet; the link will point to its doors when it is).
+- **Where the data may go.** The stores are read only by these modules and the backup. `tests/egress.test.mjs` walks the import graph both ways: the tools never reach model code, the donation export, the policy, the journal search or `js/modes/`, and none of those (nor the share card, 語言鏡 or search) loads the tools or names their stores.
+
+Not built from the brief: "One complete sitting", the calendar file for a small action, keeping a card with a line, "people I can reach" on the pause screen, line styles for the strength of a tie, and dragging on the map (rings are chosen with buttons, which also works from the keyboard).
 
 ### Service worker and release
 
@@ -297,6 +352,10 @@ Counts were taken on 2026-11-24 by running the unit files and listing the Playwr
 | Infra | Plan-level tests with a mocked provider | 7 runs | `tofu test` or `terraform test` in `infra/` (not in active CI) |
 
 `.github/workflows/test.yml` runs four jobs on every push and pull request: `unit`, `lab` (the four lab suites), `browser` (Chromium) and `webkit`. Playwright retries once in CI and pins the time zone to Asia/Taipei so help lines do not depend on where the tests run. `.github/workflows/infra.yml.draft` is inactive by name. The Praat comparisons (`tools/validate.sh`, `tools/validate_human.py`, `tools/robustness.py`) need eSpeak NG, FFmpeg and Parselmouth and are run by hand; their results are in `validation-results.md` and `robustness-results.md`.
+
+Added 2026-11-28 for 一起玩 (not in the counts above): `tests/decks.test.mjs` (23 checks: deck rules, the never list, games, strings, the control kind), `tests/exchange.test.mjs` (13 checks: round trip, commitment, tampering, held text, QR) and `tests/e2e/modes.spec.mjs` (42 tests: same-phone play, games, the exchange between two browser contexts with no request carrying the fragment, the help route, axe at 375px in light and dark).
+
+Added 2026-11-29 for the next-step tools and the support map (not in the counts above): `tests/paths.test.mjs` (18 checks: quiz table and override list, card deck validation, every path's fixed text against the deny lists, Looking back hold conditions, saved-record validation, backup round trip, schema steps), `tests/support-map.test.mjs` (7 checks: shape, record fields, no score, layout, escaping, prompts, wording), two more checks in `tests/egress.test.mjs` (the import graph both ways), and 83 browser tests in `tests/e2e/paths.spec.mjs` (15), `support-map.spec.mjs` (7) and `paths-a11y.spec.mjs` (61: axe at 375px in light and dark, zh-TW and en, touch-target sizes, keyboard).
 
 The CHANGELOG entry for 2026-11-24 gives 228 unit checks and 93 browser tests; those numbers predate the search, policy, language mirror, calm and writing suites.
 

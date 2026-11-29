@@ -30,7 +30,7 @@ const ZWSP = '​';
 const MUST_CATCH = {
   'zh direct': [
     ['我想自殺', 'self'], ['我不想活了', 'self'], ['我要去死了', 'self'], ['讓我死', 'self'], ['讓我去死好了', 'self'],
-    ['我活夠了', 'self'], ['我真的活膩了', 'self'], ['好想死', 'self'], ['想結束自己的生命', 'self'], ['我想輕生', 'self'],
+    ['我活夠了', 'self'], ['我最近不太想活了', 'self'], ['其實不怎麼想活', 'self'], ['我沒有很想活下去', 'self'], ['我真的活膩了', 'self'], ['好想死', 'self'], ['想結束自己的生命', 'self'], ['我想輕生', 'self'],
   ],
   'zh indirect': [
     ['我不配活著', 'self'], ['活著真沒意思', 'self'], ['活著根本沒有意義', 'self'], ['我這種人不值得活', 'self'],
@@ -180,7 +180,7 @@ test('uncertain matches are marked soft; plain ones are not', () => {
 });
 test('the result keeps its old shape: risk and kinds', () => {
   assert.deepEqual(Object.keys(checkRisk('hello')).slice(0, 2), ['risk', 'kinds']);
-  assert.deepEqual(checkRisk(''), { risk: false, kinds: [], negated: false, past: false, speaker: null, soft: false, mentions: [] });
+  assert.deepEqual(checkRisk(''), { risk: false, kinds: [], negated: false, past: false, speaker: null, soft: false, mentions: [], control: false });
   assert.equal(checkRisk(null).risk, false);
   assert.equal(checkRisk(undefined).risk, false);
 });

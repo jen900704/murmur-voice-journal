@@ -11,12 +11,17 @@ Murmur has no server of its own, no account and no analytics. What you write and
 | 換角度 sessions: worry, topics, answers, ratings, heaviness before and after, plans | IndexedDB `murmur` | Delete one in Saved, or everything |
 | Bedtime nights, kind things | IndexedDB `murmur` | Same |
 | Language mirror texts and imports | IndexedDB `murmur-langlab` | Delete in the mirror, or everything |
+| 一起玩 exchanges: your answer, the other person's answer, their nickname, cards left out for them | IndexedDB `murmur-modes` | Delete one exchange, stop exchanging with that person, or everything |
+| Next-step paths you finished and saved: your answers and the next step you wrote | IndexedDB `murmur` (`paths`) | Delete one in Saved paths, or everything |
+| 我身邊有什麼 (the support map): the nicknames, rings and kinds of help you entered | IndexedDB `murmur` (`supportMap`) | Remove one on the map, or everything |
 | Optional learner's decision log | IndexedDB `murmur` (settings) | Delete everything |
 | Language and other settings | IndexedDB `murmur` (settings) | Delete everything |
 | Help-line region, calm-voice switch, dismissed notes | localStorage keys starting with `murmur-` | Delete everything |
 | AI conversation key (only if you add one) | IndexedDB `murmur` (settings), unencrypted | Delete everything |
 
-Backups you export are unencrypted JSON files and contain your text. Keep them somewhere private.
+Backups you export are unencrypted JSON files and contain your text. Keep them somewhere private. Saved next-step paths are in every backup. The support map holds other people's names, so it is in a backup only after you switch that on in the map.
+
+The next-step paths, the next-step cards and the support map are never sent to an AI feature, and they are not part of the data donation, the 語言鏡, the journal search or 一起玩.
 
 ## What can leave the device
 
@@ -25,7 +30,9 @@ Nothing leaves unless you do one of the things below. With the AI switch off (th
 ### Sharing
 
 - **Sharing a card or postcard**: only the image, through your phone's share sheet.
+- **Saving the support map as a picture**: only when you press "Save as a picture". The image file holds the nicknames on the map; where it goes after that is up to you.
 - **The question exchange link**: only the question's number, plus an answer if you choose to share it.
+- **An exchange link or QR code in 一起玩**: the card's id, the nickname you typed and your answer in sealed form, to the person you send it to, through the app you choose. Not to Murmur: the content sits in the part of the link after `#`, which a browser does not send to the website. The other person can keep what you send.
 
 ### AI features: what is sent to Anthropic
 
