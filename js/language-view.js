@@ -2,7 +2,7 @@
 // used, with every number traced back to the exact words. Everything runs on this device.
 // Nothing typed or imported here is sent anywhere, and nothing is saved unless you choose
 // "keep in Murmur".
-import { checkRisk, softOnly, softLine, helpList } from './safety.js';
+import { checkRisk, holdsBack, softOnly, softLine, helpList } from './safety.js';
 import { analyze, findScore, compare, timeSeries, sourcesOf, highlightSpans, GROUPS, INDICES, CI_LEVEL, MIN_HITS_FOR_RATE, MIN_WORDS } from './langlab/score.js';
 import { scoreMeta, groupLabel, groupNote, NOTICE, OBS_TEMPLATES, chooseObservations, observationText, validationNote } from './langlab/meta.js';
 import { parseFile, wantedInArchive, dedupe, sortByTime } from './langlab/importers.js';
@@ -40,6 +40,10 @@ const S = {
     allSum: (n, chars) => `${n} 段文字，共 ${chars} 個字`,
     allHeld: (n) => `有 ${n} 段文字提到想死、受到傷害或想傷害別人，沒有算進來，也不會畫進圖裡。如果那是你現在的狀況，這些電話可以打：`,
     allFull: '看這些字的完整結果',
+    shareCard: '分享',
+    shareReport: '下載報告',
+    shareLabel: '分享或下載這些結果',
+    shareFailed: '這一頁沒有打開。請再試一次。',
     allBars: '七種字各數到幾個',
     allNone: '這些文字裡沒有數到這七種字。',
     nineTitle: '九個方面各出現幾次',
@@ -211,6 +215,10 @@ const S = {
     allSum: (n, chars) => `${n} ${n === 1 ? 'piece' : 'pieces'} of writing, ${chars} characters`,
     allHeld: (n) => `${n} ${n === 1 ? 'piece mentions' : 'pieces mention'} wanting to die, being hurt, or hurting someone. ${n === 1 ? 'It was' : 'They were'} left out of the counts and will not be drawn. If that is true for you now, these lines are open:`,
     allFull: 'See full results for these words',
+    shareCard: 'Share',
+    shareReport: 'Download report',
+    shareLabel: 'Share or download these results',
+    shareFailed: 'This page did not open. Please try again.',
     allBars: 'How many of each of the seven kinds were counted',
     allNone: 'None of the seven kinds of words were counted in this writing.',
     nineTitle: 'How often each of the nine areas came up',
@@ -431,6 +439,8 @@ export function createLanguageView({ h, add, getLang, toast, openSheet, getWritt
     range: 30,
     written: null,
     writtenAt: 0,
+    // the share card and the report (js/langlab/share.js, loaded when asked for)
+    share: null,
   };
 
   const num = (x, d = 2) => (Number.isFinite(x) ? x.toFixed(d) : '');
@@ -446,7 +456,7 @@ export function createLanguageView({ h, add, getLang, toast, openSheet, getWritt
   function draw() {
     const key = document.activeElement && root.contains(document.activeElement) && document.activeElement.dataset ? document.activeElement.dataset.key : null;
     root.replaceChildren();
-    add(root, st.screen === 'results' ? results() : st.screen === 'detail' ? [h('button', { type: 'button', class: 'link back', 'data-key': 'll-back', onclick: () => go('results') }, L().back), detail(st.detailId)] : home());
+    add(root, st.screen === 'share' || st.screen === 'mreport' ? shareView() : st.screen === 'results' ? results() : st.screen === 'detail' ? [h('button', { type: 'button', class: 'link back', 'data-key': 'll-back', onclick: () => go('results') }, L().back), detail(st.detailId)] : home());
     if (key) {
       const again = root.querySelector(`[data-key="${CSS.escape(key)}"]`);
       if (again) again.focus();
@@ -677,6 +687,9 @@ export function createLanguageView({ h, add, getLang, toast, openSheet, getWritt
         )
       )
     );
+    // sharing the playground: only for the person's own sentence, once something was counted
+    const playShare = shareRow('play');
+    playShare.hidden = true;
     let sayTimer = 0;
     let typeTimer = 0;
     const setCounts = (c) => {
@@ -752,6 +765,7 @@ export function createLanguageView({ h, add, getLang, toast, openSheet, getWritt
     // light the words in place; the page is not redrawn, so the caret and the keyboard stay
     const live = () => {
       const text = st.text;
+      playShare.hidden = true;
       if (!text.trim()) {
         guess.hidden = true;
         if (mumu.dataset.state !== 'idle') setMumu('idle');
@@ -780,6 +794,7 @@ export function createLanguageView({ h, add, getLang, toast, openSheet, getWritt
         ].filter(Boolean)
       );
       setCounts(c);
+      playShare.hidden = !c.total;
       guess.hidden = c.units < GUESS_FROM;
       if (c.total && mumu.dataset.state !== 'happy') setMumu('happy');
       else if (!c.total && mumu.dataset.state !== 'idle') setMumu('idle');
@@ -839,6 +854,7 @@ export function createLanguageView({ h, add, getLang, toast, openSheet, getWritt
       guess,
       h('div', { class: 'll-status', role: 'status', 'aria-live': 'polite' }, st.busy ? h('p', {}, st.busy) : null, st.notes.map((n) => h('p', { class: 'll-note' }, n))),
       h('button', { type: 'button', class: 'btn primary', 'data-key': 'll-analyze', disabled: !!st.busy, onclick: run }, s.analyze),
+      playShare,
       importBox(),
       h('p', { class: 'll-honest', 'data-key': 'll-honest' }, s.honest, ' ', h('button', { type: 'button', class: 'link', 'data-key': 'll-how', 'aria-expanded': openSheet ? null : st.howOpen ? 'true' : 'false', onclick: () => (openSheet ? openSheet(() => howContent()) : ((st.howOpen = !st.howOpen), draw())) }, s.howLink)),
       !openSheet && st.howOpen ? h('div', { class: 'll-how', 'data-key': 'll-how-body' }, howContent()) : null,
@@ -929,6 +945,49 @@ export function createLanguageView({ h, add, getLang, toast, openSheet, getWritt
     } catch (_) {
       toast(s.fpFailed);
     }
+  }
+
+  // ---------- share card and report ----------
+  // Two plain buttons under a set of results. `src` is 'all' (all your words, in the range
+  // chosen) or 'play' (the sentence in the playground).
+  function shareRow(src) {
+    const s = L();
+    return h(
+      'div',
+      { class: 'll-share-row', role: 'group', 'aria-label': s.shareLabel, 'data-key': `ll-${src}-share-row` },
+      h('button', { type: 'button', class: 'btn', 'data-key': `ll-${src}-share`, onclick: () => openShare('share', src) }, s.shareCard),
+      h('button', { type: 'button', class: 'btn', 'data-key': `ll-${src}-report`, onclick: () => openShare('mreport', src) }, s.shareReport)
+    );
+  }
+
+  // What the card and the report may be made from. A card leaves the private page, so every
+  // piece goes through the stricter reading (holdsBack): a piece it stops is not counted, not
+  // drawn and not offered as a line to add, and the screen shows the quiet help line.
+  async function openShare(screen, src) {
+    try {
+      const mod = await import('./langlab/share.js');
+      const pieces = src === 'all' ? inRange(st.written || [], st.range === 'all' ? null : st.range).filter((it) => it.text) : st.text.trim() ? [{ text: st.text.slice(0, MAX_PASTE_CHARS), timestamp: Date.now() }] : [];
+      const kept = pieces.filter((it) => !holdsBack(it.text));
+      const model = { rangeKey: src === 'all' ? st.range : 'one', n: kept.length, held: pieces.length - kept.length, texts: kept.map((it) => it.text) };
+      if (screen === 'share') {
+        // the same counts as the bars and the legend on the page
+        const c = src === 'all' ? summarise(kept, { findClues, checkRisk, families: FAMILIES }) : findClues(kept.length ? kept[0].text : '', { max: LIVE_MAX });
+        Object.assign(model, { counts: c.counts, words: c.words });
+      } else {
+        const analysis = analyze(kept.map((it) => ({ text: it.text, timestamp: it.timestamp, source: 'Murmur' })), await loadLexica());
+        const times = kept.map((it) => it.timestamp).filter(Number.isFinite);
+        model.report = mod.buildReportContent({ analysis, clues: tallyAnalysis(analysis), rangeKey: model.rangeKey, from: src === 'all' && times.length ? Math.min(...times) : null, to: src === 'all' && times.length ? Math.max(...times) : null, uiLang: getLang(), date: mod.dateText(Date.now()), held: model.held });
+      }
+      st.share = { mod, model };
+      go(screen);
+    } catch (_) {
+      toast(L().shareFailed);
+    }
+  }
+  function shareView() {
+    const { mod, model } = st.share;
+    const onBack = () => ((st.share = null), go('home'));
+    return st.screen === 'share' ? mod.shareScreen({ h, getLang, model, toast, onBack }) : mod.reportScreen({ h, getLang, report: model.report, toast, onBack });
   }
 
   // the names just chosen, in the page's language; a long selection is cut after three
@@ -1036,7 +1095,8 @@ export function createLanguageView({ h, add, getLang, toast, openSheet, getWritt
           st.picked = [];
           st.imported = analysable(items, checkRisk);
           run();
-        } }, s.allFull)
+        } }, s.allFull),
+        sum.total ? shareRow('all') : null
       );
     }
     return box;

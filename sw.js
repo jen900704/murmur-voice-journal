@@ -1,7 +1,7 @@
 // Offline support. The cache name is set by tools/bump-cache.mjs (npm run prepare-release).
 // Every release installs its files into one versioned cache, and pages
 // are served from that cache, so a page never runs files from two different releases.
-const CACHE = 'murmur-0c8d068e92';
+const CACHE = 'murmur-230ac0c29a';
 const SHELL = [
   './',
   './index.html',
@@ -56,6 +56,7 @@ const SHELL = [
   './js/langlab/clues.js',
   './js/langlab/written.js',
   './js/langlab/fingerprint.js',
+  './js/langlab/share.js',
   './js/langlab/store.js',
   './js/langlab/tokenize.js',
   './js/langlab/vader.js',

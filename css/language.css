@@ -801,3 +801,58 @@ mark.ll-hit {
 mark.ll-hit:lang(zh) {
   margin: 0 1px;
 }
+
+/* ---------- 語言鏡: the share card and the report (js/langlab/share.js) ---------- */
+/* two plain buttons under a set of results */
+.ll-share-row { display: flex; flex-wrap: wrap; gap: var(--s3, 12px); margin-top: var(--s3, 12px); }
+.ll-share-row[hidden] { display: none; }
+.ll-share-row .btn { flex: 1 1 140px; min-height: 44px; margin: 0; }
+/* the card as it will be shared: flat paper, square corners, never wider than a phone column */
+.ll-share-art { margin: var(--s4, 16px) 0; max-width: 360px; background: #f6f3ec; }
+.ll-share-art svg { display: block; width: 100%; height: auto; }
+.ll-share-words .chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+.ll-share-n { font: 600 14px/1 var(--num, sans-serif); }
+/* the person's own lines are set in the system face, as everywhere else */
+.ll-share-own { font-family: var(--own, system-ui, sans-serif); font-weight: 400; text-align: left; white-space: normal; }
+.ll-share-phrase { margin: var(--s4, 16px) 0; }
+.ll-share-phrase summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font: 900 16px/1.4 var(--display, sans-serif); }
+.ll-share-held { margin: var(--s3, 12px) 0; }
+.ll-share-held[hidden] { display: none; }
+.ll-share-held p { margin: 0 0 4px; }
+.ll-share-actions { display: flex; flex-direction: column; gap: var(--s3, 12px); margin-top: var(--s4, 16px); }
+.ll-share-actions .btn { min-height: 48px; margin: 0; }
+.ll-share-actions p { margin: -4px 0 0; }
+
+.ll-report h2 { margin: 0 0 4px; font: 900 30px/1.2 var(--display, sans-serif); }
+.ll-report h3 { margin: var(--s5, 24px) 0 var(--s2, 8px); font: 900 18px/1.4 var(--display, sans-serif); }
+.ll-report-lead { margin: var(--s3, 12px) 0; padding: 10px 14px; background: var(--sun, #f2b91d); color: var(--on-spot, #151515); font: 900 16px/1.5 var(--display, sans-serif); }
+.ll-report-facts { margin: 0; }
+.ll-report-facts dt { font: 900 14px/1.5 var(--display, sans-serif); }
+.ll-report-facts dd { margin: 0 0 var(--s2, 8px); }
+.ll-report-table { width: 100%; font-size: 14px; }
+.ll-report-table th, .ll-report-table td { padding: 6px 8px 6px 0; text-align: left; vertical-align: top; }
+.ll-report-table .n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ll-report-table .note { color: var(--muted, #5c5a55); }
+.ll-report ul { padding-left: 20px; }
+
+/* Printing the report ("Save as PDF"): only the report is on the sheet, ink on white, in one
+   or two pages. html.ll-printing is set by the print button and removed after printing, so
+   printing any other page of the app is unchanged. */
+@media print {
+  @page { margin: 14mm; }
+  html.ll-printing, html.ll-printing body { background: #fff !important; color: #000; }
+  html.ll-printing body * { visibility: hidden; }
+  html.ll-printing .ll-report, html.ll-printing .ll-report * { visibility: visible; }
+  html.ll-printing .ll-report { position: absolute; left: 0; top: 0; width: 100%; margin: 0; padding: 0; font-size: 10.5pt; }
+  html.ll-printing .ll-report h2 { font-size: 20pt; }
+  html.ll-printing .ll-report h3 { font-size: 12pt; margin-top: 12pt; break-after: avoid; }
+  html.ll-printing .ll-report-table { font-size: 9.5pt; }
+  html.ll-printing .ll-report tr, html.ll-printing .ll-report li, html.ll-printing .ll-report p { break-inside: avoid; }
+  html.ll-printing .ll-report-lead { background: none; padding: 0; }
+  html.ll-printing .ll-report .soft-line a { text-decoration: none; }
+}
+/* a picked word: the chip itself says "on", so the word inside is plain */
+.ll-share-words .chip.on .ll-m { background: transparent; color: inherit; border-color: currentColor; }
+.ll-share-phrase .chip.ll-share-own { max-width: 100%; height: auto; white-space: normal; text-align: left; }
+.ll-report-table thead th { font-size: 12px; }
+.ll-report-table tbody th { width: 38%; font-weight: 400; }
