@@ -194,7 +194,7 @@ test.describe('tabs: the two headline features, and Trends inside the Journal', 
     await page.goto('/#today');
     await expect(page.locator('#tabs a')).toHaveText(['今天', '換角度', '語言鏡', '紀錄', '關於']);
     expect(await page.locator('#tabs a').evaluateAll((as) => as.map((a) => a.getAttribute('href')))).toEqual(['#today', '#lens', '#words', '#journal', '#about']);
-    await expect(page.locator('#tabs a svg.ic')).toHaveCount(5);
+    await expect(page.locator('#tabs a svg.ic-line')).toHaveCount(5);
     await page.locator('#tabs a[href="#words"]').click();
     await expect(page.locator('#tabs a[href="#words"]')).toHaveAttribute('aria-current', 'page');
     await expect(page.locator('.view.language [data-key="ll-famous-tag"]')).toBeVisible();
@@ -234,7 +234,7 @@ test.describe('tabs: the two headline features, and Trends inside the Journal', 
       await page.goto('/#' + tab);
       await expect(page.locator('.brand [data-key="calm-link"]')).toHaveCount(0);
       await expect(page.locator('#brand-help')).toBeVisible();
-      await expect(page.locator('#brand-help')).toHaveAttribute('aria-label', '求助與好慌');
+      await expect(page.locator('#brand-help')).toHaveAttribute('aria-label', '尋求幫助與心理支持');
     }
     // one tap on the icon, and 好慌 is the first row of the sheet
     await page.locator('#brand-help').click();

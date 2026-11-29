@@ -216,7 +216,7 @@ export function createComposer({ h, add, getLang, render, toast, getState, recSt
                 focusField();
               },
             },
-            h('span', { class: 'nine-icon', 'aria-hidden': 'true' }, lineIcon(a.id, { size: 26 })),
+            h('span', { class: 'nine-icon', 'aria-hidden': 'true' }, lineIcon(a.id, { size: 28 })),
             h('span', { class: 'nine-name' }, pick(a, getLang()))
           )
         )

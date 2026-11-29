@@ -16,23 +16,35 @@
 // css/style.css under "Mumu", inside prefers-reduced-motion, so the character stays still
 // for people who ask.
 
-// The line drawing is one anatomy used by every pose (round 2, 2026-11-29):
-//   body    the cloud outline (LINE_BODY), filled with the ground colour
-//   sprout  a stem and two leaves, the signature; a pose only leans it
-//   eyes    two ink dots (or arcs when closed)
-//   cheeks  two small 柿 dots (--persimmon), 4 to 5px across when Mumu is 80px wide
-//   line    1.6px at 80px wide (2.5 units of the 124-unit box), scaled with the size
-// A pose is a row in POSES: where the eyes and cheeks sit, the mouth, how far the sprout and
-// the body lean, an arm, a prop and small marks beside the body. Feature poses:
-//   greet    peeking over a hill, one arm up (Today)
-//   curious  leaning to look around a window (換角度)
+// The line drawing is built from one model sheet (round 3, 2026-11-29), so every pose has
+// the same silhouette and the same face. Units are those of the 124-wide box:
+//   body    BODY, one cloud outline 104 wide and 58 tall (1.8 : 1, the sprout not counted),
+//           filled with the ground colour. No pose redraws, tilts or squashes it.
+//   sprout  SPROUT, a stem and two leaves, the signature; a pose only leans it
+//   eyes    two ink dots 4.8 across (4.6% of the body's width), 27 apart (26%), on y 61;
+//           a pose may move the pair by a unit or two to look somewhere, or close them
+//   cheeks  two 柿 dots (--persimmon) 8.8 across (8.5%), 24 either side of the middle
+//   mouth   one small mark under the eyes, from MOUTHS
+//   paw     PAW, one small rounded stub; raised (greet) or holding a note (read)
+//   line    2.5 units: 1.6px when Mumu is 80px wide, 2px at 100px
+// A pose is a row in POSES that only picks parts: where the eyes look, which mouth, how far
+// the sprout leans, which paws, a prop and small marks beside the body. Feature poses:
+//   greet    sitting on a hill, one small paw up with two short motion lines (Today)
+//   curious  looking across at the two windows (換角度)
 //   read     looking down at a small note it holds (語言鏡)
 // and the states that follow what is happening: idle (rest), listen, think, happy, sleepy.
 // No pose is tied to a mood score, a streak or a count: Mumu never looks sad at anyone.
-// A prop (the hill, the window's edge) is drawn with the pose unless the scene around
-// Mumu already supplies it ({ prop: false }).
+// A prop (the hill) is drawn with the pose unless the scene around Mumu already supplies
+// it ({ prop: false }).
 
-const LINE_BODY = 'M24 80 C6 80 6 58 20 54 C16 38 34 28 46 36 C52 20 78 20 82 38 C96 30 112 44 102 58 C116 62 114 80 96 80 Q60 86 24 80 Z';
+const BODY = 'M29 82 C11 82 4 66 15 57.5 C10 44 26 33 41 39 C46 22 79 21 85 39 C99 33 113 45 108 57.5 C120 66 113 82 95 82 Q62 86 29 82 Z';
+const MID = 62; // the face's middle
+const EYE_SEP = 27;
+const EYE_Y = 61;
+const EYE_R = 2.4;
+const CHEEK_R = 4.4;
+const CHEEK_DX = 24;
+const CHEEK_Y = 68.5;
 
 export const MASCOT_STATES = ['idle', 'listen', 'think', 'happy', 'sleepy', 'greet', 'curious', 'read'];
 // the three poses that belong to a feature; setMascot(el, 'idle') returns such a Mumu to its own pose
@@ -68,62 +80,84 @@ function solidSvg(state) {
 </svg>`;
 }
 
-const dots = (x1, x2, y, r) => `<g class="mumu-eyes"><circle cx="${x1}" cy="${y}" r="${r}"/><circle cx="${x2}" cy="${y}" r="${r}"/></g>`;
-const SMILE = '<path class="mm-stroke" d="M56 66 q4 4 8 0"/>';
+// ----- the parts -----
+const r1 = (v) => Math.round(v * 10) / 10;
+function eyes(kind = 'dot', [dx, dy] = [0, 0]) {
+  const xs = [MID - EYE_SEP / 2 + dx, MID + EYE_SEP / 2 + dx];
+  const y = EYE_Y + dy;
+  if (kind === 'up') return `<g class="mumu-eyes mm-stroke">${xs.map((x) => `<path d="M${r1(x - 4)} ${r1(y + 1)} q4 -5.5 8 0"/>`).join('')}</g>`;
+  if (kind === 'down') return `<g class="mumu-eyes mm-stroke">${xs.map((x) => `<path d="M${r1(x - 4)} ${r1(y - 1)} q4 4.5 8 0"/>`).join('')}</g>`;
+  return `<g class="mumu-eyes">${xs.map((x) => `<circle cx="${r1(x)}" cy="${r1(y)}" r="${EYE_R}"/>`).join('')}</g>`;
+}
+const MOUTHS = {
+  smile: (x, y) => `<path class="mm-stroke" d="M${r1(x - 4)} ${r1(y)} q4 4 8 0"/>`,
+  small: (x, y) => `<path class="mm-stroke" d="M${r1(x - 2.6)} ${r1(y)} q2.6 2.4 5.2 0"/>`,
+  flat: (x, y) => `<path class="mm-stroke" d="M${r1(x - 3)} ${r1(y + 1.5)} h6"/>`,
+  o: (x, y) => `<ellipse class="mm-ink" cx="${r1(x)}" cy="${r1(y + 1.6)}" rx="2" ry="2.3"/>`,
+  open: (x, y) => `<path class="mm-ink mm-stroke" d="M${r1(x - 4.5)} ${r1(y - 0.5)} q4.5 7 9 0 z"/>`,
+};
+const mouth = (kind = 'smile', [dx, dy] = [0, 0]) => (MOUTHS[kind] || MOUTHS.smile)(MID + dx, 66.5 + dy);
+const cheeks = (dy = 0) => `<circle class="mm-cheek" cx="${MID - CHEEK_DX}" cy="${CHEEK_Y + dy}" r="${CHEEK_R}"/><circle class="mm-cheek" cx="${MID + CHEEK_DX}" cy="${CHEEK_Y + dy}" r="${CHEEK_R}"/>`;
+const sproutPart = (deg = 0) =>
+  `<g class="mumu-sprout mm-stroke" transform="rotate(${deg} 63 27)"><path d="M63 28 Q62 20 64 13"/><path class="mumu-leaf" d="M64 14 C56 16 49 12 47 5 C55 2 62 6 64 14Z"/><path class="mumu-leaf" d="M64 13 C70 14 77 10 79 3 C72 1 65 5 64 13Z"/></g>`;
+// the paw: one small rounded stub, 11 by 16. Raised, it leaves the right of the body (its
+// base is hidden behind the outline) with two short motion lines beside it.
+const PAW_UP =
+  '<g class="mm-wave"><rect class="mm-paw mm-stroke" x="101.5" y="31" width="11" height="19" rx="5.5" transform="rotate(28 107 50)"/></g>' +
+  '<g class="mm-wave-lines mm-stroke"><path d="M122 29 q2.6 3.6 1.6 8"/><path d="M112.5 21.5 q4.6 0.6 7.2 4"/></g>';
+// holding: the same paw seen end-on, a circle 8 across
+const pawHold = (x, y) => `<circle class="mm-paw mm-stroke" cx="${x}" cy="${y}" r="4"/>`;
+const NOTE =
+  '<g class="mm-note-g" transform="rotate(-4 62 80)"><rect class="mm-note mm-stroke" x="41" y="70" width="42" height="21" rx="1.5"/><rect class="mm-lit" x="46" y="74.5" width="15" height="5"/><path class="mm-rule" d="M65 77 h13 M46 85 h22"/></g>' +
+  pawHold(41.5, 73.5) + pawHold(82.5, 70.5);
 
 const POSES = {
-  idle: { eyes: dots(48, 72, 60, 2.4), mouth: SMILE },
+  idle: {},
   listen: {
     sprout: 14,
-    eyes: dots(48, 72, 59, 3),
-    mouth: '<ellipse class="mm-ink" cx="60" cy="68" rx="2.2" ry="2.6"/>',
-    extra: '<g class="mumu-arcs mm-stroke"><path d="M110 36 q6 8 0 16"/><path d="M116 31 q9 13 0 26"/></g>',
+    mouth: 'o',
+    extra: '<g class="mumu-arcs mm-stroke"><path d="M113 38 q5 7 0 14"/><path d="M118.5 33.5 q8 11.5 0 23"/></g>',
   },
   think: {
     sprout: -8,
-    eyes: dots(51, 75, 57, 2.4),
-    mouth: '<path class="mm-stroke" d="M57 68 h7"/>',
-    extra: '<g class="mumu-dots"><circle class="mm-ink" cx="100" cy="27" r="1.6"/><circle class="mm-ink" cx="108" cy="17" r="2.2"/><circle class="mm-stroke" cx="116" cy="5" r="4.5"/></g>',
+    look: [2.5, -2.5],
+    mouth: 'flat',
+    extra: '<g class="mumu-dots"><circle class="mm-ink" cx="102" cy="27" r="1.6"/><circle class="mm-ink" cx="109.5" cy="17" r="2.2"/><circle class="mm-stroke" cx="116.5" cy="5" r="4.5"/></g>',
   },
   happy: {
     sprout: 6,
-    eyes: '<g class="mumu-eyes mm-stroke"><path d="M43.5 61.5 q4.5 -6.5 9 0"/><path d="M67.5 61.5 q4.5 -6.5 9 0"/></g>',
-    mouth: '<path class="mm-ink mm-stroke" d="M54.5 65.5 q5.5 8 11 0 z"/>',
-    extra: '<g class="mumu-sparks mm-stroke"><path d="M108 10 v12 M102 16 h12"/><path d="M12 30 v8 M8 34 h8"/></g>',
+    eyes: 'up',
+    mouth: 'open',
+    extra: '<g class="mumu-sparks mm-stroke"><path d="M110 10 v12 M104 16 h12"/><path d="M12 30 v8 M8 34 h8"/></g>',
   },
   sleepy: {
     sprout: -38,
-    eyes: '<g class="mumu-eyes mm-stroke"><path d="M43.5 59 q4.5 4.5 9 0"/><path d="M67.5 59 q4.5 4.5 9 0"/></g>',
-    mouth: '<path class="mm-stroke" d="M58 67.5 h4"/>',
-    extra: '<g class="mumu-z mm-stroke"><path d="M101 23 h8 l-8 8 h8"/><path d="M113 8 h5 l-5 5 h5"/></g>',
+    eyes: 'down',
+    mouth: 'flat',
+    extra: '<g class="mumu-z mm-stroke"><path d="M103 22 h8 l-8 8 h8"/><path d="M115 7 h5 l-5 5 h5"/></g>',
   },
-  // peeking over a hill: eyes up, one arm raised; the hill hides everything below the cheeks
+  // sitting on a hill with one small paw up: the scene's hill covers the lowest part of the body
   greet: {
     sprout: 8,
-    eyes: dots(48, 72, 58, 2.6),
-    mouth: '<path class="mm-stroke" d="M55.5 64.5 q4.5 4.5 9 0"/>',
-    cheekY: 66,
-    arm: '<path class="mm-arm mm-stroke" d="M97 62 C104 55 107 46 107 38 a5.5 5.5 0 0 1 11 0 C118 49 113 60 104 66 Z"/>',
-    prop: '<path class="mm-prop mm-hill" d="M-6 92 V81 Q60 67 130 81 V92 Z"/>',
+    look: [0, -1],
+    behind: PAW_UP,
+    prop: '<path class="mm-prop mm-hill" d="M-6 92 V79 Q60 71 130 79 V92 Z"/>',
   },
-  // leaning to look around the edge of a window: the whole body tilts, the eyes go to one side
+  // looking across at the two windows: the eyes and the sprout go that way, the body does not move
   curious: {
-    sprout: 18,
-    tilt: 6,
-    eyes: dots(52, 76, 59, 2.8),
-    mouth: '<ellipse class="mm-ink" cx="65" cy="67.5" rx="1.9" ry="2.2"/>',
-    prop: '<rect class="mm-prop mm-win" x="-8" y="-6" width="38" height="94" rx="19" transform="rotate(12 11 41)"/>',
+    sprout: -12,
+    look: [-4, -0.5],
+    mouth: 'small',
+    mouthAt: [-4, -0.5],
   },
-  // reading: eyes lowered and close together, a small note held in front with one line lit
+  // reading: the eyes lowered, a small note held in front with one line lit
   read: {
     sprout: -6,
-    eyes: dots(51, 69, 59, 2.3),
-    mouth: '<path class="mm-stroke" d="M57.5 63 q2.5 2.2 5 0"/>',
-    cheekY: 62.5,
-    cheekX: [36, 84],
-    hold:
-      '<g class="mm-note-g" transform="rotate(-4 60 79)"><rect class="mm-note mm-stroke" x="39" y="68" width="42" height="22" rx="1.5"/><rect class="mm-lit" x="44" y="72.5" width="15" height="5"/><path class="mm-rule" d="M63 75 h13 M44 83 h22"/></g>' +
-      '<circle class="mm-hand mm-stroke" cx="39.5" cy="71" r="3.6"/><circle class="mm-hand mm-stroke" cx="80.5" cy="68.5" r="3.6"/>',
+    look: [0, 0.5],
+    mouth: 'small',
+    mouthAt: [0, -1.5],
+    cheekY: -3,
+    hold: NOTE,
   },
 };
 
@@ -131,21 +165,21 @@ const POSES = {
 // (wrap it in an element with the classes "mumu-svg mumu-v-line").
 export function mascotGroup(state = 'idle', { prop = true } = {}) {
   const p = POSES[state] || POSES.idle;
-  const [cx1, cx2] = p.cheekX || [38, 82];
-  const cy = p.cheekY || 68;
-  const tilt = p.tilt ? ` transform="rotate(${p.tilt} 60 80)"` : '';
-  return `<g class="mumu-pose"${tilt}>
+  return `<g class="mumu-pose">
   <g class="mumu-body-g">
-    <g class="mumu-sprout mm-stroke" transform="rotate(${p.sprout || 0} 63 25)"><path d="M63 26 Q62 19 64 12"/><path class="mumu-leaf" d="M64 13 C56 15 49 11 47 4 C55 1 62 5 64 13Z"/><path class="mumu-leaf" d="M64 12 C70 13 77 9 79 2 C72 0 65 4 64 12Z"/></g>
-    ${p.arm || ''}
-    <path class="mm-body mm-stroke" d="${LINE_BODY}"/>
-    ${p.eyes}${p.mouth}
-    <circle class="mm-cheek" cx="${cx1}" cy="${cy}" r="3.4"/><circle class="mm-cheek" cx="${cx2}" cy="${cy}" r="3.4"/>
+    ${sproutPart(p.sprout || 0)}
+    ${p.behind || ''}
+    <path class="mm-body mm-stroke" d="${BODY}"/>
+    ${eyes(p.eyes, p.look)}${mouth(p.mouth, p.mouthAt || p.look)}
+    ${cheeks(p.cheekY || 0)}
     ${p.hold || ''}
   </g>
   ${p.extra || ''}
 </g>${prop && p.prop ? p.prop : ''}`;
 }
+
+// the model sheet's numbers, for the documentation and the tests
+export const MODEL = { bodyWidth: 104, bodyHeight: 58, eye: EYE_R * 2, eyeSeparation: EYE_SEP, cheek: CHEEK_R * 2, line: 2.5 };
 
 function lineSvg(s, opts) {
   return `<svg class="mumu-svg" viewBox="0 -12 124 104" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">${mascotGroup(s, opts)}</svg>`;

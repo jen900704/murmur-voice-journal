@@ -138,14 +138,15 @@ for (const [locale, scheme, tz] of [
       expect(box.crisis.top).toBeLessThan(box.door.top);
       expect(box.door.top).toBeLessThan(box.unsafe.top);
       // 好慌 is the sheet's first row now, so everything sits about 60px lower. Chinese still has
-      // all three parts and the note on the first screen; English (longer labels) has the lines
-      // and the door whole and the top of the 家裡不安全 row, with the rest one short scroll away.
+      // all three parts and the note on the first screen; English (longer labels) has the lines,
+      // the door and the 家裡不安全 row whole, with its note one short scroll away.
       if (locale === 'zh-TW') {
         expect(box.unsafe.bottom).toBeLessThanOrEqual(620);
         expect(box.note.bottom).toBeLessThanOrEqual(667);
       } else {
         expect(box.door.bottom).toBeLessThanOrEqual(667);
-        expect(box.unsafe.top).toBeLessThanOrEqual(660);
+        // round 3: the whole 家裡不安全 row is on the first screen in English too
+        expect(box.unsafe.bottom).toBeLessThanOrEqual(667);
       }
       expect(box.unsafe.height).toBeGreaterThanOrEqual(48);
       // the first focusable thing after the region row is a line to call

@@ -167,3 +167,37 @@
 /* the panel no longer bleeds past the cards, so its pills are a little narrower: tighter sides, and a long number one size down */
 .help-sheet .res-crisis--compact .res-crisis-row a.btn.call, .res-about .res-crisis--compact .res-crisis-row a.btn.call, .res .help-sheet .res-crisis--compact .res-crisis-row a.btn.call.text-route { padding: 8px 10px 8px 12px; }
 .help-sheet .res-pill-num--long, .res-about .res-pill-num--long { font-size: 15px; letter-spacing: -0.01em; }
+
+/* ---------- round 3 (2026-11-29): three clear parts, one line family, nothing cramped ----------
+   好慌 is an offer of its own (a 56px row); then the question 你在哪裡？ with the place pills
+   and, right under them, the one 玉 soft panel with the people to reach; then the neutral
+   rows. Everything but that panel is the surface colour or paper. Chevrons are 18px 玉.
+   A website's name and what it is are stacked. 家裡不安全 and its quick-exit line are one
+   card, both in ink. No Mumu and no motion here. */
+.help-sheet h2 { margin: 0 0 var(--s2); }
+.res-calm-row { min-height: 56px; margin: 0 0 var(--s3); padding: 8px var(--s4); }
+.res-calm-row:active { padding: 7px calc(var(--s4) - 1px); }
+.res-calm-row .ic-line .ln, .res-unsafe-row .ic-line .ln { stroke: var(--jade-line); }
+.res .res-where { margin: 0 0 var(--s2); font: 700 14px/1.4 var(--display); color: var(--ink); }
+.help-sheet .res-region { margin: 0 0 var(--s2); padding-bottom: 0; }
+.help-sheet .res-crisis, .res-about .res-crisis { padding: var(--s2) var(--s4) var(--s3); }
+.res-door { padding-top: 10px; padding-bottom: 10px; }
+.res-door:active { padding-top: 9px; padding-bottom: 9px; }
+.help-sheet .res-crisis--compact, .res-about .res-crisis--compact { padding-top: var(--s1); }
+.help-sheet .res-crisis--compact > details > summary, .res-about .res-crisis--compact > details > summary { top: var(--s1); }
+.res .res-pill-name { font: 400 13px/1.3 var(--body); }
+/* one chevron size */
+.res-chev { width: 18px; height: 18px; -webkit-mask-size: 18px; mask-size: 18px; }
+.res .mini-more summary::after { width: 18px; height: 18px; -webkit-mask-size: 18px; mask-size: 18px; }
+.res .res-door-go { width: 18px; height: 18px; margin-top: -9px; }
+/* a website: its name, then what it is, one under the other, and the same chevron at the right */
+.res-crisis .btn.call.res-web, .res .res-crisis--compact .res-crisis-row a.btn.call.res-web { position: relative; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; min-height: 56px; padding: 10px 44px 10px var(--s4); }
+.res-crisis .btn.call.res-web::after { content: ''; position: absolute; top: 50%; right: var(--s4); width: 18px; height: 18px; margin-top: -9px; background: var(--jade-line); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M7.5 4.5l5.5 5.5-5.5 5.5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 18px no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M7.5 4.5l5.5 5.5-5.5 5.5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 18px no-repeat; }
+.res .res-web .res-pill-name { font-size: 14px; line-height: 1.4; }
+/* 家裡不安全 and the quick exit: one card, the row and its line under it, both in ink */
+.res-unsafe { border: 1px solid var(--control-line); background: var(--surface); }
+.res-unsafe-row { min-height: 52px; border: 0; background: none; }
+.res-unsafe-row:active { padding: 0 var(--s4); border: 0; background: var(--jade-soft); }
+.res-unsafe-row:focus-visible { outline: 2px solid var(--jade-line); outline-offset: -2px; }
+.res-unsafe .res-small { margin: 0; padding: 0 var(--s4) var(--s3) calc(var(--s4) + 24px + var(--s3)); font-size: 14px; line-height: 1.45; color: var(--ink); }
+.res-unsafe .res-small { margin-top: -4px; }

@@ -29,10 +29,10 @@ const savedLang = (page) =>
   );
 
 const LOCALES = [
-  { name: 'ja', locale: 'ja-JP', tz: 'Asia/Tokyo', code: 'ja', html: 'ja', region: 'JP', first: '0120061338', now: ['110', '119'], abuse: '0120279889', help: '相談窓口', pause: 'いったん止まりましょう', worry: '仕事の締め切りが気になって眠れない', risky: '死にたい', denied: '死にたくない', idiom: '死ぬほど嬉しい' },
-  { name: 'es', locale: 'es-ES', tz: 'Europe/Madrid', code: 'es', html: 'es', region: 'ES', first: '024', now: ['112'], abuse: '016', help: 'Ayuda', pause: 'Un momento', worry: 'No dejo de pensar en la entrega del trabajo', risky: 'ya no quiero vivir', denied: 'no quiero morir', idiom: 'me muero de risa' },
-  { name: 'es in Mexico', locale: 'es-MX', tz: 'America/Mexico_City', code: 'es', html: 'es', region: 'MX', first: '8009112000', now: ['911'], abuse: null, help: 'Ayuda', pause: 'Un momento', worry: 'No dejo de pensar en la entrega del trabajo', risky: 'quiero morirme', denied: 'no me quiero morir', idiom: 'me muero de hambre' },
-  { name: 'zh-CN', locale: 'zh-CN', tz: 'Asia/Shanghai', code: 'zh-CN', html: 'zh-Hans-CN', region: 'CN', first: '12356', now: ['110', '120'], abuse: null, help: '求助', pause: '先停一下', worry: '一直担心工作做不完，睡不好', risky: '我不想活了', denied: '我不想死', idiom: '笑死我了' },
+  { name: 'ja', locale: 'ja-JP', tz: 'Asia/Tokyo', code: 'ja', html: 'ja', region: 'JP', first: '0120061338', now: ['110', '119'], abuse: '0120279889', help: '助けとこころの支え', pause: 'いったん止まりましょう', worry: '仕事の締め切りが気になって眠れない', risky: '死にたい', denied: '死にたくない', idiom: '死ぬほど嬉しい' },
+  { name: 'es', locale: 'es-ES', tz: 'Europe/Madrid', code: 'es', html: 'es', region: 'ES', first: '024', now: ['112'], abuse: '016', help: 'ayuda y apoyo', pause: 'Un momento', worry: 'No dejo de pensar en la entrega del trabajo', risky: 'ya no quiero vivir', denied: 'no quiero morir', idiom: 'me muero de risa' },
+  { name: 'es in Mexico', locale: 'es-MX', tz: 'America/Mexico_City', code: 'es', html: 'es', region: 'MX', first: '8009112000', now: ['911'], abuse: null, help: 'ayuda y apoyo', pause: 'Un momento', worry: 'No dejo de pensar en la entrega del trabajo', risky: 'quiero morirme', denied: 'no me quiero morir', idiom: 'me muero de hambre' },
+  { name: 'zh-CN', locale: 'zh-CN', tz: 'Asia/Shanghai', code: 'zh-CN', html: 'zh-Hans-CN', region: 'CN', first: '12356', now: ['110', '120'], abuse: null, help: '寻求帮助', pause: '先停一下', worry: '一直担心工作做不完，睡不好', risky: '我不想活了', denied: '我不想死', idiom: '笑死我了' },
 ];
 
 for (const L of LOCALES) {

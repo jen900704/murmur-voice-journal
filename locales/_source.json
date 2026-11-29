@@ -3831,8 +3831,8 @@
   "en": "The words above were made from your voice on this device; no audio was sent anywhere. You can edit them."
  },
  "i18n.helpIcon": {
-  "zh": "求助與好慌",
-  "en": "Help and calm"
+  "zh": "尋求幫助與心理支持",
+  "en": "Find help and emotional support"
  },
  "i18n.helpTitle": {
   "zh": "需要馬上找人說話",
@@ -5824,8 +5824,8 @@
   ]
  },
  "languageView.allLead": {
-  "zh": "不用另外寫。這裡自動整理你在 Murmur 寫過的字：每天的回答、換角度的煩惱和回答、睡前放下的心事和對自己好的事。都在這支手機上算。",
-  "en": "No extra writing needed. This gathers what you have already written in Murmur: daily answers, worries and answers from 換角度, and bedtime notes. Counted on this phone."
+  "zh": "不用另外寫。你在 Murmur 寫過的字會整理在這裡，都在這支手機上算。",
+  "en": "No extra writing needed. What you have already written in Murmur is gathered here and counted on this phone."
  },
  "languageView.allNone": {
   "zh": "這些文字裡沒有數到這七種字。",
@@ -6550,8 +6550,8 @@
   "en": "One thing first"
  },
  "languageView.sampleNote": {
-  "zh": "示意文字，非實際分析結果。",
-  "en": "Sample text, not a real analysis result."
+  "zh": "這是範例句子的實際計數。",
+  "en": "A real count of a sample line."
  },
  "languageView.samples.0.name": {
   "zh": "趕報告",
@@ -11957,8 +11957,8 @@
   "en": "Too much"
  },
  "resources.text.calmNowBody": {
-  "zh": "先呼吸，慢慢穩下來。",
-  "en": "Breathe first, then steady."
+  "zh": "陪你慢慢緩下來。",
+  "en": "We can slow down together."
  },
  "resources.text.cats.care": {
   "zh": "照顧家人",
@@ -12313,6 +12313,10 @@
  "resources.text.unverified": {
   "zh": "這一項還沒有查證，所以不放可以直接撥打的號碼或連結。",
   "en": "This entry has not been verified, so no number or link you can tap is given."
+ },
+ "resources.text.whereAsk": {
+  "zh": "你在哪裡？",
+  "en": "Where are you?"
  },
  "resources.text.who": {
   "zh": "為誰找？",

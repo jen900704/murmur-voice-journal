@@ -38,7 +38,7 @@ for (const [locale, l, tz, scheme] of [
         await page.locator(`.view.${tab === 'words' ? 'language, .view.words' : tab}`).first().waitFor();
         const help = page.locator('#brand-help');
         // one quiet round icon, named for screen readers, at least 44px to tap
-        await expect(help).toHaveAttribute('aria-label', zh ? '求助與好慌' : 'Help and calm');
+        await expect(help).toHaveAttribute('aria-label', zh ? '尋求幫助與心理支持' : 'Find help and emotional support');
         const hb = await help.boundingBox();
         expect(Math.min(hb.width, hb.height)).toBeGreaterThanOrEqual(44);
         await expect(page.locator('#brand-calm')).toHaveCount(0);

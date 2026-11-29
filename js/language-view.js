@@ -35,7 +35,7 @@ const S = {
     notYet: '語言鏡的字表目前只有中文和英文，還不能讀日文和西班牙文。下面的例句保留原文；用中文或英文打字，字一樣會亮。',
     title: '語言鏡',
     allTitle: '你寫過的所有字',
-    allLead: '不用另外寫。這裡自動整理你在 Murmur 寫過的字：每天的回答、換角度的煩惱和回答、睡前放下的心事和對自己好的事。都在這支手機上算。',
+    allLead: '不用另外寫。你在 Murmur 寫過的字會整理在這裡，都在這支手機上算。',
     allRange: '時間範圍',
     ranges: { 7: '7 天', 30: '30 天', all: '全部' },
     allEmpty: '這段時間還沒有文字紀錄。',
@@ -58,7 +58,7 @@ const S = {
     litLabel: '亮起來的字',
     litSample: '範例',
     famousTag: '名句示範，不是你的資料',
-    sampleNote: '示意文字，非實際分析結果。',
+    sampleNote: '這是範例句子的實際計數。',
     famousNext: '下一句',
     famousAt: (i, n) => `${i} / ${n}`,
     famousTop: (name, n) => `這句亮最多的是「${name}」，${n} 個。`,
@@ -213,7 +213,7 @@ const S = {
     notYet: 'The language mirror has word lists for Chinese and English only, so it cannot read Japanese or Spanish yet. The sample lines below stay in their own language, and anything typed in Chinese or English still lights up.',
     title: 'Language mirror',
     allTitle: 'All your words',
-    allLead: 'No extra writing needed. This gathers what you have already written in Murmur: daily answers, worries and answers from 換角度, and bedtime notes. Counted on this phone.',
+    allLead: 'No extra writing needed. What you have already written in Murmur is gathered here and counted on this phone.',
     allRange: 'Time range',
     ranges: { 7: '7 days', 30: '30 days', all: 'All' },
     allEmpty: 'No writing in this period yet.',
@@ -236,7 +236,7 @@ const S = {
     litLabel: 'Words that lit up',
     litSample: 'Sample',
     famousTag: 'A famous line, not your data',
-    sampleNote: 'Sample text, not a real analysis result.',
+    sampleNote: 'A real count of a sample line.',
     famousNext: 'Next line',
     famousAt: (i, n) => `${i} / ${n}`,
     famousTop: (name, n) => `Lit up most in this line: ${name}, ${n}.`,
@@ -776,7 +776,7 @@ export function createLanguageView({ h, add, getLang, toast, openSheet, getWritt
     };
     // The marks appear one after another when a text is first looked at (a sample, a paste);
     // while typing, only a newly lit word fades in. The stagger is CSS (css/style.css,
-    // "ll-reveal") and sits inside prefers-reduced-motion: with reduced motion all show at once.
+    // "ll-sweep", round 3) and sits inside prefers-reduced-motion: with reduced motion all show at once.
     let litCount = 0;
     let litFrom = '';
     const reveal = (text) => {
@@ -1068,7 +1068,7 @@ export function createLanguageView({ h, add, getLang, toast, openSheet, getWritt
         h(
           'div',
           { class: 'll-all-none' },
-          mascot('read', { size: 80 }),
+          mascot('read', { size: 76 }),
           h('div', {}, h('p', { class: 'll-none-title', 'data-key': 'll-all-empty' }, s.allEmpty), h('p', { class: 'll-none-body' }, s.allEmptyBody), h('a', { class: 'link ll-none-go', href: '#today', 'data-key': 'll-all-go' }, s.allGo, icon('arrow', { size: 16 })))
         )
       );

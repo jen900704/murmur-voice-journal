@@ -6785,19 +6785,13 @@ main { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
 .mumu-v-line .mm-stroke, .mumu-v-line .mumu-leaf { stroke-width: 2.5; }
 .mumu-v-line .mumu-eyes.mm-stroke { stroke-width: 2.2; }
 .mumu-v-line .mm-cheek, .mumu-v-solid .mm-cheek { fill: var(--persimmon); }
-.mumu-v-line .mm-hand, .mumu-v-line .mm-arm, .mumu-v-line .mm-note { fill: var(--mumu-ground, var(--bg)); }
+.mumu-v-line .mm-paw, .mumu-v-line .mm-note { fill: var(--mumu-ground, var(--bg)); }
 .mumu-v-line .mm-note { fill: var(--surface); stroke-width: 2; }
 .mumu-v-line .mm-lit { fill: var(--marigold); }
 .mumu-v-line .mm-rule { fill: none; stroke: var(--control-line); stroke-width: 1.8; stroke-linecap: round; }
 .mumu-v-line .mm-hill { fill: var(--scene-jade); }
 .mumu-v-line .mm-win { fill: var(--scene-pink); }
 .mumu--greet .mumu-leaf, .mumu--curious .mumu-leaf, .mumu--read .mumu-leaf { animation: none; }
-@media (prefers-reduced-motion: no-preference) {
-  /* the raised arm waves twice when Mumu appears, then rests */
-  .mumu--greet .mm-arm { transform-box: view-box; transform-origin: 101px 62px; animation: mumu-wave 0.9s ease-in-out 0.3s 2; }
-}
-@keyframes mumu-wave { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(12deg); } }
-
 /* ---------- scenes: inset to the content column, drawn whole (nothing is cropped) ---------- */
 .world--today .w-layer, .world--lens .w-layer { inset: 0; }
 .world-front { z-index: 4; }
@@ -6906,11 +6900,6 @@ h2 { font-size: 20px; }
 .ll-sample-note { margin: 0 0 var(--s2); font-size: 13px; line-height: 1.5; color: var(--muted); }
 .ll-lit-tag { margin-bottom: 4px; }
 .view.language .ll-play .ll-text { min-height: 128px; }
-@media (prefers-reduced-motion: no-preference) {
-  .ll-lit-text .ll-m.ll-new { animation: ll-reveal 280ms var(--e-out) both; animation-delay: calc(var(--k, 0) * 70ms); }
-}
-@keyframes ll-reveal { from { background-color: transparent; border-color: transparent; } }
-
 /* ---------- small, shared ---------- */
 .view.today > .tool-row .tool-icon, .view.today > .tool-row [data-key] .tool-icon { border-color: var(--control-line); }
 /* one chevron everywhere: a fold's summary ends in the same 2px round-capped mark as a row that opens something */
@@ -6934,3 +6923,115 @@ h2 { font-size: 20px; }
 .brand-help-icon .ic-line .ln { stroke: currentColor; }
 .brand-help-icon:hover, .brand-help-icon:active { color: var(--ink); }
 .brand-help-icon:focus-visible { border-radius: 50%; }
+
+/* ==========================================================================
+   Round 3 (2026-11-29): proportion, drawing and one motion per feature. The last layer.
+   - Mumu follows one model sheet (js/mascot.js, docs/design-system.md): one body, one face.
+   - Today's hill is low and Mumu sits on it; 換角度 is two arched windows on one landscape.
+   - One icon family: tabs and the help sheet use the same 1.75px line as the topics.
+   - 語言鏡 has a butter presence of its own (the range pills, the empty state).
+   - Motion tokens; every animation here is inside prefers-reduced-motion: no-preference.
+   ========================================================================== */
+:root {
+  --motion-quick: 160ms;
+  --motion-standard: 280ms;
+  --motion-character: 700ms;
+  --motion-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+  --ochre-edge: #9a772a; /* 赭 as the 2px outline of 語言鏡's chosen range (3.4:1 on butter, 3.9:1 on paper) */
+}
+@media (prefers-color-scheme: dark) { :root { --ochre-edge: var(--ochre-line); } }
+
+/* ---------- Mumu: the model sheet ---------- */
+.mumu-v-line .mm-wave-lines { stroke-width: 2; }
+.mumu-v-line .mm-wave { transform-box: view-box; transform-origin: 106px 51px; }
+@media (prefers-reduced-motion: no-preference) {
+  /* Today's signature: the paw waves twice (20 degrees), once per session, and then rests */
+  .mumu.mumu-waves .mm-wave { animation: mumu-wave var(--motion-character) var(--motion-ease) calc(300ms + var(--wave-at, 0ms)) 1 both; }
+  .mumu.mumu-waves .mm-wave-lines { animation: mumu-wave-lines var(--motion-character) linear calc(300ms + var(--wave-at, 0ms)) 1 both; }
+}
+@keyframes mumu-wave { 0%, 50%, 100% { transform: rotate(0deg); } 25%, 75% { transform: rotate(20deg); } }
+@keyframes mumu-wave-lines { 0% { opacity: 0; } 20%, 100% { opacity: 1; } }
+
+/* ---------- Today: a low near hill, Mumu sitting on it ---------- */
+.view.today > .lens-hero .hero-block, .view.today > .composer-hero .hero-block { aspect-ratio: 342 / 160; }
+.view.today > .lens-hero .mumu, .view.today > .composer-hero .mumu { --mumu-size: 33.9cqw !important; left: 8.8cqw; bottom: 8cqw; }
+
+/* ---------- 換角度: two arched windows on one landscape ---------- */
+.view.lens .lens-hero .hero-block { aspect-ratio: 342 / 168; }
+.view.lens .lens-hero .mumu { --mumu-size: 25.7cqw !important; left: 66cqw; right: auto; bottom: 7.6cqw; }
+.world .w-ring { stroke-width: 1.6; stroke-linejoin: round; }
+.world .w-land-sun2 { fill: var(--surface); }
+.world .w-land-far2 { fill: var(--scene-pink-soft, var(--pink-soft)); }
+@media (prefers-reduced-motion: no-preference) {
+  /* the signature: when a reflection starts the two windows change places (320ms), then the page turns */
+  .world .w-win { transition: transform 320ms var(--motion-ease); }
+  .view.lens .hero-block.is-swapping .w-win-a { transform: translate(74px, -4px) rotate(-26deg); }
+  .view.lens .hero-block.is-swapping .w-win-b { transform: translate(-74px, 4px) rotate(26deg); }
+}
+
+/* ---------- one icon family: the tab bar and the header's help button are line icons ---------- */
+.tab .ic-line .ln, .tab .ic-line .lg { stroke: currentColor; }
+.tab .ic-line .lg { fill: var(--surface); }
+.tab .ic-line .a:not(.ln) { fill: currentColor; }
+.tab .ic-line .a.ln { fill: none; }
+.tab.on .ic-line .lg { fill: var(--jade-soft); }
+.tab.on .ic-line .am, .tab.on .ic-line .a.ln.am { fill: var(--marigold); }
+/* the help button: a speech bubble with a heart, 24px, 玉, quiet (no label, no fill until pressed) */
+.brand-help-icon { color: var(--jade-line); background: none; }
+.brand-help-icon .ic-line .ln { stroke: currentColor; }
+.brand-help-icon .ic-line .dot { fill: currentColor; }
+.brand-help-icon:hover { color: var(--jade-line); }
+.brand-help-icon:active { color: var(--jade-line); background: var(--jade-soft); }
+@media (prefers-reduced-motion: no-preference) { .brand-help-icon { transition: background-color var(--motion-quick) var(--motion-ease); } }
+
+/* ---------- 語言鏡: a butter presence of its own ---------- */
+.view.language .ll-all > h2 { font: 700 26px/1.3 var(--display); }
+:lang(en) .view.language .ll-all > h2 { font-size: 24px; }
+.view.language .ll-all .ll-lead { margin-top: var(--s2); line-height: 1.6; }
+/* the range: the chosen one is butter with a 赭 outline and a dot; the others stay plain */
+.ll-ranges { gap: var(--s2); margin: var(--s4) 0 var(--s4); }
+.ll-ranges .seg-btn { display: inline-flex; align-items: center; gap: var(--s2); font-size: 15px; }
+.ll-ranges .seg-btn.on { background: var(--ochre-soft); border-color: var(--ochre-edge); font-family: var(--display); font-weight: 700; }
+.ll-ranges .seg-btn.on::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--ochre-edge); }
+/* the empty state: one compact butter block, Mumu reading at the left */
+.ll-all-none { align-items: center; gap: var(--s4); margin-top: 0; padding: var(--s4); background: var(--ochre-soft); --mumu-ground: var(--surface); --muted: var(--muted-tint); }
+.ll-all-none .mumu { --mumu-size: 76px; }
+.ll-all-none .ll-none-body { color: var(--muted-tint); }
+.ll-all-none .ll-none-go { min-height: 44px; margin-bottom: -10px; }
+/* 24px between the two sections, and no rule: the butter block ends the first one */
+.ll-all { margin-bottom: var(--s5); padding-bottom: 0; border-bottom: 0; }
+.view.language .ll-head h2 { font: 700 22px/1.35 var(--display); }
+.ll-play { border: 1.5px solid var(--edge); }
+.view.language .ll-play .ll-text { min-height: 128px; font-size: 16px; line-height: 1.7; }
+.ll-sample-note { color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) {
+  /* the signature: the butter under a detected word sweeps in from the left (120ms each, 40ms
+     apart). It is drawn on a pseudo-element, so the word itself never moves or fades. */
+  .ll-lit-text .ll-m.ll-new { position: relative; z-index: 0; }
+  .ll-lit-text .ll-m-self.ll-new, .ll-lit-text .ll-m-feel.ll-new, .ll-lit-text .ll-m-others.ll-new { background: transparent; }
+  .ll-lit-text .ll-m-self.ll-new::before, .ll-lit-text .ll-m-feel.ll-new::before, .ll-lit-text .ll-m-others.ll-new::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--ochre-soft);
+    transform-origin: left center;
+    animation: ll-sweep 120ms var(--motion-ease) both;
+    animation-delay: calc(var(--k, 0) * 40ms);
+  }
+}
+@keyframes ll-sweep { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* ---------- Today: spacing and the topic grid ---------- */
+.nine { gap: var(--s2); }
+.nine .nine-tile, .nine .nine-tile:nth-child(n) { min-height: 78px; padding: 12px; border-color: #cdcfc4; font: 400 15px/1.3 var(--body); }
+@media (prefers-color-scheme: dark) { .nine .nine-tile, .nine .nine-tile:nth-child(n) { border-color: var(--control-line); } }
+.nine .nine-tile:nth-child(n):active, .nine .nine-tile.on { padding: 11px; border: 2px solid var(--jade-line); }
+.nine-icon { width: 28px; height: 28px; }
+.nine-icon .ic-line { width: 28px; height: 28px; }
+.ticket-date { margin-bottom: 20px; }
+.view.lens .lens-hero-line { margin: 20px 0 var(--s4); }
+.view.lens .lens-tiles .lens-tile, .view.lens .paths-doors .paths-door { min-height: 96px; }
+/* in dark mode the second window's sun stays a light disc (the surface there is dark) */
+@media (prefers-color-scheme: dark) { .world .w-land-sun2 { fill: #efebe1; } }

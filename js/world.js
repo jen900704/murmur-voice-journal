@@ -3,7 +3,7 @@
 // colours come from the page's tokens (css/style.css, "world"), so dark mode follows.
 //
 //   today   little hills and sprouts: two hills, one sun (a crescent at night), Mumu peeking
-//   lens    two capsule windows leaning together: two ways of looking at one thing
+//   lens    two arched windows on one little landscape: two ways of looking at one thing
 //   step    the same two windows, small, behind Mumu on a question's header
 //   night, nightcard   the bedtime hill, which keeps its own night colours
 //
@@ -104,43 +104,63 @@ export const SKY = { dawn: 'jade', day: 'jade', dusk: 'jade', night: 'jade' };
 const sprout = (x, y, s, cls) =>
   `<g class="w-sprout ${cls}" transform="translate(${x} ${y}) scale(${s})"><path class="w-stem" d="M0 0V-7"/><path d="M0 -6C-5 -5 -9 -8 -10 -13C-5 -14 -1 -11 0 -6z"/><path d="M0 -7C4 -6 8 -9 9 -13C4 -14 1 -11 0 -7z"/></g>`;
 
-// Today: little hills and sprouts. A far hill at the right with the sun over it, a near hill
-// at the left that Mumu peeks over (the near hill is the front layer, drawn above Mumu). The
-// sun's place follows the hour, and at night it is a crescent; nothing here follows a mood.
-const SUN_AT = { dawn: [246, 70], day: [276, 34], dusk: [306, 66] };
+// Today: little hills and sprouts (round 3). A far hill at the right with the sun over it and a
+// low near hill at the left that Mumu sits on: the near hill is the front layer, drawn above
+// Mumu, and covers only the lowest part of the body (about 15%). The near hill is at most a
+// quarter of the band. The sun's place follows the hour, and at night it is a crescent;
+// nothing here follows a mood.
+const SUN_AT = { dawn: [248, 66], day: [284, 38], dusk: [312, 62] };
 function today(tod) {
   const at = SUN_AT[tod];
   const orb = at
     ? `<circle class="w-sun" cx="${at[0]}" cy="${at[1]}" r="20"/>`
-    : '<path class="w-sun" d="M280 14a20 20 0 1 0 14 34a16 16 0 0 1 -14 -34z"/>';
-  return {
-    w: 342,
-    h: 144,
-    fit: 'xMidYMid meet',
-    layers: [
-      [0, orb + '<path class="w-hill-far" d="M118 144C158 98 212 64 262 64C300 64 328 80 342 94V144z"/>' + sprout(228, 71, 1, 'w-on-far')],
-    ],
-    front: '<path class="w-hill" d="M0 144V104C30 94 60 92 90 92C140 92 200 116 244 144z"/>' + sprout(58, 132, 0.9, 'w-on-near'),
-  };
-}
-
-// one capsule window, w by h, leaning by deg around its own centre
-const capsule = (cls, cx, cy, w, hgt, deg, inside = '') =>
-  `<g class="w-win ${cls}"><g transform="rotate(${deg} ${cx} ${cy})"><rect class="w-pane" x="${cx - w / 2}" y="${cy - hgt / 2}" width="${w}" height="${hgt}" rx="${w / 2}"/>${inside}</g></g>`;
-
-// 換角度 home: two capsule windows leaning toward each other. One holds a small landscape
-// (the same hills, seen through it); Mumu peeks around the other, which is the front layer.
-function lensHome() {
-  const land =
-    '<clipPath id="w-clip-a"><rect x="76" y="18" width="84" height="124" rx="42"/></clipPath>' +
-    '<g clip-path="url(#w-clip-a)"><circle class="w-land-sun" cx="134" cy="62" r="8"/><path class="w-land-far" d="M70 150V96C92 80 118 82 166 108V150z"/><path class="w-land-near" d="M70 150V118C100 104 130 110 166 126V150z"/></g>' +
-    '<rect class="w-ring" x="76" y="18" width="84" height="124" rx="42"/>';
+    : '<path class="w-sun" d="M286 18a20 20 0 1 0 14 34a16 16 0 0 1 -14 -34z"/>';
   return {
     w: 342,
     h: 160,
     fit: 'xMidYMid meet',
-    layers: [[0, capsule('w-win-a', 118, 80, 84, 124, -15, land)]],
-    front: capsule('w-win-b', 182, 80, 84, 124, 15),
+    layers: [
+      [0, orb + '<path class="w-hill-far" d="M132 160C168 118 218 84 266 84C302 84 330 96 342 106V160z"/>' + sprout(236, 90, 1, 'w-on-far')],
+    ],
+    front: '<path class="w-hill" d="M0 160V127C34 118 66 115 96 115C150 115 212 134 258 160z"/>' + sprout(178, 150, 0.9, 'w-on-near'),
+  };
+}
+
+// One arched window (a square with a half circle on top), w by h, leaning by deg around its
+// own centre. view(x, y) draws what is seen through it, from the window's top-left corner.
+let clipN = 0;
+function archWindow(cls, cx, cy, w, hgt, deg, view = null) {
+  const x = n(cx - w / 2);
+  const y = n(cy - hgt / 2);
+  const r = w / 2;
+  const d = `M${x} ${n(y + hgt)}V${n(y + r)}a${r} ${r} 0 0 1 ${w} 0V${n(y + hgt)}z`;
+  const id = `w-arch-${++clipN}`;
+  const inside = view ? `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${view(x, y)}</g>` : '';
+  return `<g class="w-win ${cls}"><g transform="rotate(${deg} ${cx} ${cy})"><path class="w-pane" d="${d}"/>${inside}<path class="w-ring" d="${d}"/></g></g>`;
+}
+
+// The one little landscape both windows look at: a sun, a far hill and a near hill, on a
+// 76 by 116 window. The second window sees the same place from further along: the sun is
+// lower and on the other side, the far hill's crest has moved across, and the near hill
+// rises the other way. Only the first sun is 金盞.
+const landA = (x, y) =>
+  `<circle class="w-land-sun" cx="${x + 53}" cy="${y + 40}" r="8"/>` +
+  `<path class="w-land-far" d="M${x - 4} ${y + 120}V${y + 84}C${x + 14} ${y + 62} ${x + 36} ${y + 60} ${x + 80} ${y + 86}V${y + 120}z"/>` +
+  `<path class="w-land-near" d="M${x - 4} ${y + 120}V${y + 100}C${x + 22} ${y + 86} ${x + 50} ${y + 92} ${x + 80} ${y + 106}V${y + 120}z"/>`;
+const landB = (x, y) =>
+  `<circle class="w-land-sun2" cx="${x + 24}" cy="${y + 52}" r="8"/>` +
+  `<path class="w-land-far2" d="M${x - 4} ${y + 120}V${y + 92}C${x + 30} ${y + 66} ${x + 56} ${y + 64} ${x + 80} ${y + 80}V${y + 120}z"/>` +
+  `<path class="w-land-near" d="M${x - 4} ${y + 120}V${y + 108}C${x + 26} ${y + 96} ${x + 54} ${y + 88} ${x + 80} ${y + 98}V${y + 120}z"/>`;
+
+// 換角度 home: two arched windows leaning 13 degrees apart and overlapping a little, each
+// framing the same landscape; Mumu stands beside them and looks across. Both windows are in
+// one layer (the second is drawn over the first), and nothing is cropped by the band.
+function lensHome() {
+  return {
+    w: 342,
+    h: 168,
+    fit: 'xMidYMid meet',
+    layers: [[0, archWindow('w-win-a', 94, 88, 76, 116, 13, landA) + archWindow('w-win-b', 168, 84, 76, 116, -13, landB)]],
   };
 }
 
@@ -148,7 +168,7 @@ function lensHome() {
 function step() {
   return {
     h: 120,
-    layers: [[0, capsule('w-win-b', 300, 58, 40, 64, -15) + capsule('w-win-a', 332, 58, 40, 64, 15, '<rect class="w-ring" x="312" y="26" width="40" height="64" rx="20"/>')]],
+    layers: [[0, archWindow('w-win-a', 300, 58, 40, 62, -13) + archWindow('w-win-b', 334, 57, 40, 62, 13)]],
   };
 }
 

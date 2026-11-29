@@ -2,7 +2,7 @@
 // Offline: nothing typed here leaves the device, and nothing is saved unless asked.
 import { lkey, loc, pick as pickText, marks, isWide, mirrorOk } from './locale.js';
 import { icon, lineIcon } from './icons.js';
-import { world, worldFront } from './world.js';
+import { world } from './world.js';
 import { LENSES, TOPICS, lensById, lensForTopics, lensForSession, lensVersion, stepIdsOf, lensesForTopics, commonForTopics, answerRows, fill, rewriteText, quote, isNonAnswer, peopleOf } from './lenses.js';
 import { cardSvg, postcardPng, sharePng } from './postcard.js';
 import { readScene, sceneNotes } from './scene.js';
@@ -676,11 +676,27 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
       h(
         'div',
         { class: 'lens-hero' },
-        h('div', { class: 'cblock cblock--pink hero-block' }, world('lens'), mascot('curious', { size: 88, prop: false }), worldFront('lens')),
+        h('div', { class: 'cblock cblock--pink hero-block' }, world('lens'), mascot('curious', { size: 88, prop: false })),
         h('h2', { class: 'lens-hero-line' }, twoLines(L().homeLine)),
-        h('button', { type: 'button', class: 'btn primary lens-hero-btn', 'data-key': 'lens-start', onclick: () => {
-          st.cstep = 0;
-          go('concern');
+        h('button', { type: 'button', class: 'btn primary lens-hero-btn', 'data-key': 'lens-start', onclick: (e) => {
+          const begin = () => {
+            st.cstep = 0;
+            go('concern');
+          };
+          // the signature: the two windows change places (320ms, css/style.css round 3), then the
+          // page turns. With reduced motion, or without the scene, it turns at once.
+          const hero = e.currentTarget.closest('.lens-hero');
+          const block = hero && hero.querySelector('.hero-block');
+          const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (!block || still) return begin();
+          if (st.starting) return;
+          st.starting = true;
+          block.classList.add('is-swapping');
+          setTimeout(() => {
+            st.starting = false;
+            // only if the person is still on this page (the page may have been redrawn meanwhile)
+            if (st.stage === 'home' && document.querySelector('.view.lens')) begin();
+          }, 340);
         } }, L().start),
         h('p', { class: 'muted small lens-stays' }, icon('lock', { size: 14 }), L().stays)
       ),

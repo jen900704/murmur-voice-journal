@@ -14,7 +14,7 @@
 // makes no request at all.
 import { lkey, loc, pick, marks, htmlLang, DATA_NS } from '../locale.js';
 import { checkRisk, helpList, getRegion, setRegion, REGIONS, FINDER_REGIONS, regionLabel, resourcesFor } from '../safety.js';
-import { icon } from '../icons.js';
+import { icon, lineIcon } from '../icons.js';
 import { CATEGORIES, FROM, plan, crisisRow, prefillUrl, caption, captionParts } from './rules.js';
 import { matchPlace, MAX_PLACE } from './places.js';
 import { TEXT, SCRIPTS, SCRIPT_GLOSS } from './text.js';
@@ -544,7 +544,7 @@ function unsafeRow({ h, lang, onOpen, id }) {
   return h(
     'div',
     { class: 'res-unsafe' },
-    h('button', { type: 'button', class: 'res-unsafe-row', 'data-key': 'help-unsafe', 'aria-describedby': id, onclick: onOpen }, icon('lock', { size: 22 }), h('span', { class: 'res-unsafe-name' }, t.cats.unsafe), h('span', { class: 'res-unsafe-go' }, chevron())),
+    h('button', { type: 'button', class: 'res-unsafe-row', 'data-key': 'help-unsafe', 'aria-describedby': id, onclick: onOpen }, lineIcon('lock', { size: 24 }), h('span', { class: 'res-unsafe-name' }, t.cats.unsafe), h('span', { class: 'res-unsafe-go' }, chevron())),
     h('p', { class: 'res-small', id }, t.unsafeNote)
   );
 }
@@ -587,10 +587,13 @@ export function helpSheet({ h, getLang, openResources, openCalm = null }) {
     const t = TEXT[lkey(lang)];
     root.replaceChildren(
       h('h2', { tabindex: '-1' }, t.helpTitle),
-      // 好慌 first: one tap from the header's icon to breathing and steadying
+      // 好慌 first: one tap from the header's icon to a way of slowing down. It is an offer beside
+      // the lines below, never a step to finish before reaching a person.
       openCalm
-        ? h('button', { type: 'button', class: 'res-calm-row', 'data-key': 'calm-link', onclick: openCalm }, icon('calm', { size: 24 }), h('span', { class: 'res-calm-text' }, h('span', { class: 'res-calm-name' }, t.calmNow), h('span', { class: 'res-calm-body' }, t.calmNowBody)), chevron())
+        ? h('button', { type: 'button', class: 'res-calm-row', 'data-key': 'calm-link', onclick: openCalm }, lineIcon('calm', { size: 24 }), h('span', { class: 'res-calm-text' }, h('span', { class: 'res-calm-name' }, t.calmNow), h('span', { class: 'res-calm-body' }, t.calmNowBody)), chevron())
         : null,
+      // the place decides which lines the panel below shows, so the question sits right above it
+      h('p', { class: 'res-where' }, t.whereAsk),
       regionRow({ h, lang, region: st.region, regions: shortRegions(st.region), onPick: (r) => {
         st.region = r;
         draw('res-region-' + r);

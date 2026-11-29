@@ -22,8 +22,7 @@
   margin: 0 0 4px;
   padding: 16px 18px 8px;
   border-radius: 14px;
-  background: var(--surface);
-  background: color-mix(in srgb, var(--amber) 12%, var(--surface));
+  background: var(--ochre-soft);
 }
 .writing-note h3 {
   margin: 0 0 8px;

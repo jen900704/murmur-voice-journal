@@ -1,62 +1,30 @@
 /* Calm now: breathing with a hold, 5-4-3-2-1 grounding, phrases to say to oneself.
    Loaded after style.css; the breathing circle's size and scale are set there.
 
-   One thing on the screen at a time, on one centered axis. The glow around the circle is
-   the only thing that moves or shines; everything else stays flat and quiet. */
+   One thing on the screen at a time, on one centered axis. The circle is one flat 玉 soft
+   shape that grows over 4s and settles over 6s; it is the only thing that moves, only after
+   the person starts it, and not at all under reduced motion. No gradient and no glow. */
 
 /* ---------- the circle ---------- */
-/* a soft light that grows with the in-breath, and the seconds left in the middle */
+/* a flat circle that grows with the in-breath, and the seconds left in the middle */
 .breathe-stage {
   height: 300px;
 }
 .breathe-circle {
-  --glow: var(--accent-soft);
-  --glow: color-mix(in srgb, var(--accent) 34%, transparent);
-  --glow-far: transparent;
-  --glow-far: color-mix(in srgb, var(--accent) 14%, transparent);
   display: grid;
   place-items: center;
   width: 200px;
   height: 200px;
-  background: radial-gradient(circle at 42% 36%, var(--surface) 0%, var(--accent-soft) 46%, var(--accent-soft) 100%);
-  background: radial-gradient(circle at 42% 36%, color-mix(in srgb, var(--accent) 8%, var(--surface)) 0%, var(--accent-soft) 48%, color-mix(in srgb, var(--accent) 34%, var(--accent-soft)) 100%);
-  box-shadow:
-    0 0 0 0 var(--glow),
-    0 0 0 0 var(--glow-far);
-}
-@media (prefers-color-scheme: dark) {
-  .breathe-circle {
-    --glow: color-mix(in srgb, var(--accent) 42%, transparent);
-    --glow-far: color-mix(in srgb, var(--accent) 16%, transparent);
-    background: radial-gradient(circle at 42% 36%, color-mix(in srgb, var(--accent) 62%, var(--surface)) 0%, color-mix(in srgb, var(--accent) 40%, var(--surface)) 52%, color-mix(in srgb, var(--accent) 24%, var(--bg)) 100%);
-  }
-}
-:root.night-mode .breathe-circle {
-  --glow: color-mix(in srgb, var(--accent) 42%, transparent);
-  --glow-far: color-mix(in srgb, var(--accent) 16%, transparent);
-  background: radial-gradient(circle at 42% 36%, color-mix(in srgb, var(--accent) 62%, var(--surface)) 0%, color-mix(in srgb, var(--accent) 40%, var(--surface)) 52%, color-mix(in srgb, var(--accent) 24%, var(--bg)) 100%);
-}
-.breathe-circle.in,
-.breathe-circle.hold {
-  box-shadow:
-    0 0 36px 6px var(--glow),
-    0 0 90px 34px var(--glow-far);
+  background: var(--jade-soft);
 }
 .breathe-circle.in {
-  transition:
-    transform 4s ease-in-out,
-    box-shadow 4s ease-in-out;
+  transition: transform 4s ease-in-out;
 }
 .breathe-circle.hold {
   transform: scale(1);
 }
 .breathe-circle.out {
-  box-shadow:
-    0 0 14px 0 var(--glow-far),
-    0 0 0 0 transparent;
-  transition:
-    transform 6s ease-in-out,
-    box-shadow 6s ease-in-out;
+  transition: transform 6s ease-in-out;
 }
 .breathe-count {
   font-family: var(--display);
@@ -102,15 +70,7 @@
   height: 96px;
   margin: 44px auto 40px;
   border-radius: 50%;
-  background: radial-gradient(circle at 42% 36%, color-mix(in srgb, var(--accent) 8%, var(--surface)) 0%, var(--accent-soft) 48%, color-mix(in srgb, var(--accent) 34%, var(--accent-soft)) 100%);
-  box-shadow:
-    0 0 30px 4px color-mix(in srgb, var(--accent) 30%, transparent),
-    0 0 76px 26px color-mix(in srgb, var(--accent) 13%, transparent);
-}
-@media (prefers-color-scheme: dark) {
-  .calm-flow .breathe-flow.compact:has(> .actions > .calm-start)::before {
-    background: radial-gradient(circle at 42% 36%, color-mix(in srgb, var(--accent) 62%, var(--surface)) 0%, color-mix(in srgb, var(--accent) 40%, var(--surface)) 52%, color-mix(in srgb, var(--accent) 24%, var(--bg)) 100%);
-  }
+  background: var(--jade-soft);
 }
 
 /* the one large button */
@@ -175,7 +135,6 @@
   margin: 22px auto 26px;
   border-radius: 50%;
   background: var(--accent-soft);
-  box-shadow: 0 0 56px 12px color-mix(in srgb, var(--accent) 16%, transparent);
   font-family: var(--display);
   font-size: 4.5rem;
   font-weight: 600;
@@ -280,7 +239,6 @@
   .breathe-circle.out {
     transition: none;
     transform: scale(0.8);
-    box-shadow: none;
   }
 }
 

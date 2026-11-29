@@ -660,8 +660,17 @@ function composerHero(withMumu, firstVisit = false) {
   // is recorded. The pose follows the hour and what is happening, never a mood.
   const mood = state.phase === 'recording' ? 'listen' : state.phase === 'analyzing' ? 'think' : tod === 'night' || restingState() === 'sleepy' ? 'sleepy' : 'greet';
   const heroMumu = () => {
-    const m = mascot('greet', { size: 96, prop: false });
+    const m = mascot('greet', { size: 116, prop: false });
     setMascot(m, mood);
+    // the signature: the paw waves once when Today first appears, at most once per session
+    // (the CSS runs it only without reduced motion)
+    const nowMs = Date.now();
+    if (mood === 'greet' && !composerHero.waveAt) composerHero.waveAt = nowMs;
+    // a redraw inside that first second carries on from where the wave was, it does not start again
+    if (mood === 'greet' && nowMs - composerHero.waveAt < 1000) {
+      m.classList.add('mumu-waves');
+      m.style.setProperty('--wave-at', `${composerHero.waveAt - nowMs}ms`);
+    }
     return m;
   };
   return h(
@@ -1932,7 +1941,7 @@ function lensLoading() {
 }
 // The two headline features sit next to Today; the voice charts live inside the Journal.
 const TABS = ['today', 'lens', 'words', 'journal', 'about'];
-const TAB_ICON = { words: 'mirror' };
+const TAB_ICON = { today: 'tabToday', lens: 'tabLens', words: 'tabWords', journal: 'tabJournal', about: 'tabAbout' };
 // 語言鏡: the language mirror and its word lists load on first use
 function viewWords() {
   if (languageView) return languageView.view();
@@ -2200,7 +2209,7 @@ function render() {
   // one quiet round button on every screen: it opens the sheet with 好慌 first, then the help lines
   const help = $('#brand-help');
   if (help) {
-    help.replaceChildren(lineIcon('help', { size: 22 }));
+    help.replaceChildren(lineIcon('help', { size: 24 }));
     help.setAttribute('aria-label', t('helpIcon'));
     help.title = t('helpIcon');
     help.onclick = onHelpLink;
@@ -2237,7 +2246,7 @@ function render() {
           },
           'aria-current': state.tab === tab ? 'page' : null,
         },
-        h('span', { class: 'tab-icon', 'aria-hidden': 'true' }, icon(TAB_ICON[tab] || tab, { size: 24 })),
+        h('span', { class: 'tab-icon', 'aria-hidden': 'true' }, lineIcon(TAB_ICON[tab], { size: 24 })),
         h('span', { class: 'tab-label' }, t('tab' + tab[0].toUpperCase() + tab.slice(1)))
       )
     );

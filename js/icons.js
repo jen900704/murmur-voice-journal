@@ -1,4 +1,6 @@
-// Two icon families (round 2, 2026-11-29), both drawn here and nowhere else:
+// Two icon families (round 2, 2026-11-29), both drawn here and nowhere else. Since round 3
+// the tab bar, the header's help button and the help sheet use the illustrated line family
+// too, so the solid family is left for small marks inside buttons, tags and tools:
 //
 // 1. Solid pictograms (P, icon()) for small interface marks: tabs, tools, buttons, tags.
 //    24 x 24, one colour. Each is one solid mass in the current text colour (class m), built
@@ -89,8 +91,18 @@ const T = {
   saved: '<path class="ln" d="M7 4h10v16.5l-5-3.8-5 3.8z"/><circle class="a am" cx="12" cy="9.5" r="1.7"/>',
   play: '<rect class="ln" x="4" y="4" width="16" height="16" rx="3.5"/><circle class="dot" cx="8.5" cy="8.5" r="1.2"/><circle class="dot" cx="15.5" cy="15.5" r="1.2"/><circle class="a am" cx="12" cy="12" r="1.6"/>',
   gentle: '<path class="ln" d="M12 6.5c-2-1.5-5-1.8-8-1.2v12.2c3-.6 6-.3 8 1.2 2-1.5 5-1.8 8-1.2V5.3c-3-.6-6-.3-8 1.2zM12 6.5v12.2"/><path class="ln a ab" d="M14.8 5.6v5l1.3-1 1.3 1V5.2"/>',
-  // the header's quiet way to help and calm: a life ring, with no coloured detail
-  help: '<circle class="ln" cx="12" cy="12" r="8.5"/><circle class="ln" cx="12" cy="12" r="3.6"/><path class="ln" d="M6 6l3.4 3.4M18 6l-3.4 3.4M6 18l3.4-3.4M18 18l-3.4-3.4"/>',
+  // the header's quiet way to support (round 3): a speech bubble with a small heart in it
+  help: `<path class="ln" d="${BUBBLE}"/><path class="dot" d="M12 14.1s-3.5-2.1-3.5-4.6a1.95 1.95 0 0 1 3.5-1.2 1.95 1.95 0 0 1 3.5 1.2c0 2.5-3.5 4.6-3.5 4.6z"/>`,
+  // the tab bar (round 3): the same line as the topics. The one detail (a) is 金盞 on the
+  // current tab and the line's own colour on the others (css/style.css, round 3).
+  tabToday: '<path class="ln" d="M3 19.5C5.5 14.5 9 12 12.5 12s6.5 2.5 8.5 7.5z"/><circle class="ln a am" cx="17.2" cy="6.8" r="2.6"/>',
+  tabLens: '<path class="ln" d="M3.5 19.5V10.3a4.3 4.3 0 0 1 8.6 0v9.2z"/><path class="lg" d="M11 19.5v-7.5a4.75 4.75 0 0 1 9.5 0v7.5z"/><circle class="a am" cx="15.75" cy="12.5" r="1.6"/>',
+  tabWords: '<circle class="ln" cx="10.5" cy="10.5" r="6.5"/><path class="ln" d="M15.3 15.3l5.2 5.2"/><rect class="a am" x="7" y="9" width="7" height="3" rx="1"/>',
+  tabJournal: '<rect class="ln" x="5" y="3.5" width="14" height="17" rx="2.5"/><path class="ln" d="M9 8.5h6M9 12.5h6"/><circle class="a am" cx="9.6" cy="16.5" r="1.5"/>',
+  tabAbout: '<circle class="ln" cx="12" cy="12" r="8.5"/><path class="ln" d="M12 11.5v5"/><circle class="a am" cx="12" cy="7.9" r="1.4"/>',
+  // the help sheet's two marks, in the line's colour only
+  calm: '<rect class="ln" x="3" y="6.5" width="18" height="11" rx="5.5"/><path class="ln" d="M7 12q1.25-2.6 2.5 0t2.5 0t2.5 0t2.5 0"/>',
+  lock: '<path class="ln" d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/><rect class="ln" x="5.5" y="10.5" width="13" height="10" rx="2.5"/><circle class="dot" cx="12" cy="15.5" r="1.4"/>',
   next: '<path class="ln" d="M9 20.5V4M6 20.5h6"/><path class="ln a am" d="M9 6h8l2.5 2.75L17 11.5H9z"/>',
   around: '<circle class="ln" cx="12" cy="12" r="8.5"/><circle class="lg" cx="12" cy="3.5" r="1.8"/><circle class="lg" cx="4.7" cy="16.2" r="1.8"/><circle class="lg" cx="19.3" cy="16.2" r="1.8"/><circle class="ln a ab" cx="12" cy="12" r="3"/>',
 };

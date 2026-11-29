@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-11-29 (night): proportion and drawing, design round 3
+
+- Mumu has a model sheet (`js/mascot.js`, `docs/design-system.md`): every pose is built from the same parts, so the silhouette and face are identical everywhere. Body 1.8 : 1 without the sprout, eyes 4.6% of its width and 26% apart, 柿 cheeks 8.5%, a 1.6 to 2px line. Today's raised arm is now a small rounded paw with two short motion lines.
+- Today: a 342 by 160 band, a low near hill (about 15% of the band) with Mumu sitting on it at 116px, 16 / 12 / 20px spacing down to the prompt, topic tiles 78px with 28px icons, 15px labels and a lighter edge.
+- 換角度: the solid 粉 capsule is gone. Two arched windows lean 13 degrees toward each other and each frames the same little landscape from a different place; Mumu stands beside them and looks across.
+- One icon family: the tab bar, the header's help button and the help sheet's rows use the 1.75px line icons of the topics.
+- 語言鏡: a 26px heading, a two-line introduction, the chosen range as a butter pill with a 赭 outline and a dot, a compact butter empty state, 24px between sections, a 128px field with 16px text. The sample's caption now says what it is: 這是範例句子的實際計數。
+- Help: the header button is a speech bubble with a heart, named 尋求幫助與心理支持. In the sheet 好慌 is a 56px row that reads 陪你慢慢緩下來。, the question 你在哪裡？ sits over the place pills and the 玉 soft panel, a website's name and description are stacked, chevrons are 18px 玉, and 家裡不安全 shares one card with its quick-exit line. In English at 375 by 667 the whole 家裡不安全 row is on the first screen.
+- Motion tokens (`--motion-quick`, `--motion-standard`, `--motion-character`, `--motion-ease`) and one signature per feature, none under reduced motion: Mumu waves once per session, the two windows change places when 開始 is pressed, butter sweeps in under detected words.
+- App icons and the share picture are redrawn in the current palette with the model-sheet Mumu. The keepsake card loses its paper specks and notched frame. The breathing circle and the writing note are flat colours (no gradient, no glow).
+
 ## 2026-11-29 (later still): character, design round 2
 
 - Mumu is one character in poses (`js/mascot.js`): the same cloud body, sprout, eyes, two 柿 cheeks and 1.6px line in every drawing. Three feature poses: peeking over a hill on Today, leaning around a window on 換角度, reading a note in 語言鏡. No pose follows a mood, a streak or a count.
