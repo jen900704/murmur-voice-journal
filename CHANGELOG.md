@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-11-29 (late night): optical refinement, design round 4
+
+- Heroes are composed for one height (160px at 375, 184px at most) instead of scaling with the column. Today: Mumu sits whole in front of a low near hill (120px wide on a phone, 144px on a wide column, at 32% of the band), the far hill is one broad curve, there is one sprout, and the sun is 40px or 48px; the hills stretch with the band while the round things keep their size. 換角度: two staggered windows (76 by 116 and 88 by 132, leaning 9 and 7 degrees apart) frame one landscape from two places with the same 金盞 sun in both, and Mumu stands by the second one and looks at it. The window swap follows the new geometry.
+- The wordmark is rebuilt: a simplified 20 by 22 mark (leaves, stem and an open cloud arch, no face), "Murmur" in Bricolage 800 at 22px, the local name in a new 3 KB Murmur Medium at 14px. `icons/favicon.svg` is the same mark; the app icons keep Mumu's face.
+- Today's nine topics are centred, icon over label (84px, 30px icons, 14px labels), with a tick on a chosen tile.
+- 語言鏡: a larger reading Mumu, 15px and 14px copy and a 玉 link in the empty state, 28px above 試一句, a lighter 3:1 field edge.
+- Help sheet: 20px above the title, 16px under it, 16px between the place pills and the panel. The room comes from the lower rows, so 家裡不安全 stays on the first screen at 375 by 667.
+- Tab icons have a 2px line, and the current tab has a small 玉 bar at the top edge besides its colour.
+- Dark mode is an evening notebook: green-grey paper #1D2421, card #29312C, cream ink #EAE6DC. Mumu is no longer inverted there (a light body with dark features), and the window panes keep their own colours.
+- Side margins are `--gutter`, clamp(16px, 5.333vw, 24px). The wordmark wraps at large text sizes instead of pushing the page sideways.
+
 ## 2026-11-29 (night): proportion and drawing, design round 3
 
 - Mumu has a model sheet (`js/mascot.js`, `docs/design-system.md`): every pose is built from the same parts, so the silhouette and face are identical everywhere. Body 1.8 : 1 without the sprout, eyes 4.6% of its width and 26% apart, 柿 cheeks 8.5%, a 1.6 to 2px line. Today's raised arm is now a small rounded paw with two short motion lines.

@@ -1,7 +1,7 @@
 // Offline support. The cache name is set by tools/bump-cache.mjs (npm run prepare-release).
 // Every release installs its files into one versioned cache, and pages
 // are served from that cache, so a page never runs files from two different releases.
-const CACHE = 'murmur-ed66abf493';
+const CACHE = 'murmur-c6b84d66a8';
 const SHELL = [
   './',
   './index.html',
@@ -110,7 +110,9 @@ const SHELL = [
   './fonts/murmur-round.woff2',
   './fonts/murmur-black.woff2',
   './fonts/murmur-bold.woff2',
+  './fonts/murmur-medium.woff2',
   './icons/icon.svg',
+  './icons/favicon.svg',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',

@@ -141,7 +141,8 @@ for (const [locale, scheme, tz] of [
       // all three parts and the note on the first screen; English (longer labels) has the lines,
       // the door and the 家裡不安全 row whole, with its note one short scroll away.
       if (locale === 'zh-TW') {
-        expect(box.unsafe.bottom).toBeLessThanOrEqual(620);
+        // round 4: the title has 20px above it and 16px below, so the row sits a little lower
+        expect(box.unsafe.bottom).toBeLessThanOrEqual(632);
         expect(box.note.bottom).toBeLessThanOrEqual(667);
       } else {
         expect(box.door.bottom).toBeLessThanOrEqual(667);
@@ -155,7 +156,7 @@ for (const [locale, scheme, tz] of [
       // the door is a neutral card: text in the page's ink (never white on a colour field), at least 16px, and no 陶 as a fill, a line or text
       const door = await key(page, 'resources-open').evaluate((el) => [...el.querySelectorAll('.res-door-title, .res-door-body')].map((n) => ({ c: getComputedStyle(n).color, s: parseFloat(getComputedStyle(n).fontSize) })));
       for (const d of door) {
-        expect(['rgb(37, 43, 40)', 'rgb(98, 107, 100)', 'rgb(239, 235, 225)', 'rgb(169, 174, 166)']).toContain(d.c);
+        expect(['rgb(37, 43, 40)', 'rgb(98, 107, 100)', 'rgb(234, 230, 220)', 'rgb(173, 184, 174)']).toContain(d.c);
         expect(d.s).toBeGreaterThanOrEqual(16);
       }
       const red = await page.evaluate(() => {

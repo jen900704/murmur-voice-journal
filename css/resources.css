@@ -201,3 +201,21 @@
 .res-unsafe-row:focus-visible { outline: 2px solid var(--jade-line); outline-offset: -2px; }
 .res-unsafe .res-small { margin: 0; padding: 0 var(--s4) var(--s3) calc(var(--s4) + 24px + var(--s3)); font-size: 14px; line-height: 1.45; color: var(--ink); }
 .res-unsafe .res-small { margin-top: -4px; }
+
+/* ---------- round 4 (2026-11-29): room at the top ----------
+   20px from the rule under 返回 to the title, 16px from the title to 好慌, 16px from the place
+   pills to the panel. The room comes from the lower rows (a 24px title, tighter pills and
+   doors), so 家裡不安全 stays on the first screen of a 375 by 667 phone in both languages. */
+.help-sheet h2 { margin: 20px 0 16px; font: 700 24px/1.25 var(--display); }
+.res-calm-row { padding-top: 6px; padding-bottom: 6px; }
+.res-calm-row:active { padding-top: 5px; padding-bottom: 5px; }
+.help-sheet .res-region { margin-bottom: 16px; }
+.help-sheet .res-crisis--compact .res-crisis-row a.btn.call, .res-about .res-crisis--compact .res-crisis-row a.btn.call, .res .help-sheet .res-crisis--compact .res-crisis-row a.btn.call.text-route { min-height: 52px; padding-top: 6px; padding-bottom: 6px; }
+.res .res-door-body { line-height: 1.4; }
+.res-unsafe-row { min-height: 48px; }
+.res-unsafe .res-small { padding-bottom: 10px; }
+.sheet-body:has(> .help-sheet) { padding-top: 6px; }
+.res-calm-row { margin-bottom: 10px; }
+.help-sheet .res-crisis, .res-about .res-crisis { padding-bottom: 10px; }
+.res-door { padding-top: 7px; padding-bottom: 7px; }
+.res-door:active { padding-top: 6px; padding-bottom: 6px; }

@@ -1,34 +1,52 @@
 # Design system: 靜圓方 (quiet circle and square)
 
-Rounds 1 to 3, 2026-11-29: round 1 quiet, round 2 character (Mumu's poses, a motif per feature, illustrated icons, micro-accents), round 3 proportion and drawing (Mumu's model sheet, the redrawn scenes, one icon family, motion tokens). The rules an agent must follow are in `AGENTS.md`; this page is the reference behind them. Tokens are at the top of `css/style.css`. The last layer of `css/style.css`, `css/paths.css` and `css/modes.css` applies them, and `css/resources.css` holds the help sheet.
+Rounds 1 to 4, 2026-11-29: round 1 quiet, round 2 character (Mumu's poses, a motif per feature, illustrated icons, micro-accents), round 3 proportion and drawing (Mumu's model sheet, the redrawn scenes, one icon family, motion tokens), round 4 optical refinement (heroes composed for a fixed height, the rebuilt wordmark, centred topic tiles, the evening-notebook dark theme). The rules an agent must follow are in `AGENTS.md`; this page is the reference behind them. Tokens are at the top of `css/style.css`. The last layer of `css/style.css`, `css/paths.css` and `css/modes.css` applies them, and `css/resources.css` holds the help sheet.
 
 ## Tokens
 
 | Token | Light | Dark | Bedtime | Use |
 |---|---|---|---|---|
-| `--paper` | #F7F4ED | #1C1B18 | #12173A | the page |
-| `--surface` | #FFFCF7 | #272622 | #1D2452 | cards, sheets, the tab bar |
-| `--ink` | #252B28 | #EFEBE1 | #F7F4ED | text, one-colour icons, Mumu's line |
-| `--muted` | #626B64 | #A9AEA6 | #B4B8D4 | secondary text on paper and surface |
-| `--muted-tint` | #566058 | #A9AEA6 | #B4B8D4 | secondary text on a soft tint |
-| `--line` | #D3D4CC | #3D3C36 | #343B6E | 1px rules, dividers, card edges |
-| `--edge` | #767E77 | #858B84 | #8E93B8 | 2px outlines of fields, chips, plain buttons |
+| `--paper` | #F7F4ED | #1D2421 | #12173A | the page |
+| `--surface` | #FFFCF7 | #29312C | #1D2452 | cards, sheets, the tab bar |
+| `--ink` | #252B28 | #EAE6DC | #F7F4ED | text, one-colour icons, Mumu's line |
+| `--muted` | #626B64 | #ADB8AE | #B4B8D4 | secondary text on paper and surface |
+| `--muted-tint` | #566058 | #ADB8AE | #B4B8D4 | secondary text on a soft tint |
+| `--line` | #D3D4CC | #48574D | #343B6E | 1px rules, dividers, card edges |
+| `--edge` | #767E77 | #8F988F | #8E93B8 | 2px outlines of fields, chips, plain buttons |
 | `--jade` 玉 | #356B59 | #3A7562 | #3A7562 | fill under white text: primary actions |
 | `--jade-line` | #356B59 | #8CC3AE | #8CC3AE | 玉 as text, a line, the selected outline, the focus ring |
-| `--jade-soft` | #DFE9E0 | #26342D | #1D2F45 | Today's band, immediate support, pressed states |
+| `--jade-soft` | #DFE9E0 | #2D3D35 | #1D2F45 | Today's band, immediate support, pressed states |
 | `--ochre` 赭 | #DFB552 | #DFB552 | #DFB552 | detected words in 語言鏡 (ink text on it in every theme) |
-| `--ochre-soft` | #F3E8CA | #3A321C | #2C2C44 | 語言鏡's chosen range and notes |
+| `--ochre-soft` | #F3E8CA | #453D2B | #2C2C44 | 語言鏡's chosen range and notes |
 | `--ochre-line` | #8A6A14 | #D9B45A | #DFB552 | 赭 as a line around a detected word |
 | `--ochre-edge` | #9A772A | #D9B45A | #DFB552 | the 2px outline and dot of 語言鏡's chosen range |
 | `--pink` 粉 | #E9C2C5 | #E9C2C5 | #E9C2C5 | small shapes in 換角度's illustrations |
-| `--pink-soft` | #F3E1E2 | #3A2A2C | #33294E | 換角度's bands, answers, notes |
+| `--pink-soft` | #F3E1E2 | #48363E | #33294E | 換角度's bands, answers, notes |
 | `--terracotta` 陶 | #C65D46 | #C65D46 | #C65D46 | tiny marks only |
 | `--marigold` 金盞 | #EDC04D | #EDC04D | #EDC04D | the sun, one detail of an illustrated icon, the current tab's dot, the lit line on Mumu's note |
 | `--persimmon` 柿 | #E36B50 | #E36B50 | #E36B50 | Mumu's cheeks, one detail of an illustrated icon |
 | `--hill-light` | #A6BFA8 | #4B6453 | #A6BFA8 | the far hill, the light sprout, one icon detail |
-| `--control-line` | #929B93 | #6C736C | #929B93 | the 1px edge of a card you can tap |
+| `--control-line` | #929B93 | #77877A | #929B93 | the 1px edge of a card you can tap |
 | `--terracotta-text` | #98402E | #E08C76 | #FF9A82 | the delete action's label |
-| `--accent-soft` | #EEEAE0 | #2F2E29 | #1D2452 | a paper tint for quoted words and tags |
+| `--accent-soft` | #EEEAE0 | #333B36 | #1D2452 | a paper tint for quoted words and tags |
+| `--field-line` | #858D84 | `--edge` | `--edge` | the 1.5px edge of 語言鏡's field |
+| `--gutter` | clamp(16px, 5.333vw, 24px) | | | the page's side margin: 17px at 320, 20px at 375, 24px from 450 up |
+| `--hero-h` | clamp(140px, 42.667vw, 184px) | | | the height of Today's and 換角度's band: 160px at 375, 184px from 431 up |
+
+Illustration tokens are separate from the interface's, so a theme can change one without the other:
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--scene-jade` | `--jade` | #2F6352 | the near hill, the sprout, the near hill in a window |
+| `--scene-pink` | `--pink` | #B98F93 | the second window's pane, the first window's far hill |
+| `--scene-pink-soft` | `--pink-soft` | #DCC3C4 | the second window's far hill |
+| `--scene-pane` | `--surface` | #EAE6DC | the first window's pane |
+| `--mumu-fill` | the ground under Mumu | #EAE6DC | Mumu's body, leaves and paw (also in the bedtime palette) |
+| `--mumu-line` | `--ink` | #252B28 | Mumu's outline and face |
+| `--mumu-cheek` | `--persimmon` | #DB806D | Mumu's cheeks |
+| `--mumu-note` | `--surface` | #FFFCF7 | the note Mumu reads |
+
+Dark mode is an evening notebook, not an inversion: deep green-grey paper, a slightly lighter card, cream ink. Mumu stays a light cloud with dark features; only the marks drawn outside the body (the stem, the motion lines, z, sparks) take the page's light ink. The window panes keep a cream and a dusty pink. The 玉 action stays a 玉 fill under a white label (#3A7562, 5.38:1); the brief's light 玉 button with dark text was not adopted, because every 玉 fill in the interface is written for a white label.
 
 The older names (`--bg`, `--accent`, `--sun`, `--red`, ...) are aliases of these. In the bedtime screens `--accent` is 赭 with ink text.
 
@@ -51,8 +69,9 @@ On every screen primary actions are 玉 with a white label, and a chosen thing h
 
 | Role | Face | Size / line | Weight |
 |---|---|---|---|
-| Wordmark ("Murmur" beside the sprout mark), keepsake cards | Murmur Black (`--wordmark`) | 20 / 1.2, tracking 0.03em | 900 |
-| The local name in the wordmark | Murmur Bold | 14 / 1.2 | 700 |
+| Wordmark: "Murmur" beside the mark | Bricolage (`--num`) | 22 / 1 (20 under 400px wide), tracking -0.02em | 800 |
+| The local name in the wordmark | Murmur Medium | 14 / 1 (13 under 400px), tracking 0.06em | 500 |
+| Keepsake cards | Murmur Black (`--wordmark`) | | 900 |
 | Today's date, with 今天 and the weekday stacked beside it at 14 | Bricolage (`--num`) | 36 / 1 | 800 |
 | A screen's main line | Murmur Bold (`--display`) | 24 to 28 / 1.3 (English 22 to 24) | 700 |
 | 換角度's heading: the question, then the invitation | Murmur Round, then Murmur Bold | 20 / 1.4, then 28 / 1.3 | 400, then 700 |
@@ -65,7 +84,9 @@ On every screen primary actions are 玉 with a white label, and a chosen thing h
 | Big numerals | Bricolage (`--num`) | 24 to 56 | 700 at most |
 | The person's own words | system font (`--own`) | 17 / 1.7 | 400 |
 
-Murmur Bold is `fonts/murmur-bold.woff2`: Noto Sans TC Bold (SIL OFL 1.1, `fonts/OFL-noto-sans-cjk.txt`) cut to the interface's own characters and renamed, 607 KB, 2,570 characters. Rebuild with `python3 tools/subset-font.py NotoSansTC-Bold.otf "Murmur Bold" fonts/murmur-bold.woff2`. No synthetic bold. There are three weights (400, 700, 900; Bricolage runs 400 to 800): where a brief asks for 500 the interface uses 400, and where it asks for 600 it uses 700.
+Murmur Bold is `fonts/murmur-bold.woff2`: Noto Sans TC Bold (SIL OFL 1.1, `fonts/OFL-noto-sans-cjk.txt`) cut to the interface's own characters and renamed, 607 KB, 2,570 characters. Rebuild with `python3 tools/subset-font.py NotoSansTC-Bold.otf "Murmur Bold" fonts/murmur-bold.woff2`. No synthetic bold. There are three weights (400, 700, 900; Bricolage runs 400 to 800): where a brief asks for 500 the interface uses 400, and where it asks for 600 it uses 700. The one exception is the wordmark's local name, which has its own 500: Murmur Medium is `fonts/murmur-medium.woff2`, Noto Sans CJK TC Medium (same licence) cut to the nine characters of 低語日記, 低语日记 and ささやき日記 (3 KB; `python3 tools/subset-wordmark.py`).
+
+The wordmark (round 4): a 20 by 22 mark, 6px, "Murmur", 8px, the local name, in a 60px header. The two names share a baseline and the mark is centred on the Latin x-height. The mark is its own drawing, not the mascot scaled down: two solid 玉 leaves on a short stem over an open cloud arch in a 2px ink line, with no eyes, mouth or cheeks. `icons/favicon.svg` is the same mark on paper with a heavier line (1.6px when shown at 16px); the app icons (`icons/icon.svg` and the PNGs) keep Mumu's whole face. At large text sizes the local name wraps under "Murmur".
 
 ## Lines
 
@@ -80,13 +101,13 @@ Murmur Bold is `fonts/murmur-bold.woff2`: Noto Sans TC Bold (SIL OFL 1.1, `fonts
 
 - At most one scene per screen (`js/world.js`), a few flat shapes coloured from tokens, drawn whole and inset to the content column (24px side margins). A scene can have a front layer (`worldFront`) that goes after Mumu, so Mumu sits between the layers.
 - One motif per feature:
-  - Today, little hills and sprouts: a 玉 soft band 342 by 160 (at 390px wide; 144 to 176 across phones), a far hill in `--hill-light`, a low near hill in 玉 that is at most a quarter of the band (about 15%), a 40px 金盞 sun, two small sprouts, and Mumu (116px wide) sitting on the near hill, which covers only the lowest 15% of the body. The sun's place follows the hour (low at dawn and dusk, high by day, a crescent at night) and Mumu is asleep at night. Nothing follows a mood. Below it: 16px to the date, 12px to the rule, 20px to the prompt.
-  - 換角度, two windows on one landscape: two arched windows (a square with a half circle on top, 76 by 116) leaning 13 degrees toward each other and overlapping at the top, on a 粉 soft band 342 by 168, each with a 1.6px 玉 outline. Both frame the same little landscape (a sun, a far hill, a near 玉 hill) from a different place: the first is the surface colour with the 金盞 sun (the only 金盞 in the scene) and a 粉 far hill, the second is 粉 with the sun lower on the other side in the surface colour. Mumu (88px) stands beside them, whole, and looks across at them. Nothing is cropped. A question's header has the same two windows, small and empty.
-  - 語言鏡, paper, words and highlighting: a compact butter block (`--ochre-soft`, 16px padding, about 120px tall) with Mumu reading a note (76px) as the empty state, and butter with ink text on detected words; the seven shapes tell the kinds apart. A pattern is never framed as healthy or unhealthy.
+  - Today, little hills and one sprout: a 玉 soft band `--hero-h` tall (160px at 375, 184px at most; it no longer scales with the column, so its shape runs from 2 : 1 to 2.7 : 1). The two hills are one layer that stretches with the band: the far hill (`--hill-light`) is one broad curve that rises to the right, and the near hill (玉) is a low ground swell across the whole band, 24% of its height at the crest and 8% at the right edge. The round things keep their own size and are placed by percentage: the 金盞 sun (40px on a phone, 48px on a wide column), one sprout growing from the near hill where the far hill is behind it, and Mumu (120px wide at 375, 144px at most, its middle at 32% of the band). Mumu is in front of both hills, whole, with the base of the body a few pixels below the crest, so it sits on the hill instead of behind it. The sun's place follows the hour (low at dawn and dusk, high by day, a crescent at night) and Mumu is asleep at night. Nothing follows a mood. Below it: 16px to the date, 12px to the rule, 20px to the prompt.
+  - 換角度, two windows on one landscape: two staggered arched windows on a 粉 soft band of the same height, 76 by 116 and 88 by 132, leaning 9 degrees one way and 7 the other, the second 12px lower, overlapping by 14px and drawn over the first, each with a 1.75px 玉 outline. The drawing is 280 by 160 and is fitted to the band's height, so the group keeps its shape and stays centred at every width (`--u` is one of its units). Both frame the same landscape from a different place: the first (surface pane) stands further back, with a low horizon and a small sun high up; the second (粉 pane) is closer, with a higher horizon, the far hill's crest on the other side and a larger, lower sun. It is one sun, so it is 金盞 in both. Mumu (80px, 88 at most) stands right of the second window and looks at it. Nothing is cropped. A question's header has two small empty windows.
+  - 語言鏡, paper, words and highlighting: a compact butter block (`--ochre-soft`, 16px padding, a 16px gap) with Mumu reading a note (the body 78px across) as the empty state, a 15/700 line, 14px copy and a 14/700 玉 link, 28px above 試一句, and butter with ink text on detected words; the seven shapes tell the kinds apart. A pattern is never framed as healthy or unhealthy.
 - No houses, trees, lamps, string lights, clouds, floating dots, paper grain, grids, ticket borders, marker underlines or checkerboards. The bedtime scenes keep their own night pictures.
-- Mumu (`js/mascot.js`) is drawn from one model sheet (next section). No sad face; nothing tied to a mood, a streak or a count. Filled with the surface colour on a tint. 76 to 124px in a scene, 32 to 56px elsewhere. The help sheet has no Mumu.
-- Icons come from `js/icons.js`. The illustrated line family (`lineIcon()`, a 24 viewBox, a 1.75px round-capped line that keeps its width at every size, one tiny coloured detail) is used for Today's nine topics (28px), the 換角度 cards (28px), the tab bar (24px: the line is the tab's own colour, and the one detail is 金盞 on the current tab, which sits on a 玉 soft pill), the header's help button and the help sheet's rows. Solid pictograms (`icon()`) remain only for small marks inside buttons, tags and tools, never beside a line icon in one group.
-- Help: the header has one round 44px button on every screen with a 24px 玉 line icon, a speech bubble with a small heart in it; no label, no fill until it is pressed (玉 soft). Its accessible name is 尋求幫助與心理支持 (Find help and emotional support). It opens a sheet whose title is 28/700, with three parts: 好慌 (a 56px row, 「陪你慢慢緩下來。」, an offer and never a step before reaching a person); the question 你在哪裡？ over the place pills (44px, 14px labels) and, 8px under them, the one 玉 soft panel with the lines to call; then the neutral rows. Everything but that panel is the surface colour or paper. A website is a full-width surface rectangle with a 1.5px 玉 border, its name over what it is. 家裡不安全 and its quick-exit line are one card, both in ink. Every row that opens something ends in one 18px 玉 chevron. Nothing moves on the sheet.
+- Mumu (`js/mascot.js`) is drawn from one model sheet (next section). No sad face; nothing tied to a mood, a streak or a count. Filled with the surface colour on a tint. 76 to 144px in a scene, 32 to 56px elsewhere. The help sheet has no Mumu.
+- Icons come from `js/icons.js`. The illustrated line family (`lineIcon()`, a 24 viewBox, a 1.75px round-capped line that keeps its width at every size, one tiny coloured detail) is used for Today's nine topics (30px), the 換角度 cards (28px), the tab bar (24px with a 2px line: the line is the tab's own colour, and the one detail is 金盞 on the current tab, which sits on a 玉 soft pill under a 24px 玉 bar at the top edge, so it can be told without colour), the header's help button and the help sheet's rows. Solid pictograms (`icon()`) remain only for small marks inside buttons, tags and tools, never beside a line icon in one group.
+- Help: the header has one round 44px button on every screen with a 24px 玉 line icon, a speech bubble with a small heart in it; no label, no fill until it is pressed (玉 soft). Its accessible name is 尋求幫助與心理支持 (Find help and emotional support). It opens a sheet whose title is 24/700 with 20px above it and 16px below, with three parts: 好慌 (a 56px row, 「陪你慢慢緩下來。」, an offer and never a step before reaching a person); the question 你在哪裡？ over the place pills (44px, 14px labels) and, 16px under them, the one 玉 soft panel with the lines to call; then the neutral rows. Everything but that panel is the surface colour or paper. A website is a full-width surface rectangle with a 1.5px 玉 border, its name over what it is. 家裡不安全 and its quick-exit line are one card, both in ink. Every row that opens something ends in one 18px 玉 chevron. Nothing moves on the sheet.
 
 ## Mumu's model sheet
 
@@ -107,7 +128,7 @@ What a pose may change: where the pair of eyes looks (by at most 4 units), close
 | Pose | Where | What differs from rest |
 |---|---|---|
 | `idle` | small Mumu on sheets and pages | nothing |
-| `greet` | Today | one small paw up at the right with two short motion lines; the scene's hill covers the lowest part of the body |
+| `greet` | Today | one small paw up at the right with two short motion lines; Mumu sits in front of the scene's hill |
 | `curious` | 換角度 | the eyes and the sprout turn toward the windows |
 | `read` | 語言鏡 | the eyes lowered, a small note with one 金盞 line held by two paws |
 | `listen`, `think`, `happy`, `sleepy` | what is happening | the mouth, the eyes, and marks beside the body |
@@ -119,58 +140,58 @@ The bedtime screens keep the older solid drawing (`variant: 'solid'`) on their n
 Tokens: `--motion-quick` 160ms, `--motion-standard` 280ms, `--motion-character` 700ms, `--motion-ease` cubic-bezier(.2, .7, .3, 1). Every animation sits inside `prefers-reduced-motion: no-preference`; with reduced motion nothing below runs and each screen shows its finished state. One signature per feature:
 
 - Today: Mumu's paw waves once when Today first appears (20 degrees, twice, 700ms), at most once per session; no loop.
-- 換角度: when a reflection starts (開始), the two windows change places with a translate and a rotate over 320ms, then the page turns. With reduced motion the page turns at once.
+- 換角度: when a reflection starts (開始), the two windows change places and leans (a translate of 68 by 12 and a rotate of 16 degrees) over 320ms, then the page turns. With reduced motion the page turns at once.
 - 語言鏡: the butter under each detected word sweeps in from the left (scaleX 0 to 1, 120ms each, 40ms apart) on a pseudo-element, so the word itself never moves or fades.
 - 好慌: one flat 玉 soft circle that grows over 4s and settles over 6s, only inside the exercise and only after the person starts it. Nothing moves on the help sheet.
 
 ## Contrast (WCAG 2.1 AA)
 
-Computed from the tokens on 2026-11-29 (`relative luminance`, sRGB). Text needs 4.5:1. The outline of something you use, and the focus ring, need 3:1. The same pairs were measured on the rendered screens in light and dark (Today, writing, 換角度 through to the summary, 語言鏡, Journal, About, the help sheet, 下一步, 我身邊有什麼, 一起玩, 好慌, bedtime); the lowest text pair found was muted on the paper tint at 4.59.
+Computed from the tokens on 2026-11-29 (the dark column again after round 4's evening palette) (`relative luminance`, sRGB). Text needs 4.5:1. The outline of something you use, and the focus ring, need 3:1. The same pairs were measured on the rendered screens in light and dark (Today, writing, 換角度 through to the summary, 語言鏡, Journal, About, the help sheet, 下一步, 我身邊有什麼, 一起玩, 好慌, bedtime); the lowest text pair found was muted on the paper tint at 4.59.
 
 Text:
 
 | Pair | Light | Dark | Bedtime |
 |---|---|---|---|
-| ink on paper | 13.14 | 14.47 | 15.81 |
-| ink on surface | 14.10 | 12.72 | 13.40 |
-| ink on 玉 soft | 11.60 | 10.95 | 12.38 |
-| ink on 赭 soft | 11.83 | 10.67 | 12.33 |
-| ink on 粉 soft | 11.46 | 11.40 | 12.19 |
-| ink on paper tint (`--accent-soft`) | 12.02 | 11.43 | 13.40 |
+| ink on paper | 13.14 | 12.70 | 15.81 |
+| ink on surface | 14.10 | 10.73 | 13.40 |
+| ink on 玉 soft | 11.60 | 9.21 | 12.38 |
+| ink on 赭 soft | 11.83 | 8.62 | 12.33 |
+| ink on 粉 soft | 11.46 | 9.00 | 12.19 |
+| ink on paper tint (`--accent-soft`) | 12.02 | 9.26 | 13.40 |
 | ink (#252B28, fixed) on 赭 | 7.47 | 7.47 | 7.47 |
 | ink (#252B28, fixed) on 粉 | 8.93 | 8.93 | 8.93 |
 | primary button label on primary button | 6.18 | 5.38 | 7.47 |
 | white on 玉 | 6.18 | 5.38 | 5.38 |
-| muted on paper | 5.02 | 7.62 | 8.89 |
-| muted on surface | 5.39 | 6.70 | 7.53 |
-| muted on paper tint (`--accent-soft`) | 4.59 | 6.02 | 7.53 |
-| muted-tint on 玉 soft | 5.26 | 5.77 | 6.96 |
-| muted-tint on 赭 soft | 5.36 | 5.62 | 6.93 |
-| muted-tint on 粉 soft | 5.20 | 6.00 | 6.85 |
-| 玉 text or line (`--jade-line`) on paper | 5.63 | 8.64 | 8.71 |
-| 玉 text or line (`--jade-line`) on surface | 6.04 | 7.60 | 7.38 |
-| 玉 text or line (`--jade-line`) on 玉 soft | 4.96 | 6.54 | 6.82 |
-| `--terracotta-text` on paper | 6.15 | 6.71 | 8.43 |
-| `--terracotta-text` on surface | 6.60 | 5.90 | 7.15 |
+| muted on paper | 5.02 | 7.72 | 8.89 |
+| muted on surface | 5.39 | 6.53 | 7.53 |
+| muted on paper tint (`--accent-soft`) | 4.59 | 5.63 | 7.53 |
+| muted-tint on 玉 soft | 5.26 | 5.60 | 6.96 |
+| muted-tint on 赭 soft | 5.36 | 5.24 | 6.93 |
+| muted-tint on 粉 soft | 5.20 | 5.47 | 6.85 |
+| 玉 text or line (`--jade-line`) on paper | 5.63 | 7.94 | 8.71 |
+| 玉 text or line (`--jade-line`) on surface | 6.04 | 6.71 | 7.38 |
+| 玉 text or line (`--jade-line`) on 玉 soft | 4.96 | 5.75 | 6.82 |
+| `--terracotta-text` on paper | 6.15 | 6.17 | 8.43 |
+| `--terracotta-text` on surface | 6.60 | 5.21 | 7.15 |
 
 Lines and focus:
 
 | Pair | Light | Dark | Bedtime |
 |---|---|---|---|
-| 玉 text or line (`--jade-line`) on paper | 5.63 | 8.64 | 8.71 |
-| 玉 text or line (`--jade-line`) on surface | 6.04 | 7.60 | 7.38 |
-| 玉 text or line (`--jade-line`) on 玉 soft | 4.96 | 6.54 | 6.82 |
-| 玉 text or line (`--jade-line`) on 赭 soft | 5.06 | 6.37 | 6.79 |
-| 玉 text or line (`--jade-line`) on 粉 soft | 4.91 | 6.81 | 6.72 |
-| 玉 text or line (`--jade-line`) on paper tint (`--accent-soft`) | 5.14 | 6.82 | 7.38 |
-| `--edge` on paper | 3.81 | 4.94 | 5.80 |
-| `--edge` on surface | 4.09 | 4.34 | 4.92 |
-| `--edge` on 玉 soft | 3.36 | 3.74 | 4.54 |
-| `--edge` on 赭 soft | 3.43 | 3.64 | 4.52 |
-| `--edge` on 粉 soft | 3.32 | 3.89 | 4.47 |
-| `--ochre-line` on paper | 4.60 | 8.71 | 8.99 |
-| `--ochre-line` on surface | 4.94 | 7.66 | 7.62 |
-| `--ochre-line` on 赭 soft | 4.14 | 6.43 | 7.01 |
+| 玉 text or line (`--jade-line`) on paper | 5.63 | 7.94 | 8.71 |
+| 玉 text or line (`--jade-line`) on surface | 6.04 | 6.71 | 7.38 |
+| 玉 text or line (`--jade-line`) on 玉 soft | 4.96 | 5.75 | 6.82 |
+| 玉 text or line (`--jade-line`) on 赭 soft | 5.06 | 5.39 | 6.79 |
+| 玉 text or line (`--jade-line`) on 粉 soft | 4.91 | 5.62 | 6.72 |
+| 玉 text or line (`--jade-line`) on paper tint (`--accent-soft`) | 5.14 | 5.79 | 7.38 |
+| `--edge` on paper | 3.81 | 5.32 | 5.80 |
+| `--edge` on surface | 4.09 | 4.49 | 4.92 |
+| `--edge` on 玉 soft | 3.36 | 3.85 | 4.54 |
+| `--edge` on 赭 soft | 3.43 | 3.61 | 4.52 |
+| `--edge` on 粉 soft | 3.32 | 3.77 | 4.47 |
+| `--ochre-line` on paper | 4.60 | 8.01 | 8.99 |
+| `--ochre-line` on surface | 4.94 | 6.77 | 7.62 |
+| `--ochre-line` on 赭 soft | 4.14 | 5.43 | 7.01 |
 
 Notes:
 
@@ -178,8 +199,9 @@ Notes:
 - The accents are decoration and are not counted: 金盞 is 1.38:1 on 玉 soft and 1.68:1 on surface (3.60:1 as the dot inside the current tab's 玉 icon), 柿 is 3.16:1 on surface, `--hill-light` is 1.59:1 on 玉 soft. Nothing depends on seeing them.
 - `--control-line` is 2.61:1 on paper and 2.80:1 on surface (3.53 and 3.11 in dark), below the 3:1 of a control's only boundary, so it is used only on cards that are also told apart by their surface fill, icon and label, the same standing as `--line`. Fields, chips and plain buttons keep the 2px `--edge`.
 - Round 3: the header's help icon is `--jade-line` on paper (5.63 light, 8.64 dark) and 4.96 on its pressed 玉 soft ground. The window outlines are `--jade-line` on 粉 soft (4.91). `--ochre-edge` (#9A772A), the outline of 語言鏡's chosen range, is 3.41 on butter and 3.79 on paper (dark: `--ochre-line`, 6.43), and that pill is also told apart by its fill, its dot and its bold label. In the butter empty state the text pairs are the existing ink on 赭 soft (11.83) and muted-tint on 赭 soft (5.36). A tab that is not current is `--muted` on surface (5.39). The 1.5px edge of 語言鏡's field is `--edge` (4.09 on surface). Today's tiles have a lighter 1px edge in light mode (#CDCFC4, 1.44 on paper): like `--line` it is decoration, and each tile is known by its surface fill, icon and label.
+- Round 4: the dark column above is the evening palette. `--control-line` there is 4.17 on paper and 3.52 on surface; a tab that is not current is `--muted` on surface (6.53). 語言鏡's field has a 1.5px `--field-line` edge (#858D84: 3.11 on paper, 3.34 on surface; `--edge` in dark, 4.49). In the butter empty state the copy stays `--muted-tint` (5.36), not the brief's #626B64, which is 4.52 there. Today's tiles keep a decorative 1px edge (`--line`, 1.36 on paper; `--control-line` in dark): a tile is known by its surface fill, its icon and its label, and a 3:1 edge around nine boxes read as a dashboard in round 3. Pressed or chosen, a tile has the 2px 玉 outline (5.63) on 玉 soft, and a chosen one also carries a tick. The current tab has a 2px `--jade-line` bar at the top edge (6.04 on surface, 6.71 in dark) besides its colour. Mumu in the dark themes is #252B28 on #EAE6DC (11.58).
 - White on 玉 is the only light-on-colour pair. Ink never sits on 玉, and white never sits on 赭 or 粉.
-- In dark mode the 玉 fill (#3A7562) is only 3.2:1 against paper and 2.8:1 against surface, so it is used only under a white label. 玉 as a line, a dot, a slider thumb, the current tab or the focus ring uses `--jade-line` (#8CC3AE).
+- In dark mode the 玉 fill (#3A7562) is only 2.9:1 against paper and 2.5:1 against surface, so it is used only under a white label. 玉 as a line, a dot, a slider thumb, the current tab or the focus ring uses `--jade-line` (#8CC3AE).
 - `--line` (1px rules) is decoration and is not counted; nothing depends on seeing it.
 - A disabled primary button is the paper tint with muted text; disabled controls are outside the AA requirement.
 

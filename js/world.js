@@ -2,14 +2,15 @@
 // (靜圓方, 2026-11-29): a scene has two to four shapes and at most three colours, and the
 // colours come from the page's tokens (css/style.css, "world"), so dark mode follows.
 //
-//   today   little hills and sprouts: two hills, one sun (a crescent at night), Mumu peeking
+//   today   little hills and one sprout: two hills, one sun (a crescent at night), Mumu sitting in front
 //   lens    two arched windows on one little landscape: two ways of looking at one thing
 //   step    the same two windows, small, behind Mumu on a question's header
 //   night, nightcard   the bedtime hill, which keeps its own night colours
 //
-// world(kind) returns the decorative element placed inside a .cblock. worldFront(kind)
-// returns the scene's front layer (the near hill, the near window) to place after Mumu, so
-// Mumu sits between the two and peeks. Nothing in a scene may
+// world(kind) returns the decorative element placed inside a .cblock. A scene is one or more
+// drawn layers plus small parts (the sun, a sprout) placed by percentage; Mumu is added by
+// the page after it, so Mumu is in front of the whole scene. worldFront(kind) returns a
+// scene's front layer when it has one (none does since round 4). Nothing in a scene may
 // sit under the header: the blocks start below it.
 //
 // Motion: transforms only, one requestAnimationFrame per frame, passive listeners, and
@@ -104,25 +105,33 @@ export const SKY = { dawn: 'jade', day: 'jade', dusk: 'jade', night: 'jade' };
 const sprout = (x, y, s, cls) =>
   `<g class="w-sprout ${cls}" transform="translate(${x} ${y}) scale(${s})"><path class="w-stem" d="M0 0V-7"/><path d="M0 -6C-5 -5 -9 -8 -10 -13C-5 -14 -1 -11 0 -6z"/><path d="M0 -7C4 -6 8 -9 9 -13C4 -14 1 -11 0 -7z"/></g>`;
 
-// Today: little hills and sprouts (round 3). A far hill at the right with the sun over it and a
-// low near hill at the left that Mumu sits on: the near hill is the front layer, drawn above
-// Mumu, and covers only the lowest part of the body (about 15%). The near hill is at most a
-// quarter of the band. The sun's place follows the hour, and at night it is a crescent;
-// nothing here follows a mood.
-const SUN_AT = { dawn: [248, 66], day: [284, 38], dusk: [312, 62] };
+// Today: little hills and one sprout (round 4). The band is 160px tall on a phone and at most
+// 184px on a wide column, so its shape runs from about 2 : 1 to 2.7 : 1. The two hills are one
+// layer that stretches with the band (preserveAspectRatio none: a hill stays a hill), and the
+// round things (the sun, the sprout, Mumu) are separate parts placed by percentage, so they
+// keep their own shape and size at every width. Both hills are behind Mumu: the far hill is
+// one broad curve that rises to the right, and the near hill is a low ground swell across the
+// whole band (its crest, under Mumu, is 24% of the band; it thins to 8% at the right edge).
+// The sun's place follows the hour, and at night it is a crescent; nothing follows a mood.
+const SUN_AT = { dawn: [246, 66], day: [282, 40], dusk: [304, 60], night: [282, 40] };
+const FAR_HILL = 'M112 160C164 124 204 80 252 80C288 80 320 93 342 104V160z';
+const NEAR_HILL = 'M0 160V136C32 127 72 121 108 121C190 121 268 137 342 147V160z';
+const pct = (v, of) => `${n((v / of) * 100)}%`;
 function today(tod) {
-  const at = SUN_AT[tod];
-  const orb = at
-    ? `<circle class="w-sun" cx="${at[0]}" cy="${at[1]}" r="20"/>`
-    : '<path class="w-sun" d="M286 18a20 20 0 1 0 14 34a16 16 0 0 1 -14 -34z"/>';
+  const at = SUN_AT[tod] || SUN_AT.night;
+  const orb =
+    tod === 'night'
+      ? '<path class="w-sun" d="M20.3 0a20 20 0 1 0 14 34a16 16 0 0 1 -14 -34z"/>'
+      : '<circle class="w-sun" cx="20" cy="20" r="20"/>';
   return {
     w: 342,
     h: 160,
-    fit: 'xMidYMid meet',
-    layers: [
-      [0, orb + '<path class="w-hill-far" d="M132 160C168 118 218 84 266 84C302 84 330 96 342 106V160z"/>' + sprout(236, 90, 1, 'w-on-far')],
-    ],
-    front: '<path class="w-hill" d="M0 160V127C34 118 66 115 96 115C150 115 212 134 258 160z"/>' + sprout(178, 150, 0.9, 'w-on-near'),
+    fit: 'none',
+    // the sun is under the hills, so at dawn it rises from behind the far one
+    under: [{ cls: 'w-sun-part', x: pct(at[0], 342), y: pct(at[1], 160), body: `<svg viewBox="0 0 40 40" focusable="false">${orb}</svg>` }],
+    layers: [[0, `<path class="w-hill-far" d="${FAR_HILL}"/><path class="w-hill" d="${NEAR_HILL}"/>`]],
+    // one sprout, growing from the near hill where the far hill is behind it (the curve at t = 0.5)
+    over: [{ cls: 'w-sprout-part', x: pct(228, 342), y: pct(131, 160), body: `<svg viewBox="-11 -15 22 16" focusable="false">${sprout(0, 0, 1, 'w-on-far')}</svg>` }],
   };
 }
 
@@ -139,28 +148,33 @@ function archWindow(cls, cx, cy, w, hgt, deg, view = null) {
   return `<g class="w-win ${cls}"><g transform="rotate(${deg} ${cx} ${cy})"><path class="w-pane" d="${d}"/>${inside}<path class="w-ring" d="${d}"/></g></g>`;
 }
 
-// The one little landscape both windows look at: a sun, a far hill and a near hill, on a
-// 76 by 116 window. The second window sees the same place from further along: the sun is
-// lower and on the other side, the far hill's crest has moved across, and the near hill
-// rises the other way. Only the first sun is 金盞.
+// The one little landscape both windows look at: a sun, a far hill and a near hill. The
+// first window (76 by 116) stands further back: a wide view with a low horizon, a small sun
+// high at the right and a lot of sky. The second (88 by 132) is closer and further along:
+// the horizon is higher, the far hill's crest has crossed to the other side, the near hill
+// rises the other way and the sun is larger and lower at the left. It is the same sun, so
+// it is 金盞 in both.
 const landA = (x, y) =>
-  `<circle class="w-land-sun" cx="${x + 53}" cy="${y + 40}" r="8"/>` +
-  `<path class="w-land-far" d="M${x - 4} ${y + 120}V${y + 84}C${x + 14} ${y + 62} ${x + 36} ${y + 60} ${x + 80} ${y + 86}V${y + 120}z"/>` +
-  `<path class="w-land-near" d="M${x - 4} ${y + 120}V${y + 100}C${x + 22} ${y + 86} ${x + 50} ${y + 92} ${x + 80} ${y + 106}V${y + 120}z"/>`;
+  `<circle class="w-land-sun" cx="${x + 34}" cy="${y + 44}" r="7"/>` +
+  `<path class="w-land-far" d="M${x - 4} ${y + 120}V${y + 88}C${x + 12} ${y + 74} ${x + 30} ${y + 72} ${x + 80} ${y + 94}V${y + 120}z"/>` +
+  `<path class="w-land-near" d="M${x - 4} ${y + 120}V${y + 104}C${x + 24} ${y + 95} ${x + 52} ${y + 99} ${x + 80} ${y + 110}V${y + 120}z"/>`;
 const landB = (x, y) =>
-  `<circle class="w-land-sun2" cx="${x + 24}" cy="${y + 52}" r="8"/>` +
-  `<path class="w-land-far2" d="M${x - 4} ${y + 120}V${y + 92}C${x + 30} ${y + 66} ${x + 56} ${y + 64} ${x + 80} ${y + 80}V${y + 120}z"/>` +
-  `<path class="w-land-near" d="M${x - 4} ${y + 120}V${y + 108}C${x + 26} ${y + 96} ${x + 54} ${y + 88} ${x + 80} ${y + 98}V${y + 120}z"/>`;
+  `<circle class="w-land-sun" cx="${x + 29}" cy="${y + 50}" r="9"/>` +
+  `<path class="w-land-far2" d="M${x - 4} ${y + 136}V${y + 86}C${x + 30} ${y + 70} ${x + 58} ${y + 62} ${x + 92} ${y + 72}V${y + 136}z"/>` +
+  `<path class="w-land-near" d="M${x - 4} ${y + 136}V${y + 112}C${x + 28} ${y + 106} ${x + 60} ${y + 92} ${x + 92} ${y + 96}V${y + 136}z"/>`;
 
-// 換角度 home: two arched windows leaning 13 degrees apart and overlapping a little, each
-// framing the same landscape; Mumu stands beside them and looks across. Both windows are in
-// one layer (the second is drawn over the first), and nothing is cropped by the band.
+// 換角度 home (round 4): two staggered windows, 76 by 116 and 88 by 132, leaning 9 degrees
+// one way and 7 the other, the second 12 lower, overlapping by 14, and drawn over the first.
+// The drawing is 280 by 160 and is fitted to the band's height (meet), so the group keeps
+// its shape and sits in the middle at every width; Mumu (css/style.css) stands at the right
+// of the second window, in the same units (--u), and looks at it. Nothing is cropped.
+export const LENS_WINDOWS = { a: [69, 71, 76, 116, -9], b: [137, 83, 88, 132, 7] };
 function lensHome() {
   return {
-    w: 342,
-    h: 168,
+    w: 280,
+    h: 160,
     fit: 'xMidYMid meet',
-    layers: [[0, archWindow('w-win-a', 94, 88, 76, 116, 13, landA) + archWindow('w-win-b', 168, 84, 76, 116, -13, landB)]],
+    layers: [[0, archWindow('w-win-a', ...LENS_WINDOWS.a, landA) + archWindow('w-win-b', ...LENS_WINDOWS.b, landB)]],
   };
 }
 
@@ -251,10 +265,19 @@ export function world(kind, { time = null } = {}) {
   const el = document.createElement('span');
   el.className = `cblock-art world world--${k}`;
   el.setAttribute('aria-hidden', 'true');
+  const part = (p) => {
+    const s = document.createElement('span');
+    s.className = `w-part ${p.cls}`;
+    s.style.setProperty('--x', p.x);
+    s.style.setProperty('--y', p.y);
+    s.innerHTML = p.body;
+    return s;
+  };
+  for (const p of sc.under || []) el.appendChild(part(p));
   for (const [d, body] of sc.layers) {
     const layer = document.createElement('span');
     layer.className = 'w-layer' + (body.includes('w-drift') ? ' w-layer--drift' : '');
-    layer.style.zIndex = el.childElementCount ? '2' : '0';
+    layer.style.zIndex = el.querySelector('.w-layer') ? '2' : '0';
     layer.innerHTML = frame0(sc, body);
     if (d) {
       layer._d = d;
@@ -262,6 +285,7 @@ export function world(kind, { time = null } = {}) {
     }
     el.appendChild(layer);
   }
+  for (const p of sc.over || []) el.appendChild(part(p));
   bind();
   ask();
   return el;
