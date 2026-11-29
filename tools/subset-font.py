@@ -1,38 +1,46 @@
 """Build the bundled fonts, each cut down to the characters the app's own text uses so they
 stay small enough to work offline:
   fonts/murmur-round.woff2     from jf open huninn (justfont, SIL OFL 1.1): interface text
-  fonts/murmur-black.woff2     from Noto Sans TC Black (Google/Adobe, SIL OFL 1.1): big titles and numerals
-  fonts/murmur-round-ja.woff2  the same two sources, cut to what Japanese needs on top of the
-  fonts/murmur-black-ja.woff2  files above: kana, Japanese punctuation and the characters of
-                               locales/ja.json. Loaded only when the language is Japanese.
+  fonts/murmur-black.woff2     from Noto Sans TC Black (Adobe and Google, SIL OFL 1.1): the wordmark and the keepsake cards
+  fonts/murmur-bold.woff2      from Noto Sans TC Bold (same source and licence): titles, headings, buttons
+  fonts/murmur-round-ja.woff2  from jf open huninn, and
+  fonts/murmur-black-ja.woff2  from Noto Sans JP Black (SIL OFL 1.1): what Japanese needs on top
+                               of the files above: kana, Japanese punctuation and the characters
+                               of locales/ja.json. Loaded only when the language is Japanese.
+  fonts/murmur-black-sc.woff2  from Noto Sans SC Black (SIL OFL 1.1): the characters of the
+                               interface as Simplified Chinese shows it (tools/locale-chars.mjs).
+                               Titles only; loaded only when the language is Simplified Chinese.
 
-Under the OFL a subset is a modified version, so it carries its own name ("Murmur Round")
-and keeps the original copyright notice; fonts/OFL-jf-open-huninn.txt is the licence.
+Under the OFL a subset is a modified version, so it carries its own name ("Murmur Round",
+"Murmur Black JA", ...) and keeps the original copyright notice; the licences are
+fonts/OFL-jf-open-huninn.txt and fonts/OFL-noto-sans-cjk.txt.
 
 Usage:
   git clone --depth 1 https://github.com/justfont/open-huninn-font /tmp/open-huninn-font
-  curl -LO https://raw.githubusercontent.com/notofonts/noto-cjk/main/Sans/SubsetOTF/TC/NotoSansTC-Black.otf
+  for l in TC JP SC; do curl -LO https://raw.githubusercontent.com/notofonts/noto-cjk/main/Sans/SubsetOTF/$l/NotoSans$l-Black.otf; done
   pip install fonttools brotli
   python3 tools/subset-font.py /tmp/open-huninn-font/font/jf-openhuninn-2.1.ttf
   python3 tools/subset-font.py NotoSansTC-Black.otf "Murmur Black" fonts/murmur-black.woff2
+  python3 tools/subset-font.py NotoSansTC-Bold.otf "Murmur Bold" fonts/murmur-bold.woff2   (same folder of noto-cjk: Sans/SubsetOTF/TC/NotoSansTC-Bold.otf)
   python3 tools/subset-font.py /tmp/open-huninn-font/font/jf-openhuninn-2.1.ttf "Murmur Round JA" fonts/murmur-round-ja.woff2 --locale ja
-  python3 tools/subset-font.py NotoSansTC-Black.otf "Murmur Black JA" fonts/murmur-black-ja.woff2 --locale ja
+  python3 tools/subset-font.py NotoSansJP-Black.otf "Murmur Black JA" fonts/murmur-black-ja.woff2 --locale ja
+  python3 tools/subset-font.py NotoSansSC-Black.otf "Murmur Black SC" fonts/murmur-black-sc.woff2 --locale zh-CN   (needs node)
 
 Run it again after adding interface text with characters the font does not have yet, and
-after locales/ja.json or locales/es.json gains text.
+after locales/ja.json, locales/es.json or locales/zh-CN.json gains text (a changed Traditional
+string changes the Simplified one too).
 The person's own writing is shown in the system font, so it never depends on this subset.
 
 What each language gets (measured 2026-11-29, see docs/architecture.md):
   es     accented letters and ¿ ¡ « » are in both sources; they are part of the base files.
-  ja     jf open huninn has the kana and every JIS level 1 kanji. Noto Sans TC Black has the
-         kana but lacks about 280 of those kanji (new-form characters such as 図 and 変): a
-         title that uses one shows it in the system's Japanese font. A Japanese Black source
-         (Noto Sans JP Black) would close that gap.
-  zh-CN  neither source has the Simplified characters (about a quarter of the app's text as
-         Simplified is missing from each), so zh-CN uses the system's Simplified fonts for
-         all text (css/style.css, html[lang=zh-Hans-CN]) and no Simplified text is scanned here.
+  ja     jf open huninn has the kana and every JIS level 1 kanji. Noto Sans JP Black has every
+         character of the Japanese text (Noto Sans TC Black, used until 2026-11-29, lacked 96
+         of them: new-form characters such as 図 and 変).
+  zh-CN  jf open huninn has no Simplified characters, so body text uses the system's Simplified
+         fonts (css/style.css, html[lang=zh-Hans-CN]). Titles use the Noto Sans SC Black subset,
+         which has every character of the Simplified text.
 
-The script prints how many wanted characters the source font does not have.
+The script prints how many wanted characters the source font does not have (--missing lists them).
 """
 
 import glob
@@ -71,8 +79,15 @@ if LOCALE == 'ja':
     with open('js/safety.js', encoding='utf8') as f:
         for m in re.finditer(r"\b(?:ja|displayJa): '([^']*)'|\bja: \[([^\]]*)\]|\bja: \{([^}]*)\}", f.read()):
             chars |= set(''.join(g or '' for g in m.groups()))
+elif LOCALE == 'zh-CN':
+    # Titles only (there is no rounded Simplified source for the body text). The characters come
+    # from tools/locale-chars.mjs, which reads the interface as zh-CN shows it: its own entries
+    # in locales/zh-CN.json and everything else through the character map in js/zh-t2s.js.
+    import subprocess
+    chars |= set('，。、；：？！（）《》〈〉…～・「」『』')
+    chars |= set(subprocess.run(['node', 'tools/locale-chars.mjs', 'zh-CN'], check=True, capture_output=True, text=True, encoding='utf8').stdout)
 elif LOCALE:
-    raise SystemExit(f'no font recipe for locale {LOCALE}: es is part of the base files, zh-CN uses system fonts')
+    raise SystemExit(f'no font recipe for locale {LOCALE}: es is part of the base files')
 else:
     chars |= set('，。、；：？！「」『』（）《》〈〉…～・—–→↗')
     # Spanish: Latin-1 letters, inverted marks and guillemets, so es needs no file of its own

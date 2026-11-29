@@ -1,3 +1,13 @@
+Noto Sans CJK (Noto Sans TC Black, Noto Sans TC Bold, Noto Sans JP Black, Noto Sans SC Black)
+Copyright 2014-2021 Adobe (http://www.adobe.com/).
+Source: https://github.com/notofonts/noto-cjk (Sans/SubsetOTF/TC, JP and SC), version 2.004.
+
+Murmur ships modified versions (subsets made by tools/subset-font.py) under their own names:
+  murmur-black.woff2     "Murmur Black"     from Noto Sans TC Black
+  murmur-bold.woff2      "Murmur Bold"      from Noto Sans TC Bold
+  murmur-black-ja.woff2  "Murmur Black JA"  from Noto Sans JP Black
+  murmur-black-sc.woff2  "Murmur Black SC"  from Noto Sans SC Black
+
 This Font Software is licensed under the SIL Open Font License,
 Version 1.1.
 

@@ -1,26 +1,27 @@
-// Mumu's hill: the small illustrated world behind the loud pages. One place seen at
-// different hours and from different distances: a sky with its sun or moon, far hills with
-// a little house, a nearer hill with a lamp, and the ground where Mumu sits.
+// Mumu's hill: the small illustrated scenes behind the feature pages. Quiet on purpose
+// (靜圓方, 2026-11-29): a scene has two to four shapes and at most three colours, and the
+// colours come from the page's tokens (css/style.css, "world"), so dark mode follows.
 //
-// Still 圓方: every piece is a circle, a half circle or a square-cornered block in flat
-// colour. What is new is depth: each picture is a stack of layers (sky, far, mid, near)
-// and the back ones drift a few pixels as the page scrolls or the pointer moves.
+//   today   one hill, one small sun (a crescent at night), and Mumu, placed by CSS
+//   lens    two overlapping circles: two ways of looking at one thing
+//   step    the same two circles, small, behind Mumu on a question's header
+//   night, nightcard   the bedtime hill, which keeps its own night colours
 //
-// world(kind) returns the decorative element placed inside a .cblock (it replaces
-// blockArt() from js/icons.js on those pages). Kinds: 'today' (follows the hour),
-// 'lens', 'step-sun' | 'step-pink' | 'step-jade', 'night', 'nightcard'.
+// world(kind) returns the decorative element placed inside a .cblock. Nothing in a scene may
+// sit under the header: the blocks start below it.
 //
 // Motion: transforms only, one requestAnimationFrame per frame, passive listeners, and
-// none of it under prefers-reduced-motion. Twinkle and drift are CSS (css/style.css, "world").
+// none of it under prefers-reduced-motion. Twinkle and drift are CSS and only the bedtime
+// scenes use them.
 
-const INK = '#151515';
+const INK = '#252b28';
 const WHITE = '#FFFFFF';
-const PAPER = '#F6F3EC';
-const JADE = '#0E7C66';
-const DEEP = '#0A6352'; // 玉 one step down, for a hill behind a hill
-const RED = '#EA4B2D';
-const SUN = '#F2B91D';
-const PINK = '#F4A7B9';
+const PAPER = '#F7F4ED';
+const JADE = '#356B59';
+const DEEP = '#2C5A4B'; // 玉 one step down, for a hill behind a hill
+const RED = '#C65D46';
+const SUN = '#DFB552';
+const PINK = '#E9C2C5';
 const NAVY = '#12173A';
 const DUSKY = '#1D2452'; // the night's far hill
 const PITCH = '#0B0F29'; // the night's ground
@@ -91,73 +92,41 @@ export function timeOfDay(date = new Date()) {
   if (hr >= 17 && hr < 20) return 'dusk';
   return 'night';
 }
-// which colour block (and so which header text colour) each hour sits on
-export const SKY = { dawn: 'pink', day: 'jade', dusk: 'sun', night: 'night' };
+// Today's block is 玉 soft at every hour; only the sun moves (and becomes a crescent at night)
+export const SKY = { dawn: 'jade', day: 'jade', dusk: 'jade', night: 'jade' };
 
-const HOURS = {
-  dawn: { far: JADE, mid: SUN, near: INK, cloud: WHITE, wire: INK, bulbs: [WHITE, RED, JADE, SUN], globe: WHITE, tuft: JADE },
-  day: { far: DEEP, mid: PINK, near: INK, cloud: WHITE, wire: INK, bulbs: [SUN, PINK, WHITE, RED], globe: WHITE, tuft: JADE },
-  dusk: { far: PINK, mid: JADE, near: INK, cloud: WHITE, wire: INK, bulbs: [WHITE, RED, PINK, JADE], globe: WHITE, tuft: JADE },
-  night: { far: DUSKY, mid: JADE, near: PITCH, cloud: DUSKY, wire: '#8E93B8', bulbs: [SUN, PINK, PAPER, RED], globe: SUN, tuft: JADE },
-};
+// (shapes are coloured from CSS: w-hill and w-sun on Today; w-one, w-two (a ring) and w-both on 換角度)
 
 function today(tod) {
-  const p = HOURS[tod] || HOURS.day;
-  const night = tod === 'night';
-  const lit = night || tod === 'dusk';
-  const orb = {
-    dawn: circ(268, 236, 56, RED),
-    day: circ(268, 164, 56, SUN),
-    dusk: circ(268, 222, 56, RED),
-    night: circ(276, 138, 44, SUN) + circ(258, 124, 40, NAVY),
-  }[tod];
-  const skyBits = night
-    ? stars([[36, 96, 2], [74, 132, 5], [128, 84, 1.6], [176, 110, 2.2], [212, 150, 1.6], [318, 92, 6], [352, 196, 2], [22, 176, 1.8], [150, 168, 4]], SUN)
-    : spark(84, 100, 6, tod === 'day' ? SUN : WHITE, 0) + spark(196, 92, 4, WHITE, 2) + spark(346, 104, 5, tod === 'dusk' ? WHITE : tod === 'dawn' ? WHITE : PINK, 3);
-  // The header (brand, 好慌, 求助專線) lies over the top of this sky, and the picture is cropped
-  // from the top as the screen gets wider, so nothing in the cloud's colour may sit above
-  // y = 126: the small cloud floats by the sun or moon instead, clear of the help link at
-  // every width from 320 to 430 and with its drift.
-  const clouds = cloud(18, 128, 0.9, p.cloud, '') + cloud(284, 136, 0.62, p.cloud, ' w-drift--b');
+  const sunY = { dawn: 96, day: 70, dusk: 96 }[tod];
+  const orb =
+    tod === 'night'
+      ? '<path class="w-sun" d="M318 52a20 20 0 1 0 14 34a16 16 0 0 1 -14 -34z"/>'
+      : `<circle class="w-sun" cx="312" cy="${sunY}" r="16"/>`;
   return {
-    h: 340,
+    h: 152,
     layers: [
-      [0.3, orb + skyBits],
-      [0.2, clouds],
-      [0.12, hill(70, 214, 230, p.far) + hill(360, 232, 200, p.far) + tree(16, 226, 24, night || tod === 'dusk' ? JADE : tod === 'dawn' ? DEEP : JADE, night ? PITCH : INK)],
-      [0.05, hill(300, 244, 260, p.mid) + house(228, 255, lit, tod === 'day' || night ? RED : INK) + tree(312, 250, 22, tod === 'day' ? JADE : tod === 'dawn' ? JADE : DEEP, night ? PITCH : INK) + lamp(350, 250, 128, night ? PITCH : INK, p.globe, lit) + lights([-10, 78], [176, 132], [350, 126], 9, p.wire, p.bulbs, lit)],
-      [0, hill(96, 262, 300, p.near) + tuft(228, 281, p.tuft, 1) + flower(250, 286, 14, RED, p.tuft) + flower(262, 290, 9, night ? SUN : PINK, p.tuft) + tuft(22, 272, p.tuft, 0.8)],
+      [0.1, orb],
+      [0, '<circle class="w-hill" cx="195" cy="624" r="520"/>'],
     ],
   };
 }
 
-// 換角度 home: a 粉 morning with the 黃 sun coming up behind a 玉 hill
+// 換角度 home: two circles that overlap, and the part they share
 function lensHome() {
   return {
-    h: 250,
+    h: 160,
     layers: [
-      [0.3, circ(280, 178, 62, SUN) + spark(60, 96, 5, WHITE, 1) + spark(352, 88, 4, WHITE, 2)],
-      [0.2, cloud(24, 112, 0.7, WHITE) + cloud(318, 132, 0.5, WHITE, ' w-drift--b')],
-      [0.1, hill(330, 178, 190, JADE) + tree(356, 186, 26, DEEP) + tree(338, 184, 16, DEEP) + house(300, 181, false)],
-      [0, hill(120, 206, 280, INK) + tuft(52, 214, JADE, 0.9) + flower(300, 232, 12, RED, JADE) + flower(312, 238, 8, SUN, JADE)],
+      [0, '<circle class="w-one" cx="118" cy="82" r="52"/><path class="w-both" d="M152 42.7A52 52 0 0 1 152 121.3A52 52 0 0 1 152 42.7z"/><circle class="w-two" cx="186" cy="82" r="52"/>'],
     ],
   };
 }
 
-// A question's ticket: a hill and a low sun on the right, where Mumu listens.
-function step(hue) {
-  const c = {
-    sun: { orb: RED, far: PINK, near: INK, glint: WHITE, leaf: JADE },
-    pink: { orb: SUN, far: JADE, near: INK, glint: WHITE, leaf: JADE },
-    jade: { orb: SUN, far: DEEP, near: INK, glint: SUN, leaf: PINK },
-  }[hue] || {};
+// A question's header: the two circles, small, behind where Mumu listens
+function step() {
   return {
-    h: 250,
-    layers: [
-      [0.3, circ(338, 150, 40, c.orb) + spark(214, 96, 5, c.glint, 0) + spark(250, 132, 3.5, c.glint, 2)],
-      [0.12, hill(250, 176, 150, c.far)],
-      [0, hill(300, 214, 190, c.near) + tuft(214, 232, c.leaf, 0.8) + flower(370, 228, 11, hue === 'sun' ? WHITE : RED, c.leaf)],
-    ],
+    h: 120,
+    layers: [[0, '<circle class="w-one" cx="330" cy="58" r="34"/><circle class="w-two" cx="296" cy="58" r="34"/>']],
   };
 }
 
@@ -230,14 +199,13 @@ function bind() {
 
 export function world(kind, { time = null } = {}) {
   const k = String(kind || 'today');
-  const sc = k === 'today' ? today(time || timeOfDay()) : k === 'lens' ? lensHome() : k.startsWith('step-') ? step(k.slice(5)) : k === 'nightcard' ? night(true) : k === 'night' ? night(false) : today('day');
+  const sc = k === 'today' ? today(time || timeOfDay()) : k === 'lens' ? lensHome() : k.startsWith('step-') ? step() : k === 'nightcard' ? night(true) : k === 'night' ? night(false) : today('day');
   const el = document.createElement('span');
   el.className = `cblock-art world world--${k}`;
   el.setAttribute('aria-hidden', 'true');
   for (const [d, body] of sc.layers) {
     const layer = document.createElement('span');
     layer.className = 'w-layer' + (body.includes('w-drift') ? ' w-layer--drift' : '');
-    // the sky sits behind a ticket's frame; hills and ground come in front of it
     layer.style.zIndex = el.childElementCount ? '2' : '0';
     layer.innerHTML = `<svg viewBox="0 0 390 ${sc.h}" preserveAspectRatio="xMidYMax slice" focusable="false">${body}</svg>`;
     if (d) {
@@ -248,14 +216,5 @@ export function world(kind, { time = null } = {}) {
   }
   bind();
   ask();
-  return el;
-}
-
-// The small rule under a ticket's date: a line, a glint, a line.
-export function ornament() {
-  const el = document.createElement('span');
-  el.className = 'orn';
-  el.setAttribute('aria-hidden', 'true');
-  el.innerHTML = '<i></i><svg viewBox="-8 -8 16 16" width="14" height="14" focusable="false"><path fill="currentColor" d="M0 -8Q0 0 8 0Q0 0 0 8Q0 0 -8 0Q0 0 0 -8z"/></svg><i></i>';
   return el;
 }

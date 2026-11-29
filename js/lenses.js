@@ -916,9 +916,22 @@ export function quote(text, max = 60) {
 
 // Answers that mean "nothing to say here" (the answer hint invites them). They are never quoted
 // back as if they were content: "you wrote 'not sure'" reads like being graded.
-const NON_ANSWER = /^(不知道|不曉得|不確定|不清楚|不知|想不到|沒想法|先跳過|跳過|略過|先不寫|i\s*don'?t\s*know|idk|dunno|not\s*sure|no\s*idea|skip|skip\s*for\s*now|pass)$/i;
+// Every language's "not sure" chip value (`dunnoValue` in lens-view.js and locales/*.json) must match here;
+// tests/lenses.test.mjs checks each one.
+const NON_ANSWER_WORDS = [
+  // Traditional and Simplified Chinese
+  '不知道|不曉得|不晓得|不確定|不确定|不清楚|不知|想不到|沒想法|没想法|先跳過|先跳过|跳過|跳过|略過|略过|先不寫|先不写',
+  // English
+  "i\\s*don['’]?t\\s*know|idk|dunno|not\\s*sure|no\\s*idea|skip|skip\\s*for\\s*now|pass",
+  // Japanese
+  'わからない|分からない|わかりません|分かりません|わかんない|いまは飛ばす|今は飛ばす|飛ばす|とばす|スキップ|パス|特にない|とくにない|特になし',
+  // Spanish (with or without accents)
+  'no\\s+s[eé]|no\\s+lo\\s+s[eé]|ni\\s+idea|no\\s+estoy\\s+segur[oae]|no\\s+estoy\\s+segur[oa]\\s+de\\s+eso|paso|saltar|omitir|nada',
+];
+const NON_ANSWER = new RegExp(`^(?:${NON_ANSWER_WORDS.join('|')})$`, 'i');
+const NON_ANSWER_EDGE = /[\s。.!！?？~～…、,，「」"'“”«»]+$/g;
 export function isNonAnswer(text) {
-  const s = String(text ?? '').trim().replace(/[\s。.!！?？~～…、,，「」"'“”]+$/g, '').replace(/^[「"“]+/, '');
+  const s = String(text ?? '').trim().replace(NON_ANSWER_EDGE, '').replace(/^[「"“«¿¡\s]+/, '');
   return !s || NON_ANSWER.test(s);
 }
 

@@ -119,8 +119,8 @@ export function shortName(name) {
 
 export const PALETTE = {
   // the three bands keep their colours in both themes, so every name is ink on a light field
-  light: { paper: '#f6f3ec', band: '#ece7db', ink: '#151515', sun: '#f2b91d', pink: '#f4a7b9', red: '#ea4b2d' },
-  dark: { paper: '#12173a', band: '#ece7db', ink: '#151515', sun: '#f2b91d', pink: '#f4a7b9', red: '#ea4b2d' },
+  light: { paper: '#f7f4ed', band: '#eeeae0', ink: '#252b28', sun: '#dfb552', pink: '#e9c2c5', red: '#c65d46' },
+  dark: { paper: '#12173a', band: '#eeeae0', ink: '#252b28', sun: '#dfb552', pink: '#e9c2c5', red: '#c65d46' },
 };
 
 // The map as one SVG string: three flat bands (紙, 粉, 黃 from the outside in), a place for

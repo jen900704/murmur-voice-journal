@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-11-29 (late): 靜圓方, design round 1
+
+- A calmer palette and one hierarchy: paper #F7F4ED, ink #252B28, 玉 #356B59, 赭 #DFB552, 粉 #E9C2C5, 陶 #C65D46 and three soft tints, in about 78 / 10 / 8 / 4. One feature colour per screen (Today 玉, 換角度 粉, 語言鏡 赭, help neutral). Dark mode is warm near-black paper with the same hues.
+- No large black field: the tab bar is the surface colour with a 1px rule, as wide as the app's column, with the current tab in 玉; primary buttons are 玉 with white labels; the toast, the 下一步 choices and cards, and the 一起玩 cards are neutral or soft tint.
+- Gone: the checkerboard nine-grid (nine identical tiles now), the ticket border, the marker underline, the journal's grid paper, coloured icon squares, and the houses, trees and dots of the Today scene (one hill, one sun, Mumu).
+- Type: Murmur Black only for the wordmark and keepsake cards; headings and buttons use the new Murmur Bold (Noto Sans TC Bold subset, OFL, 607 KB). h1 26, h2 21, h3 17, body 16/1.7.
+- Lines: 1px for decoration, 2px for things you use and for what is selected; focus is a 2px 玉 ring. Every text pair and outline meets WCAG AA in light, dark and bedtime; the table is in `docs/design-system.md`.
+
+## 2026-11-29 (night): follow-ups for the added languages
+
+- "Not sure" and "skip" answers are recognised in Japanese, Spanish and Simplified Chinese (わからない, スキップ, no lo sé, paso, 不确定 and others), so the 換角度 chip's own word is no longer quoted back as an answer in those languages.
+- Spanish header link and its two companions follow the new wording (Ayuda, Ayuda y recursos, Buscar recursos); `locales/_stale.json` is empty again.
+- Call pills cut the number from the name in every language: Spain's 024 no longer shows ", línea de atención" with a leading comma (`captionParts` in `js/resources/rules.js`).
+- Bedtime and 好慌 pick a Spanish voice from the person's own region first; the Spanish read-along note said no English voice was available and now names Spanish.
+- Fonts: the Japanese title subset is cut from Noto Sans JP Black and has all 1,288 characters (the Noto Sans TC source lacked 96 kanji), 312 KB. Simplified Chinese titles get an on-demand subset of Noto Sans SC Black, 311 KB; body text stays on system fonts. One licence file for the three Noto sources (`fonts/OFL-noto-sans-cjk.txt`).
+- The first-visit note points to the header's 求助 link instead of About, in all five languages.
+
 ## 2026-11-29 (evening): the help sheet and more ways into 找資源
 
 - The header link is 求助 / Get help and opens a help sheet in place on every screen: region chips, a 黃 block of one-tap lines (every line folded under 全部專線), the 玉 door to the finder, and a 家裡不安全 row straight into safe mode. The link keeps `href="#about"`.

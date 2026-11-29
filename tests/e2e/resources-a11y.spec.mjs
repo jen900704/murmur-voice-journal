@@ -139,17 +139,17 @@ for (const [locale, scheme, tz] of [
       // the first focusable thing after the region row is a line to call
       const first = await page.evaluate(() => document.querySelector('#sheet .res-crisis a').getAttribute('href'));
       expect(first).toMatch(/^tel:/);
-      // white text of at least 16px on 玉, and no 朱 as a fill, a line or text
+      // the door is a neutral card: text in the page's ink (never white on a colour field), at least 16px, and no 陶 as a fill, a line or text
       const door = await key(page, 'resources-open').evaluate((el) => [...el.querySelectorAll('.res-door-title, .res-door-body')].map((n) => ({ c: getComputedStyle(n).color, s: parseFloat(getComputedStyle(n).fontSize) })));
       for (const d of door) {
-        expect(d.c).toBe('rgb(255, 255, 255)');
+        expect(['rgb(37, 43, 40)', 'rgb(98, 107, 100)', 'rgb(239, 235, 225)', 'rgb(169, 174, 166)']).toContain(d.c);
         expect(d.s).toBeGreaterThanOrEqual(16);
       }
       const red = await page.evaluate(() => {
         const hit = [];
         for (const el of document.querySelectorAll('#sheet *')) {
           const cs = getComputedStyle(el);
-          for (const p of ['color', 'backgroundColor', 'borderTopColor', 'fill', 'stroke']) if (cs[p] === 'rgb(234, 75, 45)') hit.push(`${el.tagName}.${el.getAttribute('class') || ''} ${p}`);
+          for (const p of ['color', 'backgroundColor', 'borderTopColor', 'fill', 'stroke']) if (cs[p] === 'rgb(198, 93, 70)') hit.push(`${el.tagName}.${el.getAttribute('class') || ''} ${p}`);
         }
         return hit;
       });

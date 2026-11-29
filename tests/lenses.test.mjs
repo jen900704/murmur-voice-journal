@@ -4,8 +4,8 @@ import { buildContent } from '../tools/export-content.mjs';
 import { expectedCache, shellFiles } from '../tools/bump-cache.mjs';
 import { checkRisk, hasHelpLine } from '../js/safety.js';
 import { cleanEntry, cleanNight, cleanSession } from '../js/validate.js';
-import { TRACKS, THEMES, buildScript, themeLine } from '../js/bedtime.js';
-import { LENSES, fill, rewriteText, lensesForTopic, lensesForTopics, lensForTopics, lensForSession, lensVersion, sessionVersion, stepIdsOf, firstStepNumber, commonForTopics, topicList, answerRows, lensById, TOPICS, TOPIC_COMMON } from '../js/lenses.js';
+import { TRACKS, THEMES, buildScript, themeLine, pickVoice, voicesFor } from '../js/bedtime.js';
+import { LENSES, isNonAnswer, fill, rewriteText, lensesForTopic, lensesForTopics, lensForTopics, lensForSession, lensVersion, sessionVersion, stepIdsOf, firstStepNumber, commonForTopics, topicList, answerRows, lensById, TOPICS, TOPIC_COMMON } from '../js/lenses.js';
 import { buildChunks } from '../js/rag.js';
 import { topicsContext, gateReason } from '../js/policy.js';
 
@@ -246,6 +246,40 @@ test('"not sure" and blank answers are never quoted back in any summary', () => 
       }
     }
   }
+});
+
+// One cell per language. `words` are whole answers that mean "nothing to say"; `real` are answers
+// that only contain those words and must be kept.
+const NON_ANSWERS = {
+  zh: { words: ['不知道', '不確定。', '先跳過', '略過', '沒想法'], real: ['我不知道該怎麼辦', '跳過早餐'] },
+  'zh-CN': { words: ['不知道', '不确定', '不晓得', '先跳过', '略过', '没想法', '先不写'], real: ['我不确定他怎么想', '跳过了午饭'] },
+  en: { words: ['not sure', 'Not sure.', "I don't know", 'I don’t know', 'idk', 'skip', 'Skip for now', 'pass'], real: ['not sure what he meant', 'I passed the exam'] },
+  ja: { words: ['わからない', '分からない', 'わかりません', 'いまは飛ばす', '飛ばす', 'スキップ', 'パス', '特にない', 'わからない。', '「わからない」'], real: ['わからないけど疲れた', '何がしたいのかわからない', 'パスポートをなくした', '特にないと言われた'] },
+  es: { words: ['no sé', 'no lo sé', 'No lo sé.', 'no se', '¿No sé?', 'no estoy seguro', 'no estoy segura', 'No estoy segure', 'paso', 'Saltar', 'omitir', 'nada', 'Nada.'], real: ['no sé qué hacer', 'nada me sale bien', 'pasos pequeños', 'no estoy segura de querer ir', 'me pasó ayer'] },
+};
+for (const [lang, cell] of Object.entries(NON_ANSWERS)) {
+  test(`"not sure" and "skip" answers are recognised: ${lang}`, () => {
+    for (const w of cell.words) {
+      assert.ok(isNonAnswer(w), `${lang}: ${w}`);
+      assert.ok(!fill('「{1}」', [w]).includes(w.replace(/[。.「」¿?]/g, '')), `${lang}: ${w} quoted back`);
+      assert.equal(answerRows(LENSES[0], lang === 'en' ? 'en' : 'zh', [w])[0].open, true, `${lang}: ${w} listed as an answer`);
+    }
+    for (const r of cell.real) assert.ok(!isNonAnswer(r), `${lang}: ${r} is a real answer`);
+  });
+}
+
+test('the "not sure" chip writes a value that is recognised, in every language', () => {
+  const src = readFileSync(new URL('../js/lens-view.js', import.meta.url), 'utf8');
+  const inCode = [...src.matchAll(/dunnoValue: '([^']+)'/g)].map((m) => m[1]);
+  assert.equal(inCode.length, 2);
+  const values = [...inCode];
+  for (const l of ['ja', 'es', 'zh-CN']) {
+    const d = JSON.parse(readFileSync(new URL(`../locales/${l}.json`, import.meta.url), 'utf8'));
+    const v = d['lensView.text.dunnoValue'];
+    if (l !== 'zh-CN') assert.ok(v, `${l} has its own chip value`);
+    if (v) values.push(v);
+  }
+  for (const v of values) assert.ok(isNonAnswer(v), v);
 });
 
 test('answers repeated inside a later question are short, and a blank one reads as "it"', () => {
@@ -579,6 +613,60 @@ test('saved sessions keep before/after heaviness (0-10) and the distance answer;
   for (const bad of [11, -1, 4.5, '5', null, NaN]) assert.equal(cleanSession({ id: 's', createdAt: 5, lensId: 'gestalt', before: bad }).before, null);
   assert.equal(cleanSession({ id: 's', createdAt: 5, lensId: 'gestalt', distance: { kind: 'other', text: 'hi' } }).distance, null);
   assert.equal(cleanSession({ id: 's', createdAt: 5, lensId: 'gestalt', distance: { kind: 'year', text: '  ' } }).distance, null);
+});
+
+test('the bedtime voice is picked for the language of the page, for all five languages', () => {
+  const v = (name, lang, localService = true) => ({ name, lang, localService });
+  const all = [
+    v('Samantha', 'en-US'), v('Mei-Jia', 'zh-TW'), v('Tingting', 'zh-CN'), v('Sinji', 'zh-HK'), v('Kyoko', 'ja-JP'),
+    v('Mónica', 'es-ES'), v('Paulina', 'es-MX'), v('Google 日本語', 'ja-JP', false), v('Android es', 'es_US'),
+  ];
+  const had = { speech: globalThis.speechSynthesis, nav: Object.getOwnPropertyDescriptor(globalThis, 'navigator') };
+  const browser = (voices, languages) => {
+    globalThis.speechSynthesis = { getVoices: () => voices };
+    Object.defineProperty(globalThis, 'navigator', { value: { languages }, configurable: true });
+  };
+  try {
+    browser(all, ['es-MX', 'es', 'en']);
+    assert.equal(pickVoice('zh').name, 'Mei-Jia');
+    assert.equal(pickVoice('zh-CN').name, 'Tingting');
+    assert.equal(pickVoice('en').name, 'Samantha');
+    assert.equal(pickVoice('ja').name, 'Kyoko', 'an on-device Japanese voice, never an online one');
+    assert.equal(pickVoice('es').name, 'Paulina', 'the voice of the person\'s own Spanish');
+    assert.deepEqual(voicesFor('es').map((x) => x.name), ['Mónica', 'Paulina', 'Android es']);
+    assert.deepEqual(voicesFor('ja').map((x) => x.name), ['Kyoko']);
+    // a saved voice from another language is not used
+    assert.equal(pickVoice('ja', 'Samantha').name, 'Kyoko');
+    assert.equal(pickVoice('es', 'Mónica').name, 'Mónica');
+    browser(all, ['es-ES']);
+    assert.equal(pickVoice('es').name, 'Mónica');
+    browser(all, ['es-AR', 'es']);
+    assert.equal(pickVoice('es').name, 'Mónica', 'no voice from that region: any Spanish voice');
+    browser(all, ['ja']);
+    assert.equal(pickVoice('es').name, 'Mónica');
+    // no voice of the language: read-along, never another language's voice
+    const few = [v('Samantha', 'en-US'), v('Sinji', 'zh-HK'), v('Google 日本語', 'ja-JP', false)];
+    browser(few, ['ja']);
+    for (const l of ['ja', 'es', 'zh', 'zh-CN']) assert.equal(pickVoice(l), null, l);
+    // Simplified falls back to a Taiwan Mandarin voice, and the other way round, never Cantonese
+    browser([v('Sinji', 'zh-HK'), v('Mei-Jia', 'zh-TW')], ['zh-CN']);
+    assert.equal(pickVoice('zh-CN').name, 'Mei-Jia');
+    browser([v('Sinji', 'zh-HK'), v('Tingting', 'zh-CN')], ['zh-TW']);
+    assert.equal(pickVoice('zh').name, 'Tingting');
+  } finally {
+    globalThis.speechSynthesis = had.speech;
+    if (had.nav) Object.defineProperty(globalThis, 'navigator', had.nav);
+  }
+});
+
+test('the read-along note names the language of the page', () => {
+  const src = JSON.parse(readFileSync(new URL('../locales/_source.json', import.meta.url), 'utf8'))['night.readAlong'];
+  assert.ok(/中文/.test(src.zh) && /English/.test(src.en));
+  const read = (l) => JSON.parse(readFileSync(new URL(`../locales/${l}.json`, import.meta.url), 'utf8'))['night.readAlong'];
+  assert.ok(/日本語/.test(read('ja')) && !/英語|中国語/.test(read('ja')));
+  assert.ok(/español/.test(read('es')) && !/inglés|chino/.test(read('es')));
+  const cn = read('zh-CN');
+  assert.ok(cn === null || (/中文/.test(cn) && !/[語這裝]/.test(cn)));
 });
 
 console.log(`\n${passed} passed`);

@@ -1,13 +1,13 @@
 /* 找資源 (js/resources/): the resource finder sheet. Loaded by js/resources/view.js on first
-   use. A quiet page: plain paper, square blocks as flat fields, pills for actions, 2.5px ink
+   use. A quiet page: plain paper, neutral cards with a 1px rule, pills for actions, 2px
    outlines on the field, chips and plain buttons only. No gradients, shadows, blur,
-   translucency or tilt, and no motion at all. Text is ink on paper and on 黃; white on ink. */
+   translucency or tilt, and no motion at all. Text is ink on paper and on 玉 soft; white only on 玉. */
 .res { display: block; padding-bottom: var(--s5, 24px); }
 .res h2 { margin: var(--s2) 0 var(--s2); }
 .res h2:focus { outline: none; }
-.res h2:focus-visible { outline: 2.5px solid var(--ink); outline-offset: 4px; }
-.res h3 { margin: var(--s5, 24px) 0 var(--s3); font-family: var(--display); font-weight: 900; font-size: 18px; }
-.res h4 { margin: 0 0 var(--s2); font-family: var(--display); font-weight: 900; font-size: 17px; line-height: 1.35; }
+.res h2:focus-visible { outline: 2px solid var(--jade-line); outline-offset: 3px; }
+.res h3 { margin: var(--s5, 24px) 0 var(--s3); font-family: var(--display); font-weight: 700; font-size: 18px; }
+.res h4 { margin: 0 0 var(--s2); font-family: var(--display); font-weight: 700; font-size: 17px; line-height: 1.35; }
 .res-lead { margin: 0 0 var(--s4); }
 .res-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); }
 .res-head .link { min-height: 44px; min-width: 44px; flex: none; }
@@ -17,63 +17,63 @@
 .res-src { overflow-wrap: anywhere; }
 .res-note { margin: var(--s3) 0; }
 
-/* the pinned crisis row: one flat 黃 block, ink text and ink-outlined pills */
-.res-crisis { background: var(--sun); color: var(--on-spot); padding: var(--s3) var(--s4); margin: 0 calc(var(--s4) * -1) var(--s4); }
-.res-crisis-title { margin: 0 0 var(--s2); font-family: var(--display); font-weight: 900; }
+/* the pinned crisis row: immediate support on 玉 soft, ink text, 玉-outlined pills on the surface colour */
+.res-crisis { background: var(--jade-soft); color: var(--ink); padding: var(--s3) var(--s4); margin: 0 calc(var(--s4) * -1) var(--s4); }
+.res-crisis-title { margin: 0 0 var(--s2); font-family: var(--display); font-weight: 700; }
 .res .res-crisis-row { display: flex; flex-wrap: wrap; gap: var(--s2); margin: 0; padding: 0; list-style: none; }
 .res .res-crisis-row li { display: block; padding: 0; border: 0; }
-.res-crisis .btn.call, .res-crisis .btn.call.text-route, .res .res-crisis a.btn.call.text-route { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 16px; border: 2.5px solid var(--on-spot); background: transparent; color: var(--on-spot); text-decoration: none; }
+.res-crisis .btn.call, .res-crisis .btn.call.text-route, .res .res-crisis a.btn.call.text-route { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 16px; border: 2px solid var(--jade-line); border-radius: var(--pill); background: var(--surface); color: var(--ink); text-decoration: none; }
 .res-crisis-note { display: inline-block; padding: 10px 0; }
 .res-crisis .mini-more { margin-top: var(--s2); }
-.res-crisis .mini-more summary { color: var(--on-spot); min-height: 44px; }
+.res-crisis .mini-more summary { color: var(--ink); min-height: 44px; }
 .res-all-lines { list-style: none; margin: var(--s2) 0 0; padding: 0; }
 .res-all-lines li { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); padding: var(--s2) 0; }
 .res-all-lines .btn { flex: none; min-height: 44px; text-decoration: none; display: inline-flex; align-items: center; }
-.res-crisis .res-all-lines .btn, .res .res-crisis .res-all-lines a.btn.call.text-route { border: 2.5px solid var(--on-spot); color: var(--on-spot); background: transparent; }
+.res-crisis .res-all-lines .btn, .res .res-crisis .res-all-lines a.btn.call.text-route { border: 2px solid var(--jade-line); border-radius: var(--pill); color: var(--ink); background: var(--surface); }
 
 .res-region { margin: 0 0 var(--s4); }
 .res-region .chip, .res-taps .chip, .res-pick .chip { min-height: 44px; }
 
 /* the eight needs: square blocks, two to a row */
-.res-pick-title { margin: 0 0 var(--s3); font-family: var(--display); font-weight: 900; font-size: 18px; }
+.res-pick-title { margin: 0 0 var(--s3); font-family: var(--display); font-weight: 700; font-size: 18px; }
 .res-cats { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); }
-.res-cat { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s2); min-height: 96px; padding: var(--s3); border: 2.5px solid var(--ink); border-radius: 0; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; --ic-ground: var(--bg); }
-.res-cat:active { background: var(--ink); color: var(--bg); --ic-ground: var(--ink); }
-.res-cat-name { font-family: var(--display); font-weight: 900; line-height: 1.3; }
+.res-cat { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s2); min-height: 96px; padding: var(--s3); border: 1px solid var(--line); border-radius: 0; background: var(--surface); color: var(--ink); font: inherit; text-align: left; cursor: pointer; --ic-ground: var(--surface); }
+.res-cat:active { background: var(--jade-soft); border: 2px solid var(--jade-line); padding: calc(var(--s3) - 1px); --ic-ground: var(--jade-soft); }
+.res-cat-name { font-family: var(--display); font-weight: 700; line-height: 1.3; }
 .res-cat-hint { font-size: 14px; color: var(--muted); }
-.res-cat:active .res-cat-hint { color: var(--bg); }
+.res-cat:active .res-cat-hint { color: var(--ink); }
 
 /* place, who, cost */
 .res-refine { margin: var(--s4) 0; }
-.res-label { display: block; margin-bottom: var(--s2); font-family: var(--display); font-weight: 900; }
-.res-place { display: block; width: 100%; min-height: 48px; padding: 10px 14px; border: 2.5px solid var(--ink); border-radius: 0; background: var(--surface); color: var(--ink); font: inherit; font-family: var(--own, inherit); }
+.res-label { display: block; margin-bottom: var(--s2); font-family: var(--display); font-weight: 700; }
+.res-place { display: block; width: 100%; min-height: 48px; padding: 10px 14px; border: 2px solid var(--edge); border-radius: 0; background: var(--surface); color: var(--ink); font: inherit; font-family: var(--own, inherit); }
 .res-remember { display: flex; align-items: center; gap: var(--s2); min-height: 44px; }
 .res-taps { margin-top: var(--s3); gap: var(--s2); }
-.res-using strong { font-family: var(--display); font-weight: 900; }
+.res-using strong { font-family: var(--display); font-weight: 700; }
 .res-risk { background: var(--surface); padding: var(--s3) var(--s4); margin: var(--s3) 0; }
 
 /* a card: one flat square block */
-.res-card { background: var(--surface); padding: var(--s4); margin: 0 0 var(--s3); border-radius: 0; }
+.res-card { background: var(--surface); border: 1px solid var(--line); padding: var(--s4); margin: 0 0 var(--s3); border-radius: 0; }
 .res-what, .res-hours { margin: 0 0 var(--s2); }
 .res-hours { font-size: 15px; }
 .res-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin: var(--s3) 0 var(--s2); }
 .res-actions .btn { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; text-align: left; }
 .res-actions .btn.call { padding: 10px 18px; background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-.res-actions .btn.call.text-route, .res-actions .btn.res-out { background: transparent; border: 2.5px solid var(--ink); color: var(--ink); }
-.res-tag { display: inline-flex; align-items: center; min-height: 32px; padding: 4px 12px; border-radius: var(--pill); background: var(--sun); color: var(--on-spot); font-family: var(--display); font-weight: 900; font-size: 14px; }
+.res-actions .btn.call.text-route, .res-actions .btn.res-out { background: transparent; border: 2px solid var(--edge); color: var(--ink); }
+.res-tag { display: inline-flex; align-items: center; min-height: 32px; padding: 4px 12px; border-radius: var(--pill); background: var(--accent-soft); color: var(--ink); font-family: var(--display); font-weight: 700; font-size: 14px; }
 .res-card .mini-more summary { min-height: 44px; }
 .res-dl { margin: var(--s2) 0; }
-.res-dl dt { font-family: var(--display); font-weight: 900; font-size: 14px; margin-top: var(--s3); }
+.res-dl dt { font-family: var(--display); font-weight: 700; font-size: 14px; margin-top: var(--s3); }
 .res-dl dd { margin: 2px 0 0; }
 .res-unknown { color: var(--muted); }
-.res-say-title { margin: var(--s3) 0 var(--s1); font-family: var(--display); font-weight: 900; font-size: 14px; }
+.res-say-title { margin: var(--s3) 0 var(--s1); font-family: var(--display); font-weight: 700; font-size: 14px; }
 .res-say { list-style: none; margin: 0; padding: 0; }
 .res-say li { margin: 0 0 var(--s3); }
 .res-say-main { display: block; font-size: 17px; line-height: 1.6; }
 .res-say-gloss { display: block; font-size: 14px; color: var(--muted); }
 .res-items { margin: var(--s2) 0; padding-left: 1.3em; }
 .res-items li { margin: 0 0 var(--s2); line-height: 1.6; }
-.res-explainer > summary, .res-audience > summary { font-family: var(--display); font-weight: 900; min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+.res-explainer > summary, .res-audience > summary { font-family: var(--display); font-weight: 700; min-height: 44px; display: flex; align-items: center; cursor: pointer; }
 
 /* 家裡不安全: the exit stays in reach at the top of the sheet */
 .res-exit-bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: var(--s3); margin: 0 calc(var(--s4) * -1) var(--s2); padding: var(--s2) var(--s4); background: var(--bg); }
@@ -81,16 +81,16 @@
 .res-safe-notes { background: var(--surface); padding: var(--s3) var(--s4) var(--s3) calc(var(--s4) + 1.3em); margin: 0 0 var(--s3); }
 
 /* ---------- 求助: the help sheet, and the same three parts in About ----------
-   黃 block (pills to call, every line folded), the 玉 door to the finder (the one large block,
-   white text), and the outlined 家裡不安全 row. No 朱: icon dots here are 黃. */
-.help-sheet, .res-about { --ic-dot: var(--sun); }
+   A 玉 soft block (pills to call, every line folded), the door to the finder (a neutral card
+   with a 玉 arrow), and the outlined 家裡不安全 row. No 陶 and no saturated field: icons are one colour. */
+.help-sheet, .res-about { --ic-dot: currentColor; }
 .help-sheet { padding-bottom: var(--s4); }
 .help-sheet h2 { margin: var(--s1) 0 var(--s2); }
 .help-sheet .res-region { margin: 0 0 var(--s3); flex-wrap: nowrap; gap: var(--s2); }
 .help-sheet .res-region .chip { flex: 0 1 auto; white-space: nowrap; }
 .help-sheet .res-crisis, .res-about .res-crisis { margin-bottom: 0; }
-/* inside the 黃 field everything is ink on 黃 in both themes, the folded list included */
-.res-crisis { --ink: var(--on-spot); --bg: var(--sun); --muted: var(--on-spot); --line: var(--on-spot); --accent: var(--on-spot); --accent-ink: #fff; --surface: var(--sun); }
+/* inside the 玉 soft field muted text takes the darker muted, and rules stay visible */
+.res-crisis { --muted: var(--muted-tint); --line: var(--edge); --bg: var(--jade-soft); }
 /* compact: the fold's summary shares the title's row; two pills to a row, number over name */
 .res-crisis--compact { position: relative; padding-top: var(--s1); }
 .res-crisis--compact .res-crisis-title { display: flex; align-items: center; min-height: 44px; margin: 0; padding-right: 7.5em; line-height: 1.25; }
@@ -100,30 +100,31 @@
 .res .res-crisis--compact .res-crisis-row li { display: flex; align-items: stretch; }
 .res-crisis--compact .res-crisis-row a.btn.call, .res .res-crisis--compact .res-crisis-row a.btn.call.text-route { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; width: 100%; min-height: 56px; padding: 8px 12px; text-align: left; white-space: normal; }
 /* (.res first: About's .help styles every span, and these must win there too) */
-.res .res-pill-num { display: block; margin: 0; font: 900 20px/1.2 var(--display); overflow-wrap: anywhere; }
+.res .res-pill-num { display: block; margin: 0; font: 700 20px/1.2 var(--display); overflow-wrap: anywhere; }
 .res .res-pill-num--long { font-size: 16px; line-height: 1.5; white-space: nowrap; overflow-wrap: normal; }
 .res .res-pill-name { display: block; margin: 0; font: 400 14px/1.3 var(--body); }
 .res-crisis-full .help-lines { margin-top: var(--s3); }
 .res-crisis-full .region-chips { margin-bottom: var(--s2); }
 .res-crisis-full .region-chips .chip { min-height: 44px; }
-.res-crisis-full .resource-list a.btn.call { background: transparent; border: 2.5px solid var(--on-spot); color: var(--on-spot); min-height: 44px; display: inline-flex; align-items: center; text-decoration: none; }
+.res-crisis-full .resource-list a.btn.call { background: var(--surface); border: 2px solid var(--jade-line); border-radius: var(--pill); color: var(--ink); min-height: 44px; display: inline-flex; align-items: center; text-decoration: none; }
 
-.res-door { position: relative; display: grid; justify-items: start; gap: var(--s1, 4px); width: calc(100% + var(--s4) * 2); margin: 0 calc(var(--s4) * -1) var(--s3); padding: 14px 80px 14px var(--s4); overflow: hidden; border: 0; border-radius: 0; background: var(--jade); color: #fff; font: inherit; text-align: left; cursor: pointer; }
-.res .res-door-mark { display: block; margin: 0; position: absolute; top: 0; right: 0; width: 76px; height: 76px; border-radius: 0 0 0 100%; background: var(--on-spot); color: #fff; --ic-ground: var(--on-spot); --ic-dot: var(--sun); }
-.res .res-door-mark .icon { position: absolute; top: 12px; right: 12px; display: block; margin: 0; line-height: 0; }
-.res .res-door-title { display: block; margin: 0; font: 900 22px/1.3 var(--display); }
-.res .res-door-body { display: block; margin: 0; font: 400 16px/1.5 var(--body); }
-.res .res-door-go { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; margin: var(--s2) 0 0; padding: 4px 16px; border-radius: var(--pill); background: var(--accent); color: var(--accent-ink); font: 900 16px/1 var(--display); }
-.res .res-door-go .icon { display: inline-flex; margin: 0; line-height: 0; }
-.res-door:active { background: var(--on-spot); }
-.res-door:focus-visible { outline: 2.5px solid var(--ink); outline-offset: 3px; }
+.res-door { position: relative; display: grid; justify-items: start; gap: var(--s1, 4px); width: 100%; margin: var(--s2) 0 var(--s3); padding: 14px 64px 14px var(--s4); border: 1px solid var(--line); border-radius: 0; background: var(--surface); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.res .res-door-mark { display: none; }
+.res .res-door-title { display: block; margin: 0; font: 700 18px/1.4 var(--display); }
+.res .res-door-body { display: block; margin: 0; font: 400 16px/1.5 var(--body); color: var(--muted); }
+/* the way in: a 玉 circle with a white arrow at the right; its label stays for screen readers */
+.res .res-door-go { position: absolute; top: 50%; right: var(--s4); display: grid; place-items: center; width: 36px; height: 36px; margin: -18px 0 0; padding: 0; border-radius: 50%; background: var(--jade); color: #fff; font-size: 0; }
+.res .res-door-go .icon { display: block; margin: 0; line-height: 0; }
+.res .res-door-go .icon svg { display: block; }
+.res-door:active { background: var(--jade-soft); border: 2px solid var(--jade-line); padding: 13px 63px 13px calc(var(--s4) - 1px); }
+.res-door:focus-visible { outline: 2px solid var(--jade-line); outline-offset: 3px; }
 
 .res-unsafe { margin: 0; }
-.res-unsafe-row { display: flex; align-items: center; gap: var(--s3); width: 100%; min-height: 48px; padding: 0 var(--s4); border: 2.5px solid var(--ink); border-radius: 0; background: transparent; color: var(--ink); font: 900 16px/1.3 var(--display); text-align: left; cursor: pointer; --ic-ground: var(--bg); }
+.res-unsafe-row { display: flex; align-items: center; gap: var(--s3); width: 100%; min-height: 48px; padding: 0 var(--s4); border: 2px solid var(--edge); border-radius: 0; background: transparent; color: var(--ink); font: 700 16px/1.3 var(--display); text-align: left; cursor: pointer; --ic-ground: var(--bg); }
 .res .res-unsafe-row .icon { display: inline-flex; margin: 0; line-height: 0; }
 .res .res-unsafe-name { display: block; margin: 0; }
 .res .res-unsafe-go { display: block; margin: 0 0 0 auto; font-size: 1.4rem; line-height: 1; }
-.res-unsafe-row:active { background: var(--ink); color: var(--bg); --ic-ground: var(--ink); }
+.res-unsafe-row:active { background: var(--jade-soft); border-color: var(--jade-line); --ic-ground: var(--jade-soft); }
 .res-unsafe .res-small { margin: var(--s2) 0 0; }
 
 /* About: the block starts the page's help, so it has no sheet padding of its own */

@@ -15,7 +15,7 @@ import { ensureCss } from './paths/entry.js';
 
 // Mumu in the middle, on the 黃 circle: the solid drawing with its colours written out, so the
 // same string draws on the page and in a saved picture.
-const MUMU_CSS = '.sm-mumu *{animation:none}.sm-mumu .mm-body{fill:#fff}.sm-mumu .mm-cheek{fill:#ea4b2d}.sm-mumu .mumu-eyes,.sm-mumu .mm-ink{fill:#151515;stroke:none}.sm-mumu .mumu-leaf{fill:#0e7c66;stroke:none}';
+const MUMU_CSS = '.sm-mumu *{animation:none}.sm-mumu .mm-body{fill:#fff}.sm-mumu .mm-cheek{fill:#c65d46}.sm-mumu .mumu-eyes,.sm-mumu .mm-ink{fill:#252b28;stroke:none}.sm-mumu .mumu-leaf{fill:#356b59;stroke:none}';
 function mumuCenter() {
   const inner = mascotSvg('idle', 'solid').replace(/^\s*<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
   return `<style>${MUMU_CSS}</style><g class="sm-mumu" transform="translate(0 11) scale(0.516)">${inner}</g>`;

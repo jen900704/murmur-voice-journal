@@ -180,7 +180,7 @@
   font-size: 4.5rem;
   font-weight: 600;
   line-height: 1;
-  color: var(--accent);
+  color: var(--jade-line);
   font-variant-numeric: tabular-nums;
 }
 .ground-hint,
@@ -248,7 +248,7 @@
   cursor: pointer;
 }
 .calm-phrase.on {
-  color: var(--accent);
+  color: var(--jade-line);
   font-weight: 600;
 }
 

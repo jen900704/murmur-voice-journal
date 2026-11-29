@@ -83,7 +83,7 @@
   border-color: var(--accent, #5847c9);
 }
 .ll-file:focus-visible + .ll-file-btn {
-  outline: 3px solid var(--accent, #5847c9);
+  outline: 2px solid var(--jade-line);
   outline-offset: 2px;
 }
 .ll-file-names {
@@ -105,7 +105,7 @@
 .ll-excerpts:focus-visible,
 .ll-group > summary:focus-visible,
 .ll-series select:focus-visible {
-  outline: 3px solid var(--accent, #5847c9);
+  outline: 2px solid var(--jade-line);
   outline-offset: 2px;
 }
 .view.language > .btn.primary[data-key='ll-analyze'] {
@@ -808,7 +808,7 @@ mark.ll-hit:lang(zh) {
 .ll-share-row[hidden] { display: none; }
 .ll-share-row .btn { flex: 1 1 140px; min-height: 44px; margin: 0; }
 /* the card as it will be shared: flat paper, square corners, never wider than a phone column */
-.ll-share-art { margin: var(--s4, 16px) 0; max-width: 360px; background: #f6f3ec; }
+.ll-share-art { margin: var(--s4, 16px) 0; max-width: 360px; background: #f7f4ed; }
 .ll-share-art svg { display: block; width: 100%; height: auto; }
 .ll-share-words .chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
 .ll-share-n { font: 600 14px/1 var(--num, sans-serif); }
@@ -825,14 +825,14 @@ mark.ll-hit:lang(zh) {
 
 .ll-report h2 { margin: 0 0 4px; font: 900 30px/1.2 var(--display, sans-serif); }
 .ll-report h3 { margin: var(--s5, 24px) 0 var(--s2, 8px); font: 900 18px/1.4 var(--display, sans-serif); }
-.ll-report-lead { margin: var(--s3, 12px) 0; padding: 10px 14px; background: var(--sun, #f2b91d); color: var(--on-spot, #151515); font: 900 16px/1.5 var(--display, sans-serif); }
+.ll-report-lead { margin: var(--s3, 12px) 0; padding: 10px 14px; background: var(--sun, #dfb552); color: var(--on-spot, #252b28); font: 900 16px/1.5 var(--display, sans-serif); }
 .ll-report-facts { margin: 0; }
 .ll-report-facts dt { font: 900 14px/1.5 var(--display, sans-serif); }
 .ll-report-facts dd { margin: 0 0 var(--s2, 8px); }
 .ll-report-table { width: 100%; font-size: 14px; }
 .ll-report-table th, .ll-report-table td { padding: 6px 8px 6px 0; text-align: left; vertical-align: top; }
 .ll-report-table .n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.ll-report-table .note { color: var(--muted, #5c5a55); }
+.ll-report-table .note { color: var(--muted, #626b64); }
 .ll-report ul { padding-left: 20px; }
 
 /* Printing the report ("Save as PDF"): only the report is on the sheet, ink on white, in one

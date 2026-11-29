@@ -4,10 +4,11 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { checkResources } from '../tools/check-resources.mjs';
-import { CATEGORIES, FROM, ORDER, plan, crisisRow, isStale, prefillUrl } from '../js/resources/rules.js';
+import { CATEGORIES, FROM, ORDER, plan, crisisRow, isStale, prefillUrl, caption, captionParts } from '../js/resources/rules.js';
 import { matchPlace, matchTW, matchUS, MAX_PLACE } from '../js/resources/places.js';
 import { TEXT, SCRIPTS } from '../js/resources/text.js';
 import { shellFiles } from '../tools/bump-cache.mjs';
+import { resourcesFor, REGIONS } from '../js/safety.js';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const j = (f) => JSON.parse(read(`data/resources/${f}`));
@@ -123,6 +124,32 @@ test('a crisis line is at the top for every query', () => {
     }
   }
   assert.deepEqual(crisisRow('zh-TW', 'TW', null).map((r) => r.number || r.href), ['1925', '113', '110', 'sms:113']);
+});
+
+test('a call pill shows the number and the name with no joining mark left over, in every language', () => {
+  const es = Object.fromEntries(resourcesFor('es', 'ES').filter((r) => r.number).map((r) => [r.number, captionParts(r)]));
+  assert.deepEqual([es['024'].num, es['024'].name], ['024', 'línea de atención a la conducta suicida']);
+  assert.deepEqual([es['016'].num, es['016'].name], ['016', 'violencia de género']);
+  assert.deepEqual([es['112'].num, es['112'].name], ['112', 'Peligro inmediato']);
+  const tw = captionParts(resourcesFor('zh-TW', 'TW').find((r) => r.number === '1925'));
+  assert.deepEqual([tw.num, tw.name], ['1925', '安心專線']);
+  const edge = /^[\s,，、;；:：.·・\-–]|[\s,，、;；:：·・\-–]$/;
+  let seen = 0;
+  for (const lang of ['zh-TW', 'zh-CN', 'en', 'ja', 'es']) {
+    for (const region of REGIONS) {
+      for (const r of resourcesFor(lang, region)) {
+        const { all, num, name } = captionParts(r);
+        assert.equal(all, caption(r));
+        assert.ok(all && !edge.test(all), `${lang} ${region}: caption "${all}"`);
+        if (!num) continue;
+        seen++;
+        assert.ok(name, `${lang} ${region} ${num}: a name next to the number`);
+        assert.ok(!edge.test(name), `${lang} ${region}: "${name}" keeps a joining mark`);
+        assert.ok(!name.includes(num), `${lang} ${region}: "${name}" repeats the number`);
+      }
+    }
+  }
+  assert.ok(seen > 100);
 });
 
 test('a crisis line is at the top for 1,000 fuzzed strings, as place, need and region', () => {

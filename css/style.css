@@ -17,41 +17,68 @@
 
 @font-face {
   /* Noto Sans TC Black (Google and Adobe, SIL OFL 1.1), cut down to the app's own text by
-     tools/subset-font.py and renamed; fonts/OFL-noto-sans-tc.txt. Titles, buttons, labels. */
+     tools/subset-font.py and renamed; fonts/OFL-noto-sans-cjk.txt. The wordmark and the keepsake card only. */
   font-family: 'Murmur Black';
   src: url('../fonts/murmur-black.woff2') format('woff2');
   font-weight: 900;
   font-display: swap;
 }
 
+@font-face {
+  /* Noto Sans TC Bold (Google and Adobe, SIL OFL 1.1), cut down to the app's own text by
+     tools/subset-font.py and renamed; fonts/OFL-noto-sans-cjk.txt. Titles, headings, buttons. */
+  font-family: 'Murmur Bold';
+  src: url('../fonts/murmur-bold.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
 :root {
-  /* 圓方 (circle and square): paper, ink, and four spot colours used as large flat fields.
-     Text is ink on paper, 黃 and 粉; white on ink and 玉. 朱 never carries small text.
+  /* 靜圓方 (quiet circle and square), 2026-11-29: paper first, then ink, then 玉, then a little
+     of everything else (about 78 / 10 / 8 / 4). Saturated colour is for small accents; a large
+     area takes one of the three soft tints. One feature colour per screen:
+     Today 玉, 換角度 粉, 語言鏡 赭, help pages neutral with 玉 soft for immediate support.
+     Text is ink on paper, surface, 赭, 粉 and every tint; white only on 玉.
      No shadows, gradients, blur, translucency or texture. */
-  --bg: #f6f3ec; /* 紙 */
-  --surface: #ffffff;
-  --ink: #151515; /* 墨 */
-  --muted: #5c5a55;
-  --line: #d8d3c6; /* quiet rule for chart grids only; boxes use no line */
-  --accent: #151515; /* primary actions are ink */
+  --paper: #f7f4ed; /* 紙 */
+  --surface: #fffcf7;
+  --ink: #252b28; /* 墨 */
+  --muted: #626b64;
+  --line: #d3d4cc; /* 1px rules: structure and decoration */
+  --edge: #767e77; /* 2px outlines of fields, chips and plain buttons (3:1 on paper and surface) */
+  --jade: #356b59; /* 玉: primary actions, selection, Today. White text on it, never ink */
+  --jade-line: #356b59; /* 玉 as a line, a small mark or text on the page */
+  --jade-soft: #dfe9e0;
+  --ochre: #dfb552; /* 赭: 語言鏡 and detected words */
+  --ochre-soft: #f3e8ca;
+  --ochre-line: #8a6a14; /* 赭 dark enough for a line on paper */
+  --pink: #e9c2c5; /* 粉: 換角度 and its illustrations */
+  --pink-soft: #f3e1e2;
+  --terracotta: #c65d46; /* 陶: Mumu's cheek and tiny marks. Never a negative emotion or a score */
+  --terracotta-text: #98402e; /* 陶 dark enough for text on paper */
+  --muted-tint: #566058; /* muted text on a soft tint */
+  /* the page's feature colour; a view sets these (end of this file) */
+  --feat: var(--jade);
+  --feat-soft: var(--jade-soft);
+  /* older names, kept so every rule follows the new palette */
+  --bg: var(--paper);
+  --accent: var(--jade); /* primary actions are 玉 with white text */
   --accent-ink: #ffffff;
-  --accent-soft: #ece7db; /* a quiet paper tint for selected rows */
-  --jade: #0e7c66; /* 玉: white text on it, never ink text */
-  --jade-line: #0e7c66; /* 玉 as a line or small mark on the page */
-  --red: #ea4b2d; /* 朱: fills and marks only */
-  --red-text: #a8321b; /* 朱 dark enough for text on paper */
-  --sun: #f2b91d; /* 黃 */
-  --pink: #f4a7b9; /* 粉 */
-  --yolk: var(--sun); /* older names, kept so every rule follows the new palette */
+  --accent-soft: #eeeae0; /* a quiet paper tint for selected rows and quoted words */
+  --red: var(--terracotta);
+  --red-text: var(--terracotta-text);
+  --sun: var(--ochre);
+  --yolk: var(--ochre);
   --moss: var(--jade);
-  --amber: var(--sun);
-  --ink-spot: var(--sun);
-  --on-spot: #151515; /* text on 黃 and 粉, in both themes */
-  --danger: #a8321b;
-  --display: 'Murmur Black', 'PingFang TC', 'Noto Sans TC', 'Noto Sans CJK TC', 'Microsoft JhengHei', sans-serif;
-  --num: 'Bricolage', 'Murmur Black', ui-sans-serif, system-ui, sans-serif;
+  --amber: var(--ochre);
+  --ink-spot: var(--ochre);
+  --on-spot: #252b28; /* text on 赭 and 粉, in both themes */
+  --danger: var(--terracotta-text);
+  --wordmark: 'Murmur Black', 'PingFang TC', 'Noto Sans TC', 'Noto Sans CJK TC', 'Microsoft JhengHei', sans-serif;
+  --display: 'Murmur Bold', 'PingFang TC', 'Noto Sans TC', 'Noto Sans CJK TC', 'Microsoft JhengHei', sans-serif;
+  --num: 'Bricolage', 'Murmur Bold', ui-sans-serif, system-ui, sans-serif;
   --body: 'Murmur Round', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
-  --tabs-h: 76px;
+  --tabs-h: 68px;
   --brand-h: 60px;
   /* one 8px grid (4 for small adjustments) */
   --s1: 4px;
@@ -65,8 +92,9 @@
   --r-m: 0px;
   --r-l: 0px;
   --pill: 999px;
-  --hair: 2.5px;
-  --outline: 2.5px;
+  /* two line weights: 1px for rules, 2px for things you can use and for what is selected */
+  --hair: 1px;
+  --outline: 2px;
   /* one motion system (js/motion.js): four curves, four lengths, one stagger. Transforms and
      opacity only; everything is off under prefers-reduced-motion. */
   --e-out: cubic-bezier(0.2, 0.9, 0.3, 1);
@@ -80,40 +108,51 @@
   --stagger: 60ms;
   /* the bedtime ritual keeps its own night colours in both themes */
   --night: #12173a;
-  --night-ink: #f6f3ec;
-  --moon: #f2b91d;
+  --night-ink: #f7f4ed;
+  --moon: #dfb552;
   color-scheme: light dark;
 }
 
+/* dark: warm near-black paper, the same hues turned down. Saturated 赭 and 粉 keep dark text. */
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #12173a;
-    --surface: #1d2452;
-    --ink: #f6f3ec;
-    --muted: #b4b8d4;
-    --line: #343b6e;
-    --accent: #f2b91d;
-    --accent-ink: #151515;
-    --accent-soft: #1d2452;
-    --jade-line: #2fa88e;
-    --red-text: #ff8a70;
-    --danger: #ff8a70;
+    --paper: #1c1b18;
+    --surface: #272622;
+    --ink: #efebe1;
+    --muted: #a9aea6;
+    --line: #3d3c36;
+    --edge: #858b84;
+    --jade: #3a7562; /* a fill under white text */
+    --jade-line: #8cc3ae; /* 玉 as text or a line on dark paper */
+    --jade-soft: #26342d;
+    --ochre-soft: #3a321c;
+    --ochre-line: #d9b45a;
+    --pink-soft: #3a2a2c;
+    --terracotta-text: #e08c76;
+    --muted-tint: #a9aea6;
+    --accent-soft: #2f2e29;
   }
 }
 
-/* during the bedtime ritual, the dark palette regardless of the system theme */
+/* during the bedtime ritual, the night palette regardless of the system theme */
 :root.night-mode {
-  --bg: #12173a;
+  --paper: #12173a;
   --surface: #1d2452;
-  --ink: #f6f3ec;
+  --ink: #f7f4ed;
   --muted: #b4b8d4;
   --line: #343b6e;
-  --accent: #f2b91d;
-  --accent-ink: #151515;
+  --edge: #8e93b8;
+  --jade: #3a7562;
+  --jade-line: #8cc3ae;
+  --jade-soft: #1d2f45;
+  --ochre-soft: #2c2c44;
+  --ochre-line: #dfb552;
+  --pink-soft: #33294e;
+  --terracotta-text: #ff9a82;
+  --muted-tint: #b4b8d4;
+  --accent: #dfb552;
+  --accent-ink: #252b28;
   --accent-soft: #1d2452;
-  --jade-line: #2fa88e;
-  --red-text: #ff8a70;
-  --danger: #ff8a70;
   color-scheme: dark;
 }
 
@@ -138,11 +177,11 @@ body {
 }
 
 a {
-  color: var(--accent);
+  color: var(--jade-line);
 }
 
 :focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 2px solid var(--jade-line);
   outline-offset: 3px;
   border-radius: var(--r-s);
 }
@@ -258,7 +297,7 @@ button {
   background: none;
   border: 0;
   padding: 6px 0;
-  color: var(--accent);
+  color: var(--jade-line);
   font-weight: 700;
   cursor: pointer;
   min-height: 40px;
@@ -442,7 +481,7 @@ button {
 }
 .band-higher::before {
   content: '▲';
-  color: var(--accent);
+  color: var(--jade-line);
 }
 .band-lower::before {
   content: '▼';
@@ -797,7 +836,7 @@ audio {
   border-radius: var(--r-m);
 }
 .tab.on {
-  color: var(--accent);
+  color: var(--jade-line);
 }
 .tab-icon {
   width: 24px;
@@ -1158,7 +1197,7 @@ h3.sub {
 .btn.call {
   flex: none;
   text-decoration: none;
-  color: var(--accent);
+  color: var(--jade-line);
   font-variant-numeric: tabular-nums;
   padding: 8px 16px;
   min-height: 40px;
@@ -1411,7 +1450,7 @@ h3.sub {
   justify-self: start;
 }
 .exchange-from {
-  color: var(--accent);
+  color: var(--jade-line);
   font-weight: 700;
   margin: 0;
 }
@@ -1695,14 +1734,14 @@ h3.sub {
   color: var(--ink);
 }
 .view.night.playing .lens-help .link {
-  color: var(--accent);
+  color: var(--jade-line);
 }
 .view.night.playing {
   flex-direction: column;
 }
 .view.night.playing .night-leave {
   align-self: flex-end;
-  color: var(--accent);
+  color: var(--jade-line);
 }
 .view.night.playing .lens-help,
 .view.night.playing .help-lines {
@@ -1717,7 +1756,7 @@ h3.sub {
 .track .track-tag {
   font-size: 13px;
   font-weight: 700;
-  color: var(--accent);
+  color: var(--jade-line);
 }
 
 /* walkthrough fixes */
@@ -1756,7 +1795,7 @@ h3.sub {
 .lens-more summary {
   cursor: pointer;
   font-weight: 700;
-  color: var(--accent);
+  color: var(--jade-line);
   min-height: 32px;
 }
 /* Safari keeps its own disclosure triangle unless told not to; the chevron below replaces it */
@@ -1793,7 +1832,7 @@ h3.sub {
   content: '›';
   margin-inline-start: auto;
   font-size: 1.4rem;
-  color: var(--accent);
+  color: var(--jade-line);
   transition: transform 0.15s;
 }
 .about-more[open] summary::after {
@@ -1834,7 +1873,7 @@ h3.sub {
   content: '›';
   margin-inline-start: auto;
   font-size: 1.4rem;
-  color: var(--accent);
+  color: var(--jade-line);
   transition: transform 0.15s;
 }
 .week-card[open] summary::after {
@@ -3782,7 +3821,7 @@ input[type='radio'] {
 .heavy-range.unset::-webkit-slider-thumb { background: var(--bg); border: 2px solid var(--ink); }
 .heavy-range.unset::-moz-range-thumb { background: var(--bg); border: 2px solid var(--ink); }
 .heavy-range:focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 2px solid var(--jade-line);
   outline-offset: 4px;
   border-radius: var(--r-s);
 }
@@ -3867,7 +3906,7 @@ input[type='radio'] {
   padding: 0 2px;
   border: 0;
   background: none;
-  color: var(--accent);
+  color: var(--jade-line);
   font-weight: 700;
   font-size: 15px;
 }
@@ -4999,7 +5038,7 @@ h3 {
   background: var(--accent-soft);
 }
 .track .track-tag {
-  color: var(--accent);
+  color: var(--jade-line);
 }
 .track:active {
   background: var(--ink);
@@ -5114,12 +5153,14 @@ html:root body .policy-optin {
 /* ---------- languages ----------
    Spanish needs only accented letters, which are in the two bundled fonts.
    Japanese adds two small subsets (kana and the kanji of its own text), fetched only when the
-   page is in Japanese; a kanji the Black source lacks falls to the system's Japanese font.
-   Simplified Chinese uses the system's own fonts for Chinese: neither bundled source has its
-   characters, and a line that mixes two typefaces reads worse than one plain one. The
-   "Latin" faces reuse the bundled files for letters and numerals only (no second download). */
+   page is in Japanese: the round one from jf open huninn, the black one from Noto Sans JP Black.
+   Simplified Chinese adds one, for titles (Noto Sans SC Black, the characters of its own text),
+   fetched only when the page is in Simplified Chinese. Its body text uses the system's own
+   Simplified fonts: there is no rounded Simplified source. The "Latin" faces reuse the bundled
+   files for letters and numerals only (no second download). */
 @font-face { font-family: 'Murmur Round JA'; src: url('../fonts/murmur-round-ja.woff2') format('woff2'); font-weight: 400; font-display: swap; unicode-range: U+3000-30FF, U+3400-9FFF, U+FF00-FFEF; }
 @font-face { font-family: 'Murmur Black JA'; src: url('../fonts/murmur-black-ja.woff2') format('woff2'); font-weight: 900; font-display: swap; unicode-range: U+3000-30FF, U+3400-9FFF, U+FF00-FFEF; }
+@font-face { font-family: 'Murmur Black SC'; src: url('../fonts/murmur-black-sc.woff2') format('woff2'); font-weight: 900; font-display: swap; unicode-range: U+3000-303F, U+3400-9FFF, U+FF00-FFEF; }
 @font-face { font-family: 'Murmur Round Latin'; src: url('../fonts/murmur-round.woff2') format('woff2'); font-weight: 400; font-display: swap; unicode-range: U+0020-024F, U+2010-205E; }
 @font-face { font-family: 'Murmur Black Latin'; src: url('../fonts/murmur-black.woff2') format('woff2'); font-weight: 900; font-display: swap; unicode-range: U+0020-024F, U+2010-205E; }
 html[lang='ja'] {
@@ -5128,7 +5169,7 @@ html[lang='ja'] {
   --own: ui-sans-serif, system-ui, -apple-system, 'Hiragino Sans', 'Yu Gothic', 'Noto Sans JP', 'Noto Sans CJK JP', Meiryo, sans-serif;
 }
 html[lang='zh-Hans-CN'] {
-  --display: 'Murmur Black Latin', 'PingFang SC', 'Noto Sans SC', 'Noto Sans CJK SC', 'Source Han Sans SC', 'Microsoft YaHei', sans-serif;
+  --display: 'Murmur Black Latin', 'Murmur Black SC', 'PingFang SC', 'Noto Sans SC', 'Noto Sans CJK SC', 'Source Han Sans SC', 'Microsoft YaHei', sans-serif;
   --body: 'Murmur Round Latin', ui-sans-serif, system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif;
   --own: ui-sans-serif, system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif;
 }
@@ -5182,7 +5223,7 @@ a, .link {
 .link { font-family: var(--display); font-weight: 900; font-size: 15px; }
 .link.muted-link, .lens-skip-row .link { color: var(--muted); }
 :focus-visible {
-  outline: 3px solid var(--ink);
+  outline: 2px solid var(--jade-line);
   outline-offset: 3px;
   border-radius: 0;
 }
@@ -5220,29 +5261,14 @@ main { padding: 8px 24px; }
   margin: 0 -24px;
   --ic-ground: currentColor;
 }
-.cblock--jade { background: var(--jade); color: #fff; --mumu-leaf: var(--sun); --mumu-on: #f6f3ec; }
-.cblock--sun { background: var(--sun); color: #151515; --mumu-acc: var(--red); }
-.cblock--pink { background: var(--pink); color: #151515; --mumu-soft: #fff; }
-.cblock--night { background: var(--night); color: var(--night-ink); --mumu-leaf: var(--sun); --mumu-on: #f6f3ec; }
+.cblock--jade { background: var(--jade); color: #fff; --mumu-leaf: var(--sun); --mumu-on: #f7f4ed; }
+.cblock--sun { background: var(--sun); color: #252b28; --mumu-acc: var(--red); }
+.cblock--pink { background: var(--pink); color: #252b28; --mumu-soft: #fff; }
+.cblock--night { background: var(--night); color: var(--night-ink); --mumu-leaf: var(--sun); --mumu-on: #f7f4ed; }
 .cblock-art { position: absolute; inset: 0; pointer-events: none; }
 .cblock-art svg { display: block; width: 100%; height: 100%; }
 .cblock > .mumu { position: absolute; z-index: 1; }
-/* a block that opens the page runs up under the header, to the top edge of the screen */
-@supports selector(:has(*)) {
-  .view > .lens-hero:first-child > .hero-block,
-  .view > .lens-step-head.cblock:first-child {
-    margin-top: calc(-8px - var(--brand-h) - env(safe-area-inset-top));
-    padding-top: calc(var(--brand-h) + env(safe-area-inset-top));
-    box-sizing: content-box;
-  }
-  body:has(.view > .lens-hero:first-child > .cblock--jade) .brand { color: #fff; }
-  body:has(.view > .lens-hero:first-child > .cblock--pink) .brand,
-  body:has(.view > .lens-step-head.cblock--sun:first-child) .brand,
-  body:has(.view > .lens-step-head.cblock--pink:first-child) .brand { color: #151515; }
-  body:has(.view > .lens-step-head.cblock--jade:first-child) .brand { color: #fff; }
-  body:has(.view > .lens-hero:first-child > .cblock) .brand :focus-visible,
-  body:has(.view > .lens-step-head.cblock:first-child) .brand :focus-visible { outline-color: currentColor; }
-}
+/* (靜圓方: a block starts below the header; nothing is drawn under the wordmark or the help links) */
 
 /* ---------- Mumu: two drawings (js/mascot.js) ---------- */
 .mumu { height: calc(var(--mumu-size, 72px) * 0.84); }
@@ -5259,13 +5285,13 @@ main { padding: 8px 24px; }
 /* solid: white body, big 朱 cheeks, ink face; the same in both themes because it always sits on a colour */
 .mumu-v-solid .mm-body { fill: #fff; }
 .mumu-v-solid .mm-cheek { fill: var(--red); }
-.mumu-v-solid .mumu-eyes, .mumu-v-solid .mm-ink { fill: #151515; }
+.mumu-v-solid .mumu-eyes, .mumu-v-solid .mm-ink { fill: #252b28; }
 .mumu-v-solid .mumu-leaf { fill: var(--mumu-leaf, var(--jade)); }
 .mumu-v-solid .mm-sun { fill: var(--mumu-acc, var(--sun)); }
 .mumu-v-solid .mm-pink { fill: var(--mumu-soft, var(--pink)); }
-.mumu-v-solid .mm-on { fill: var(--mumu-on, #151515); }
+.mumu-v-solid .mm-on { fill: var(--mumu-on, #252b28); }
 .mumu-v-solid .mumu-arcs path { fill: none; stroke-width: 4; }
-.mumu-v-solid .mm-arc-a { stroke: var(--mumu-on, #151515); }
+.mumu-v-solid .mm-arc-a { stroke: var(--mumu-on, #252b28); }
 .mumu-v-solid .mm-arc-b { stroke: var(--mumu-acc, var(--sun)); }
 /* the solid Mumu off a block sits on a 黃 circle */
 .mumu-seat {
@@ -5372,7 +5398,7 @@ main { padding: 8px 24px; }
   width: 42px;
   height: 42px;
   border-radius: 50%;
-  background: #f2b91d url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12h13M12.5 6l6 6-6 6' fill='none' stroke='%23151515' stroke-width='2.6' stroke-linecap='square'/%3E%3C/svg%3E") center / 24px no-repeat;
+  background: #dfb552 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12h13M12.5 6l6 6-6 6' fill='none' stroke='%23252b28' stroke-width='2.6' stroke-linecap='square'/%3E%3C/svg%3E") center / 24px no-repeat;
 }
 .lens-nav .btn.primary:disabled::after { display: none; }
 .chip {
@@ -5467,10 +5493,10 @@ main { padding: 8px 24px; }
 
 /* ---------- tab bar: an ink bar; the current tab sits on a 黃 circle ---------- */
 .tabs {
-  background: #151515;
+  background: #252b28;
   border-top: 0;
   padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
-  --ic-ground: #151515;
+  --ic-ground: #252b28;
 }
 @media (prefers-color-scheme: dark) { .tabs { background: #0b0f29; --ic-ground: #0b0f29; } }
 .night-mode .tabs { background: #0b0f29; --ic-ground: #0b0f29; }
@@ -5479,7 +5505,7 @@ main { padding: 8px 24px; }
   padding: 2px 0;
   min-height: 60px;
   justify-content: center;
-  color: #f6f3ec;
+  color: #f7f4ed;
   font-size: 11px;
   text-decoration: none;
   border-radius: 0;
@@ -5496,7 +5522,7 @@ main { padding: 8px 24px; }
   mask: none;
 }
 .tab.on { color: var(--sun); font-weight: 900; }
-.tab.on .tab-icon { background: var(--sun); color: #151515; --ic-ground: var(--sun); --ic-dot: var(--red); }
+.tab.on .tab-icon { background: var(--sun); color: #252b28; --ic-ground: var(--sun); --ic-dot: var(--red); }
 .tab.on::before { display: none; }
 
 /* ---------- toast and sheets ---------- */
@@ -5543,7 +5569,7 @@ main { padding: 8px 24px; }
   border: 0;
   border-radius: 0;
   background: var(--sun);
-  color: #151515;
+  color: #252b28;
   --ic-ground: var(--sun);
   --ic-dot: #fff;
 }
@@ -5561,7 +5587,7 @@ main { padding: 8px 24px; }
 .stage::before, .stage::after { display: none; }
 .ring path, .stage.is-recording .ring path { stroke: none; fill: none; }
 .rec-btn { background: var(--red); border-radius: 50%; }
-.rec-icon { background: #151515; }
+.rec-icon { background: #252b28; }
 .rec-btn:active { background: var(--red); }
 .stage.is-recording .rec-btn { background: var(--ink); border-radius: 0; }
 .stage.is-recording .rec-icon { background: var(--red); border-radius: 50%; width: 36%; }
@@ -5582,7 +5608,7 @@ main { padding: 8px 24px; }
 }
 .night-card-block { height: 150px; margin: 0 -24px 12px; }
 .night-card-block .mumu { right: 22px; bottom: 6px; --mumu-size: 96px; }
-.night-card.evening .btn.primary { background: var(--moon); border-color: var(--moon); color: #151515; }
+.night-card.evening .btn.primary { background: var(--moon); border-color: var(--moon); color: #252b28; }
 .night-card.evening .btn.ghost { color: var(--night-ink); }
 
 /* ---------- 換角度: home (loud): a 粉 block ---------- */
@@ -5619,7 +5645,7 @@ main { padding: 8px 24px; }
   height: 48px;
   margin-bottom: 8px;
   background: var(--sun);
-  color: #151515;
+  color: #252b28;
   --ic-ground: var(--sun);
   --ic-dot: #fff;
 }
@@ -5684,7 +5710,7 @@ main { padding: 8px 24px; }
 }
 .heavy-range.unset::-webkit-slider-thumb { background: var(--bg); }
 .heavy-range.unset::-moz-range-thumb { background: var(--bg); }
-.heavy-range:focus-visible { outline: 3px solid var(--ink); outline-offset: 14px; }
+.heavy-range:focus-visible { outline: 2px solid var(--jade-line); outline-offset: 14px; }
 .lens-help { padding: var(--s3) 0; color: var(--muted); }
 
 /* ---------- 換角度: choose (quiet): a colour square with the mark, the name, one line ---------- */
@@ -5708,7 +5734,7 @@ main { padding: 8px 24px; }
   height: 72px;
   flex: none;
   background: var(--sun);
-  color: #151515;
+  color: #252b28;
 }
 .lens-suggest > :nth-child(3n + 2) .lens-pick-mark { background: var(--pink); }
 .lens-suggest > :nth-child(3n + 3) .lens-pick-mark { background: var(--jade); color: #fff; }
@@ -5820,12 +5846,12 @@ main { padding: 8px 24px; }
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: #151515;
+  background: #252b28;
 }
 .lens-confetti i { border-radius: 50%; }
 .lens-confetti i:nth-child(3n + 1) { border-radius: 0; }
 .lens-face { border: var(--outline) solid transparent; border-radius: 50%; background: transparent; }
-.lens-face.on { background: var(--sun); border-color: var(--ink); color: #151515; --ic-ground: var(--sun); --ic-dot: var(--red); }
+.lens-face.on { background: var(--sun); border-color: var(--ink); color: #252b28; --ic-ground: var(--sun); --ic-dot: var(--red); }
 .view.lens .lens-summary-actions .btn.primary { min-height: 62px; font-size: 19px; }
 
 /* ---------- journal, about, settings (quiet) ---------- */
@@ -5942,7 +5968,7 @@ html:root body .policy-optin { border-radius: 0; }
   line-height: 1.6;
   resize: vertical;
 }
-.view.language .ll-play .ll-text:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border: 0; }
+.view.language .ll-play .ll-text:focus-visible { outline: 2px solid var(--jade-line); outline-offset: 3px; border: 0; }
 .ll-lit { background: var(--bg); border-top: var(--outline) solid var(--ink); padding: 14px 16px 16px; min-height: 76px; }
 .ll-lit-text { margin: 0; font-family: var(--own); font-size: 19px; line-height: 2; overflow-wrap: anywhere; white-space: pre-wrap; }
 .ll-lit-tag { display: inline-block; background: var(--ink); color: var(--bg); font: 900 12px/1 var(--display); letter-spacing: 0.1em; padding: 5px 9px; margin-bottom: 6px; }
@@ -5968,7 +5994,7 @@ html:root body .policy-optin { border-radius: 0; }
 .ll-key.has .ll-key-n { color: var(--ink); }
 .ll-key[aria-expanded='true'] { box-shadow: none; border-bottom: 0; }
 .ll-key[aria-expanded='true'] .ll-key-n::after { content: ''; display: inline-block; width: 8px; height: 8px; margin-left: 5px; border-radius: var(--pill); background: var(--red); }
-.ll-key:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.ll-key:focus-visible { outline: 2px solid var(--jade-line); outline-offset: 2px; }
 .ll-key-note { margin: 4px 0 0; padding: 10px 14px; background: var(--ink); color: var(--bg); font: 400 15px/1.5 var(--body); }
 .ll-key-note[hidden] { display: none; }
 
@@ -5993,7 +6019,7 @@ html:root body .policy-optin { border-radius: 0; }
 
 /* the fingerprint: a still poster; the keys under it open the words that were counted */
 .ll-fp { margin: var(--s5) 0; }
-.ll-fp-art { margin: var(--s3) calc(-1 * var(--s5)) var(--s2); background: #f6f3ec; }
+.ll-fp-art { margin: var(--s3) calc(-1 * var(--s5)) var(--s2); background: #f7f4ed; }
 .ll-fp-art svg { display: block; width: 100%; height: auto; max-width: 420px; margin: 0 auto; }
 .ll-fp-guess { margin: var(--s2) 0 0; padding: 10px 14px; background: var(--sun); color: var(--on-spot); font: 900 16px/1.5 var(--display); }
 .ll-fp .btn { margin-top: var(--s3); }
@@ -6042,7 +6068,7 @@ html:root body .policy-optin { border-radius: 0; }
 .nine-tile:nth-child(even) { background: var(--surface); color: var(--ink); --ic-ground: var(--surface); --ic-dot: var(--red); }
 .nine-tile:nth-child(5) { background: var(--ink); color: var(--bg); --ic-ground: var(--ink); --ic-dot: var(--sun); }
 .nine-tile:active { background: var(--sun); color: var(--on-spot); --ic-ground: var(--sun); }
-.nine-tile:focus-visible { outline: 3px solid var(--sun); outline-offset: -5px; }
+.nine-tile:focus-visible { outline: 2px solid var(--jade-line); outline-offset: -5px; }
 .nine-icon { display: inline-flex; }
 .composer-skip {
   display: grid;
@@ -6170,7 +6196,7 @@ html:root body .policy-optin { border-radius: 0; }
 .rec-arc-track { stroke: var(--accent-soft); }
 .rec-arc-fill { stroke: var(--ink); stroke-dasharray: 289; stroke-dashoffset: 289; }
 .door:active { transform: translateX(4px); }
-.door:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.door:focus-visible { outline: 2px solid var(--jade-line); outline-offset: 2px; }
 .door-icon { flex: none; display: inline-flex; }
 .door-text { display: grid; gap: 2px; }
 .door-title { font: 900 19px/1.3 var(--display); letter-spacing: 0.04em; }
@@ -6194,31 +6220,10 @@ html:root body .policy-optin { border-radius: 0; }
 
 
 /* ============================================================================
-   world: Mumu's hill. The loud pages become one small illustrated place with depth
-   (js/world.js): layered flat shapes, a string of lights, a ticket with the date.
-   Still 圓方 colours and shapes. Three things are new and are allowed only here:
-   a paper grain of flat specks on the page, the notched ticket frame, and layers
-   that drift on scroll. All motion is off under prefers-reduced-motion.
+   world: the small scenes of the feature pages (js/world.js): a hill and a sun on Today,
+   two overlapping circles on 換角度. Two to four flat shapes, coloured from tokens.
+   Layers may drift a little on scroll; all motion is off under prefers-reduced-motion.
    ============================================================================ */
-:root {
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Crect x='41' y='19' width='2' height='1' fill='%23fffdf7'/%3E%3Crect x='83' y='6' width='1' height='1' fill='%23e7e2d5'/%3E%3Crect x='105' y='68' width='1' height='1' fill='%23e7e2d5'/%3E%3Crect x='46' y='74' width='1' height='1' fill='%23fffdf7'/%3E%3Crect x='116' y='64' width='1' height='1' fill='%23e7e2d5'/%3E%3Crect x='4' y='11' width='2' height='1' fill='%23e7e2d5'/%3E%3Crect x='53' y='8' width='1' height='1' fill='%23fffdf7'/%3E%3Crect x='11' y='70' width='2' height='1' fill='%23e7e2d5'/%3E%3Crect x='7' y='105' width='1' height='1' fill='%23e7e2d5'/%3E%3Crect x='28' y='80' width='1' height='1' fill='%23fffdf7'/%3E%3Crect x='73' y='74' width='2' height='1' fill='%23e7e2d5'/%3E%3Crect x='6' y='28' width='1' height='1' fill='%23e7e2d5'/%3E%3Crect x='71' y='109' width='1' height='1' fill='%23fffdf7'/%3E%3Crect x='37' y='53' width='1' height='1' fill='%23e7e2d5'/%3E%3Crect x='69' y='15' width='1' height='1' fill='%23e7e2d5'/%3E%3Crect x='71' y='104' width='1' height='1' fill='%23fffdf7'/%3E%3Crect x='13' y='74' width='1' height='1' fill='%23e7e2d5'/%3E%3Crect x='47' y='12' width='1' height='1' fill='%23e7e2d5'/%3E%3Crect x='72' y='7' width='1' height='1' fill='%23fffdf7'/%3E%3Crect x='63' y='87' width='2' height='1' fill='%23e7e2d5'/%3E%3Crect x='99' y='40' width='2' height='1' fill='%23e7e2d5'/%3E%3Crect x='74' y='118' width='2' height='1' fill='%23fffdf7'/%3E%3Crect x='46' y='38' width='1' height='1' fill='%23e7e2d5'/%3E%3Crect x='101' y='23' width='1' height='1' fill='%23e7e2d5'/%3E%3Crect x='10' y='73' width='1' height='1' fill='%23fffdf7'/%3E%3Crect x='67' y='63' width='1' height='1' fill='%23e7e2d5'/%3E%3Crect x='93' y='57' width='1' height='1' fill='%23e7e2d5'/%3E%3Crect x='77' y='9' width='1' height='1' fill='%23fffdf7'/%3E%3Crect x='65' y='53' width='1' height='1' fill='%23e7e2d5'/%3E%3Crect x='96' y='43' width='1' height='1' fill='%23e7e2d5'/%3E%3Crect x='62' y='53' width='1' height='1' fill='%23fffdf7'/%3E%3Crect x='85' y='9' width='1' height='1' fill='%23e7e2d5'/%3E%3Crect x='43' y='88' width='1' height='1' fill='%23e7e2d5'/%3E%3Crect x='76' y='63' width='2' height='1' fill='%23fffdf7'/%3E%3C/svg%3E");
-  --ticket: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M11.25 1.25H36.75A10 10 0 0 0 46.75 11.25V36.75A10 10 0 0 0 36.75 46.75H11.25A10 10 0 0 0 1.25 36.75V11.25A10 10 0 0 0 11.25 1.25Z' fill='%23fffdf7' stroke='%23151515' stroke-width='2.5'/%3E%3Cpath d='M15.3 6.5H32.7A15 15 0 0 0 41.5 15.3V32.7A15 15 0 0 0 32.7 41.5H15.3A15 15 0 0 0 6.5 32.7V15.3A15 15 0 0 0 15.3 6.5Z' fill='none' stroke='%23151515' stroke-width='1'/%3E%3C/svg%3E");
-  --letter-mark: var(--sun);
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Crect x='8' y='107' width='1' height='1' fill='%230d1230'/%3E%3Crect x='34' y='60' width='1' height='1' fill='%231b2150'/%3E%3Crect x='7' y='93' width='1' height='1' fill='%231b2150'/%3E%3Crect x='82' y='73' width='2' height='1' fill='%230d1230'/%3E%3Crect x='36' y='91' width='2' height='1' fill='%231b2150'/%3E%3Crect x='113' y='85' width='1' height='1' fill='%231b2150'/%3E%3Crect x='2' y='59' width='1' height='1' fill='%230d1230'/%3E%3Crect x='21' y='78' width='1' height='1' fill='%231b2150'/%3E%3Crect x='63' y='7' width='1' height='1' fill='%231b2150'/%3E%3Crect x='98' y='36' width='1' height='1' fill='%230d1230'/%3E%3Crect x='94' y='31' width='2' height='1' fill='%231b2150'/%3E%3Crect x='50' y='117' width='2' height='1' fill='%231b2150'/%3E%3Crect x='10' y='21' width='2' height='1' fill='%230d1230'/%3E%3Crect x='51' y='70' width='1' height='1' fill='%231b2150'/%3E%3Crect x='113' y='17' width='2' height='1' fill='%231b2150'/%3E%3Crect x='110' y='70' width='1' height='1' fill='%230d1230'/%3E%3Crect x='90' y='53' width='1' height='1' fill='%231b2150'/%3E%3Crect x='87' y='113' width='2' height='1' fill='%231b2150'/%3E%3Crect x='29' y='19' width='1' height='1' fill='%230d1230'/%3E%3Crect x='22' y='19' width='1' height='1' fill='%231b2150'/%3E%3Crect x='84' y='29' width='1' height='1' fill='%231b2150'/%3E%3Crect x='62' y='106' width='1' height='1' fill='%230d1230'/%3E%3Crect x='33' y='36' width='1' height='1' fill='%231b2150'/%3E%3Crect x='18' y='53' width='1' height='1' fill='%231b2150'/%3E%3Crect x='78' y='72' width='1' height='1' fill='%230d1230'/%3E%3Crect x='16' y='88' width='1' height='1' fill='%231b2150'/%3E%3Crect x='58' y='115' width='2' height='1' fill='%231b2150'/%3E%3Crect x='50' y='51' width='2' height='1' fill='%230d1230'/%3E%3Crect x='13' y='61' width='2' height='1' fill='%231b2150'/%3E%3Crect x='7' y='24' width='1' height='1' fill='%231b2150'/%3E%3Crect x='26' y='56' width='1' height='1' fill='%230d1230'/%3E%3Crect x='14' y='43' width='1' height='1' fill='%231b2150'/%3E%3Crect x='13' y='0' width='1' height='1' fill='%231b2150'/%3E%3Crect x='68' y='12' width='1' height='1' fill='%230d1230'/%3E%3C/svg%3E");
-    --ticket: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M11.25 1.25H36.75A10 10 0 0 0 46.75 11.25V36.75A10 10 0 0 0 36.75 46.75H11.25A10 10 0 0 0 1.25 36.75V11.25A10 10 0 0 0 11.25 1.25Z' fill='%231d2452' stroke='%23f6f3ec' stroke-width='2.5'/%3E%3Cpath d='M15.3 6.5H32.7A15 15 0 0 0 41.5 15.3V32.7A15 15 0 0 0 32.7 41.5H15.3A15 15 0 0 0 6.5 32.7V15.3A15 15 0 0 0 15.3 6.5Z' fill='none' stroke='%23f6f3ec' stroke-width='1'/%3E%3C/svg%3E");
-    --letter-mark: var(--jade);
-  }
-}
-:root.night-mode {
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Crect x='78' y='3' width='1' height='1' fill='%230d1230'/%3E%3Crect x='111' y='26' width='2' height='1' fill='%231b2150'/%3E%3Crect x='19' y='81' width='1' height='1' fill='%231b2150'/%3E%3Crect x='44' y='77' width='1' height='1' fill='%230d1230'/%3E%3Crect x='60' y='15' width='1' height='1' fill='%231b2150'/%3E%3Crect x='108' y='62' width='2' height='1' fill='%231b2150'/%3E%3Crect x='61' y='61' width='1' height='1' fill='%230d1230'/%3E%3Crect x='10' y='18' width='1' height='1' fill='%231b2150'/%3E%3Crect x='95' y='43' width='1' height='1' fill='%231b2150'/%3E%3Crect x='61' y='106' width='1' height='1' fill='%230d1230'/%3E%3Crect x='66' y='2' width='1' height='1' fill='%231b2150'/%3E%3Crect x='67' y='46' width='1' height='1' fill='%231b2150'/%3E%3Crect x='88' y='69' width='1' height='1' fill='%230d1230'/%3E%3Crect x='97' y='67' width='1' height='1' fill='%231b2150'/%3E%3Crect x='82' y='110' width='1' height='1' fill='%231b2150'/%3E%3Crect x='89' y='108' width='1' height='1' fill='%230d1230'/%3E%3Crect x='66' y='46' width='1' height='1' fill='%231b2150'/%3E%3Crect x='45' y='98' width='1' height='1' fill='%231b2150'/%3E%3Crect x='68' y='69' width='1' height='1' fill='%230d1230'/%3E%3Crect x='81' y='28' width='1' height='1' fill='%231b2150'/%3E%3Crect x='103' y='30' width='2' height='1' fill='%231b2150'/%3E%3Crect x='94' y='102' width='1' height='1' fill='%230d1230'/%3E%3Crect x='25' y='66' width='2' height='1' fill='%231b2150'/%3E%3Crect x='45' y='93' width='1' height='1' fill='%231b2150'/%3E%3Crect x='3' y='101' width='1' height='1' fill='%230d1230'/%3E%3Crect x='60' y='33' width='1' height='1' fill='%231b2150'/%3E%3Crect x='88' y='77' width='1' height='1' fill='%231b2150'/%3E%3Crect x='57' y='103' width='1' height='1' fill='%230d1230'/%3E%3Crect x='46' y='10' width='1' height='1' fill='%231b2150'/%3E%3Crect x='13' y='29' width='2' height='1' fill='%231b2150'/%3E%3Crect x='25' y='43' width='1' height='1' fill='%230d1230'/%3E%3Crect x='61' y='79' width='1' height='1' fill='%231b2150'/%3E%3Crect x='61' y='116' width='1' height='1' fill='%231b2150'/%3E%3Crect x='102' y='82' width='1' height='1' fill='%230d1230'/%3E%3C/svg%3E");
-  --ticket: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M11.25 1.25H36.75A10 10 0 0 0 46.75 11.25V36.75A10 10 0 0 0 36.75 46.75H11.25A10 10 0 0 0 1.25 36.75V11.25A10 10 0 0 0 11.25 1.25Z' fill='%231d2452' stroke='%23f6f3ec' stroke-width='2.5'/%3E%3Cpath d='M15.3 6.5H32.7A15 15 0 0 0 41.5 15.3V32.7A15 15 0 0 0 32.7 41.5H15.3A15 15 0 0 0 6.5 32.7V15.3A15 15 0 0 0 15.3 6.5Z' fill='none' stroke='%23f6f3ec' stroke-width='1'/%3E%3C/svg%3E");
-  --letter-mark: var(--jade);
-}
-body { background-image: var(--grain); background-size: 120px 120px; }
-
 /* the layers */
 .world { overflow: visible; }
 /* 8px narrower each side than the block, so a layer nudged sideways never reaches past the screen edge;
@@ -6238,21 +6243,12 @@ body { background-image: var(--grain); background-size: 120px 120px; }
 @keyframes w-bulb { 0%, 55%, 100% { opacity: 1; } 75% { opacity: 0.45; } }
 @keyframes w-drift { from { transform: translateX(-10px); } to { transform: translateX(16px); } }
 
-/* header text over each hour's sky */
-@supports selector(:has(*)) {
-  body:has(.view > .lens-hero:first-child > .cblock--sun) .brand { color: #151515; }
-  body:has(.view > .lens-hero:first-child > .cblock--night) .brand { color: #f6f3ec; }
-}
-
 /* Today: the scene, Mumu on the near hill, the ticket overlapping the ground */
 .hero-block { height: 284px; }
 .view.today > .lens-hero .mumu { --mumu-size: 150px !important; left: 52px; bottom: 60px; }
 .ticket {
   position: relative;
   z-index: 2;
-  border: 17px solid transparent;
-  border-image: var(--ticket) 17 fill / 17px stretch;
-  padding: 4px 6px 6px;
   color: var(--ink);
 }
 .view.today > .lens-hero > .hero-ticket { margin: -52px 16px 0; }
@@ -6269,51 +6265,10 @@ body { background-image: var(--grain); background-size: 120px 120px; }
 :lang(en) .view.today > .lens-hero .hero-ticket .hero-title { font-size: 27px; }
 .view.today > .lens-hero .hero-ticket .hero-btn { width: 100%; margin: 0; }
 .view.today > .lens-hero .hero-what { margin-top: 4px; }
-/* the one lettering treatment for a loud page's heading: a flat marker band under the words */
-.lettered {
-  background-image: linear-gradient(transparent 62%, var(--letter-mark) 62%, var(--letter-mark) 94%, transparent 94%);
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-  padding: 0 0.12em;
-  margin: 0 -0.12em;
-}
-
 /* 換角度 home */
 .view.lens .lens-hero .mumu { --mumu-size: 140px !important; left: 104px; bottom: 28px; }
 
-/* a question: a ticket. Numeral on the stub, a perforation, Mumu on the hill */
-.lens-step-head.cblock { --frame: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M15.3 6.5H32.7A15 15 0 0 0 41.5 15.3V32.7A15 15 0 0 0 32.7 41.5H15.3A15 15 0 0 0 6.5 32.7V15.3A15 15 0 0 0 15.3 6.5Z' fill='none' stroke='%23151515' stroke-width='1.5'/%3E%3C/svg%3E"); }
-.lens-step-head.cblock--jade { --frame: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M15.3 6.5H32.7A15 15 0 0 0 41.5 15.3V32.7A15 15 0 0 0 32.7 41.5H15.3A15 15 0 0 0 6.5 32.7V15.3A15 15 0 0 0 15.3 6.5Z' fill='none' stroke='%23ffffff' stroke-width='1.5'/%3E%3C/svg%3E"); }
-.ticket-frame {
-  position: absolute;
-  left: 10px;
-  right: 10px;
-  bottom: 10px;
-  height: 164px;
-  border: 17px solid transparent;
-  border-image: var(--frame) 17 / 17px stretch;
-  pointer-events: none;
-  z-index: 1;
-}
-.ticket-frame::before {
-  content: '';
-  position: absolute;
-  left: 142px;
-  top: -8px;
-  bottom: -8px;
-  border-left: 3px dotted currentColor;
-}
-.ticket-frame::after {
-  content: '';
-  position: absolute;
-  left: 133px;
-  bottom: -27px;
-  width: 22px;
-  height: 11px;
-  border-radius: 11px 11px 0 0;
-  background: var(--bg);
-  background-image: var(--grain);
-}
+/* a question's header */
 .lens-step-head .lens-step-title { left: 34px; bottom: 30px; gap: 8px; }
 .ticket-no { font: 900 12px/1 var(--display); letter-spacing: 0.16em; }
 .lens-bignum { font-size: 86px; }
@@ -6391,20 +6346,6 @@ body { background-image: var(--grain); background-size: 120px 120px; }
   .lens-pick-card:nth-child(3), .lens-card:nth-child(3) { animation-delay: calc(var(--stagger) * 2); }
   .lens-pick-card:nth-child(4), .lens-card:nth-child(4) { animation-delay: calc(var(--stagger) * 3); }
   .lens-pick-card:nth-child(n + 5), .lens-card:nth-child(n + 5) { animation-delay: calc(var(--stagger) * 4); }
-  /* the hill: one firefly loops slowly across the scene */
-  .view.today .hero-block::after {
-    content: '';
-    position: absolute;
-    z-index: 3;
-    left: 58%;
-    top: 46%;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--sun);
-    animation: m-firefly 14s ease-in-out infinite;
-    will-change: transform;
-  }
   /* quiet mode: a heavy entry or a risk pause. Nothing hops, falls or bounces. */
   [data-motion='quiet'] .mumu,
   [data-motion='quiet'] .lens-confetti i,
@@ -6420,7 +6361,6 @@ body { background-image: var(--grain); background-size: 120px 120px; }
 @keyframes m-grow { 0% { transform: scaleX(0); } 100% { transform: scaleX(var(--w, 0)); } }
 @keyframes m-square { 0% { transform: scale(0); } 100% { transform: scale(var(--s, 0)); } }
 @keyframes m-deal { 0% { opacity: 0; transform: translate(-18px, 22px) scale(0.94); } 100% { opacity: 1; transform: none; } }
-@keyframes m-firefly { 0%, 100% { transform: translate(0, 0); opacity: 0.2; } 20% { transform: translate(-46px, -22px); opacity: 1; } 45% { transform: translate(-96px, 6px); opacity: 0.5; } 70% { transform: translate(-40px, 26px); opacity: 1; } }
 
 /* ---------- 圓方: help lines that fit what was written ---------- */
 /* A route that needs no speaking aloud (SMS, typed chat) sits under its call line as a plain
@@ -6474,16 +6414,11 @@ a.btn.call.text-route:active { background: var(--ink); color: var(--bg); }
 }
 
 /* ---------- Today's composer on a short phone (375 by 667) ---------- */
-/* While writing, the ticket slides up over the hill so the question, the field and Next all
-   fit above the tab bar without scrolling, for the longest question in either language. The
-   sky keeps its height (the header text stays on the same flat colour as before); Mumu is
-   behind the ticket there, so it is not drawn. The nine-grid keeps the full scene. From 800px
-   of height up, everything fits under the full hill. */
+/* While writing, the hill is not drawn, so the question, the field and Next all fit above
+   the tab bar without scrolling, for the longest question in either language. The nine-grid
+   keeps the scene. From 800px of height up, everything fits under the hill. */
 @media (max-height: 799px) {
-  .view.today > .composer-hero:has(.composer--write) > .hero-ticket { margin-top: -164px; }
-  .view.today > .composer-hero:has(.composer--write) .hero-block .mumu { visibility: hidden; }
-  .view.today > .composer-hero:has(.composer--write) .ticket-num { font-size: 30px; }
-  .view.today > .composer-hero:has(.composer--write) .orn { margin: 2px 0 6px; }
+  .view.today > .composer-hero:has(.composer--write) > .hero-block { display: none; }
   .composer--write .composer-text { height: 84px; min-height: 76px; }
   .composer--write .composer-actions { margin-top: 10px; }
 }
@@ -6491,3 +6426,318 @@ a.btn.call.text-route:active { background: var(--ink); color: var(--bg); }
 .lens-help--ask { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s3); margin-top: var(--s5, 24px); padding: var(--s4) 0; color: var(--ink); }
 .lens-help--ask > span { font: 900 17px/1.4 var(--display); color: var(--ink); }
 .lens-help--ask .btn { min-height: 48px; }
+
+
+/* ==========================================================================
+   靜圓方 pass (quiet circle and square), 2026-11-29. The last layer: it overrides
+   everything above. Same three shapes and two corners as 圓方; what changes is
+   how loud they are.
+   - Paper first (about 78%), ink 10%, 玉 8%, everything else 4%. No large ink
+     field anywhere. Large areas take a soft tint; saturated colour stays small.
+   - One feature colour per screen (--feat, --feat-soft): Today 玉, 換角度 粉,
+     語言鏡 赭. Help is neutral, with 玉 soft for immediate support.
+   - Primary actions and selection are 玉 on every screen.
+   - Lines: 1px (--hair, --line) for rules and cards; 2px (--outline, --edge) for
+     fields, chips and plain buttons; 2px 玉 for what is selected. Focus: 2px 玉, offset 3.
+   - Type: Murmur Black only on the wordmark; headings Murmur Bold 700 at
+     h1 26, h2 21, h3 17; body 16/1.7; labels 14.
+   ========================================================================== */
+.view.lens, .sheet .modes { --feat: var(--pink); --feat-soft: var(--pink-soft); }
+.view.language, .view.words { --feat: var(--ochre); --feat-soft: var(--ochre-soft); }
+:root { --scene-jade: var(--jade); --scene-pink: var(--pink); --scene-ochre: var(--ochre); }
+@media (prefers-color-scheme: dark) { :root { --scene-jade: #3a7562; --scene-pink: #8a6468; --scene-ochre: #b8944a; } }
+
+/* ---------- type ---------- */
+body { font: 16px/1.7 var(--body); }
+h1, h2, h3, .btn, .tab-label, .toast, .timer, .heavy-val { font-family: var(--display); font-weight: 700; }
+h2 { font-size: 21px; line-height: 1.4; letter-spacing: 0.01em; }
+h3 { font-size: 17px; line-height: 1.45; letter-spacing: 0.01em; }
+.small, .muted.small { font-size: 14px; }
+a, .link, .btn.ghost, .brand-calm, .lens-option, .soft-line a, .ll-import > summary { text-decoration-thickness: 1px; text-underline-offset: 4px; }
+:focus-visible { outline: 2px solid var(--jade-line); outline-offset: 3px; border-radius: 0; }
+::placeholder { color: var(--muted); opacity: 1; }
+.night-mode ::placeholder { color: var(--muted); }
+
+/* ---------- header: the only place Murmur Black is used ---------- */
+.brand { color: var(--ink); }
+.brand h1 { font: 900 17px/1.2 var(--wordmark); letter-spacing: 0.08em; }
+.brand-help { font: 700 14px/1 var(--display); }
+
+/* ---------- blocks are soft tints with ink text; Mumu is the line drawing, filled ---------- */
+.cblock--jade { background: var(--jade-soft); color: var(--ink); }
+.cblock--sun { background: var(--ochre-soft); color: var(--ink); }
+.cblock--pink { background: var(--pink-soft); color: var(--ink); }
+.cblock--jade, .cblock--sun, .cblock--pink { --mumu-ground: var(--surface); --muted: var(--muted-tint); }
+.world .w-hill { fill: var(--scene-jade); }
+.world .w-sun { fill: var(--scene-ochre); }
+.world .w-one { fill: var(--scene-pink); }
+.world .w-both { fill: var(--surface); }
+.world .w-two { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.mumu-v-line .mm-stroke, .mumu-v-line .mumu-leaf { stroke-width: 2; }
+.mumu-seat, .mumu-pop { width: 72px; height: 72px; background: var(--feat-soft); --mumu-ground: var(--surface); }
+.mumu-seat .mumu { --mumu-size: 48px !important; margin-top: -2px; }
+.mumu-pop { width: 96px; height: 96px; }
+.night-mode .mumu-seat { background: var(--surface); }
+
+/* ---------- icons: one colour ---------- */
+/* (older rules above still set --ic-dot; it is no longer read) */
+.ic .d { fill: currentColor; }
+.ic .d.di { fill: var(--ic-ground, var(--bg)); }
+.lens-mark .mark-spot { fill: var(--mark-ink, var(--feat-soft)); }
+.lens-mark .mark-line { stroke-width: 2px; }
+
+/* ---------- buttons, chips, fields ---------- */
+.btn { border: var(--outline) solid var(--edge); font-size: 16px; letter-spacing: 0.02em; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); min-height: 52px; }
+.btn.primary:disabled, .btn.primary[disabled] { background: var(--accent-soft); border-color: var(--line); color: var(--muted); }
+.btn.ghost { border-color: transparent; }
+.btn.danger { border-color: var(--danger); color: var(--danger); }
+.btn:not(:disabled):active { background: var(--jade-soft); border-color: var(--jade-line); color: var(--ink); }
+.btn.primary:not(:disabled):active { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.ghost:not(:disabled):active { background: transparent; border-color: transparent; color: var(--ink); }
+/* the one way forward on a screen: the label at the left, a plain arrow at the right */
+.hero-btn, .lens-hero-btn, .lens-nav .btn.primary, .view.night [data-key='night-next'] { min-height: 56px !important; padding: 0 16px 0 20px; font-size: 17px; letter-spacing: 0.04em; }
+.hero-btn::after, .lens-hero-btn::after, .lens-nav .btn.primary::after, .view.night [data-key='night-next']::after {
+  width: 24px;
+  height: 24px;
+  border-radius: 0;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12h13M12.5 6l6 6-6 6' fill='none' stroke='black' stroke-width='2' stroke-linecap='square'/%3E%3C/svg%3E") center / 24px no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12h13M12.5 6l6 6-6 6' fill='none' stroke='black' stroke-width='2' stroke-linecap='square'/%3E%3C/svg%3E") center / 24px no-repeat;
+}
+.chip { border: var(--outline) solid var(--edge); min-height: 44px; }
+.chip.on, .view.lens .topic-chips .chip.on { background: var(--feat-soft); border-color: var(--jade-line); color: var(--ink); --ic-ground: var(--feat-soft); }
+.chip.on::before { display: inline-block; vertical-align: 0.08em; width: 8px; height: 8px; background: var(--jade-line); }
+.chip:not(.on):active { background: var(--feat-soft); color: var(--ink); }
+/* a segmented choice is a row of pills; the chosen one takes the page's soft tint and a 玉 outline */
+.seg { display: flex; flex-wrap: wrap; gap: var(--s2); border: 0; overflow: visible; background: transparent; }
+.seg-btn { flex: 0 1 auto; min-height: 44px; padding: 0 var(--s4); border: var(--outline) solid var(--edge); border-radius: var(--pill); background: transparent; color: var(--ink); }
+.seg-btn.on { background: var(--feat-soft); border-color: var(--jade-line); border-radius: var(--pill); color: var(--ink); }
+.tag, .conf { background: var(--accent-soft); color: var(--ink); }
+.view textarea, .view input[type='text'], .view input[type='search'], .view input[type='number'], .view input[type='time'], .view input[type='password'], .view select,
+.sheet textarea, .sheet input[type='text'], #note, .search-row input, .ai-settings input, .ai-settings select, .reminder input[type='time'], .lens-plan input {
+  border: var(--outline) solid var(--edge);
+}
+.view textarea { font-size: 17px; line-height: 1.7; padding: 14px 16px; }
+.view textarea:focus-visible, .view input:focus-visible, .sheet textarea:focus-visible, .composer-text:focus-visible { outline: 2px solid var(--jade-line); outline-offset: 0; border-color: var(--jade-line); }
+.search-snippet mark, .lens-because mark, .search-hit .search-snippet mark { background: var(--ochre-soft); color: var(--ink); }
+.lens-rewrite, .jar-pick, .ai-msg.user { background: var(--feat-soft); color: var(--ink); }
+.ai-msg.user .ai-who { color: var(--muted-tint); }
+.deck-card { border: var(--hair) solid var(--line); }
+.deck-card.used { background: var(--feat-soft); color: var(--ink); }
+.track { border: var(--outline) solid var(--edge); }
+.track.suggested { background: var(--feat-soft); border-color: var(--jade-line); color: var(--ink); }
+.track.suggested span, .track.suggested .track-tag { color: var(--ink); }
+.track:active { background: var(--feat-soft); color: var(--ink); }
+html:root body .breathe-circle, html:root body .calm-flow .breathe-flow.compact::before { background: var(--jade-soft) !important; border: var(--outline) solid var(--jade-line); }
+html:root body .ground-num { background: var(--jade-soft); color: var(--ink); }
+.sheet-body, .lens-sheet-body { border-top: var(--hair) solid var(--line); }
+.lens-sheet-body::before { height: 4px; background: var(--line); }
+.lens-sheet-close { background: var(--accent-soft); color: var(--ink); }
+.detail-note, .lens-loss-note { border-left-width: var(--hair); border-left-color: var(--line); }
+
+/* ---------- tab bar: the surface colour, a 1px rule, as wide as the app's column ---------- */
+.tabs, .night-mode .tabs {
+  left: 50%;
+  right: auto;
+  width: 100%;
+  max-width: 540px;
+  transform: translateX(-50%);
+  background: var(--surface);
+  border-top: var(--hair) solid var(--line);
+  padding: 0 8px env(safe-area-inset-bottom);
+  --ic-ground: var(--surface);
+}
+@media (min-width: 541px) { .tabs { border-left: var(--hair) solid var(--line); border-right: var(--hair) solid var(--line); } }
+.tab { gap: 2px; min-height: 60px; margin-top: -1px; padding: 4px 0; border-top: 2px solid transparent; color: var(--muted); font-size: 12px; }
+.tab-label { letter-spacing: 0.02em; }
+.tab-icon { width: 28px; height: 28px; border-radius: 0; background: none; }
+.tab.on { color: var(--jade-line); border-top-color: var(--jade-line); font-weight: 700; }
+.tab.on .tab-icon { background: none; color: inherit; --ic-ground: var(--surface); --ic-dot: currentColor; }
+.tabs :focus-visible { outline-color: var(--jade-line); outline-offset: -4px; }
+
+/* ---------- Today: 玉. A soft band with one hill, one sun and Mumu; then the date, the question, nine plain tiles ---------- */
+.hero-block, .view.today > .composer-hero .hero-block { height: 152px; }
+.view.today > .lens-hero .mumu, .view.today > .composer-hero .mumu { --mumu-size: 88px !important; left: 44px; bottom: max(20px, calc(9.4cqw - 14px)); }
+.view.today > .lens-hero > .hero-ticket, .view.today > .composer-hero > .hero-ticket { margin: var(--s4) 24px 0; }
+.view.today > .lens-hero.no-mumu > .hero-ticket, .view.today > .composer-hero.no-mumu > .hero-ticket { margin-top: var(--s2); }
+.ticket { padding: 0; border: 0; }
+.ticket-date { align-items: baseline; gap: var(--s2); margin: 0 0 var(--s4); padding-bottom: var(--s3); border-bottom: var(--hair) solid var(--line); }
+.ticket-num, .view.today > .composer-hero .ticket-num { font: 700 24px/1.2 var(--num); letter-spacing: 0; }
+.ticket-day { display: flex; align-items: baseline; gap: var(--s2); padding: 0; font: 400 16px/1.4 var(--body); }
+.ticket-day b { font: 700 16px/1.4 var(--display); letter-spacing: 0.04em; }
+.orn { display: none; }
+.view.today > .lens-hero .hero-ticket .hero-title, .view.today > .composer-hero .composer-grid-title { font: 700 26px/1.35 var(--display); letter-spacing: 0.01em; margin: 0 0 var(--s4); }
+:lang(en) .view.today > .lens-hero .hero-ticket .hero-title, :lang(en) .view.today > .composer-hero .composer-grid-title { font-size: 22px; letter-spacing: 0; }
+.nine { gap: var(--s2); border: 0; }
+.nine .nine-tile, .nine .nine-tile:nth-child(n) {
+  min-height: 84px;
+  padding: 12px;
+  border: var(--hair) solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  --ic-ground: var(--surface);
+  --ic-dot: currentColor;
+  font: 400 14px/1.3 var(--body);
+}
+:lang(en) .nine .nine-tile { font-size: 13px; }
+.nine .nine-tile:nth-child(n):active, .nine .nine-tile.on { padding: 11px; border: 2px solid var(--jade-line); background: var(--jade-soft); --ic-ground: var(--jade-soft); }
+.nine-tile:focus-visible { outline: 2px solid var(--jade-line); outline-offset: 2px; }
+.composer-skip { margin-top: var(--s2); padding: 12px 12px 12px 16px; border: var(--hair) solid var(--line); background: var(--surface); }
+.composer-skip-tag { font-size: 14px; }
+.composer-skip .prompt-text { font: 700 16px/1.45 var(--display); }
+.composer-skip-go { padding: 8px 14px; background: var(--jade); color: #fff; font: 700 14px/1.3 var(--display); }
+.q-card .q-text, .view.today .q-card .prompt-text { font: 700 21px/1.45 var(--display); }
+:lang(en) .view.today .q-card .prompt-text { font-size: 19px; }
+.q-area-name, .doors-area { background: var(--jade-soft); color: var(--ink); --ic-ground: var(--jade-soft); --ic-dot: currentColor; font: 700 14px/1.4 var(--display); }
+.q-area-change, .q-notoday, .q-ai, .composer-links > .link { font-size: 14px; }
+.q-tag, .composer-mic-label { font-size: 14px; }
+.q-dice { border: var(--outline) solid var(--edge); }
+.q-dice:active { background: var(--jade-soft); border-color: var(--jade-line); color: var(--ink); --ic-ground: var(--jade-soft); }
+.composer-text { border: var(--outline) solid var(--edge); font: 400 17px/1.7 var(--own); }
+/* the three doors after writing are the same neutral card; their icons tell them apart */
+.door, .door-lens, .door-clues { border: var(--hair) solid var(--line); background: var(--surface); color: var(--ink); --ic-ground: var(--surface); --ic-dot: currentColor; }
+.door.is-locked { border: var(--outline) dashed var(--edge); background: transparent; }
+.door:focus-visible { outline: 2px solid var(--jade-line); outline-offset: 2px; }
+.door-title { font: 700 17px/1.4 var(--display); letter-spacing: 0.02em; }
+.door-body { color: var(--muted); }
+.view.today > .tool-row .tool-icon, .view.today > .tool-row [data-key] .tool-icon { border: var(--hair) solid var(--line); background: var(--surface); color: var(--ink); --ic-ground: var(--surface); --ic-dot: currentColor; }
+.view.today > .tool-row .tool-tile:active .tool-icon { border: 2px solid var(--jade-line); background: var(--jade-soft); color: var(--ink); --ic-ground: var(--jade-soft); }
+.tool-icon .ic { width: 28px; height: 28px; }
+.voice-title { font: 700 14px/1.4 var(--display); letter-spacing: 0.06em; }
+/* the record button: a 玉 circle with a white dot; while recording the dot becomes a square */
+.rec-btn, .rec-btn:active, .stage.is-recording .rec-btn { background: var(--jade); border-radius: 50%; }
+.rec-icon { background: #fff; }
+.stage.is-recording .rec-icon { background: #fff; border-radius: 0; width: 30%; }
+.rec-arc-fill { stroke: var(--jade-line); }
+.welcome .welcome-door, .welcome-door { border: var(--hair) solid var(--line); }
+.welcome .welcome-door:first-child { background: var(--jade-soft); color: var(--ink); --ic-ground: var(--jade-soft); --ic-dot: currentColor; }
+.welcome .welcome-door:first-child .welcome-door-body { color: var(--ink); }
+.composer-lit, .doors-quote, .q-lead { background: var(--accent-soft); }
+
+/* ---------- 換角度: 粉. Two circles and Mumu on a soft band; a two-line heading; equal plain cards ---------- */
+.view.lens .lens-hero .hero-block { height: 160px; }
+.view.lens .lens-hero .mumu { --mumu-size: 80px !important; left: auto; right: max(40px, 15cqw); bottom: max(16px, calc(6.7cqw - 8px)); }
+.view.lens .lens-hero-line { font: 700 26px/1.4 var(--display); letter-spacing: 0.01em; margin: var(--s5) 0 var(--s4); text-wrap: wrap; }
+.view.lens .lens-hero-l { display: block; }
+:lang(en) .view.lens .lens-hero-line { font-size: 22px; }
+.view.lens .lens-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); margin: var(--s5) 0 var(--s3); }
+.view.lens .lens-tiles .lens-tile {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 2px;
+  min-height: 104px;
+  padding: 14px 16px;
+  border: var(--hair) solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+}
+.view.lens .lens-tiles .lens-tile:nth-child(n) .lens-tile-icon { width: 24px; height: 24px; margin-bottom: var(--s2); background: none; color: var(--ink); --ic-ground: var(--surface); --ic-dot: currentColor; }
+.view.lens .lens-tile strong { font: 700 16px/1.4 var(--display); }
+.view.lens .lens-tile-meta { font-size: 14px; color: var(--muted); }
+.view.lens .lens-tiles .lens-tile:active { padding: 13px 15px; border: 2px solid var(--jade-line); background: var(--pink-soft); }
+.view.lens .lens-tile:active strong, .view.lens .lens-tile:active .lens-tile-meta { text-decoration: none; }
+.lens-option.on { background: var(--feat-soft); color: var(--ink); }
+.lens-progress-seg, .lens-progress.dots .lens-progress-seg, .lens-step-head .lens-progress-seg { width: 12px; height: 12px; border: 2px solid var(--edge); }
+.lens-progress-seg.on, .lens-progress.dots .lens-progress-seg.on, .lens-progress.dots .lens-progress-seg.now,
+.lens-step-head .lens-progress-seg.on, .lens-step-head .lens-progress.dots .lens-progress-seg.now { width: 12px; background: var(--jade-line); border-color: var(--jade-line); }
+.view.lens .lens-ask h2, .view.lens.lens-flow > h2 { font: 700 21px/1.45 var(--display); }
+.view.lens .topic-chips .chip { min-height: 48px; }
+.heavy-val { font: 700 40px/1 var(--num); }
+.heavy-range::-webkit-slider-runnable-track { height: 4px; background: var(--edge); }
+.heavy-range::-moz-range-track { height: 4px; background: var(--edge); }
+.heavy-range::-webkit-slider-thumb, .heavy-range.unset::-webkit-slider-thumb { width: 36px; height: 36px; margin-top: -16px; background: var(--jade-line); border: 2px solid var(--surface); }
+.heavy-range::-moz-range-thumb, .heavy-range.unset::-moz-range-thumb { width: 32px; height: 32px; background: var(--jade-line); border: 2px solid var(--surface); }
+.heavy-range.unset::-webkit-slider-thumb { background: var(--surface); border-color: var(--edge); }
+.heavy-range.unset::-moz-range-thumb { background: var(--surface); border-color: var(--edge); }
+.lens-pick-mark.lens-pick-mark, .lens-suggest > :nth-child(n) .lens-pick-mark.lens-pick-mark { width: 56px; height: 56px; background: var(--pink-soft); color: var(--ink); }
+.lens-pick-mark.lens-pick-mark .mark-spot, .lens-suggest > :nth-child(n) .lens-pick-mark.lens-pick-mark .mark-spot { fill: var(--scene-pink); }
+.lens-pick-name { font: 700 17px/1.4 var(--display); }
+.lens-row { border-bottom: var(--hair) solid var(--line); }
+[data-key='policy-featured'] .lens-row { background: var(--feat-soft); color: var(--ink); border-bottom: 0; }
+/* a question: a short soft band with the numeral, the dots and Mumu */
+.lens-step-head.cblock { height: 120px; }
+.lens-step-head .lens-step-title { left: 24px; bottom: var(--s4); gap: var(--s2); }
+.lens-bignum { font: 700 56px/0.9 var(--num); letter-spacing: -0.02em; }
+.lens-bignum small { font-size: 18px; font-weight: 600; color: var(--muted-tint); }
+.lens-step-head.cblock > .mumu { right: 36px; bottom: 14px; }
+.view.lens .lens-name, .view.lens .lens-celebrate-title h2 { padding: 4px 12px; background: var(--pink-soft); color: var(--ink); font: 700 14px/1.5 var(--display); letter-spacing: 0.04em; }
+.view.lens .lens-q { font: 700 21px/1.5 var(--display); }
+:lang(en) .view.lens .lens-q { font-size: 20px; }
+.scale-num { border: var(--outline) solid var(--edge); }
+.scale-num.on { background: var(--feat-soft); border-color: var(--jade-line); color: var(--ink); }
+.scale-dot::before { border: var(--outline) solid var(--edge); }
+.scale-dot.on::before { background: var(--jade-line); border-color: var(--jade-line); }
+/* summary */
+.lens-celebrate-line { font: 700 26px/1.35 var(--display); }
+:lang(en) .lens-celebrate-line { font-size: 22px; }
+.view.lens .lens-summary-body h3 { font: 400 14px/1.4 var(--body); letter-spacing: 0.04em; }
+.lens-answer { background: var(--pink-soft); color: var(--ink); font-size: 17px; }
+[data-key='lens-try'] { background: var(--pink-soft); color: var(--ink); font: 700 16px/1.6 var(--display); padding-left: 60px; }
+[data-key='lens-try']::before { top: 20px; width: 20px; height: 20px; background: var(--scene-pink); }
+.lens-face.on { background: var(--feat-soft); border-color: var(--jade-line); color: var(--ink); --ic-ground: var(--feat-soft); --ic-dot: currentColor; }
+.view.lens .lens-summary-actions .btn.primary { min-height: 56px; font-size: 17px; }
+.view.lens .lens-clues-line, .lens-help--ask > span { font: 700 16px/1.5 var(--display); }
+.about-intro h2 { font-size: 26px; }
+.help-title { font: 700 17px/1.4 var(--display); }
+.view.night h2 { font: 700 26px/1.35 var(--display); }
+
+/* ---------- 語言鏡: 赭, and only on the words that were detected ---------- */
+/* Seven marks, each a different shape, all in 赭: block, soft block with a rule, pill, box,
+   thick underline, dashed underline, ring. Shape tells them apart, never colour alone. */
+.ll-m-self { background: var(--ochre); color: var(--on-spot); }
+.ll-m-others { background: var(--ochre-soft); color: var(--ink); border: 1px solid var(--ochre-line); padding: 0 4px; }
+.ll-m-feel { background: var(--ochre); color: var(--on-spot); border-radius: var(--pill); padding: 1px 9px; }
+.ll-m-absolute { background: transparent; color: var(--ink); border: 2px solid var(--ochre-line); padding: 0 3px; }
+.ll-m-should { padding: 1px 1px 0; border-bottom: 4px solid var(--ochre-line); }
+.ll-m-maybe { padding: 1px 1px 0; border-bottom: 2px dashed var(--ochre-line); }
+.ll-m-time { border: 2px solid var(--ochre-line); border-radius: var(--pill); padding: 0 8px; }
+.view.language .ll-head h2, .ll-report h2 { font: 700 26px/1.3 var(--display); }
+.view.language .ll-lead { line-height: 1.7; }
+.ll-play { border: var(--outline) solid var(--edge); }
+.view.language .ll-play .ll-text { min-height: 120px; font-size: 17px; line-height: 1.7; }
+.view.language .ll-play .ll-text:focus-visible { outline: 2px solid var(--jade-line); outline-offset: 2px; }
+.ll-lit { border-top: var(--hair) solid var(--line); }
+.ll-lit-text { font-size: 17px; }
+.ll-lit-tag { background: var(--accent-soft); color: var(--ink); font: 700 13px/1.2 var(--display); letter-spacing: 0.04em; }
+.ll-key { font: 700 15px/1.5 var(--display); }
+.ll-key[aria-expanded='true'] .ll-key-n::after { background: var(--ochre-line); }
+.ll-key-note { background: var(--ochre-soft); color: var(--ink); }
+.ll-samples-label { font-size: 14px; letter-spacing: 0.04em; }
+.ll-fp-guess { background: var(--ochre-soft); color: var(--ink); font: 700 16px/1.5 var(--display); }
+.ll-fp-art { background: var(--paper); }
+/* all your words: the heavy divider is now space and a 1px rule */
+.ll-all { margin-bottom: var(--s6); padding-bottom: var(--s6); border-bottom: var(--hair) solid var(--line); }
+.ll-all-sum { font: 700 16px/1.5 var(--display); }
+.ll-abar-row .ll-m { font: 700 14px/1.5 var(--display); }
+.ll-abar-fill { background: var(--ochre); }
+.nine-cell-name { font: 700 14px/1.3 var(--display); }
+.ll-all-none { display: flex; align-items: flex-start; gap: var(--s4); margin-top: var(--s4); }
+.ll-all-none p { margin: 0 0 var(--s1); }
+.ll-all-none .link { display: inline-flex; align-items: center; min-height: 44px; }
+.ll-empty-art { flex: none; display: block; line-height: 0; }
+.ll-empty-art .ln { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.ll-empty-art .lit { fill: var(--ochre); }
+
+/* ---------- help lines in the page ---------- */
+a.btn.call.text-route { border: var(--outline) solid var(--ink); }
+a.btn.call.text-route:active { background: var(--jade-soft); color: var(--ink); }
+
+@media (max-width: 359px) {
+  .view.today > .lens-hero .mumu, .view.today > .composer-hero .mumu { --mumu-size: 72px !important; left: 24px; }
+  .lens-bignum { font-size: 48px; }
+  .ticket-num { font-size: 22px; }
+}
+/* About's opening lines stay compact so the help block and the finder card sit near the top */
+.about-intro p, .about-intro + .muted, .about-intro + p { line-height: 1.55; }
+.view.about > .about-intro:first-child { margin-top: var(--s2); }
+
+/* ---------- no texture, no ink field: the journal's empty page and the toast ---------- */
+.view.journal .empty-state { background-image: none; padding: var(--s5) 24px; }
+.view.journal .empty-state .empty { padding: 0; background: none; }
+.toast { background: var(--jade-soft); border: var(--hair) solid var(--jade-line); color: var(--ink); }
+/* the journal's four views are pills like every other segmented choice, not a four-column grid */
+.journal-modes { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.journal-modes .seg-btn { padding: 0 var(--s4); font-size: 15px; white-space: nowrap; }

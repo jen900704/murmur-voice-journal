@@ -407,6 +407,16 @@ function loadLexica() {
   return lexiconPromise;
 }
 
+// The empty state's small picture: a page with three lines, one word of it lit. Fixed
+// markup, no text from anyone. Colours come from css/style.css (.ll-empty-art).
+function emptyArt() {
+  const el = document.createElement('span');
+  el.className = 'll-empty-art';
+  el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = '<svg viewBox="0 0 72 64" width="72" height="64" focusable="false"><rect class="lit" x="30" y="23" width="18" height="10"/><path class="ln" d="M12.75 6.75h46.5v50.5h-46.5zM22 16h28M22 28h6M50 28h0.01M22 40h20"/></svg>';
+  return el;
+}
+
 export function createLanguageView({ h, add, getLang, toast, openSheet, getWritten = null }) {
   const L = () => S[getLang()] || S['zh-TW'];
   const root = h('section', { class: 'view language' });
@@ -632,7 +642,7 @@ export function createLanguageView({ h, add, getLang, toast, openSheet, getWritt
     const lit = h('div', { class: 'll-lit', 'data-key': 'll-lit', role: 'group', 'aria-label': s.litLabel });
     const said = h('p', { class: 'sr-only', role: 'status', 'data-key': 'll-lit-status' });
     const note = h('p', { class: 'll-key-note', id: 'll-key-note', 'data-key': 'll-key-note' });
-    const mumu = mascot('idle', { size: 64 });
+    const mumu = mascot('idle', { size: 48 });
     const keys = {};
     const setLegend = () => {
       for (const f of FAMILIES) keys[f].btn.setAttribute('aria-expanded', st.legend === f ? 'true' : 'false');
@@ -807,7 +817,7 @@ export function createLanguageView({ h, add, getLang, toast, openSheet, getWritt
       sayTimer = setTimeout(() => (said.textContent = FAMILIES.filter((f) => c.counts[f]).map((f) => s.legendCount(F[f].name, c.counts[f])).join(marks(getLang()).semi)), 900);
     };
     const setMumu = (state) => {
-      const fresh = mascot(state, { size: 64 });
+      const fresh = mascot(state, { size: 48 });
       mumu.dataset.state = state;
       mumu.className = fresh.className;
       mumu.replaceChildren(...fresh.childNodes);
@@ -1040,7 +1050,7 @@ export function createLanguageView({ h, add, getLang, toast, openSheet, getWritt
     const items = inRange(st.written, st.range === 'all' ? null : st.range);
     const sum = summarise(items, { findClues, checkRisk, families: FAMILIES });
     if (!sum.n && !sum.held && !Object.keys(sum.topics).length) {
-      return add(box, h('p', { class: 'muted', 'data-key': 'll-all-empty' }, s.allEmpty), h('a', { class: 'link', href: '#today', 'data-key': 'll-all-go' }, s.allGo));
+      return add(box, h('div', { class: 'll-all-none' }, emptyArt(), h('div', {}, h('p', { class: 'muted', 'data-key': 'll-all-empty' }, s.allEmpty), h('a', { class: 'link', href: '#today', 'data-key': 'll-all-go' }, s.allGo))));
     }
     add(box, h('p', { class: 'll-all-sum', 'data-key': 'll-all-sum' }, s.allSum(sum.n, sum.chars)));
     if (sum.held) add(box, h('div', { class: 'll-help', role: 'note', 'data-key': 'll-all-held' }, h('p', {}, s.allHeld(sum.held)), helpList(h, getLang())));

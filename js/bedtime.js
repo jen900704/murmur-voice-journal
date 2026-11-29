@@ -494,10 +494,24 @@ function voiceRes(lang) {
   const k = lkey(lang);
   if (k === 'en') return { want: /^en/i, fallback: /^en/i };
   if (k === 'ja') return { want: /^ja/i, fallback: /^ja/i };
-  if (k === 'es') return { want: /^es/i, fallback: /^es/i };
+  if (k === 'es') {
+    // Spanish is read by a voice from the person's own region first (es-MX before es-ES in Mexico)
+    const region = spanishRegion();
+    return { want: region ? new RegExp(`^es[-_]${region}$`, 'i') : /^es/i, fallback: /^es/i };
+  }
   // Mandarin only as a fallback: Cantonese voices (zh-HK, yue) would read the script in another language
   if (k === 'zh-CN') return { want: /^(zh[-_](CN|Hans)|cmn[-_]Hans)/i, fallback: /^(zh|cmn)(?![-_](HK|MO))/i };
   return { want: /^(zh[-_](TW|Hant)|cmn[-_]Hant)/i, fallback: /^(zh|cmn)(?![-_](HK|MO))/i };
+}
+// The region of the first Spanish the browser lists ("es-MX" gives MX; "es-419" gives 419, which
+// Android uses for Latin American voices), or '' when it names none.
+function spanishRegion() {
+  const list = typeof navigator !== 'undefined' && navigator ? navigator.languages || [navigator.language] : [];
+  for (const tag of list) {
+    const m = /^es[-_]([A-Za-z]{2}|\d{3})$/.exec(String(tag || ''));
+    if (m) return m[1].toUpperCase();
+  }
+  return '';
 }
 export function pickVoice(lang, preferredName) {
   if (typeof speechSynthesis === 'undefined') return null;

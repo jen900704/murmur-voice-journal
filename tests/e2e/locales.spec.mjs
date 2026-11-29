@@ -30,8 +30,8 @@ const savedLang = (page) =>
 
 const LOCALES = [
   { name: 'ja', locale: 'ja-JP', tz: 'Asia/Tokyo', code: 'ja', html: 'ja', region: 'JP', first: '0120061338', now: ['110', '119'], abuse: '0120279889', help: '相談窓口', pause: 'いったん止まりましょう', worry: '仕事の締め切りが気になって眠れない', risky: '死にたい', denied: '死にたくない', idiom: '死ぬほど嬉しい' },
-  { name: 'es', locale: 'es-ES', tz: 'Europe/Madrid', code: 'es', html: 'es', region: 'ES', first: '024', now: ['112'], abuse: '016', help: 'Líneas de ayuda', pause: 'Un momento', worry: 'No dejo de pensar en la entrega del trabajo', risky: 'ya no quiero vivir', denied: 'no quiero morir', idiom: 'me muero de risa' },
-  { name: 'es in Mexico', locale: 'es-MX', tz: 'America/Mexico_City', code: 'es', html: 'es', region: 'MX', first: '8009112000', now: ['911'], abuse: null, help: 'Líneas de ayuda', pause: 'Un momento', worry: 'No dejo de pensar en la entrega del trabajo', risky: 'quiero morirme', denied: 'no me quiero morir', idiom: 'me muero de hambre' },
+  { name: 'es', locale: 'es-ES', tz: 'Europe/Madrid', code: 'es', html: 'es', region: 'ES', first: '024', now: ['112'], abuse: '016', help: 'Ayuda', pause: 'Un momento', worry: 'No dejo de pensar en la entrega del trabajo', risky: 'ya no quiero vivir', denied: 'no quiero morir', idiom: 'me muero de risa' },
+  { name: 'es in Mexico', locale: 'es-MX', tz: 'America/Mexico_City', code: 'es', html: 'es', region: 'MX', first: '8009112000', now: ['911'], abuse: null, help: 'Ayuda', pause: 'Un momento', worry: 'No dejo de pensar en la entrega del trabajo', risky: 'quiero morirme', denied: 'no me quiero morir', idiom: 'me muero de hambre' },
   { name: 'zh-CN', locale: 'zh-CN', tz: 'Asia/Shanghai', code: 'zh-CN', html: 'zh-Hans-CN', region: 'CN', first: '12356', now: ['110', '120'], abuse: null, help: '求助', pause: '先停一下', worry: '一直担心工作做不完，睡不好', risky: '我不想活了', denied: '我不想死', idiom: '笑死我了' },
 ];
 
@@ -58,6 +58,10 @@ for (const L of LOCALES) {
       // only this language's locale file is read; nothing leaves the origin
       expect(asked.filter((p) => /\/locales\//.test(p))).toEqual([`/locales/${L.code}.json`]);
       for (const p of asked) expect(p.startsWith('/'), p).toBe(true);
+      // the on-demand fonts: each language fetches its own and no other language's
+      await page.evaluate(() => document.fonts.ready);
+      const lazy = asked.filter((p) => /murmur-(?:round|black)-\w+\.woff2$/.test(p)).map((p) => p.split('/').pop()).sort();
+      expect(lazy).toEqual(L.code === 'ja' ? ['murmur-black-ja.woff2', 'murmur-round-ja.woff2'] : L.code === 'zh-CN' ? ['murmur-black-sc.woff2'] : []);
       // the date line follows the language
       const day = await page.locator('.ticket-day').innerText();
       const want = await page.evaluate((tag) => new Date().toLocaleDateString(tag, { weekday: 'long' }), L.html);
@@ -126,6 +130,9 @@ for (const L of LOCALES) {
       // About's compact help: pills to call first, every line (and every region) under 全部專線
       await key(page, 'about-help').waitFor();
       await expect(key(page, 'res-crisis-0')).toHaveAttribute('href', `tel:${L.first}`);
+      // a pill is the number and the line's name, with no comma or colon left from the label
+      for (const name of await key(page, 'about-help').locator('.res-pill-name').allInnerTexts()) expect(name.trim()).toMatch(/^[^\s,，、:：;；]/);
+      if (L.region === 'ES') await expect(key(page, 'res-crisis-0')).toHaveText(/^024\s*línea de atención a la conducta suicida$/);
       await key(page, 'res-crisis-all').locator('summary').click();
       const help = page.locator('#help .help-lines');
       await help.waitFor();

@@ -15,7 +15,7 @@
 import { lkey, loc, pick, marks, htmlLang, DATA_NS } from '../locale.js';
 import { checkRisk, helpList, getRegion, setRegion, REGIONS, FINDER_REGIONS, regionLabel, resourcesFor } from '../safety.js';
 import { icon } from '../icons.js';
-import { CATEGORIES, FROM, plan, crisisRow, prefillUrl } from './rules.js';
+import { CATEGORIES, FROM, plan, crisisRow, prefillUrl, caption, captionParts } from './rules.js';
 import { matchPlace, MAX_PLACE } from './places.js';
 import { TEXT, SCRIPTS, SCRIPT_GLOSS } from './text.js';
 
@@ -71,17 +71,6 @@ const savePlace = (v) => {
   }
 };
 
-// The short name of a help line for the compact row: "安心專線（24 小時，免付費）" is 安心專線,
-// "有立即危險：報警" is 報警, a text route keeps its own short label.
-function caption(r) {
-  if (r.text) return r.display || r.label;
-  let s = String(r.label || '');
-  if (r.for === 'now' && /[:：]/.test(s)) s = s.split(/[:：]/).pop();
-  s = s.split(/[（(:：]/)[0].trim();
-  const num = r.display || r.number || '';
-  return num && !s.includes(num) ? `${s} ${num}` : s || num;
-}
-
 const callLink = (h, number, label, key) => h('a', { class: 'btn call', href: `tel:${number}`, 'data-key': key }, label);
 const textLink = (h, href, label, key) => h('a', { class: 'btn call text-route', href, 'data-key': key }, label);
 
@@ -97,9 +86,7 @@ function crisisBlock({ h, lang, region, cat = null, title = null, full = null, c
   const T = TEXT[lkey(lang)];
   const row = crisisRow(lang, region, cat);
   const two = (r) => {
-    const all = caption(r);
-    const num = r.text ? '' : r.display || r.number || '';
-    const name = num ? all.replace(num, '').trim() : '';
+    const { all, num, name } = captionParts(r);
     return num && name ? [h('span', { class: 'res-pill-num' + (num.length > 9 ? ' res-pill-num--long' : '') }, num), ' ', h('span', { class: 'res-pill-name' }, name)] : h('span', { class: 'res-pill-num' }, r.number || /^sms:/.test(r.href || '') ? all : r.display || all);
   };
   const pill = (r, i) => {

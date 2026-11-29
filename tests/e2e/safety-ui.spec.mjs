@@ -28,8 +28,7 @@ test('words about being hurt by someone: 113 leads the list, with routes that ne
     expect(box.height).toBeGreaterThanOrEqual(44);
     expect(box.width).toBeGreaterThanOrEqual(44);
   }
-  // the text route is a plain button: 2.5px ink outline, square corners, no fill
-  // (the browser snaps 2.5px to whole device pixels, so the width is compared with the app's own outline token)
+  // the text route is a plain button: 2px ink outline (the app's own outline token), square corners, no fill
   const style = await links.nth(1).evaluate((el) => {
     const c = getComputedStyle(el);
     const probe = document.createElement('i');
@@ -39,7 +38,7 @@ test('words about being hurt by someone: 113 leads the list, with routes that ne
     probe.remove();
     return { token: getComputedStyle(document.documentElement).getPropertyValue('--outline').trim(), same: c.borderTopWidth === outline, s: c.borderTopStyle, r: c.borderTopLeftRadius, bg: c.backgroundColor, ink: c.borderTopColor === c.color };
   });
-  expect(style).toEqual({ token: '2.5px', same: true, s: 'solid', r: '0px', bg: 'rgba(0, 0, 0, 0)', ink: true });
+  expect(style).toEqual({ token: '2px', same: true, s: 'solid', r: '0px', bg: 'rgba(0, 0, 0, 0)', ink: true });
   // the pause on Next shows the same order
   await key(page, 'composer-next').click();
   await expect(key(page, 'composer-pause').locator('.resource-list a').first()).toHaveAttribute('href', 'tel:113');

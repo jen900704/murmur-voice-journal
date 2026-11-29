@@ -190,7 +190,7 @@
 }
 .modes-pick:focus-visible {
   outline-offset: -6px;
-  outline-color: #151515;
+  outline-color: #252b28;
 }
 
 /* fields */
@@ -371,3 +371,27 @@
     font-size: 22px;
   }
 }
+
+/* ==========================================================================
+   靜圓方 pass (quiet circle and square), 2026-11-29. The last layer of this file.
+   一起玩 opens from 換角度: one colour, 粉, as a soft tint. No ink field and no saturated
+   block. 1px rules for decoration, 2px (--edge) for things you can use, 2px 玉 when chosen.
+   ========================================================================== */
+.modes-door, .modes-row { border: var(--hair) solid var(--line); background: var(--surface); }
+.modes-door strong { font: 700 17px/1.4 var(--display); }
+.modes-door:active, .modes-row:active { border: 2px solid var(--jade-line); background: var(--feat-soft, var(--pink-soft)); color: var(--ink); }
+.modes-door:active { padding: calc(var(--s4) - 1px); }
+.modes-row:active { padding: calc(var(--s3) - 1px) calc(var(--s4) - 1px); }
+.modes-card, .modes-card--friends, .modes-card--family { background: var(--feat-soft, var(--pink-soft)); color: var(--ink); }
+.modes-pick, .modes-pick--b { border: var(--hair) solid var(--line); background: var(--surface); color: var(--ink); font: 700 21px/1.4 var(--display); }
+.modes-pick--b { border-left: 0; }
+.modes-pick:active { background: var(--feat-soft, var(--pink-soft)); }
+.modes-pick:focus-visible { outline-color: var(--jade-line); outline-offset: -6px; }
+.modes-input, .modes-area, .modes-link, .modes-answer { border: var(--outline) solid var(--edge); }
+.modes-pending { border: var(--outline) dashed var(--edge); font: 700 16px/1.6 var(--display); }
+.modes-limit { background: var(--feat-soft, var(--pink-soft)); color: var(--ink); }
+.modes-held { border-left: var(--hair) solid var(--edge); }
+.modes-me li { border-bottom: var(--hair) solid var(--line); }
+.modes-row-who { font: 700 15px/1.4 var(--display); }
+.modes-check input { accent-color: var(--jade); }
+.modes { --feat: var(--pink); --feat-soft: var(--pink-soft); }

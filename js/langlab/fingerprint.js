@@ -6,10 +6,10 @@ import { FAMILIES, FAMILY_TEXT, topWords, topFamily } from './clues.js';
 
 export const FP_W = 360;
 export const FP_H = 450;
-const PAPER = '#F6F3EC';
-const INK = '#151515';
-const MUTED = '#5C5A55';
-const C = { sun: '#F2B91D', pink: '#F4A7B9', jade: '#0E7C66', red: '#EA4B2D' };
+const PAPER = '#F7F4ED';
+const INK = '#252b28';
+const MUTED = '#626B64';
+const C = { sun: '#DFB552', pink: '#E9C2C5', jade: '#356B59', red: '#C65D46' };
 const HERO = { self: C.sun, others: C.pink, feel: C.jade, absolute: INK, should: C.red, maybe: C.sun, time: C.pink };
 const FONT = "system-ui, -apple-system, 'PingFang TC', 'Noto Sans TC', 'Noto Sans CJK TC', 'Microsoft JhengHei', sans-serif";
 

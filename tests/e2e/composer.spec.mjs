@@ -330,7 +330,7 @@ test('on a short phone (375 by 667) the question, the field and Next fit above t
   }
 });
 
-test('no cloud of the scene sits behind the header links, at any hour or width, drift included', async ({ browser }) => {
+test('nothing of the scene sits behind the header links, at any hour or width', async ({ browser }) => {
   for (const locale of ['zh-TW', 'en-US']) {
     for (const width of [320, 375, 430]) {
       // dawn, day, dusk, and 4 in the morning: the one hour when the night hill shows with the grid
@@ -343,8 +343,8 @@ test('no cloud of the scene sits behind the header links, at any hour or width, 
           page.evaluate(() => {
             const box = (el) => el.getBoundingClientRect();
             const links = [...document.querySelectorAll('.brand-help, #brand-name')].map(box);
-            const clouds = [...document.querySelectorAll('.view.today .world .w-drift')].map(box);
-            // the drift moves a cloud 10px left and 16px right
+            // the hill, the sun or crescent, and Mumu: every shape of the scene, and the block itself
+            const clouds = [...document.querySelectorAll('.view.today .hero-block, .view.today .world .w-sun, .view.today .world .w-hill, .view.today .hero-block .mumu')].map(box);
             return { clouds: clouds.length, hits: clouds.filter((c) => links.some((k) => c.left - 12 < k.right && c.right + 18 > k.left && c.top - 4 < k.bottom && c.bottom + 4 > k.top)).length };
           });
         // the grid (late at night it shows the bedtime card instead of the hill), then the question card

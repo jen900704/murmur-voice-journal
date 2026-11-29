@@ -122,3 +122,25 @@ export function prefillUrl(entry, place) {
   const q = encodeURIComponent(place.label.en || place.label.zh || '');
   return q ? String(entry.prefill).replace('{place}', q) : null;
 }
+
+// The short name of a help line for the compact row: "安心專線（24 小時，免付費）" is 安心專線,
+// "有立即危險：報警" is 報警, a text route keeps its own short label.
+export function caption(r) {
+  if (r.text) return r.display || r.label;
+  let s = String(r.label || '');
+  if (r.for === 'now' && /[:：]/.test(s)) s = s.split(/[:：]/).pop();
+  s = s.split(/[（(:：]/)[0].trim();
+  const num = r.display || r.number || '';
+  return num && !s.includes(num) ? `${s} ${num}` : s || num;
+}
+
+// The same caption in two parts for the compact pill: the number, and what the line is. Labels
+// join the two differently by language ("1925 安心專線", "024, línea de atención", "113：保護專線"),
+// so whatever joined them is trimmed from the name's edges.
+const JOIN_EDGE = /^[\s,，、;；:：.·・\-–]+|[\s,，、;；:：·・\-–]+$/g;
+export function captionParts(r) {
+  const all = caption(r);
+  const num = r.text ? '' : r.display || r.number || '';
+  const name = num ? all.replace(num, ' ').replace(/\s+/g, ' ').replace(JOIN_EDGE, '') : '';
+  return { all, num, name };
+}

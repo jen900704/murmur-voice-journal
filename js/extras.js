@@ -353,7 +353,7 @@ export function createExtras({ h, add, getLang, render, toast, db, getState, ope
     return h(
       'div',
       { class: 'empty-state' },
-      mascot(mood, { size: 92 }),
+      mascot(mood, { size: 48 }),
       h('p', { class: 'empty' }, line),
       startRitual ? h('button', { type: 'button', class: 'btn primary', 'data-key': key, onclick: () => startRitual() }, L().emptyRitual) : null
     );

@@ -681,7 +681,7 @@ export function createJournalSearch({ h, getLang, db, getEntries, openEntry, ope
     const count = h('p', { class: 'search-count', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' });
     const list = h('ul', { class: 'search-list', 'aria-label': L().results });
     // nothing found: Mumu, the count line above says so, and one way back
-    const empty = h('div', { class: 'empty-state search-empty', hidden: true }, mascot('think', { size: 80 }), h('button', { type: 'button', class: 'btn', 'data-key': 'search-empty-clear', onclick: () => (setQuery(''), input.focus()) }, L().clearSearch));
+    const empty = h('div', { class: 'empty-state search-empty', hidden: true }, mascot('think', { size: 48 }), h('button', { type: 'button', class: 'btn', 'data-key': 'search-empty-clear', onclick: () => (setQuery(''), input.focus()) }, L().clearSearch));
     const results = h('div', { class: 'search-results', id: 'journal-search-results' }, empty, list);
     const box = h('div', { class: 'journal-search', role: 'search', onkeydown: moveFocus }, h('label', { for: 'journal-search-input' }, L().label), h('div', { class: 'search-row' }, input, clear), h('p', { class: 'muted small', id: 'journal-search-hint' }, L().hint), count, results);
     st.dom = { wrap, input, clear, count, list, results, empty };

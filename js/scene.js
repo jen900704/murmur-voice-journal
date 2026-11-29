@@ -215,13 +215,13 @@ export function coverage() {
 // plane. The right is a white panel with the person's line large, the approach name and
 // the date small. No gradients, shadows or outlines; ink is only for small details.
 
-const INK = '#151515';
+const INK = '#252b28';
 const WHITE = '#FFFFFF';
-const MUTED = '#5C5A55';
-const JADE = '#0E7C66'; // 玉
-const RED = '#EA4B2D'; // 朱
-const SUN = '#F2B91D'; // 黃
-const PINK = '#F4A7B9'; // 粉
+const MUTED = '#626B64';
+const JADE = '#356B59'; // 玉
+const RED = '#C65D46'; // 朱
+const SUN = '#DFB552'; // 黃
+const PINK = '#E9C2C5'; // 粉
 const NAVY = '#12173A'; // 夜
 
 // Each card: ground (the whole picture), cell (the square behind the sun), orb (sun or
@@ -476,7 +476,7 @@ const PAPER_GRAIN = (() => {
   const r = () => ((v = (v * 1103515245 + 12345) % 2147483648) / 2147483648);
   let d = '';
   for (let i = 0; i < 90; i++) d += `M${Math.round(268 + r() * 330)} ${Math.round(r() * 398)}h${r() < 0.3 ? 2 : 1}v1h-1z`;
-  return `<path fill="#ECE7DB" d="${d}"/>`;
+  return `<path fill="#EEEAE0" d="${d}"/>`;
 })();
 const CARD_FRAME =
   `<path fill="none" stroke="${INK}" stroke-width="1.5" d="M291 10H576A14 14 0 0 0 590 24V376A14 14 0 0 0 576 390H291A14 14 0 0 0 277 376V24A14 14 0 0 0 291 10Z"/>` +

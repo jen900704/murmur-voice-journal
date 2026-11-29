@@ -22,10 +22,10 @@ export const MAX_WORDS = 8;
 export const PHRASE_MAX = { zh: 24, en: 80 };
 const REPORT_W = 1080;
 
-const PAPER = '#F6F3EC';
-const INK = '#151515';
-const MUTED = '#5C5A55';
-const C = { sun: '#F2B91D', pink: '#F4A7B9', jade: '#0E7C66', red: '#EA4B2D' };
+const PAPER = '#F7F4ED';
+const INK = '#252b28';
+const MUTED = '#626B64';
+const C = { sun: '#DFB552', pink: '#E9C2C5', jade: '#356B59', red: '#C65D46' };
 const F_BLACK = "'Murmur Black', 'PingFang TC', 'Noto Sans TC', 'Noto Sans CJK TC', 'Microsoft JhengHei', sans-serif";
 const F_ROUND = "'Murmur Round', 'PingFang TC', 'Noto Sans TC', 'Noto Sans CJK TC', 'Microsoft JhengHei', sans-serif";
 const F_NUM = "'Bricolage', 'Murmur Black', sans-serif";
@@ -481,7 +481,7 @@ export function reportHtml(r) {
   const css =
     `body{margin:0 auto;padding:24px 20px 40px;max-width:760px;background:${PAPER};color:${INK};font:16px/1.6 system-ui,-apple-system,'PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif}` +
     `h1{margin:0 0 4px;font-size:32px;line-height:1.2;font-weight:900}h2{margin:28px 0 8px;font-size:19px;font-weight:900}p{margin:6px 0}.small{font-size:14px;color:${MUTED}}` +
-    `.lead{margin:14px 0;padding:10px 14px;background:${C.sun};font-weight:700}table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:5px 8px 5px 0;text-align:left;vertical-align:top;border-bottom:1px solid #d8d3c6}` +
+    `.lead{margin:14px 0;padding:10px 14px;background:${C.sun};font-weight:700}table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:5px 8px 5px 0;text-align:left;vertical-align:top;border-bottom:1px solid #d3d4cc}` +
     `thead th{border-bottom:2.5px solid ${INK};font-weight:900}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}td.note{color:${MUTED}}ul{margin:6px 0;padding-left:20px}dl{margin:6px 0}dt{font-weight:900;float:left;margin-right:10px}dd{margin:0 0 4px}` +
     REPORT_PRINT_CSS;
   const out = [`<!doctype html><html lang="${htmlLang(r.lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${e(r.title)}</title><style>${css}</style></head><body>`];

@@ -274,7 +274,7 @@ export function createPathsView(ctx) {
     const why = held();
     const order = wantOrder(why);
     return [
-      h('div', { class: 'lens-ask paths-ask' }, mascot('idle', { size: 64 }), h('h2', { id: 'paths-title' }, Q().title)),
+      h('div', { class: 'lens-ask paths-ask' }, mascot('idle', { size: 48 }), h('h2', { id: 'paths-title' }, Q().title)),
       followUp(),
       h('p', { class: 'paths-q', id: 'paths-want-q' }, Q().ask),
       h(

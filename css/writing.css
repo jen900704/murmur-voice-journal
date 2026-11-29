@@ -41,7 +41,7 @@
 }
 .writing-help summary {
   cursor: pointer;
-  color: var(--accent);
+  color: var(--jade-line);
   font-weight: 600;
   min-height: 44px;
   padding: 10px 0;
@@ -88,7 +88,7 @@
   content: '✓' / '';
   flex: none;
   margin-inline-start: auto;
-  color: var(--accent);
+  color: var(--jade-line);
 }
 
 /* ---------- the page ---------- */
@@ -145,9 +145,9 @@
 }
 /* focus stays visible without boxing the page in a heavy frame */
 .writing-text:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--jade-line);
   outline-offset: 0;
-  border-color: var(--accent);
+  border-color: var(--jade-line);
   border-radius: 16px;
 }
 .writing-input {

@@ -4418,8 +4418,8 @@
   "en": "Bedtime ritual"
  },
  "i18n.welcomeNote": {
-  "zh": "只存在這支手機上。這不是諮商，求助專線在「關於」。",
-  "en": "Stays on this phone. This isn't counseling; help lines are under About."
+  "zh": "只存在這支手機上。這不是諮商，求助專線在上方的「求助」。",
+  "en": "Stays on this phone. This isn't counseling; help lines are under Get help, at the top."
  },
  "i18n.welcomeTitle": {
   "zh": "嗨，我是姆姆。從哪裡開始？",

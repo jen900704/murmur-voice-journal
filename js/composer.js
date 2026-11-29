@@ -194,7 +194,7 @@ export function createComposer({ h, add, getLang, render, toast, getState, recSt
     const s = L();
     const q = question();
     return [
-      h('h2', { class: 'hero-title composer-grid-title', id: 'composer-grid-title' }, h('span', { class: 'lettered' }, s.gridTitle)),
+      h('h2', { class: 'hero-title composer-grid-title', id: 'composer-grid-title' }, s.gridTitle),
       h(
         'div',
         { class: 'nine', role: 'group', 'aria-labelledby': 'composer-grid-title', 'data-key': 'nine-grid' },

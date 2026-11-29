@@ -1,5 +1,5 @@
 import { icon } from './icons.js';
-import { world, ornament, timeOfDay, SKY } from './world.js';
+import { world, timeOfDay, SKY } from './world.js';
 import { t, setLang, getLang, detectLang, offersNewLanguage, STRINGS, IMPORTED, STORAGE_DOWN } from './i18n.js';
 import { lkey, pick as pickText, marks, LOCALES, htmlLang, intlTag, loadLocale, fmtList, mirrorOk } from './locale.js';
 import { Recorder, decodeToMono16k, isSupported, TARGET_SR } from './recorder.js';
@@ -383,7 +383,7 @@ function celebrate() {
   }
   const old = document.querySelector('.mumu-pop');
   if (old) old.remove();
-  const pop = h('div', { class: 'mumu-pop', 'aria-hidden': 'true' }, mascot('happy', { size: 84, variant: 'solid' }));
+  const pop = h('div', { class: 'mumu-pop', 'aria-hidden': 'true' }, mascot('happy', { size: 64 }));
   document.body.appendChild(pop);
   setTimeout(() => pop.classList.add('out'), 1800);
   setTimeout(() => pop.remove(), 2300);
@@ -651,7 +651,7 @@ function viewToday() {
   return wrap;
 }
 
-// The hero: the hill scene and, on the ticket, the composer (js/composer.js).
+// The hero: the hill scene, then the date and the composer (js/composer.js) on plain paper.
 function composerHero(withMumu, firstVisit = false) {
   const idle = state.phase === 'idle' || state.phase === 'error';
   const mood = state.phase === 'recording' ? 'listen' : state.phase === 'analyzing' ? 'think' : restingState();
@@ -660,12 +660,11 @@ function composerHero(withMumu, firstVisit = false) {
   return h(
     'div',
     { class: 'lens-hero composer-hero' + (withMumu ? '' : ' no-mumu') },
-    withMumu ? h('div', { class: `cblock cblock--${SKY[tod]} hero-block` }, world('today', { time: tod }), mascot(mood === 'idle' && tod === 'night' ? 'sleepy' : mood, { size: 150, variant: 'solid' })) : null,
+    withMumu ? h('div', { class: `cblock cblock--${SKY[tod]} hero-block` }, world('today', { time: tod }), mascot(mood === 'idle' && tod === 'night' ? 'sleepy' : mood, { size: 88 })) : null,
     h(
       'div',
       { class: 'ticket hero-ticket' },
       h('p', { class: 'ticket-date' }, h('span', { class: 'ticket-num' }, fmtDate(now, { month: 'numeric', day: 'numeric' })), h('span', { class: 'ticket-day' }, h('b', {}, t('tabToday')), now.toLocaleDateString(intlTag(getLang()), { weekday: 'long' }))),
-      ornament(),
       composer.view()
     ),
     idle ? h('p', { class: 'muted small composer-how' }, composer.how()) : null,
@@ -931,7 +930,7 @@ function viewJournal() {
       h(
         'div',
         { class: 'empty-state' },
-        mascot('idle', { size: 92 }),
+        mascot('idle', { size: 48 }),
         h('p', { class: 'empty' }, t('journalEmptyVoice')),
         h('button', { type: 'button', class: 'btn primary', 'data-key': 'journal-record', onclick: () => goRecord() }, t('journalRecordFirst')),
         silentOnly ? null : h('button', { type: 'button', class: 'link', 'data-key': 'journal-demo', onclick: loadDemo }, t('journalDemo'))
@@ -1675,7 +1674,7 @@ function viewAbout() {
   // a small fold for long explanations; the heading of the section stays visible
   const more = (key, label, ...kids) => h('details', { class: 'mini-more' }, h('summary', { 'data-key': key }, label), ...kids);
   add(wrap, 
-    h('div', { class: 'about-intro' }, mascot('idle', { size: 64 }), h('div', {}, h('h2', {}, t('aboutTitle')), h('p', {}, t('aboutShort')))),
+    h('div', { class: 'about-intro' }, mascot('idle', { size: 48 }), h('div', {}, h('h2', {}, t('aboutTitle')), h('p', {}, t('aboutShort')))),
     h('p', { class: 'muted small' }, t('notMedicalShort')),
     // help lines near the top: the welcome card and other screens point here
     h('div', { class: 'help', id: 'help' }, aboutHelpBlock()),

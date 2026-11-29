@@ -661,6 +661,12 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
     return h('div', { class: 'actions lens-nav' }, h('button', { type: 'button', class: 'btn ghost', 'data-key': 'lens-back', onclick: onBack }, L().back), primary);
   }
 
+  // the home heading on two lines: the question, then the invitation
+  function twoLines(text) {
+    const m = /^(.+?[？?])\s*(.+)$/.exec(String(text));
+    return m ? [h('span', { class: 'lens-hero-l' }, m[1]), ' ', h('span', { class: 'lens-hero-l' }, m[2])] : text;
+  }
+
   // ----- stages -----
   function home() {
     const explored = LENSES.filter((l) => st.stats[l.id] && st.stats[l.id].used).length;
@@ -670,8 +676,8 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
       h(
         'div',
         { class: 'lens-hero' },
-        h('div', { class: 'cblock cblock--pink hero-block' }, world('lens'), mascot('idle', { size: 150, variant: 'solid' })),
-        h('h2', { class: 'lens-hero-line' }, L().homeLine),
+        h('div', { class: 'cblock cblock--pink hero-block' }, world('lens'), mascot('idle', { size: 80 })),
+        h('h2', { class: 'lens-hero-line' }, twoLines(L().homeLine)),
         h('button', { type: 'button', class: 'btn primary lens-hero-btn', 'data-key': 'lens-start', onclick: () => {
           st.cstep = 0;
           go('concern');
@@ -835,7 +841,7 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
     };
     const back = () => (cs > 0 ? to(cs - 1) : go('home'));
     if (cs === 0) {
-      const m = mascot('idle', { size: 64 });
+      const m = mascot('idle', { size: 48 });
       const input = h('textarea', {
         id: 'lens-concern',
         rows: '4',
@@ -994,7 +1000,7 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
     const pool = lensesForTopics(st.topics);
     const option = (label, key, onclick) => h('button', { type: 'button', class: 'lens-option', 'data-key': key, onclick }, label);
     return [
-      h('div', { class: 'lens-ask' }, mascot('idle', { size: 56 }), h('h2', {}, L().choose)),
+      h('div', { class: 'lens-ask' }, mascot('idle', { size: 48 }), h('h2', {}, L().choose)),
       h('div', { class: 'lens-suggest', 'data-key': 'lens-suggest' }, suggestions().map(suggestCard)),
       h(
         'div',
@@ -1277,8 +1283,9 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
     const fq = (t) => fill(t, st.answers, { inQuestion: true, lang: getLang() });
     const fixedQ = fq(s.qZero && String(st.answers[0]) === '0' ? s.qZero : s.q);
     const adapted = adaptedFor(st.step, s);
-    const m = mascot('idle', { size: 132, variant: 'solid' });
-    const blockHue = ['sun', 'pink', 'jade'][st.step % 3];
+    const m = mascot('idle', { size: 64 });
+    // 換角度 keeps one colour: every question's header is 粉 soft
+    const blockHue = 'pink';
     let field;
     if (s.scale) {
       field = h(
@@ -1336,11 +1343,10 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
     return [
       h(
         'div',
-        // the header block: a big numeral, the dots, and the solid Mumu listening; its colour turns with each question
+        // the header block: the numeral, the dots, and Mumu listening in front of two circles
         { class: `lens-step-head cblock cblock--${blockHue}` },
         world(`step-${blockHue}`),
-        h('span', { class: 'ticket-frame', 'aria-hidden': 'true' }),
-        h('div', { class: 'lens-step-title' }, h('span', { class: 'ticket-no', 'aria-hidden': 'true' }, 'No.'), h('span', { class: 'lens-bignum', 'aria-hidden': 'true' }, String(st.step + 1), h('small', {}, ` / ${n}`)), progress(st.step + 1, n, { dots: true, label: L().stepOf(st.step + 1, n) })),
+        h('div', { class: 'lens-step-title' }, h('span', { class: 'lens-bignum', 'aria-hidden': 'true' }, String(st.step + 1), h('small', {}, ` / ${n}`)), progress(st.step + 1, n, { dots: true, label: L().stepOf(st.step + 1, n) })),
         m
       ),
       h('p', { class: 'lens-name' }, lensMark(lens, 20), c.name),
@@ -1800,12 +1806,12 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
     // the high point of the exercise: Mumu and the card, with a few sparkles the first time
     const title = h('div', { class: 'lens-celebrate-title' }, h('h2', {}, c.name), h('p', { class: 'lens-celebrate-line' }, loading ? L().llmLoading : L().doneLine));
     const top = loading
-      ? h('section', { class: 'lens-celebrate thinking', style: hue, 'aria-busy': 'true', 'data-key': 'lens-llm-loading' }, h('div', { class: 'lens-celebrate-head' }, h('span', { class: 'mumu-seat' }, mascot('think', { size: 76, variant: 'solid' })), title))
+      ? h('section', { class: 'lens-celebrate thinking', style: hue, 'aria-busy': 'true', 'data-key': 'lens-llm-loading' }, h('div', { class: 'lens-celebrate-head' }, h('span', { class: 'mumu-seat' }, mascot('think', { size: 48 })), title))
       : h(
           'section',
           // a heavy entry is met quietly: no confetti, and Mumu settles instead of cheering
           { class: 'lens-celebrate' + (fresh ? ' fresh' : ''), style: hue, 'data-motion': quietNow() ? 'quiet' : null },
-          h('div', { class: 'lens-celebrate-head' }, h('span', { class: 'mumu-seat' }, mascot(quietNow() ? 'idle' : 'happy', { size: 76, variant: 'solid' })), title),
+          h('div', { class: 'lens-celebrate-head' }, h('span', { class: 'mumu-seat' }, mascot(quietNow() ? 'idle' : 'happy', { size: 48 })), title),
           parts
             ? h(
                 'div',

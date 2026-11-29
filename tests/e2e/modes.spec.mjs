@@ -132,9 +132,10 @@ test('family at the table: light and closer only, 有孩子一起 keeps it light
     await expect(key(page, 'modes-card')).not.toContainText(/全家|我們家|長輩|這個年紀/);
     await key(page, i % 2 ? 'table-notnow' : 'table-answered').click();
   }
-  // white text on 玉
+  // the card is a soft tint with ink text, the same for every mode (no saturated field, no white text on it)
   await key(page, 'table-take').click();
-  expect(await key(page, 'modes-card').evaluate((el) => getComputedStyle(el).color)).toBe('rgb(255, 255, 255)');
+  expect(await key(page, 'modes-card').evaluate((el) => getComputedStyle(el).color)).toBe('rgb(37, 43, 40)');
+  expect(await key(page, 'modes-card').evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(243, 225, 226)');
 });
 
 test('games: truth or small dare, guess my answer, same or different, thank-you round, the 12-card ladder', async ({ page }) => {

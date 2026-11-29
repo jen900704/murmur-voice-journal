@@ -1,7 +1,7 @@
 // Offline support. The cache name is set by tools/bump-cache.mjs (npm run prepare-release).
 // Every release installs its files into one versioned cache, and pages
 // are served from that cache, so a page never runs files from two different releases.
-const CACHE = 'murmur-ae121b478a';
+const CACHE = 'murmur-f081f8419f';
 const SHELL = [
   './',
   './index.html',
@@ -109,6 +109,7 @@ const SHELL = [
   './fonts/bricolage-grotesque-latin-wght-normal.woff2',
   './fonts/murmur-round.woff2',
   './fonts/murmur-black.woff2',
+  './fonts/murmur-bold.woff2',
   './icons/icon.svg',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -150,11 +151,11 @@ self.addEventListener('activate', (e) => {
   );
 });
 
-// Fonts for one language only (Japanese kana and kanji): not part of the install, so nobody
+// Fonts for one language only (Japanese kana and kanji, Simplified Chinese titles): not part of the install, so nobody
 // else downloads them. The first time that language asks for one it is kept in this release's
 // cache, and after that it works offline like the rest. Their bytes are part of the cache name
 // (tools/bump-cache.mjs), so a rebuilt font is fetched again with the next release.
-const LAZY = ['./fonts/murmur-round-ja.woff2', './fonts/murmur-black-ja.woff2'];
+const LAZY = ['./fonts/murmur-round-ja.woff2', './fonts/murmur-black-ja.woff2', './fonts/murmur-black-sc.woff2'];
 
 self.addEventListener('fetch', (e) => {
   const req = e.request;
