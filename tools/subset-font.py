@@ -34,7 +34,8 @@ chars |= set('，。、；：？！「」『』（）《》〈〉…～・—–
 if 'Black' in FAMILY:
     with open('tools/big5-common.txt', encoding='utf8') as f:
         chars |= set(f.read())
-for path in glob.glob('js/**/*.js', recursive=True) + ['index.html', 'manifest.webmanifest']:
+# the resource finder's cards are drawn from data/resources/*.json, so that text counts too
+for path in glob.glob('js/**/*.js', recursive=True) + glob.glob('data/resources/*.json') + ['index.html', 'manifest.webmanifest']:
     with open(path, encoding='utf8') as f:
         chars |= set(f.read())
 

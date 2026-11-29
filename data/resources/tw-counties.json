@@ -1,0 +1,372 @@
+{
+ "region": "TW",
+ "checked": "2026-11-29",
+ "source": {
+  "name": "衛生福利部 社會安全網 服務據點：家庭暴力及性侵害防治中心",
+  "url": "https://mohw.gov.tw/SS/np-4620-204.html"
+ },
+ "note": "One row per county. dv: office line of the county centre as listed on the ministry page read on the checked date (an office line, not a 24-hour line; no address is bundled). The websites on that page are old and were not shipped. social: the unit name only; phone and site not verified.",
+ "counties": [
+  {
+   "id": "TPE",
+   "social": {
+    "zh": "臺北市政府社會局",
+    "en": "Taipei City Government social affairs office (社會局)",
+    "verified": false,
+    "note": "Main line and website were not checked against the county site. Shown without a phone link."
+   },
+   "dv": {
+    "zh": "臺北市家庭暴力暨性侵害防治中心",
+    "en": "Taipei City Domestic Violence and Sexual Assault Prevention Center",
+    "tel": "0223615295",
+    "display": "02-2361-5295 轉 226",
+    "ext": "226",
+    "verified": true
+   }
+  },
+  {
+   "id": "NWT",
+   "social": {
+    "zh": "新北市政府社會局",
+    "en": "New Taipei City Government social affairs office (社會局)",
+    "verified": false,
+    "note": "Main line and website were not checked against the county site. Shown without a phone link."
+   },
+   "dv": {
+    "zh": "新北市政府家庭暴力暨性侵害防治中心",
+    "en": "New Taipei City Domestic Violence and Sexual Assault Prevention Center",
+    "tel": "0289653359",
+    "display": "02-8965-3359 轉 2303",
+    "ext": "2303",
+    "verified": true
+   }
+  },
+  {
+   "id": "TAO",
+   "social": {
+    "zh": "桃園市政府社會局",
+    "en": "Taoyuan City Government social affairs office (社會局)",
+    "verified": false,
+    "note": "Main line and website were not checked against the county site. Shown without a phone link."
+   },
+   "dv": {
+    "zh": "桃園市政府家庭暴力暨性侵害防治中心",
+    "en": "Taoyuan City Domestic Violence and Sexual Assault Prevention Center",
+    "tel": "033322111",
+    "display": "03-332-2111",
+    "verified": true
+   }
+  },
+  {
+   "id": "TXG",
+   "social": {
+    "zh": "臺中市政府社會局",
+    "en": "Taichung City Government social affairs office (社會局)",
+    "verified": false,
+    "note": "Main line and website were not checked against the county site. Shown without a phone link."
+   },
+   "dv": {
+    "zh": "臺中市家庭暴力及性侵害防治中心",
+    "en": "Taichung City Domestic Violence and Sexual Assault Prevention Center",
+    "tel": "0422289111",
+    "display": "04-2228-9111 轉 38800",
+    "ext": "38800",
+    "verified": true
+   }
+  },
+  {
+   "id": "TNN",
+   "social": {
+    "zh": "臺南市政府社會局",
+    "en": "Tainan City Government social affairs office (社會局)",
+    "verified": false,
+    "note": "Main line and website were not checked against the county site. Shown without a phone link."
+   },
+   "dv": {
+    "zh": "臺南市政府家庭暴力暨性侵害防治中心",
+    "en": "Tainan City Domestic Violence and Sexual Assault Prevention Center",
+    "tel": "062988995",
+    "display": "06-298-8995",
+    "verified": true
+   }
+  },
+  {
+   "id": "KHH",
+   "social": {
+    "zh": "高雄市政府社會局",
+    "en": "Kaohsiung City Government social affairs office (社會局)",
+    "verified": false,
+    "note": "Main line and website were not checked against the county site. Shown without a phone link."
+   },
+   "dv": {
+    "zh": "高雄市政府社會局家庭暴力及性侵害防治中心",
+    "en": "Kaohsiung City Domestic Violence and Sexual Assault Prevention Center",
+    "tel": "075355920",
+    "display": "07-535-5920",
+    "verified": true
+   }
+  },
+  {
+   "id": "ILA",
+   "social": {
+    "zh": "宜蘭縣政府社會處",
+    "en": "Yilan County Government social affairs office (社會處)",
+    "verified": false,
+    "note": "Main line and website were not checked against the county site. Shown without a phone link."
+   },
+   "dv": {
+    "zh": "宜蘭縣政府家庭暴力暨性侵害防治中心",
+    "en": "Yilan County Domestic Violence and Sexual Assault Prevention Center",
+    "tel": "039328822",
+    "display": "03-932-8822 轉 278",
+    "ext": "278",
+    "verified": true
+   }
+  },
+  {
+   "id": "HSQ",
+   "social": {
+    "zh": "新竹縣政府社會處",
+    "en": "Hsinchu County Government social affairs office (社會處)",
+    "verified": false,
+    "note": "Main line and website were not checked against the county site. Shown without a phone link."
+   },
+   "dv": {
+    "zh": "新竹縣家庭暴力暨性侵害防治中心",
+    "en": "Hsinchu County Domestic Violence and Sexual Assault Prevention Center",
+    "tel": "035518101",
+    "display": "03-551-8101 轉 3165",
+    "ext": "3165",
+    "verified": true
+   }
+  },
+  {
+   "id": "MIA",
+   "social": {
+    "zh": "苗栗縣政府社會處",
+    "en": "Miaoli County Government social affairs office (社會處)",
+    "verified": false,
+    "note": "Main line and website were not checked against the county site. Shown without a phone link."
+   },
+   "dv": {
+    "zh": "苗栗縣家庭暴力暨性侵害防治中心",
+    "en": "Miaoli County Domestic Violence and Sexual Assault Prevention Center",
+    "tel": "037322150",
+    "display": "037-322-150",
+    "verified": true
+   }
+  },
+  {
+   "id": "CHA",
+   "social": {
+    "zh": "彰化縣政府社會處",
+    "en": "Changhua County Government social affairs office (社會處)",
+    "verified": false,
+    "note": "Main line and website were not checked against the county site. Shown without a phone link."
+   },
+   "dv": {
+    "zh": "彰化縣家庭暴力暨性侵害防治中心",
+    "en": "Changhua County Domestic Violence and Sexual Assault Prevention Center",
+    "tel": "047261113",
+    "display": "04-726-1113",
+    "verified": true
+   }
+  },
+  {
+   "id": "NAN",
+   "social": {
+    "zh": "南投縣政府社會及勞動局",
+    "en": "Nantou County Government social affairs office (社會及勞動局)",
+    "verified": false,
+    "note": "Main line and website were not checked against the county site. Shown without a phone link."
+   },
+   "dv": {
+    "zh": "南投縣家庭暴力暨性侵害防治中心",
+    "en": "Nantou County Domestic Violence and Sexual Assault Prevention Center",
+    "tel": "0492222106",
+    "display": "049-222-2106",
+    "verified": true
+   }
+  },
+  {
+   "id": "YUN",
+   "social": {
+    "zh": "雲林縣政府社會處",
+    "en": "Yunlin County Government social affairs office (社會處)",
+    "verified": false,
+    "note": "Main line and website were not checked against the county site. Shown without a phone link."
+   },
+   "dv": {
+    "zh": "雲林縣家庭暴力暨性侵害防治中心",
+    "en": "Yunlin County Domestic Violence and Sexual Assault Prevention Center",
+    "tel": "055522560",
+    "display": "05-552-2560",
+    "verified": true
+   }
+  },
+  {
+   "id": "CYQ",
+   "social": {
+    "zh": "嘉義縣政府社會局",
+    "en": "Chiayi County Government social affairs office (社會局)",
+    "verified": false,
+    "note": "Main line and website were not checked against the county site. Shown without a phone link."
+   },
+   "dv": {
+    "zh": "嘉義縣家庭暴力及性侵害防治中心",
+    "en": "Chiayi County Domestic Violence and Sexual Assault Prevention Center",
+    "tel": "053620900",
+    "display": "05-362-0900 轉 3303",
+    "ext": "3303",
+    "verified": true
+   }
+  },
+  {
+   "id": "PIF",
+   "social": {
+    "zh": "屏東縣政府社會處",
+    "en": "Pingtung County Government social affairs office (社會處)",
+    "verified": false,
+    "note": "Main line and website were not checked against the county site. Shown without a phone link."
+   },
+   "dv": {
+    "zh": "屏東縣家庭暴力暨性侵害防治中心",
+    "en": "Pingtung County Domestic Violence and Sexual Assault Prevention Center",
+    "tel": "087320415",
+    "display": "08-732-0415",
+    "verified": true
+   }
+  },
+  {
+   "id": "TTT",
+   "social": {
+    "zh": "臺東縣政府社會處",
+    "en": "Taitung County Government social affairs office (社會處)",
+    "verified": false,
+    "note": "Main line and website were not checked against the county site. Shown without a phone link."
+   },
+   "dv": {
+    "zh": "臺東縣家庭暴力及性侵害防治中心",
+    "en": "Taitung County Domestic Violence and Sexual Assault Prevention Center",
+    "tel": "089320172",
+    "display": "089-320-172 轉 54",
+    "ext": "54",
+    "verified": true
+   }
+  },
+  {
+   "id": "HUA",
+   "social": {
+    "zh": "花蓮縣政府社會處",
+    "en": "Hualien County Government social affairs office (社會處)",
+    "verified": false,
+    "note": "Main line and website were not checked against the county site. Shown without a phone link."
+   },
+   "dv": {
+    "zh": "花蓮縣家庭暴力及性侵害防治中心",
+    "en": "Hualien County Domestic Violence and Sexual Assault Prevention Center",
+    "tel": "038246846",
+    "display": "03-824-6846",
+    "verified": true
+   }
+  },
+  {
+   "id": "PEN",
+   "social": {
+    "zh": "澎湖縣政府社會處",
+    "en": "Penghu County Government social affairs office (社會處)",
+    "verified": false,
+    "note": "Main line and website were not checked against the county site. Shown without a phone link."
+   },
+   "dv": {
+    "zh": "澎湖縣家庭暴力暨性侵害防治中心",
+    "en": "Penghu County Domestic Violence and Sexual Assault Prevention Center",
+    "tel": "069274400",
+    "display": "06-927-4400 轉 531",
+    "ext": "531",
+    "verified": true
+   }
+  },
+  {
+   "id": "KEE",
+   "social": {
+    "zh": "基隆市政府社會處",
+    "en": "Keelung City Government social affairs office (社會處)",
+    "verified": false,
+    "note": "Main line and website were not checked against the county site. Shown without a phone link."
+   },
+   "dv": {
+    "zh": "基隆市家庭暴力暨性侵害防治中心",
+    "en": "Keelung City Domestic Violence and Sexual Assault Prevention Center",
+    "tel": "0224340458",
+    "display": "02-2434-0458",
+    "verified": true
+   }
+  },
+  {
+   "id": "HSZ",
+   "social": {
+    "zh": "新竹市政府社會處",
+    "en": "Hsinchu City Government social affairs office (社會處)",
+    "verified": false,
+    "note": "Main line and website were not checked against the county site. Shown without a phone link."
+   },
+   "dv": {
+    "zh": "新竹市家庭暴力暨性侵害防治中心",
+    "en": "Hsinchu City Domestic Violence and Sexual Assault Prevention Center",
+    "tel": "035352386",
+    "display": "03-535-2386",
+    "verified": true
+   }
+  },
+  {
+   "id": "CYI",
+   "social": {
+    "zh": "嘉義市政府社會處",
+    "en": "Chiayi City Government social affairs office (社會處)",
+    "verified": false,
+    "note": "Main line and website were not checked against the county site. Shown without a phone link."
+   },
+   "dv": {
+    "zh": "嘉義市家庭暴力暨性侵害防治中心",
+    "en": "Chiayi City Domestic Violence and Sexual Assault Prevention Center",
+    "tel": "052254321",
+    "display": "05-225-4321 轉 121",
+    "ext": "121",
+    "verified": true
+   }
+  },
+  {
+   "id": "KIN",
+   "social": {
+    "zh": "金門縣政府社會處",
+    "en": "Kinmen County Government social affairs office (社會處)",
+    "verified": false,
+    "note": "Main line and website were not checked against the county site. Shown without a phone link."
+   },
+   "dv": {
+    "zh": "金門縣家庭暴力暨性侵害防治中心",
+    "en": "Kinmen County Domestic Violence and Sexual Assault Prevention Center",
+    "tel": "082324648",
+    "display": "082-324-648",
+    "verified": true
+   }
+  },
+  {
+   "id": "LIE",
+   "social": {
+    "zh": "連江縣政府民政社會處",
+    "en": "Lienchiang County Government social affairs office (民政社會處)",
+    "verified": false,
+    "note": "Main line and website were not checked against the county site. Shown without a phone link."
+   },
+   "dv": {
+    "zh": "連江縣家庭暴力暨性侵害防治中心",
+    "en": "Lienchiang County Domestic Violence and Sexual Assault Prevention Center",
+    "tel": "083622381",
+    "display": "0836-22381",
+    "verified": true
+   }
+  }
+ ]
+}

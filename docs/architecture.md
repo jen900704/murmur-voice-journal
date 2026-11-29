@@ -250,6 +250,26 @@ Rules the code keeps:
 
 Not built from the brief: "One complete sitting", the calendar file for a small action, keeping a card with a line, "people I can reach" on the pause screen, line styles for the strength of a tie, and dragging on the map (rings are chosen with buttons, which also works from the keyboard).
 
+### 找資源: the resource finder (`js/resources/`, `data/resources/`)
+
+Step 3 of [`plan-next.md`](plan-next.md), v1: gateways first. It is a sheet, not a tab. The doors are the row under the help lines in About (the header's 求助專線 link lands there, so crisis lines come first and "找其他資源" second), an empty kind of help on the support map, and the "help lines and resources" hand-off of a next-step path. `js/app.js` loads `js/resources/view.js` by dynamic import (`openResources`) and passes only where it was opened from, a fixed id (`FROM` in `rules.js`); `js/lens-view.js` receives `openResources` and falls back to its own help-lines page without it. `css/resources.css` is loaded by the view.
+
+| File | What it does |
+|---|---|
+| `rules.js` | The fixed written order and nothing else: crisis row (from `resourcesFor` in `js/safety.js`), free and 24-hour lines, other lines, official finders and programmes, the local entry point, audience lines, explainers. `plan()` is pure; stale entries, self-pay entries under "cost matters", and everything but phone and text lines in 家裡不安全 are left out here. No scores and no learning |
+| `places.js` | The typed place against the bundled gazetteer: 縣市 (台 or 臺, with or without 市/縣), 鄉鎮市區, 3-digit postal codes, English names; US states, two-letter codes, common Chinese names and a short city list. Ambiguous names come back as choices. Imports nothing |
+| `text.js` | Every string in zh and en, and the "what to say" scripts (for yourself, for a family member, asking for Taigi, Mandarin or an interpreter) |
+| `view.js` | The sheet: the pinned crisis row, eight needs, the place field (through `checkRisk` before it is used), "for me or someone else", "cost matters", cards with "before you call" and scripts, safe mode with quick exit |
+| `data/resources/manifest.json` | Sources with licence and attribution, `staleAfterDays` (180), `warnAfterDays` (120), the file list |
+| `data/resources/tw.json`, `us.json` | Hand-curated entries. Each has `source`, `checked` (the date it was read), `verified` and `basis` (`official`, `secondary`, `unverified`). An unverified entry carries no `tel`, `sms` or `url` at all, so it cannot become a link; its card says 請上官網確認 |
+| `data/resources/tw-counties.json` | One row per 縣市: the 家防中心 office line (verified on the ministry's page; no address, no website) and the 社會局 unit name (unverified, no number) |
+| `data/resources/tw-places.json`, `us-places.json` | The gazetteer: 22 counties and 368 districts with postal codes; 51 states and a short city list |
+| `tools/check-resources.mjs` | Schema check and age report (`--strict` fails on stale entries, `--today` checks as of another day). Run it before a release and whenever an entry is re-checked |
+
+Rules that are tested (`tests/resources.test.mjs`, `tests/e2e/resources.spec.mjs`, `resources-a11y.spec.mjs`): a crisis line is first for every need, region and 1,000 fuzzed strings; the order is the written one; an unverified entry is never a phone or web link; stale entries are hidden; the import graph of `js/resources/` is itself, `js/safety.js` and `js/icons.js`; typing a place makes no request; 家裡不安全 leaves IndexedDB, localStorage, the address and `history.length` unchanged. All data is precached by `sw.js` (about 90 KB), so there is no second cache tier yet; US facility shards are v2.
+
+Not in v1, on purpose: individual providers, the 77 社區心理衛生中心 rows (the ministry site's open-data declaration could not be read, so the official list is linked), per-state agency links (not verified one by one; the Medicaid.gov state list is linked), ZIP codes, prefilled links (no deep-link pattern was verified; `prefillUrl` and its notice are in place and tested). See [`data-sources.md`](data-sources.md).
+
 ### Service worker and release
 
 `sw.js` precaches a fixed list (`SHELL`) into one cache named `murmur-<hash>`. On install each file is fetched with `?v=<cache name>` and `cache: 'reload'` so a CDN edge cannot return an older copy, and any failure fails the install. Fetch handling is cache-first from that one cache, with `index.html` as the navigation fallback and a small bilingual offline page (with help lines) if nothing was ever cached. `activate` deletes other `murmur-*` caches.
@@ -356,6 +376,8 @@ Counts were taken on 2026-11-24 by running the unit files and listing the Playwr
 Added 2026-11-28 for 一起玩 (not in the counts above): `tests/decks.test.mjs` (23 checks: deck rules, the never list, games, strings, the control kind), `tests/exchange.test.mjs` (13 checks: round trip, commitment, tampering, held text, QR) and `tests/e2e/modes.spec.mjs` (42 tests: same-phone play, games, the exchange between two browser contexts with no request carrying the fragment, the help route, axe at 375px in light and dark).
 
 Added 2026-11-29 for the next-step tools and the support map (not in the counts above): `tests/paths.test.mjs` (18 checks: quiz table and override list, card deck validation, every path's fixed text against the deny lists, Looking back hold conditions, saved-record validation, backup round trip, schema steps), `tests/support-map.test.mjs` (7 checks: shape, record fields, no score, layout, escaping, prompts, wording), two more checks in `tests/egress.test.mjs` (the import graph both ways), and 83 browser tests in `tests/e2e/paths.spec.mjs` (15), `support-map.spec.mjs` (7) and `paths-a11y.spec.mjs` (61: axe at 375px in light and dark, zh-TW and en, touch-target sizes, keyboard).
+
+Added 2026-11-29 for the resource finder (not in the counts above): `tests/resources.test.mjs` (17 checks) and 71 browser tests in `tests/e2e/resources.spec.mjs` (38: every need in both languages and both countries, place and privacy, safe mode, entry points) and `resources-a11y.spec.mjs` (33: axe at 375px in light and dark, zh-TW and en, touch targets, keyboard).
 
 The CHANGELOG entry for 2026-11-24 gives 228 unit checks and 93 browser tests; those numbers predate the search, policy, language mirror, calm and writing suites.
 

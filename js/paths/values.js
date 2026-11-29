@@ -28,7 +28,7 @@ export const VALUE_CARDS = [
 export const valueById = (id) => VALUE_CARDS.find((v) => v.id === id) || null;
 
 export const PILES = [
-  { id: 'very', zh: '很重要', en: 'Very' },
+  { id: 'very', zh: '很重要', en: 'A lot' },
   { id: 'some', zh: '有一點', en: 'Somewhat' },
   { id: 'notnow', zh: '現在不是', en: 'Not now' },
 ];

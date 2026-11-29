@@ -95,12 +95,12 @@ const ROWS = [
 // 'family-warm' presumes a warm family. On a low day neither is asked, and when the mood is
 // not known they are asked less often.
 const PRESUMES = {
-  positive: ['w1', 'w5', 'p1', 'p2', 'p4', 'l1', 'b1', 'b2', 'b5', 'm2', 'm4', 's5', 't3', 't6'],
+  positive: ['w1', 'w5', 'p1', 'p2', 'p4', 'l1', 'b1', 'b2', 'b5', 'm2', 'm4', 's5', 't3', 't6', 't7'],
   'family-warm': ['f1', 'f2', 'f3', 'f4', 'f7'],
 };
 // Neutral questions about what is here now (the window, the weather, a colour, a taste):
 // the ones drawn from on a low day.
-const SENSORY = ['t1', 't2', 't4', 'u1', 'u2', 'u4', 'b3', 'b4'];
+const SENSORY = ['t1', 't2', 't4', 'u2', 'u4', 'b3', 'b4'];
 const presumes = (id) => Object.keys(PRESUMES).find((k) => PRESUMES[k].includes(id)) || null;
 
 export const DECK = ROWS.map(([id, area, level, zh, en, backZh, backEn]) => ({ id, area, level, zh, en, presumes: presumes(id), sensory: SENSORY.includes(id), back: backZh ? { zh: backZh, en: backEn } : null }));

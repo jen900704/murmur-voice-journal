@@ -38,12 +38,12 @@ export const PROMPTS = [
   { id: 'notice', zh: '如果這週過得很糟，誰會發現？', en: 'Who would notice if you had a rough week?', shape: 'person' },
   { id: 'talk', zh: '想說話的時候，你會找誰？', en: 'Who do you go to when you need to talk?', shape: 'person', help: 'listen' },
   { id: 'practical', zh: '實際的事情，誰幫得上忙？', en: 'Who helps with practical things?', shape: 'person', help: 'practical' },
-  { id: 'company', zh: '和誰在一起，什麼都不做也很自在？', en: 'Who is just good company?', shape: 'person', help: 'company' },
-  { id: 'leans', zh: '誰會來靠著你？', en: 'Who leans on you?', shape: 'person', mutual: true },
+  { id: 'company', zh: '和誰在一起，什麼都不做也很自在？', en: 'Who can you be at ease with, even doing nothing?', shape: 'person', help: 'company' },
+  { id: 'leans', zh: '誰有事的時候會來找你？', en: 'Who leans on you?', shape: 'person', mutual: true },
   { id: 'place', zh: '在哪裡，你比較像自己？', en: 'Where do you feel a bit more like yourself?', shape: 'place' },
   { id: 'service', zh: '有沒有一個可以去問的地方，像是診所、辦公室、老師或團體？', en: 'Is there a clinic, an office, a teacher or a group you can turn to?', shape: 'place', help: 'advice' },
-  { id: 'meaning', zh: '什麼地方或什麼群體，讓你覺得日子比今天大一點？', en: 'Which place or group gives you a sense of something larger than the day?', shape: 'place' },
-  { id: 'language', zh: '在哪裡，可以用你想事情的那個語言說話？', en: 'Where can you speak in the language you think in?', shape: 'place' },
+  { id: 'meaning', zh: '有沒有一個地方或一群人，讓你覺得生活有個寄託？', en: 'Is there a place or a group that gives you a sense of belonging to something larger?', shape: 'place' },
+  { id: 'language', zh: '在哪裡，你可以用自己最習慣的語言說話？', en: 'Where can you speak in the language you think in?', shape: 'place' },
 ];
 
 const str = (v, max) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max) : '');

@@ -20,16 +20,16 @@ const NO_TABLE = { table: false };
 
 const ROWS = [
   // ---------- couple, light ----------
-  ['c-l1', 'couple', 'light', 'ask', '今天有哪件小事讓你笑了？', 'What small thing made you laugh today?'],
-  ['c-l2', 'couple', 'light', 'ask', '這星期哪一刻你覺得還不錯？', 'Which moment this week felt all right to you?'],
+  ['c-l1', 'couple', 'light', 'ask', '今天有沒有哪件小事讓你笑了？', 'Did any small thing make you laugh today?'],
+  ['c-l2', 'couple', 'light', 'ask', '這星期有沒有哪一刻，你覺得還不錯？', 'Was there a moment this week that felt all right to you?'],
   ['c-l3', 'couple', 'light', 'ask', '最近最想吃的一樣東西是什麼？', 'What is one thing you have been wanting to eat lately?'],
   ['c-l4', 'couple', 'light', 'ask', '最近一直在聽的一首歌是什麼？', 'What song have you had on repeat lately?'],
   ['c-l5', 'couple', 'light', 'ask', '如果明天多出一個空閒的下午，你想怎麼過？', 'If a free afternoon appeared tomorrow, how would you spend it?'],
-  ['c-l6', 'couple', 'light', 'ask', '最近有什麼小東西讓你一天順一點？', 'What small thing has made your days go a little easier lately?'],
+  ['c-l6', 'couple', 'light', 'ask', '最近有沒有什麼小東西，讓你的一天順一點？', 'Has any small thing made your days go a little easier lately?'],
   ['c-l7', 'couple', 'light', 'ask', '你小時候最喜歡的一樣點心是什麼？', 'What was your favourite snack as a child?'],
   ['c-l8', 'couple', 'light', 'ask', '我們一起去過的地方，哪一個你還想再去？', 'Of the places we have been together, which would you go back to?'],
   ['c-l9', 'couple', 'light', 'ask', '今天最花力氣的是哪件事？', 'What took the most energy today?'],
-  ['c-l10', 'couple', 'light', 'ask', '這星期你最期待哪一件事？', 'What are you looking forward to most this week?'],
+  ['c-l10', 'couple', 'light', 'ask', '這星期有沒有你期待的事？', 'Is there anything you are looking forward to this week?'],
   ['c-l11', 'couple', 'light', 'ask', '有哪個習慣是你最近才開始的？', 'What habit have you only recently started?'],
   ['c-l12', 'couple', 'light', 'ask', '下雨天你最想做什麼？', 'What do you most want to do on a rainy day?'],
   // ---------- couple, closer ----------
@@ -40,9 +40,9 @@ const ROWS = [
   ['c-c5', 'couple', 'closer', 'ask', '你希望我們多一起做的一件事是什麼？', 'What is one thing you would like us to do together more?'],
   ['c-c6', 'couple', 'closer', 'ask', '你需要自己待一下的時候，我可以怎麼看出來？', 'How can I tell when you need some time to yourself?'],
   ['c-c7', 'couple', 'closer', 'ask', '最近工作或課業上，哪件事最佔你的心思？', 'At work or in your studies lately, what takes up the most room in your head?'],
-  ['c-c8', 'couple', 'closer', 'ask', '你今天過得不順的時候，想要我先聽，還是先一起想辦法？', 'On a rough day, do you want me to listen first, or to think it through with you first?'],
+  ['c-c8', 'couple', 'closer', 'ask', '你過得不順的時候，想要我先聽，還是先一起想辦法？', 'On a rough day, do you want me to listen first, or to think it through with you first?'],
   ['c-c9', 'couple', 'closer', 'ask', '有哪個我們之間的小習慣，你想留著？', 'Which small habit of ours would you keep?'],
-  ['c-c10', 'couple', 'closer', 'ask', '最近有什麼事你想跟我說，卻一直沒找到時間？', 'Is there something you have wanted to tell me and not found the time for?'],
+  ['c-c10', 'couple', 'closer', 'ask', '有沒有什麼事，你想找個時間跟我說？現在不說也可以。', 'Is there something you would like to find time to tell me? It does not have to be now.'],
   // ---------- couple, deep ----------
   ['c-d1', 'couple', 'deep', 'ask', '你最近放在心上的一個擔心是什麼？現在什麼會有幫助？', 'What is one worry you are carrying lately? What would help right now?'],
   ['c-d2', 'couple', 'deep', 'ask', '你難過的時候，最需要身邊的人做什麼？', 'When you are upset, what do you most need from the person next to you?'],
@@ -51,26 +51,26 @@ const ROWS = [
   ['c-d5', 'couple', 'deep', 'ask', '之前一段不好過的日子裡，是什麼幫你撐過來的？', 'In a hard stretch you have been through, what helped you get through it?'],
   ['c-d6', 'couple', 'deep', 'ask', '你希望我多了解你的哪一面？', 'Which side of you would you like me to understand better?'],
   ['c-d7', 'couple', 'deep', 'ask', '我們意見不同的時候，你希望我們怎麼談？', 'When we disagree, how would you like us to talk about it?'],
-  ['c-d8', 'couple', 'deep', 'ask', '有什麼是你想為自己保留的？我可以怎麼尊重它？', 'What do you want to keep for yourself, and how can I respect that?'],
+  ['c-d8', 'couple', 'deep', 'ask', '你想留給自己的時間或空間，我可以怎麼尊重？', 'How can I respect the time or space you want to keep for yourself?'],
 
   // ---------- friends, light ----------
   ['f-l1', 'friends', 'light', 'ask', '我們認識以來，你最常想起哪一件事？', 'Since we met, what do you think back on most often?'],
-  ['f-l2', 'friends', 'light', 'ask', '最近最讓你期待的事是什麼？', 'What are you looking forward to these days?'],
+  ['f-l2', 'friends', 'light', 'ask', '最近有沒有讓你期待的事？', 'Is there anything you are looking forward to these days?'],
   ['f-l3', 'friends', 'light', 'ask', '你最近看了什麼想推薦的東西？', 'What have you watched or read lately that you would pass on?'],
   ['f-l4', 'friends', 'light', 'ask', '你心目中理想的一個週末長什麼樣子？', 'What does a good weekend look like to you?'],
   ['f-l5', 'friends', 'light', 'ask', '學生時代你最喜歡哪一堂課或哪個社團？', 'At school, which class or club did you like most?'],
-  ['f-l6', 'friends', 'light', 'ask', '你最常煮的一道菜是什麼？', 'What is the dish you cook most often?'],
+  ['f-l6', 'friends', 'light', 'ask', '你最常煮或最常點的一道菜是什麼？', 'What is the dish you cook or order most often?'],
   ['f-l7', 'friends', 'light', 'ask', '最近學到的一件新東西是什麼？', 'What is something new you learned lately?'],
   ['f-l8', 'friends', 'light', 'ask', '如果可以馬上學會一樣技能，你選什麼？', 'If you could pick up one skill right away, which would it be?'],
   ['f-l9', 'friends', 'light', 'ask', '你覺得哪個季節最舒服？為什麼？', 'Which season suits you most, and why?'],
   ['f-l10', 'friends', 'light', 'ask', '我們下次見面，你想去哪裡？', 'Where would you like to go next time we meet?'],
-  ['f-l11', 'friends', 'light', 'ask', '最近有哪件小事讓你覺得被照顧到？', 'What small thing lately made you feel looked after?'],
+  ['f-l11', 'friends', 'light', 'ask', '最近有沒有哪件小事，讓你覺得被照顧到？', 'Has any small thing lately made you feel looked after?'],
   ['f-l12', 'friends', 'light', 'ask', '你早上通常怎麼開始一天？', 'How do you usually start your morning?'],
   // ---------- friends, closer ----------
   ['f-c1', 'friends', 'closer', 'ask', '你不太好的時候，喜歡別人怎麼關心你？', 'When you are not doing well, how do you like to be checked on?'],
   ['f-c2', 'friends', 'closer', 'ask', '你覺得我身上有哪一點是你欣賞的？', 'What is one thing you admire in me?'],
   ['f-c3', 'friends', 'closer', 'ask', '有哪一次我幫上了你的忙？', 'Was there a time I was of help to you?'],
-  ['f-c4', 'friends', 'closer', 'ask', '最近什麼事讓你心裡有點悶？', 'What has been sitting heavy with you lately?'],
+  ['f-c4', 'friends', 'closer', 'ask', '最近有沒有什麼事讓你心裡有點悶？', 'Has anything been sitting heavy with you lately?'],
   ['f-c5', 'friends', 'closer', 'ask', '你希望朋友多問你哪一類的事？', 'What do you wish friends asked you about more?'],
   ['f-c6', 'friends', 'closer', 'ask', '你忙起來的時候，我怎麼找你比較自在？', 'When you are busy, what way of reaching you feels easiest?'],
   ['f-c7', 'friends', 'closer', 'ask', '有哪件事你最近才想通？', 'What is something you only recently worked out?'],
@@ -88,9 +88,9 @@ const ROWS = [
   ['f-d8', 'friends', 'deep', 'ask', '我們的友誼裡，什麼是你想留住的？', 'What in our friendship do you want to keep?'],
 
   // ---------- family, light ----------
-  ['m-l1', 'family', 'light', 'ask', '你最喜歡在家吃到的哪一道菜？', 'Which dish do you like most at home?'],
+  ['m-l1', 'family', 'light', 'ask', '你最喜歡吃的一道菜是什麼？', 'Which dish do you like most?'],
   ['m-l2', 'family', 'light', 'ask', '如果全家可以一起去一個地方，你想去哪裡？', 'If the whole family could go somewhere together, where would you pick?', WARM],
-  ['m-l3', 'family', 'light', 'ask', '今天發生的一件好玩的事是什麼？', 'What is one fun thing that happened today?'],
+  ['m-l3', 'family', 'light', 'ask', '今天有沒有發生什麼好玩的事？', 'Did anything fun happen today?'],
   ['m-l4', 'family', 'light', 'ask', '你最喜歡一天裡的哪個時間？', 'Which time of day do you like most?'],
   ['m-l5', 'family', 'light', 'ask', '最近學會的一件事是什麼？', 'What is one thing you learned to do lately?'],
   ['m-l6', 'family', 'light', 'ask', '如果可以養一隻動物，你想養什麼？', 'If you could keep any animal, which would it be?'],
@@ -99,7 +99,7 @@ const ROWS = [
   ['m-l9', 'family', 'light', 'ask', '你最近最常哼的一首歌是什麼？', 'What song have you been humming lately?'],
   ['m-l10', 'family', 'light', 'ask', '如果今天晚餐由你決定，你想吃什麼？', 'If dinner tonight were up to you, what would we eat?'],
   ['m-l11', 'family', 'light', 'ask', '你最想學會做的一樣東西是什麼？', 'What is one thing you would like to learn to make?'],
-  ['m-l12', 'family', 'light', 'ask', '這星期你最期待哪一天？為什麼？', 'Which day this week are you looking forward to, and why?'],
+  ['m-l12', 'family', 'light', 'ask', '這星期有沒有你期待的一天？為什麼？', 'Is there a day this week you are looking forward to, and why?'],
   ['m-l13', 'family', 'light', 'ask', '你最喜歡哪一種天氣？', 'What kind of weather do you like most?'],
   ['m-l14', 'family', 'light', 'ask', '我們家有哪個好笑的習慣？', 'What is a funny habit our family has?', WARM],
   ['m-l15', 'family', 'light', 'ask', '你像我這個年紀的時候，放學後都在做什麼？', 'When you were my age, what did you do after school?', WARM],
@@ -125,7 +125,7 @@ const ROWS = [
   ['m-d6', 'family', 'deep', 'ask', '我們之間的相處，你希望有什麼可以不一樣？', 'What would you like to be different in how we get along?', NO_TABLE],
 
   // ---------- guess my answer: one person guesses, then the other says (light) ----------
-  ['g-1', 'any', 'light', 'guess', '對方最喜歡的飲料是什麼？', "What is the other person's favourite thing to sip?"],
+  ['g-1', 'any', 'light', 'guess', '對方最喜歡的飲料是什麼？', "What is the other person's favourite drink?"],
   ['g-2', 'any', 'light', 'guess', '對方放假最想做什麼？', 'What does the other person most want to do on a day off?'],
   ['g-3', 'any', 'light', 'guess', '對方不太喜歡的一種食物是什麼？', 'What is a food the other person is not keen on?'],
   ['g-4', 'any', 'light', 'guess', '對方最近在看的一部劇或一本書是什麼？', 'What show or book is the other person into lately?'],
@@ -143,14 +143,14 @@ const ROWS = [
   // ---------- small dares: kind, and doable in the room ----------
   ['d-1', 'any', 'light', 'dare', '說一件你欣賞對方的小事。', 'Say one small thing you appreciate about the other person.'],
   ['d-2', 'any', 'light', 'dare', '用三個詞形容今天。', 'Describe today in three words.'],
-  ['d-3', 'any', 'light', 'dare', '幫在場的每個人倒一杯水或茶。', 'Pour everyone here a glass of water or a cup of tea.'],
+  ['d-3', 'any', 'light', 'dare', '幫在場的每個人倒一杯水。', 'Pour everyone here a glass of water.'],
   ['d-4', 'any', 'light', 'dare', '說一道你想為在場的人做的菜。', 'Name a dish you would like to cook for the people here.'],
   ['d-5', 'any', 'light', 'dare', '說一樣你今天慶幸有的小東西。', 'Name one small thing you were glad of today.'],
   ['d-6', 'any', 'light', 'dare', '十秒內畫一張簡單的圖給對方。', 'Draw the other person a quick picture in ten seconds.'],
   ['d-7', 'any', 'light', 'dare', '說出這個房間裡你最喜歡的一樣東西，還有為什麼。', 'Name your favourite thing in this room, and why.'],
   ['d-8', 'any', 'light', 'dare', '用一句話說說你明天想做的一件小事。', 'In one sentence, say one small thing you want to do tomorrow.'],
   ['d-9', 'any', 'light', 'dare', '大家一起慢慢呼吸三次。', 'Take three slow breaths together.'],
-  ['d-10', 'any', 'light', 'dare', '打開窗戶，說說你看到或聽到的一樣東西。', 'Open a window and name one thing you can see or hear.'],
+  ['d-10', 'any', 'light', 'dare', '看看窗外，說說你看到或聽到的一樣東西。', 'Look out of a window and name one thing you can see or hear.'],
   ['d-11', 'any', 'light', 'dare', '說一個你想和在場的人一起去的地方。', 'Name a place you would like to go with the people here.'],
 ];
 

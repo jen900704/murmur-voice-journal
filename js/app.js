@@ -1610,6 +1610,22 @@ function supportMapRow() {
   return holder;
 }
 
+// 找資源 (js/resources/): after the help lines, a door to other official places to ask. The
+// finder opens as a sheet and is given only where it was opened from (a fixed id), never text.
+async function openResources(from = 'about') {
+  try {
+    const { resourcesSheet } = await import('./resources/view.js');
+    openSheet(resourcesSheet({ h, getLang, close: closeSheet, from }));
+  } catch (_) {
+    toast(t('loadFailed'));
+  }
+}
+function resourcesRow() {
+  const holder = h('div', { class: 'res-more-holder' });
+  import('./resources/view.js').then((m) => holder.replaceChildren(m.moreRow({ h, lang: getLang(), onOpen: () => openResources('about') }))).catch(() => {});
+  return holder;
+}
+
 function viewAbout() {
   const wrap = h('section', { class: 'view about' });
   const fileInput = h('input', {
@@ -1630,7 +1646,7 @@ function viewAbout() {
     h('div', { class: 'about-intro' }, mascot('idle', { size: 64 }), h('div', {}, h('h2', {}, t('aboutTitle')), h('p', {}, t('aboutShort')))),
     h('p', { class: 'muted small' }, t('notMedicalShort')),
     // help lines near the top: the welcome card and other screens point here
-    h('div', { class: 'help', id: 'help' }, h('p', { class: 'help-title' }, t('helpTitle')), helpList(h, getLang())),
+    h('div', { class: 'help', id: 'help' }, h('p', { class: 'help-title' }, t('helpTitle')), helpList(h, getLang()), resourcesRow()),
     h('h2', {}, t('privacyTitle')),
     h('p', {}, t('privacyBody')),
     more('about-storage', t('storageTitle'), h('ul', { class: 'plain-list' }, t('storageNotes').map((s) => h('li', {}, s)))),
@@ -1918,7 +1934,7 @@ let lensView = null;
 function loadLens() {
   if (!loadLens.p) {
     loadLens.p = import('./lens-view.js').then(({ createLensView }) => {
-      lensView = createLensView({ h, add, getLang, rerender: render, toast, db, openGentle: () => extras.openGentle(), openCalm, openWriting });
+      lensView = createLensView({ h, add, getLang, rerender: render, toast, db, openGentle: () => extras.openGentle(), openCalm, openWriting, openResources });
       if (state.tab === 'lens') render();
       return lensView;
     });

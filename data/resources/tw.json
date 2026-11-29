@@ -1,0 +1,770 @@
+{
+ "region": "TW",
+ "entries": [
+  {
+   "id": "tw-1925",
+   "cats": [
+    "talk",
+    "unsure",
+    "substances",
+    "care"
+   ],
+   "tier": "free24",
+   "name": {
+    "zh": "安心專線 1925",
+    "en": "1925 mental health line"
+   },
+   "what": {
+    "zh": "心裡很亂、想找人說說話的時候可以打。",
+    "en": "A line to call when things feel like too much and you want to talk."
+   },
+   "tel": "1925",
+   "display": "1925",
+   "hours": {
+    "zh": "每天 24 小時",
+    "en": "24 hours, every day"
+   },
+   "free": true,
+   "before": {
+    "cost": {
+     "zh": "免付費（衛福部對外的說法；今天查的專線頁只列出號碼和時間）。",
+     "en": "Free (as the ministry describes it; the hotline page read on the checked date lists only the number and hours)."
+    },
+    "ready": {
+     "zh": "不用準備什麼。可以先想好開頭的一句話。",
+     "en": "Nothing. It can help to have your first sentence ready."
+    },
+    "cannot": {
+     "zh": "不能掛號、開藥或代辦補助。不能代替 110、119；有立即危險請直接報警或叫救護車。",
+     "en": "Cannot book appointments, prescribe or apply for benefits. Not a substitute for 110 or 119. In immediate danger call the police or an ambulance."
+    }
+   },
+   "source": {
+    "name": "衛生福利部 常用服務專線",
+    "url": "https://www.mohw.gov.tw/cp-23-135-1.html"
+   },
+   "checked": "2026-11-29",
+   "verified": true,
+   "basis": "official"
+  },
+  {
+   "id": "tw-1995",
+   "cats": [
+    "talk"
+   ],
+   "tier": "line",
+   "name": {
+    "zh": "生命線 1995",
+    "en": "Lifeline 1995"
+   },
+   "what": {
+    "zh": "民間的協談專線，想說話的時候可以打。",
+    "en": "A volunteer-run listening line."
+   },
+   "tel": "1995",
+   "display": "1995",
+   "hours": {
+    "zh": "24 小時（轉述來源，未向生命線官網查證）",
+    "en": "24 hours (from a secondary page, not checked on Lifeline’s own site)"
+   },
+   "free": null,
+   "before": {
+    "cannot": {
+     "zh": "不能代替 110、119；有立即危險請直接報警或叫救護車。",
+     "en": "Not a substitute for 110 or 119. In immediate danger call the police or an ambulance."
+    }
+   },
+   "source": {
+    "name": "中央研究院 關懷中心 校外資源（轉述）",
+    "url": "https://counseling.sinica.edu.tw/pages/2747"
+   },
+   "checked": "2026-11-28",
+   "verified": true,
+   "basis": "secondary"
+  },
+  {
+   "id": "tw-1980",
+   "cats": [
+    "talk"
+   ],
+   "tier": "line",
+   "name": {
+    "zh": "張老師專線 1980",
+    "en": "Teacher Chang line 1980"
+   },
+   "what": {
+    "zh": "民間的輔導專線。",
+    "en": "A counselling line run by a foundation."
+   },
+   "tel": "1980",
+   "display": "1980",
+   "hours": {
+    "zh": "不是 24 小時，時段請打去或上張老師基金會官網確認",
+    "en": "Not 24 hours. Check the hours by calling or on the foundation’s site."
+   },
+   "free": null,
+   "source": {
+    "name": "中央研究院 關懷中心 校外資源（轉述）",
+    "url": "https://counseling.sinica.edu.tw/pages/2747"
+   },
+   "checked": "2026-11-28",
+   "verified": true,
+   "basis": "secondary"
+  },
+  {
+   "id": "tw-113",
+   "cats": [
+    "unsafe",
+    "care",
+    "unsure"
+   ],
+   "tier": "free24",
+   "name": {
+    "zh": "113 保護專線",
+    "en": "113 protection line"
+   },
+   "what": {
+    "zh": "家暴、性侵、兒少或長輩受到傷害，為自己或為別人都可以問。",
+    "en": "Domestic violence, sexual assault, harm to a child or an older person. You can ask for yourself or for someone else."
+   },
+   "tel": "113",
+   "display": "113",
+   "hours": {
+    "zh": "每天 24 小時",
+    "en": "24 hours, every day"
+   },
+   "free": true,
+   "before": {
+    "cost": {
+     "zh": "免付費（衛福部對外的說法；今天查的專線頁只列出號碼和時間）。",
+     "en": "Free (as the ministry describes it; the page read on the checked date lists only the number and hours)."
+    },
+    "who": {
+     "zh": "自己遇到、或擔心家人朋友鄰居的人。",
+     "en": "Anyone it is happening to, or anyone worried about a relative, friend or neighbour."
+    },
+    "ready": {
+     "zh": "不用先確定「算不算家暴」。如果方便，可以先想好：現在安不安全、對方在不在旁邊。",
+     "en": "You do not need to be sure it “counts”. If you can, think about: are you safe right now, and is the other person nearby."
+    },
+    "langs": {
+     "zh": "轉述來源列出中文、英語、越南語、印尼語、泰語、日語（未向官網查證）。不方便出聲可以傳簡訊到 113 或用線上諮詢。",
+     "en": "A secondary page lists Chinese, English, Vietnamese, Indonesian, Thai and Japanese (not checked at the source). If you cannot speak aloud, text 113 or use the online chat."
+    },
+    "cannot": {
+     "zh": "這裡不列任何庇護處所的地址。不能代替 110、119；有立即危險請直接報警或叫救護車。",
+     "en": "No shelter address is listed here. Not a substitute for 110 or 119. In immediate danger call the police or an ambulance."
+    }
+   },
+   "source": {
+    "name": "衛生福利部 常用服務專線",
+    "url": "https://www.mohw.gov.tw/cp-23-135-1.html"
+   },
+   "checked": "2026-11-29",
+   "verified": true,
+   "basis": "official"
+  },
+  {
+   "id": "tw-1957",
+   "cats": [
+    "money",
+    "housing",
+    "care",
+    "unsure"
+   ],
+   "tier": "line",
+   "name": {
+    "zh": "1957 福利諮詢專線",
+    "en": "1957 welfare line"
+   },
+   "what": {
+    "zh": "不知道該找誰的時候先打這裡：急難救助、社會救助、老人、身心障礙、兒少、特殊境遇家庭的福利諮詢和轉介。",
+    "en": "The first call when you do not know who to ask: emergency aid, social assistance, and welfare for older people, people with disabilities, children and families in hardship, with referral."
+   },
+   "tel": "1957",
+   "display": "1957",
+   "hours": {
+    "zh": "每天 08:00 到 22:00",
+    "en": "Every day, 08:00 to 22:00"
+   },
+   "free": true,
+   "before": {
+    "cost": {
+     "zh": "免付費，手機和市話都可以打（衛福部 1957 說明頁，頁面日期較舊）。",
+     "en": "Free from mobile or landline (ministry page on 1957; the page is old)."
+    },
+    "answers": {
+     "zh": "社工人員（衛福部 1957 說明頁）。",
+     "en": "Social workers (ministry page on 1957)."
+    },
+    "ready": {
+     "zh": "住在哪個縣市、家裡有誰、現在最急的是什麼（房租、醫藥費、沒有收入）。不用先備文件。",
+     "en": "Which county you live in, who is in the household, and what is most urgent (rent, medical bills, no income). No documents needed for the call."
+    },
+    "cannot": {
+     "zh": "電話裡不能直接核發補助；會告訴你該向哪個單位申請，或幫你轉介。",
+     "en": "Cannot grant aid on the phone. It tells you which office to apply to, or refers you."
+    }
+   },
+   "source": {
+    "name": "衛生福利部 常用服務專線",
+    "url": "https://www.mohw.gov.tw/cp-23-135-1.html"
+   },
+   "checked": "2026-11-29",
+   "verified": true,
+   "basis": "official"
+  },
+  {
+   "id": "tw-male",
+   "cats": [
+    "talk",
+    "unsafe"
+   ],
+   "tier": "line",
+   "name": {
+    "zh": "男性關懷專線 0800-013-999",
+    "en": "Men’s care line 0800-013-999"
+   },
+   "what": {
+    "zh": "衛福部的男性關懷專線。",
+    "en": "The ministry’s care line for men."
+   },
+   "tel": "0800013999",
+   "display": "0800-013-999",
+   "hours": {
+    "zh": "每天 07:00 到 23:00",
+    "en": "Every day, 07:00 to 23:00"
+   },
+   "free": null,
+   "source": {
+    "name": "衛生福利部 常用服務專線",
+    "url": "https://www.mohw.gov.tw/cp-23-135-1.html"
+   },
+   "checked": "2026-11-29",
+   "verified": true,
+   "basis": "official"
+  },
+  {
+   "id": "tw-drug",
+   "cats": [
+    "substances"
+   ],
+   "tier": "free24",
+   "name": {
+    "zh": "毒品危害防制中心諮詢專線 0800-770-885",
+    "en": "Drug abuse prevention centre line 0800-770-885"
+   },
+   "what": {
+    "zh": "自己或家人有藥物、毒品的問題，想問戒治和資源。",
+    "en": "For questions about drugs, your own or a family member’s, and where treatment is."
+   },
+   "tel": "0800770885",
+   "display": "0800-770-885",
+   "hours": {
+    "zh": "每天 24 小時",
+    "en": "24 hours, every day"
+   },
+   "free": true,
+   "before": {
+    "cost": {
+     "zh": "0800 開頭是受話方付費的號碼。",
+     "en": "0800 numbers are paid by the receiving side."
+    },
+    "cannot": {
+     "zh": "酒和賭博的問題，這次沒有查到全國性的官方專線；可以先問 1925 或 1957。",
+     "en": "No national official line for alcohol or gambling was found in this check. You can ask 1925 or 1957 first."
+    }
+   },
+   "source": {
+    "name": "衛生福利部 常用服務專線",
+    "url": "https://www.mohw.gov.tw/cp-23-135-1.html"
+   },
+   "checked": "2026-11-29",
+   "verified": true,
+   "basis": "official"
+  },
+  {
+   "id": "tw-1966",
+   "cats": [
+    "care"
+   ],
+   "tier": "line",
+   "name": {
+    "zh": "長照專線 1966",
+    "en": "1966 long-term care line"
+   },
+   "what": {
+    "zh": "家人需要長期照顧（居家服務、喘息、輔具）時，申請評估的窗口。",
+    "en": "The door to long-term care: home help, respite and aids for a family member."
+   },
+   "tel": "1966",
+   "display": "1966",
+   "hours": {
+    "zh": "週一到週五 08:30 到 12:00、13:30 到 17:30",
+    "en": "Monday to Friday, 08:30 to 12:00 and 13:30 to 17:30"
+   },
+   "free": null,
+   "before": {
+    "ready": {
+     "zh": "被照顧的人的年齡、住的縣市、現在最需要幫忙的事（洗澡、吃飯、有人陪）。",
+     "en": "The person’s age, the county they live in, and what help is most needed (bathing, meals, company)."
+    }
+   },
+   "source": {
+    "name": "衛生福利部 常用服務專線",
+    "url": "https://www.mohw.gov.tw/cp-23-135-1.html"
+   },
+   "checked": "2026-11-29",
+   "verified": true,
+   "basis": "official"
+  },
+  {
+   "id": "tw-carer",
+   "cats": [
+    "care",
+    "talk"
+   ],
+   "tier": "line",
+   "name": {
+    "zh": "家庭照顧者關懷專線 0800-507-272",
+    "en": "Family caregiver line 0800-507-272"
+   },
+   "what": {
+    "zh": "照顧家人的人自己累了、不知道怎麼辦的時候。",
+    "en": "For the person doing the caring, when you are worn out or stuck."
+   },
+   "tel": "0800507272",
+   "display": "0800-507-272",
+   "hours": {
+    "zh": "週一到週五 09:00 到 18:00",
+    "en": "Monday to Friday, 09:00 to 18:00"
+   },
+   "free": null,
+   "source": {
+    "name": "衛生福利部 常用服務專線",
+    "url": "https://www.mohw.gov.tw/cp-23-135-1.html"
+   },
+   "checked": "2026-11-29",
+   "verified": true,
+   "basis": "official"
+  },
+  {
+   "id": "tw-dementia",
+   "cats": [
+    "care"
+   ],
+   "tier": "line",
+   "name": {
+    "zh": "失智症關懷專線 0800-474-580",
+    "en": "Dementia care line 0800-474-580"
+   },
+   "what": {
+    "zh": "家人有失智的狀況，想問照顧和資源。",
+    "en": "Questions about caring for a family member with dementia."
+   },
+   "tel": "0800474580",
+   "display": "0800-474-580",
+   "hours": {
+    "zh": "週一到週五 09:00 到 21:00",
+    "en": "Monday to Friday, 09:00 to 21:00"
+   },
+   "free": null,
+   "source": {
+    "name": "衛生福利部 常用服務專線",
+    "url": "https://www.mohw.gov.tw/cp-23-135-1.html"
+   },
+   "checked": "2026-11-29",
+   "verified": true,
+   "basis": "official"
+  },
+  {
+   "id": "tw-nhi",
+   "cats": [
+    "clinician",
+    "money"
+   ],
+   "tier": "line",
+   "name": {
+    "zh": "健保諮詢服務專線 0800-030-598",
+    "en": "NHI enquiry line 0800-030-598"
+   },
+   "what": {
+    "zh": "健保卡、欠費、部分負擔等健保問題。",
+    "en": "Questions about the NHI card, unpaid premiums and co-payments."
+   },
+   "tel": "0800030598",
+   "display": "0800-030-598",
+   "hours": {
+    "zh": "週一到週五 08:30 到 17:30",
+    "en": "Monday to Friday, 08:30 to 17:30"
+   },
+   "free": null,
+   "source": {
+    "name": "衛生福利部 常用服務專線",
+    "url": "https://www.mohw.gov.tw/cp-23-135-1.html"
+   },
+   "checked": "2026-11-29",
+   "verified": true,
+   "basis": "official"
+  },
+  {
+   "id": "tw-sps",
+   "cats": [
+    "clinician",
+    "talk"
+   ],
+   "tier": "official",
+   "name": {
+    "zh": "青壯世代心理健康支持方案（15 到 45 歲，3 次免費心理諮商）",
+    "en": "Mental health support programme for ages 15 to 45 (3 free counselling sessions)"
+   },
+   "what": {
+    "zh": "衛福部的方案：15 到 45 歲的本國籍民眾，以及持有健保卡的同齡外籍人士，每人 3 次免費心理諮商。先上官方網站找還有名額的機構，再直接打給機構預約。",
+    "en": "A ministry programme: citizens aged 15 to 45, and foreign nationals of the same age who hold an NHI card, get three free counselling sessions each. Find an institution with openings on the official site, then call it to book."
+   },
+   "url": "https://sps.mohw.gov.tw/mhs",
+   "urlLabel": {
+    "zh": "打開官方查詢網站",
+    "en": "Open the official finder"
+   },
+   "free": true,
+   "note": {
+    "zh": "方案說明頁在今天讀過（頁面更新日 2026-03-09）；查詢網站本身今天連不上，沒有另外檢查。",
+    "en": "The programme page was read on the checked date (page updated 2026-03-09). The finder site itself could not be reached for this check."
+   },
+   "before": {
+    "cost": {
+     "zh": "3 次免費。超過之後的費用要問機構。",
+     "en": "Three sessions free. Ask the institution what later sessions cost."
+    },
+    "who": {
+     "zh": "15 到 45 歲的本國籍民眾；同齡、持有健保卡的外籍人士。",
+     "en": "Citizens aged 15 to 45; foreign nationals of the same age with an NHI card."
+    },
+    "ready": {
+     "zh": "身分證明文件（方案頁沒有寫哪一種，預約時問機構）。",
+     "en": "An identity document (the page does not say which kind; ask when you book)."
+    },
+    "answers": {
+     "zh": "合作機構的臨床心理師、諮商心理師或精神科醫師。",
+     "en": "Clinical psychologists, counselling psychologists or psychiatrists at participating institutions."
+    },
+    "cannot": {
+     "zh": "不是即時的專線；名額依機構而定，要自己打去約。",
+     "en": "Not an immediate line. Openings depend on the institution, and you book by calling it."
+    }
+   },
+   "source": {
+    "name": "衛生福利部 青壯世代心理健康支持方案",
+    "url": "https://mohw.gov.tw/cp-16-85046-1.html"
+   },
+   "checked": "2026-11-29",
+   "verified": true,
+   "basis": "official"
+  },
+  {
+   "id": "tw-cmhc",
+   "cats": [
+    "clinician",
+    "talk",
+    "unsure",
+    "substances"
+   ],
+   "tier": "official",
+   "name": {
+    "zh": "社區心理衛生中心（官方通訊錄）",
+    "en": "Community mental health centres (official list)"
+   },
+   "what": {
+    "zh": "各縣市衛生局設的中心，可以問心理諮商和轉介。衛福部公布全國通訊錄（22 縣市 77 處，2026-10-30 版）。這裡連到官方名單，不另外抄錄。",
+    "en": "Centres run by county health bureaus, a place to ask about counselling and referral. The ministry publishes a national list (77 centres in 22 counties, version of 2026-10-30). This links to the official list instead of copying it."
+   },
+   "url": "https://mohw.gov.tw/SS/cp-4621-69670-204.html",
+   "urlLabel": {
+    "zh": "打開官方名單頁",
+    "en": "Open the official list page"
+   },
+   "free": null,
+   "before": {
+    "cost": {
+     "zh": "各中心不同，這次沒有逐一查證，請打去問有沒有免費或低收費的諮商。",
+     "en": "Varies by centre and was not checked one by one. Ask whether free or low-cost sessions are offered."
+    },
+    "ready": {
+     "zh": "住的縣市和鄉鎮市區。名單是一個試算表檔（.ods），在裡面找你的縣市。",
+     "en": "Your county and district. The list is a spreadsheet file (.ods); look for your county in it."
+    },
+    "cannot": {
+     "zh": "不是 24 小時；需要馬上有人接的時候打 1925。",
+     "en": "Not 24 hours. When you need someone now, call 1925."
+    }
+   },
+   "source": {
+    "name": "衛生福利部 社會安全網 全國社區心理衛生中心",
+    "url": "https://mohw.gov.tw/SS/cp-4621-69670-204.html"
+   },
+   "checked": "2026-11-29",
+   "verified": true,
+   "basis": "official"
+  },
+  {
+   "id": "tw-registry",
+   "cats": [
+    "clinician"
+   ],
+   "tier": "official",
+   "name": {
+    "zh": "心理諮商所、心理治療所（衛福部醫事查詢系統）",
+    "en": "Counselling and psychotherapy clinics (ministry registry)"
+   },
+   "what": {
+    "zh": "大多是自費。立案的機構可以在衛福部的醫事查詢系統查到。這次沒有查證網址，所以不放連結。",
+    "en": "Mostly self-pay. Licensed clinics can be looked up in the ministry’s medical registry. The address was not verified in this check, so no link is given."
+   },
+   "free": false,
+   "source": {
+    "name": "docs/research/resource-sources.md 第 1.3 節",
+    "url": ""
+   },
+   "checked": "2026-11-28",
+   "verified": false,
+   "basis": "unverified"
+  },
+  {
+   "id": "tw-1955",
+   "cats": [
+    "money",
+    "housing",
+    "unsafe",
+    "unsure",
+    "talk",
+    "care"
+   ],
+   "tier": "free24",
+   "name": {
+    "zh": "1955 勞工諮詢申訴專線（移工）",
+    "en": "1955 labour line (migrant workers)"
+   },
+   "what": {
+    "zh": "移工、雇主和仲介都可以打：請假、生活、翻譯、薪資加班費的諮詢和申訴。",
+    "en": "For migrant workers, employers and agencies: questions and complaints about leave, daily life, interpretation, wages and overtime."
+   },
+   "tel": "1955",
+   "display": "1955",
+   "hours": {
+    "zh": "24 小時，全年無休（勞動部 2019 年新聞稿）",
+    "en": "24 hours, all year (Ministry of Labor press release, 2019)"
+   },
+   "free": true,
+   "audience": "migrant",
+   "before": {
+    "cost": {
+     "zh": "免付費。",
+     "en": "Free."
+    },
+    "langs": {
+     "zh": "印尼語、越南語、泰語、英語和國語。",
+     "en": "Indonesian, Vietnamese, Thai, English and Mandarin."
+    },
+    "who": {
+     "zh": "移工、雇主、仲介公司；也有路人替迷路的移工打的例子。",
+     "en": "Migrant workers, employers and agencies. A bystander has also called for a worker who was lost."
+    }
+   },
+   "source": {
+    "name": "勞動部新聞稿（2019-01-31）",
+    "url": "https://www.mol.gov.tw/1607/1632/1640/45287/"
+   },
+   "checked": "2026-11-29",
+   "verified": true,
+   "basis": "official"
+  },
+  {
+   "id": "tw-1990",
+   "cats": [
+    "money",
+    "housing",
+    "unsafe",
+    "unsure",
+    "clinician",
+    "care"
+   ],
+   "tier": "line",
+   "name": {
+    "zh": "1990 外來人士在臺生活諮詢服務熱線（新住民、外國人）",
+    "en": "1990 line for foreign nationals and new immigrants"
+   },
+   "what": {
+    "zh": "簽證、居留、工作、健保、醫療、人身安全、子女教養、福利和法律資訊。",
+    "en": "Visas, residence, work, NHI, medical care, personal safety, child-rearing, welfare and legal information."
+   },
+   "tel": "1990",
+   "display": "1990",
+   "hours": {
+    "zh": "中、英、日語 24 小時；越、印、泰、柬語週一到週五 09:00 到 17:00（國定假日除外）",
+    "en": "Chinese, English, Japanese: 24 hours. Vietnamese, Indonesian, Thai, Khmer: Monday to Friday 09:00 to 17:00, except public holidays"
+   },
+   "free": null,
+   "audience": "newimm",
+   "before": {
+    "langs": {
+     "zh": "中、英、日、越、印、泰、柬語。",
+     "en": "Chinese, English, Japanese, Vietnamese, Indonesian, Thai and Khmer."
+    },
+    "cost": {
+     "zh": "移民署頁面沒有寫費用。",
+     "en": "The agency’s page does not state the cost."
+    }
+   },
+   "source": {
+    "name": "內政部移民署",
+    "url": "https://www.immigration.gov.tw/5382/5385/5388/7181/100924/"
+   },
+   "checked": "2026-11-29",
+   "verified": true,
+   "basis": "official"
+  },
+  {
+   "id": "tw-rent",
+   "cats": [
+    "housing"
+   ],
+   "tier": "official",
+   "name": {
+    "zh": "租金補貼、社會住宅（內政部國土管理署）",
+    "en": "Rent subsidy and social housing (National Land Management Agency)"
+   },
+   "what": {
+    "zh": "租金補貼和社會住宅由內政部國土管理署和各縣市政府辦理。這次沒有查證專線和網址，所以不放號碼和連結；可以打 1957 問該找哪個窗口。",
+    "en": "Rent subsidies and social housing are run by the agency and county governments. The phone line and site were not verified in this check, so none is given. 1957 can tell you which office to ask."
+   },
+   "free": null,
+   "source": {
+    "name": "未查證",
+    "url": ""
+   },
+   "checked": "2026-11-29",
+   "verified": false,
+   "basis": "unverified"
+  },
+  {
+   "id": "tw-laf",
+   "cats": [
+    "money",
+    "unsafe"
+   ],
+   "tier": "official",
+   "name": {
+    "zh": "法律扶助基金會",
+    "en": "Legal Aid Foundation"
+   },
+   "what": {
+    "zh": "債務、勞資、家事等法律問題的扶助。這次沒有查證專線號碼和時間，所以不放號碼。",
+    "en": "Legal aid for debt, labour and family matters. The phone number and hours were not verified in this check, so no number is given."
+   },
+   "free": null,
+   "source": {
+    "name": "未查證",
+    "url": ""
+   },
+   "checked": "2026-11-29",
+   "verified": false,
+   "basis": "unverified"
+  }
+ ],
+ "notes": {
+  "cost": {
+   "id": "tw-cost",
+   "title": {
+    "zh": "在台灣，費用大概怎麼算",
+    "en": "How cost works in Taiwan"
+   },
+   "checked": "2026-11-29",
+   "source": {
+    "name": "衛生福利部 青壯世代心理健康支持方案；常用服務專線",
+    "url": "https://mohw.gov.tw/cp-16-85046-1.html"
+   },
+   "items": [
+    {
+     "zh": "專線：1925、113、1957 是免付費電話。",
+     "en": "Lines: 1925, 113 and 1957 are free to call."
+    },
+    {
+     "zh": "健保看診（精神科、身心科）：帶健保卡，付掛號費和部分負擔。金額依院所不同，這次沒有查證，掛號前可以先打去問。",
+     "en": "Seeing a doctor with NHI (psychiatry): bring your NHI card and pay a registration fee and a co-payment. Amounts differ by clinic and were not verified in this check; ask before you book."
+    },
+    {
+     "zh": "自費：心理諮商所、心理治療所大多不走健保，每次全額自付，價格要問機構。",
+     "en": "Self-pay: most counselling and psychotherapy clinics are outside NHI, so each session is paid in full. Ask the clinic for its fee."
+    },
+    {
+     "zh": "社區心理衛生中心：各縣市衛生局設的中心，可以問有沒有免費或低收費的諮商。",
+     "en": "Community mental health centres: run by county health bureaus. Ask whether free or low-cost sessions are offered."
+    },
+    {
+     "zh": "15 到 45 歲：青壯世代心理健康支持方案，每人 3 次免費心理諮商（本國籍，或持有健保卡的外籍人士）。",
+     "en": "Ages 15 to 45: three free counselling sessions each under the ministry programme (citizens, or foreign nationals with an NHI card)."
+    },
+    {
+     "zh": "生活有困難：先打 1957 問急難救助和補助。",
+     "en": "If money is tight: call 1957 first about emergency aid and benefits."
+    }
+   ]
+  },
+  "residential": {
+   "id": "tw-residential",
+   "title": {
+    "zh": "住宿型的照顧（康復之家、精神護理之家、安置機構）",
+    "en": "Residential care (halfway houses, psychiatric nursing homes, placements)"
+   },
+   "checked": "2026-11-29",
+   "source": {
+    "name": "docs/research/resource-sources.md 第 1.5 節",
+    "url": ""
+   },
+   "items": [
+    {
+     "zh": "這類地方通常不是自己走進去就能住。康復之家和社區復健中心要經過精神科醫師轉介和評估。",
+     "en": "These are not places you walk into. Halfway houses and community rehabilitation centres are entered through a psychiatrist’s referral and an assessment."
+    },
+    {
+     "zh": "兒少安置由縣市社會局或法院決定。",
+     "en": "Placements for children and teenagers are decided by the county social affairs office or a court."
+    },
+    {
+     "zh": "想了解可以問：看診的精神科醫師、社區心理衛生中心，或打 1957。",
+     "en": "To ask about them: your psychiatrist, a community mental health centre, or 1957."
+    },
+    {
+     "zh": "這裡不列出個別機構，也不排名。",
+     "en": "No individual home is listed or ranked here."
+    }
+   ]
+  },
+  "audience": {
+   "id": "tw-audience",
+   "title": {
+    "zh": "移工、新住民、外國人",
+    "en": "Migrant workers, new immigrants, foreign nationals"
+   },
+   "items": [
+    {
+     "zh": "移工：1955，24 小時、免付費，有印尼語、越南語、泰語、英語和國語。",
+     "en": "Migrant workers: 1955, free, 24 hours, in Indonesian, Vietnamese, Thai, English and Mandarin."
+    },
+    {
+     "zh": "新住民和外國人：1990，中、英、日語 24 小時；越、印、泰、柬語是上班時間。",
+     "en": "New immigrants and foreign nationals: 1990. Chinese, English and Japanese 24 hours; Vietnamese, Indonesian, Thai and Khmer in office hours."
+    },
+    {
+     "zh": "有健保卡的 15 到 45 歲外籍人士，也可以用 3 次免費心理諮商的方案。",
+     "en": "Foreign nationals aged 15 to 45 with an NHI card can also use the three free counselling sessions."
+    }
+   ],
+   "entries": [
+    "tw-1955",
+    "tw-1990"
+   ]
+  }
+ }
+}

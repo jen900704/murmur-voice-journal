@@ -1,0 +1,25 @@
+{
+ "version": 1,
+ "checked": "2026-11-29",
+ "staleAfterDays": 180,
+ "warnAfterDays": 120,
+ "files": ["tw.json", "us.json", "tw-counties.json", "tw-places.json", "us-places.json"],
+ "order": ["crisis", "free24", "line", "official", "local", "audience", "explainer"],
+ "sources": [
+  { "id": "mohw-hotlines", "name": "衛生福利部 常用服務專線", "url": "https://www.mohw.gov.tw/cp-23-135-1.html", "licence": "Facts (numbers and hours) read from a government web page. Not a data.gov.tw dataset.", "attribution": "衛生福利部，常用服務專線（頁面更新日 2026-11-16），2026-11-29 查閱。" },
+  { "id": "mohw-dv-centres", "name": "衛生福利部 社會安全網 家庭暴力及性侵害防治中心", "url": "https://mohw.gov.tw/SS/np-4620-204.html", "licence": "Facts (office names and phone numbers) read from a government web page. Websites and addresses on the page are not bundled.", "attribution": "衛生福利部，社會安全網服務據點：家庭暴力及性侵害防治中心，2026-11-29 查閱。" },
+  { "id": "mohw-cmhc", "name": "衛生福利部 全國社區心理衛生中心通訊錄", "url": "https://mohw.gov.tw/SS/cp-4621-69670-204.html", "licence": "Linked, not bundled. The site's 政府網站資料開放宣告 could not be read on the checked date, so the 77 rows are not copied.", "attribution": "衛生福利部心理健康司，全國社區心理衛生中心通訊錄（2026-10-30 版）。" },
+  { "id": "mohw-sps", "name": "衛生福利部 青壯世代心理健康支持方案", "url": "https://mohw.gov.tw/cp-16-85046-1.html", "licence": "Programme rules read from a government web page; the finder is linked, not bundled.", "attribution": "衛生福利部，青壯世代心理健康支持方案（頁面更新日 2026-03-09），2026-11-29 查閱。" },
+  { "id": "mol-1955", "name": "勞動部 1955 勞工諮詢申訴專線", "url": "https://www.mol.gov.tw/1607/1632/1640/45287/", "licence": "Facts read from a government press release (2019-01-31).", "attribution": "勞動部新聞稿，2019-01-31，2026-11-29 查閱。" },
+  { "id": "nia-1990", "name": "內政部移民署 外來人士在臺生活諮詢服務熱線 1990", "url": "https://www.immigration.gov.tw/5382/5385/5388/7181/100924/", "licence": "Facts read from a government web page.", "attribution": "內政部移民署，2026-11-29 查閱。" },
+  { "id": "tw-gazetteer", "name": "Taiwan counties, districts and 3-digit postal codes", "url": "https://github.com/donma/TaiwanAddressCityAreaRoadChineseEnglishJSON", "licence": "Administrative place names and postal codes are facts. Cross-checked against a public JSON copy whose licence was not read; three non-district rows were removed to reach the 368 districts.", "attribution": "Place names: 內政部 administrative divisions; postal codes: 中華郵政. Cross-check copy: donma/TaiwanAddressCityAreaRoadChineseEnglishJSON." },
+  { "id": "cdc-caring", "name": "CDC, Caring for your mental health", "url": "https://www.cdc.gov/mental-health/caring/", "licence": "US federal government work (17 U.S.C. 105). Facts only.", "attribution": "Centers for Disease Control and Prevention, page reviewed 2026-05-12, read 2026-11-29. No endorsement by CDC or HHS is implied." },
+  { "id": "988", "name": "988 Suicide & Crisis Lifeline FAQ", "url": "https://988lifeline.org/faq/calling-the-988-lifeline/faq-is-the-988-lifeline-available-in-other-languages-for-non-english-speakers/", "licence": "Facts read from the service's own page.", "attribution": "988 Suicide & Crisis Lifeline, read 2026-11-29." },
+  { "id": "samhsa-helpline", "name": "SAMHSA National Helpline", "url": "https://www.samhsa.gov/find-help/helplines/national-helpline", "licence": "US federal government work. Facts only. No SAMHSA or HHS logo is used.", "attribution": "Substance Abuse and Mental Health Services Administration, page updated 2023-06-09, read 2026-11-29. No endorsement is implied." },
+  { "id": "hrsa", "name": "HRSA, What is a Health Center?", "url": "https://bphc.hrsa.gov/about/what-is-a-health-center", "licence": "US federal government work. Facts only.", "attribution": "Health Resources and Services Administration, page reviewed 2025-11, read 2026-11-29. No endorsement is implied." },
+  { "id": "medicaid", "name": "Medicaid.gov, Where can people get help with Medicaid and CHIP?", "url": "https://medicaid.gov/about-us/where-can-people-get-help-medicaid-chip/index.html", "licence": "US federal government work. Linked, not bundled.", "attribution": "Centers for Medicare & Medicaid Services, read 2026-11-29." },
+  { "id": "ndvh", "name": "National Domestic Violence Hotline", "url": "https://www.thehotline.org/", "licence": "Facts read from the service's own page.", "attribution": "National Domestic Violence Hotline, read 2026-11-29." },
+  { "id": "ncpg", "name": "National Council on Problem Gambling", "url": "https://ncpgambling.org/help-treatment/national-helpline-1-800-522-4700/", "licence": "Facts read from the service's own page.", "attribution": "National Council on Problem Gambling, read 2026-11-29." },
+  { "id": "us-gazetteer", "name": "US states and a short list of large cities", "url": "", "licence": "State and city names are facts; the list was typed by hand, not copied from a dataset.", "attribution": "None required." }
+ ]
+}

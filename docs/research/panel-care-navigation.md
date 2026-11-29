@@ -1,0 +1,6 @@
+# 05 care navigation (saved from hand-back)
+Top 5: (1) "before you call" card per entry (cost, who can use, what to have ready, who answers, what they ask, anonymity, languages, wait, what it cannot do); (2) need categories in plain words, max 3 intake taps (place, for me/someone else, cost matters), no symptom questions: 想找人說說話, 想找心理師或醫師, 錢和生活補助, 住的地方, 家裡不安全, 照顧家人, 酒藥賭, 不知道該找誰 (1957 / 211); (3) bilingual "what to say" scripts incl. calling for a family member, asking for Mandarin/Taigi/interpreter; (4) one cost/eligibility explainer per country (健保 部分負擔 vs 自費, 社區心衛中心, young-adult free sessions; FQHC sliding scale, Medicaid, in-network, 988/211 free) linking to official locators; (5) DV-safe mode: hotlines only, no addresses, nothing saved, quick exit, call-log note.
+Bold: call rehearsal with Mumu (scripted 30s preview of the call).
+Cut: individual providers in v1; ship 15-25 national lines + official locators + one county entry point per country.
+Disagree: fixed written order beats ranking+nDCG for ~20 gateways; human "last checked" date and hide stale; crisis as compact row; explicit lines for migrant workers/new immigrants, uninsured/undocumented/international students; shard fetch conflicts with AGENTS.md no-network rule.
+Unverified: 1957/1966/1955/1990/0800-013-999 hours; young-adult program ages; 988 menu, 741741; safety.js hours labels.

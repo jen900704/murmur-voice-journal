@@ -31,17 +31,17 @@ const ART = {
 // `sensory` cards ask only about what is here right now; they are the whole deck in quiet
 // mode (after a low mood rating or a pause on the risk screen).
 const ROWS = [
-  ['door', 'door', '門', 'Door', '如果有一扇門現在可以打開，你想它通到哪裡？', 'If one door could open right now, where would you want it to lead?', '寫下門後的第一件小事。', 'Write down the first small thing behind it.', 'wish', false],
+  ['door', 'door', '門', 'Door', '如果現在有一扇門可以打開，你希望它通到哪裡？', 'If one door could open right now, where would you want it to lead?', '寫下門後的第一件小事。', 'Write down the first small thing behind it.', 'wish', false],
   ['bridge', 'bridge', '橋', 'Bridge', '從這裡到想去的地方，最近的一塊踏腳石是什麼？', 'Between here and where you want to be, what is the nearest stepping stone?', '把那一步寫成一句話。', 'Put that one step into a sentence.', 'solve', false],
   ['seed', 'seed', '種子', 'Seed', '有什麼小事，今天做五分鐘就算數？', 'What small thing would count if it got five minutes today?', '選一件，給它一個時間。', 'Choose one and give it a time.', 'small', false],
-  ['umbrella', 'umbrella', '傘', 'Umbrella', '最近是誰，或是什麼，替你擋過一點雨？', 'Who or what has kept a little rain off you lately?', '把它放上身邊的地圖。', 'Place it on the map of who is around you.', 'map', false],
+  ['umbrella', 'umbrella', '傘', 'Umbrella', '最近有沒有誰，或是什麼，替你擋過一點雨？', 'Has anyone or anything kept a little rain off you lately?', '想到的話，把它放上身邊的地圖。', 'If one comes to mind, place it on your map.', 'map', false],
   ['lamp', 'lamp', '燈', 'Lamp', '這件事裡，哪一小塊其實看得很清楚？', 'Which small part of this can be seen clearly?', '從看得清楚的那一塊開始寫。', 'Start writing from the part that is clear.', 'solve', false],
   ['window', 'window', '窗', 'Window', '現在往窗外看，最先看到什麼？', 'Looking out of a window now, what comes into view first?', '看十秒，說出三樣東西。', 'Look for ten seconds and name three things.', 'calm', true],
   ['cup', 'cup', '杯子', 'Cup', '手邊有沒有一杯水？', 'Is there a glass of water within reach?', '慢慢喝一口，感覺它的溫度。', 'Take one slow sip and notice how warm or cool it is.', 'calm', true],
   ['stone', 'stone', '石頭', 'Stone', '現在腳底下踩著的是什麼？', 'What is under your feet right now?', '兩腳踩穩，數三次呼吸。', 'Press both feet down and count three breaths.', 'calm', true],
   ['leaf', 'leaf', '葉子', 'Leaf', '今天有哪個聲音或顏色，讓人多停了一秒？', 'Which sound or colour was worth one more second today?', '用一句話把它記下來。', 'Note it down in one sentence.', 'write', true],
-  ['shoes', 'shoes', '鞋', 'Shoes', '如果現在出門走五分鐘，想往哪個方向？', 'With five minutes to walk outside now, which way would you go?', '先站起來，走到門口再決定。', 'Stand up first, walk to the door, then decide.', 'small', true],
-  ['key', 'key', '鑰匙', 'Key', '這件事裡，哪一部分是自己動得了的？', 'Which part of this is yours to move?', '只寫那一部分。', 'Write about that part only.', 'solve', false],
+  ['shoes', 'shoes', '鞋', 'Shoes', '如果現在站起來走幾步，想走到哪裡？', 'If you stood up and took a few steps now, where would you go?', '先站起來，走到窗邊或門口，再決定。', 'Stand up first, walk to a window or the door, then decide.', 'small', true],
+  ['key', 'key', '鑰匙', 'Key', '這件事裡，有沒有哪一部分是自己動得了的？', 'Is any part of this yours to move?', '有的話，只寫那一部分。', 'If there is, write about that part only.', 'solve', false],
   ['boat', 'boat', '船', 'Boat', '如果船上只放得下三樣在乎的事，要帶哪三樣？', 'If the boat holds only three things you care about, which three go in?', '排一排在乎的事。', 'Sort what matters.', 'values', false],
   ['compass', 'compass', '指南針', 'Compass', '這一週，想讓哪件在乎的事多一點位置？', 'This week, which thing you care about could use more room?', '為它想一件小事。', 'Think of one small thing for it.', 'values', false],
   ['chair', 'chair', '椅子', 'Chair', '如果對面坐著一個聽得懂的人，想先說哪一句？', 'If someone who listens well sat across from you, what would you say first?', '把那一句寫下來，只給自己看。', 'Write that sentence down, for your eyes only.', 'write', false],

@@ -383,7 +383,7 @@ const RATE_FACES = ['face1', 'face2', 'face3', 'face4', 'face5'];
 // how heavy, as weather: clear when light, rain when heavy
 const weather = (v) => (v === null || v === undefined ? 'partly' : v <= 1 ? 'sun' : v <= 3 ? 'partly' : v <= 5 ? 'cloud' : v <= 7 ? 'rain' : 'storm');
 
-export function createLensView({ h, add, getLang, rerender, toast, db, openGentle, openCalm, openWriting }) {
+export function createLensView({ h, add, getLang, rerender, toast, db, openGentle, openCalm, openWriting, openResources }) {
   const st = {
     stage: 'home',
     concern: '',
@@ -426,7 +426,10 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
         h, add, getLang, rerender, toast, db, guard, openCalm, openWriting,
         exit: () => go(st[name + 'From'] || 'home'),
         toMap: () => openExt('map', st.stage),
-        toHelp: () => {
+        // the resource finder (js/resources/) as a sheet; `kind` is a fixed id (an empty kind
+        // of help on the map), never anything the person wrote. Without it, the help-lines page.
+        toHelp: (kind) => {
+          if (openResources) return openResources(typeof kind === 'string' ? kind : 'help');
           st.prevStage = st.stage;
           go('resources');
         },

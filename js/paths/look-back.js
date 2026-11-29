@@ -33,7 +33,7 @@ export const LOOKBACK = {
       maxItems: 4,
       max: 30,
       short: { zh: '章節', en: 'Chapters' },
-      q: { zh: '如果這段日子是一本書，替它分三到四章，各取一個名字。', en: 'If this time were a book, split it into three or four chapters and name each.' },
+      q: { zh: '如果這段日子是一本書，替它分二到四章，各取一個名字。', en: 'If this time were a book, split it into two to four chapters and name each.' },
       item: { zh: (n) => `第 ${n} 章`, en: (n) => `Chapter ${n}` },
     },
     {
@@ -59,7 +59,7 @@ export const LOOKBACK = {
       optional: true,
       skipFirst: true,
       short: { zh: '比較難的一段，和撐過來的方法', en: 'A hard stretch and what helped' },
-      q: { zh: '想寫的話：有一段比較難的日子嗎？那時候是什麼幫你撐過來的？', en: 'If you want to: was there a hard stretch? What helped you get through it?' },
+      q: { zh: '想寫的話：有一段比較難的日子嗎？那時候有什麼幫上一點忙？', en: 'If you want to: was there a hard stretch? What helped, even a little?' },
       hint: { zh: '寫多少都可以，不寫也可以。不用寫細節。', en: 'As much or as little as you like, or nothing. Details are not needed.' },
     },
     {
@@ -67,7 +67,7 @@ export const LOOKBACK = {
       type: 'text',
       max: 300,
       short: { zh: '現在在乎的', en: 'What matters now' },
-      q: { zh: '回頭看這些，它說了什麼是你現在在乎的？', en: 'Looking back over this, what does it say about what matters to you now?' },
+      q: { zh: '回頭看這些，你覺得自己現在在乎的是什麼？', en: 'Looking back over this, what does it say about what matters to you now?' },
     },
     {
       id: 'step',

@@ -471,7 +471,7 @@ function leadOrder(kinds) {
 
 export function resourcesFor(lang, region = getRegion(lang), kinds) {
   const k = lang === 'en' ? 'en' : 'zh';
-  const list = (LINES[region] || LINES.other).slice();
+  const list = (Object.prototype.hasOwnProperty.call(LINES, region) ? LINES[region] : LINES.other).slice();
   const order = leadOrder(kinds);
   // a stable sort: inside a group the written order stays, so a text route follows its call line
   if (order) list.sort((a, b) => order.indexOf(a.for) - order.indexOf(b.for));

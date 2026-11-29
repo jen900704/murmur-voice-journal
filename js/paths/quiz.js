@@ -72,12 +72,12 @@ export function lastLowMoodAt(entries = []) {
 
 export const HELD_TEXT = {
   zh: {
-    risk: '「回頭看」這兩天先收著。剛才有比較重的內容，先用穩一點的方式。',
-    low: '「回頭看」這兩天先收著。最近心情比較低的時候，回頭看容易越想越沉。',
+    risk: '「回頭看」這兩天先收著。這兩天寫到比較重的內容，先用穩一點的方式。',
+    low: '「回頭看」這兩天先收著。最近心情比較低的時候，回頭看有時會越想越沉。',
     night: '「回頭看」晚上先收著，白天再打開。現在比較適合睡前的放鬆。',
   },
   en: {
-    risk: 'Looking back is put away for a couple of days. Something heavy came up a little while ago, so steadier options come first.',
+    risk: 'Looking back is put away for a couple of days. Something heavy came up recently, so steadier options come first.',
     low: 'Looking back is put away for a couple of days. When mood has been low, going over the past can get heavier.',
     night: 'Looking back is put away at night and opens again in the daytime. Winding down fits this hour better.',
   },

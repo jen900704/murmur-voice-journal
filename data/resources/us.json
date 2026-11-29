@@ -1,0 +1,712 @@
+{
+ "region": "US",
+ "entries": [
+  {
+   "id": "us-988",
+   "cats": [
+    "talk",
+    "unsure",
+    "substances",
+    "care"
+   ],
+   "tier": "free24",
+   "name": {
+    "zh": "988 自殺與危機專線",
+    "en": "988 Suicide & Crisis Lifeline"
+   },
+   "what": {
+    "zh": "想找人說話、撐不住的時候，可以打電話、傳簡訊或上網打字。",
+    "en": "Call, text or chat when you need to talk or cannot cope."
+   },
+   "tel": "988",
+   "display": "988",
+   "sms": "sms:988",
+   "smsLabel": {
+    "zh": "簡訊 988",
+    "en": "Text 988"
+   },
+   "hours": {
+    "zh": "每天 24 小時",
+    "en": "24/7"
+   },
+   "free": true,
+   "before": {
+    "cost": {
+     "zh": "免付費（聯邦通訊委員會與 988 的對外說法；今天讀的頁面沒有逐字寫）。",
+     "en": "Free (as the FCC and 988 describe it; not stated word for word on the page read on the checked date)."
+    },
+    "langs": {
+     "zh": "電話按 2 找西班牙語；其他語言可以請口譯，超過 240 種，只限打電話。傳簡訊用西班牙語請輸入 Ayuda。聽障者有 ASL 視訊電話。可以說「Mandarin interpreter, please」。",
+     "en": "Press 2 for Spanish. Interpreters for more than 240 other languages, by voice call only. For Spanish by text, type Ayuda. An ASL videophone is available."
+    },
+    "ready": {
+     "zh": "不用準備什麼。",
+     "en": "Nothing."
+    },
+    "cannot": {
+     "zh": "不能掛號或開藥。不能代替 911；有立即危險請打 911。",
+     "en": "Cannot book care or prescribe. Not a substitute for 911. In immediate danger call 911."
+    }
+   },
+   "source": {
+    "name": "988 Lifeline FAQ; CDC",
+    "url": "https://988lifeline.org/faq/calling-the-988-lifeline/faq-is-the-988-lifeline-available-in-other-languages-for-non-english-speakers/"
+   },
+   "checked": "2026-11-29",
+   "verified": true,
+   "basis": "official"
+  },
+  {
+   "id": "us-ctl",
+   "cats": [
+    "talk"
+   ],
+   "tier": "free24",
+   "name": {
+    "zh": "危機簡訊專線：傳 HOME 到 741741",
+    "en": "Crisis Text Line: text HOME to 741741"
+   },
+   "what": {
+    "zh": "不方便出聲的時候，用簡訊。",
+    "en": "A text route for when you cannot speak aloud."
+   },
+   "sms": "sms:741741?&body=HOME",
+   "smsLabel": {
+    "zh": "簡訊 741741",
+    "en": "Text 741741"
+   },
+   "hours": {
+    "zh": "每天 24 小時",
+    "en": "24/7"
+   },
+   "free": true,
+   "before": {
+    "cost": {
+     "zh": "免費（Crisis Text Line 官網）。",
+     "en": "Free (Crisis Text Line site)."
+    }
+   },
+   "source": {
+    "name": "crisistextline.org/text-us/",
+    "url": "https://www.crisistextline.org/text-us/"
+   },
+   "checked": "2026-11-28",
+   "verified": true,
+   "basis": "official"
+  },
+  {
+   "id": "us-ndvh",
+   "cats": [
+    "unsafe"
+   ],
+   "tier": "free24",
+   "name": {
+    "zh": "全國家暴求助專線 1-800-799-7233",
+    "en": "National Domestic Violence Hotline 1-800-799-7233"
+   },
+   "what": {
+    "zh": "關係裡或家裡不安全，為自己或為別人都可以問。",
+    "en": "When home or a relationship is not safe. You can ask for yourself or for someone else."
+   },
+   "tel": "18007997233",
+   "display": "1-800-799-7233",
+   "sms": "sms:88788?&body=START",
+   "smsLabel": {
+    "zh": "簡訊 START 到 88788",
+    "en": "Text START to 88788"
+   },
+   "hours": {
+    "zh": "每天 24 小時，全年無休",
+    "en": "24 hours a day, 365 days a year"
+   },
+   "free": true,
+   "before": {
+    "cost": {
+     "zh": "免費。",
+     "en": "Free."
+    },
+    "anon": {
+     "zh": "保密（官網的說法）。",
+     "en": "Confidential (the hotline’s own wording)."
+    },
+    "langs": {
+     "zh": "有西班牙語網站；聽障者可用 The Deaf Hotline 視訊電話。其他語言的口譯這次沒有查到，接通後可以說「I need a Mandarin interpreter」。",
+     "en": "A Spanish-language site exists; a videophone line is run with The Deaf Hotline. Interpreters for other languages were not confirmed; you can ask for one at the start."
+    },
+    "ready": {
+     "zh": "不用先確定「算不算家暴」。如果方便，想一下現在安不安全。",
+     "en": "You do not need to be sure it “counts”. If you can, think about whether you are safe right now."
+    },
+    "cannot": {
+     "zh": "這裡不列任何庇護處所的地址；庇護所要透過專線安排。不能代替 911；有立即危險請打 911。",
+     "en": "No shelter address is listed here; shelters are reached through the hotline. Not a substitute for 911. In immediate danger call 911."
+    }
+   },
+   "source": {
+    "name": "thehotline.org",
+    "url": "https://www.thehotline.org/"
+   },
+   "checked": "2026-11-29",
+   "verified": true,
+   "basis": "official"
+  },
+  {
+   "id": "us-childhelp",
+   "cats": [
+    "unsafe",
+    "care"
+   ],
+   "tier": "line",
+   "name": {
+    "zh": "Childhelp 全國兒童受虐專線 1-800-422-4453",
+    "en": "Childhelp National Child Abuse Hotline 1-800-422-4453"
+   },
+   "what": {
+    "zh": "擔心孩子受到傷害，或你自己是那個孩子。",
+    "en": "If you are worried a child is being hurt, or you are that child."
+   },
+   "tel": "18004224453",
+   "display": "1-800-422-4453",
+   "sms": "sms:18004224453",
+   "smsLabel": {
+    "zh": "簡訊同一個號碼",
+    "en": "Text the same number"
+   },
+   "hours": {
+    "zh": "每天 24 小時",
+    "en": "24/7"
+   },
+   "free": null,
+   "source": {
+    "name": "CDC, Mental Health: caring for your mental health (page reviewed 2026-05-12)",
+    "url": "https://www.cdc.gov/mental-health/caring/"
+   },
+   "checked": "2026-11-29",
+   "verified": true,
+   "basis": "official"
+  },
+  {
+   "id": "us-rainn",
+   "cats": [
+    "unsafe"
+   ],
+   "tier": "line",
+   "name": {
+    "zh": "全國性侵害專線（RAINN）1-800-656-4673",
+    "en": "National Sexual Assault Hotline (RAINN) 1-800-656-4673"
+   },
+   "what": {
+    "zh": "性侵害、性騷擾之後想找人談。",
+    "en": "To talk after sexual assault or harassment."
+   },
+   "tel": "18006564673",
+   "display": "1-800-656-4673",
+   "hours": {
+    "zh": "每天 24 小時",
+    "en": "24/7"
+   },
+   "free": null,
+   "source": {
+    "name": "CDC, Mental Health: caring for your mental health (page reviewed 2026-05-12)",
+    "url": "https://www.cdc.gov/mental-health/caring/"
+   },
+   "checked": "2026-11-29",
+   "verified": true,
+   "basis": "official"
+  },
+  {
+   "id": "us-samhsa",
+   "cats": [
+    "substances",
+    "clinician",
+    "unsure"
+   ],
+   "tier": "free24",
+   "name": {
+    "zh": "SAMHSA 全國求助專線 1-800-662-4357",
+    "en": "SAMHSA National Helpline 1-800-662-4357"
+   },
+   "what": {
+    "zh": "酒、藥物或心理健康的治療轉介和資訊，為自己或為家人都可以打。",
+    "en": "Treatment referral and information for alcohol, drugs or mental health, for yourself or a family member."
+   },
+   "tel": "18006624357",
+   "display": "1-800-662-4357",
+   "hours": {
+    "zh": "每天 24 小時，全年無休",
+    "en": "24/7, 365 days a year"
+   },
+   "free": true,
+   "before": {
+    "cost": {
+     "zh": "免費。沒有保險也可以打。",
+     "en": "Free. You do not need insurance to call."
+    },
+    "anon": {
+     "zh": "保密，不會問你的個人資料（官網的說法）。",
+     "en": "Confidential. “We will not ask you for any personal information.”"
+    },
+    "answers": {
+     "zh": "受過訓練的資訊專員。",
+     "en": "Trained information specialists."
+    },
+    "langs": {
+     "zh": "英語和西班牙語。",
+     "en": "English and Spanish."
+    },
+    "ready": {
+     "zh": "你住的州或郵遞區號、有沒有保險。",
+     "en": "Your state or ZIP code, and whether you have insurance."
+    },
+    "cannot": {
+     "zh": "不提供諮商。沒有保險的人會被轉到州政府的窗口，或找有滑動收費、收 Medicaid 的機構。",
+     "en": "Does not provide counseling. If you are uninsured it refers you to your state office, or to places with sliding fees or that take Medicaid."
+    }
+   },
+   "source": {
+    "name": "SAMHSA National Helpline (page updated 2023-06-09)",
+    "url": "https://www.samhsa.gov/find-help/helplines/national-helpline"
+   },
+   "checked": "2026-11-29",
+   "verified": true,
+   "basis": "official"
+  },
+  {
+   "id": "us-211",
+   "cats": [
+    "money",
+    "housing",
+    "care",
+    "unsure"
+   ],
+   "tier": "line",
+   "name": {
+    "zh": "211",
+    "en": "211"
+   },
+   "what": {
+    "zh": "不知道該找誰的時候先打這裡：房租、食物、水電費、托育、交通和當地的社會服務。",
+    "en": "The first call when you do not know who to ask: rent, food, utility bills, child care, transport and local social services."
+   },
+   "tel": "211",
+   "display": "211",
+   "url": "https://www.211.org/",
+   "urlLabel": {
+    "zh": "打開 211.org",
+    "en": "Open 211.org"
+   },
+   "hours": {
+    "zh": "時間依各地而定，這次沒有查證",
+    "en": "Hours vary by area and were not confirmed in this check"
+   },
+   "free": null,
+   "before": {
+    "cost": {
+     "zh": "一般介紹為免費、保密；211.org 今天連不上，沒有查證。",
+     "en": "Usually described as free and confidential; 211.org could not be reached for this check."
+    },
+    "ready": {
+     "zh": "郵遞區號或城市、家裡有幾個人、最急的是什麼。",
+     "en": "Your ZIP code or city, household size, and what is most urgent."
+    },
+    "cannot": {
+     "zh": "不直接發錢；會告訴你當地哪個單位可以申請。",
+     "en": "Does not give money directly. It tells you which local office to apply to."
+    }
+   },
+   "source": {
+    "name": "CDC, Mental Health: caring for your mental health (page reviewed 2026-05-12)",
+    "url": "https://www.cdc.gov/mental-health/caring/"
+   },
+   "checked": "2026-11-29",
+   "verified": true,
+   "basis": "official"
+  },
+  {
+   "id": "us-nami",
+   "cats": [
+    "talk",
+    "care",
+    "unsure"
+   ],
+   "tier": "line",
+   "name": {
+    "zh": "NAMI 求助專線 1-800-950-6264",
+    "en": "NAMI HelpLine 1-800-950-6264"
+   },
+   "what": {
+    "zh": "心理健康的資訊和支持，家人也可以打。",
+    "en": "Information and support about mental health, for family members too."
+   },
+   "tel": "18009506264",
+   "display": "1-800-950-6264",
+   "hours": {
+    "zh": "週一到週五，美東時間 10:00 到 22:00",
+    "en": "Monday to Friday, 10 a.m. to 10 p.m. Eastern"
+   },
+   "free": null,
+   "source": {
+    "name": "CDC, Mental Health: caring for your mental health (page reviewed 2026-05-12)",
+    "url": "https://www.cdc.gov/mental-health/caring/"
+   },
+   "checked": "2026-11-29",
+   "verified": true,
+   "basis": "official"
+  },
+  {
+   "id": "us-vets",
+   "cats": [
+    "talk"
+   ],
+   "tier": "line",
+   "name": {
+    "zh": "退伍軍人危機專線：988 之後按 1",
+    "en": "Veterans Crisis Line: 988, then press 1"
+   },
+   "what": {
+    "zh": "退伍軍人和他們的家人。",
+    "en": "For veterans and their families."
+   },
+   "tel": "988",
+   "display": "988 → 1",
+   "sms": "sms:838255",
+   "smsLabel": {
+    "zh": "簡訊 838255",
+    "en": "Text 838255"
+   },
+   "hours": {
+    "zh": "CDC 頁面沒有寫時間；988 本身是 24 小時",
+    "en": "Hours not stated on the CDC page; 988 itself is 24/7"
+   },
+   "free": null,
+   "source": {
+    "name": "CDC, Mental Health: caring for your mental health (page reviewed 2026-05-12)",
+    "url": "https://www.cdc.gov/mental-health/caring/"
+   },
+   "checked": "2026-11-29",
+   "verified": true,
+   "basis": "official"
+  },
+  {
+   "id": "us-eldercare",
+   "cats": [
+    "care"
+   ],
+   "tier": "line",
+   "name": {
+    "zh": "Eldercare Locator 1-800-677-1116",
+    "en": "Eldercare Locator 1-800-677-1116"
+   },
+   "what": {
+    "zh": "替年長的家人找當地的照顧服務和照顧者支持。",
+    "en": "Finds local services for older adults and support for caregivers."
+   },
+   "tel": "18006771116",
+   "display": "1-800-677-1116",
+   "hours": {
+    "zh": "CDC 頁面沒有寫時間，請打去確認",
+    "en": "Hours not stated on the CDC page; call to confirm"
+   },
+   "free": null,
+   "source": {
+    "name": "CDC, Mental Health: caring for your mental health (page reviewed 2026-05-12)",
+    "url": "https://www.cdc.gov/mental-health/caring/"
+   },
+   "checked": "2026-11-29",
+   "verified": true,
+   "basis": "official"
+  },
+  {
+   "id": "us-gambling",
+   "cats": [
+    "substances"
+   ],
+   "tier": "free24",
+   "name": {
+    "zh": "全國賭博問題求助專線 1-800-MY-RESET",
+    "en": "National Problem Gambling Helpline 1-800-MY-RESET"
+   },
+   "what": {
+    "zh": "自己或家人有賭博的問題。",
+    "en": "For problems with gambling, your own or a family member’s."
+   },
+   "tel": "18006973738",
+   "display": "1-800-697-3738",
+   "sms": "sms:18005224700",
+   "smsLabel": {
+    "zh": "簡訊 800-522-4700",
+    "en": "Text 800-522-4700"
+   },
+   "hours": {
+    "zh": "每天 24 小時，全年無休",
+    "en": "24/7/365"
+   },
+   "free": true,
+   "before": {
+    "cost": {
+     "zh": "不需要付款或保險資料。",
+     "en": "No payment or insurance information is required."
+    },
+    "anon": {
+     "zh": "保密。",
+     "en": "Confidential."
+    },
+    "langs": {
+     "zh": "可以請口譯，超過 240 種語言。",
+     "en": "Interpreter service in more than 240 languages."
+    }
+   },
+   "source": {
+    "name": "National Council on Problem Gambling",
+    "url": "https://ncpgambling.org/help-treatment/national-helpline-1-800-522-4700/"
+   },
+   "checked": "2026-11-29",
+   "verified": true,
+   "basis": "official"
+  },
+  {
+   "id": "us-findtreatment",
+   "cats": [
+    "clinician",
+    "substances"
+   ],
+   "tier": "official",
+   "name": {
+    "zh": "FindTreatment.gov（SAMHSA 官方查詢）",
+    "en": "FindTreatment.gov (SAMHSA’s official locator)"
+   },
+   "what": {
+    "zh": "查心理健康和酒藥治療機構的官方網站。資料來自年度調查，可能過時，去之前請先打電話確認。",
+    "en": "The federal locator for mental health and substance use treatment facilities. The data comes from a yearly survey and can be out of date, so call before you go."
+   },
+   "url": "https://findtreatment.gov/",
+   "urlLabel": {
+    "zh": "打開 FindTreatment.gov",
+    "en": "Open FindTreatment.gov"
+   },
+   "free": true,
+   "before": {
+    "cost": {
+     "zh": "查詢免費；各機構的收費不同，可以篩選收 Medicaid 或滑動收費的。",
+     "en": "Searching is free. Fees differ by facility; you can filter for Medicaid or sliding fees."
+    },
+    "cannot": {
+     "zh": "不代表有名額，也不代表推薦。",
+     "en": "Does not show openings, and a listing is not a recommendation."
+    }
+   },
+   "source": {
+    "name": "FindTreatment Developer Guide (read 2026-11-28)",
+    "url": "https://findtreatment.gov/assets/FindTreatment-Developer-Guide.pdf"
+   },
+   "checked": "2026-11-28",
+   "verified": true,
+   "basis": "official"
+  },
+  {
+   "id": "us-hrsa",
+   "cats": [
+    "clinician",
+    "money"
+   ],
+   "tier": "official",
+   "name": {
+    "zh": "社區健康中心（HRSA 官方查詢）",
+    "en": "Community health centers (HRSA’s official finder)"
+   },
+   "what": {
+    "zh": "聯邦補助的健康中心：付不起也會看診，費用依收入和家庭人數調整。多數有心理健康或酒藥服務，但每個據點不同，請先問。",
+    "en": "Federally funded health centers: they serve everyone, even people who cannot pay, and adjust fees by income and family size. Many treat mental health and substance use, but ask the site first."
+   },
+   "url": "https://findahealthcenter.hrsa.gov/",
+   "urlLabel": {
+    "zh": "打開 Find a Health Center",
+    "en": "Open Find a Health Center"
+   },
+   "free": null,
+   "before": {
+    "cost": {
+     "zh": "滑動收費：依收入和家庭人數調整。",
+     "en": "Sliding fee: adjusted by income and family size."
+    },
+    "who": {
+     "zh": "所有人，付不起也可以（HRSA 的說法）。",
+     "en": "Everyone, even if they cannot pay (HRSA’s wording)."
+    },
+    "ready": {
+     "zh": "收入證明（薪資單）和家庭人數，用來算費用。打去時問：「Do you offer counseling or behavioral health here?」",
+     "en": "Proof of income (a pay stub) and household size, for the fee scale. Ask: “Do you offer counseling or behavioral health here?”"
+    },
+    "cannot": {
+     "zh": "不是每個據點都有心理健康服務。",
+     "en": "Not every site offers mental health care."
+    }
+   },
+   "source": {
+    "name": "HRSA, What is a Health Center? (reviewed 2025-11)",
+    "url": "https://bphc.hrsa.gov/about/what-is-a-health-center"
+   },
+   "checked": "2026-11-29",
+   "verified": true,
+   "basis": "official"
+  },
+  {
+   "id": "us-medicaid",
+   "cats": [
+    "money",
+    "clinician"
+   ],
+   "tier": "official",
+   "name": {
+    "zh": "Medicaid：你所在州的窗口（Medicaid.gov）",
+    "en": "Medicaid: your state’s agency (Medicaid.gov)"
+   },
+   "what": {
+    "zh": "申請 Medicaid、查資格、查進度，都要找你所在州的 Medicaid 機關。Medicaid.gov 有每一州的連結。",
+    "en": "To apply, check eligibility or check on an application you must contact your state Medicaid agency. Medicaid.gov links to each state."
+   },
+   "url": "https://medicaid.gov/about-us/where-can-people-get-help-medicaid-chip/index.html",
+   "urlLabel": {
+    "zh": "打開 Medicaid.gov 各州列表",
+    "en": "Open the Medicaid.gov state list"
+   },
+   "free": true,
+   "source": {
+    "name": "Medicaid.gov",
+    "url": "https://medicaid.gov/about-us/where-can-people-get-help-medicaid-chip/index.html"
+   },
+   "checked": "2026-11-29",
+   "verified": true,
+   "basis": "official"
+  },
+  {
+   "id": "us-hud",
+   "cats": [
+    "housing"
+   ],
+   "tier": "official",
+   "name": {
+    "zh": "HUD 核可的住房諮詢",
+    "en": "HUD-approved housing counseling"
+   },
+   "what": {
+    "zh": "租屋、被驅離、房貸的問題可以找 HUD 核可的住房諮詢機構。這次沒有查證電話和查詢網址，所以不放號碼和連結；211 可以告訴你當地的窗口。",
+    "en": "For renting, eviction or mortgage trouble there are HUD-approved housing counseling agencies. The phone number and search page were not verified in this check, so none is given. 211 can point you to the local office."
+   },
+   "free": null,
+   "source": {
+    "name": "not verified",
+    "url": ""
+   },
+   "checked": "2026-11-29",
+   "verified": false,
+   "basis": "unverified"
+  }
+ ],
+ "notes": {
+  "cost": {
+   "id": "us-cost",
+   "title": {
+    "zh": "在美國，費用大概怎麼算",
+    "en": "How cost works in the US"
+   },
+   "checked": "2026-11-29",
+   "source": {
+    "name": "HRSA; SAMHSA National Helpline; Medicaid.gov",
+    "url": "https://bphc.hrsa.gov/about/what-is-a-health-center"
+   },
+   "items": [
+    {
+     "zh": "專線：988 可以免費打電話或傳簡訊。211 一般介紹為免費，這次沒有查證。",
+     "en": "Lines: 988 is free to call or text. 211 is usually described as free; not confirmed in this check."
+    },
+    {
+     "zh": "社區健康中心（FQHC）：付不起也會看診，費用依收入和家庭人數調整（滑動收費）。",
+     "en": "Community health centers (FQHCs): they serve everyone, even people who cannot pay, with fees adjusted by income and family size (a sliding fee)."
+    },
+    {
+     "zh": "Medicaid：低收入者的公共保險，每一州的規則不同，要向你所在州的 Medicaid 機關申請。",
+     "en": "Medicaid: public insurance for people with low income. Rules differ by state; you apply through your state Medicaid agency."
+    },
+    {
+     "zh": "有保險：打保險卡背面的電話，問「in-network」的心理師或精神科名單、自付額和每次的 copay。網內通常比網外便宜很多。",
+     "en": "With insurance: call the number on the back of your card and ask for in-network therapists or psychiatrists, your deductible and the copay per visit. In-network usually costs much less than out-of-network."
+    },
+    {
+     "zh": "沒有保險：SAMHSA 專線（1-800-662-4357）會轉介到州政府補助的方案，或有滑動收費的機構。",
+     "en": "Uninsured: the SAMHSA helpline (1-800-662-4357) refers you to state-funded programmes or places with sliding fees."
+    }
+   ]
+  },
+  "residential": {
+   "id": "us-residential",
+   "title": {
+    "zh": "住宿型的照顧（團體家屋、住宿治療、庇護所）",
+    "en": "Residential care (group homes, residential treatment, shelters)"
+   },
+   "checked": "2026-11-29",
+   "source": {
+    "name": "docs/research/resource-sources.md, sections 1.5 and 5",
+    "url": ""
+   },
+   "items": [
+    {
+     "zh": "團體家屋和住宿治療通常不能自己直接入住：要經過醫師或治療師評估，或由州、郡的行為健康機關或 Medicaid 方案安排，各有資格規定。",
+     "en": "Group homes and residential treatment are usually not places you can walk into. Entry goes through a clinician’s assessment, or through a state or county behavioral health agency or a Medicaid programme, each with its own eligibility rules."
+    },
+    {
+     "zh": "想了解可以問：現在看的醫師或治療師、SAMHSA 專線，或 211。",
+     "en": "To ask about them: your current clinician, the SAMHSA helpline, or 211."
+    },
+    {
+     "zh": "家暴庇護所的地址不公開，要透過家暴專線安排。",
+     "en": "Domestic violence shelter addresses are not public. They are arranged through the hotline."
+    },
+    {
+     "zh": "這裡不列出個別機構，也不排名。",
+     "en": "No individual home is listed or ranked here."
+    }
+   ]
+  },
+  "audience": {
+   "id": "us-audience",
+   "title": {
+    "zh": "沒有保險、沒有身分、國際學生",
+    "en": "Uninsured, undocumented, international students"
+   },
+   "items": [
+    {
+     "zh": "沒有保險：社區健康中心付不起也會看診（HRSA）；SAMHSA 專線會轉介到州政府補助的方案。",
+     "en": "Uninsured: community health centers serve everyone, even people who cannot pay (HRSA). The SAMHSA helpline refers to state-funded programmes."
+    },
+    {
+     "zh": "沒有身分：HRSA 說健康中心服務所有人。SAMHSA 專線說不會問個人資料。其他專線會不會問身分，這次沒有查證；你可以不回答，也可以先問「Do I have to give my name or status?」",
+     "en": "Undocumented: HRSA says health centers serve everyone. The SAMHSA helpline says it will not ask for personal information. Whether other lines ask about status was not checked; you can decline to answer, or ask first, “Do I have to give my name or status?”"
+    },
+    {
+     "zh": "國際學生：先問學校的 counseling center 和國際學生辦公室，以及學生保險的 in-network 名單。988 打電話可以請口譯，超過 240 種語言。",
+     "en": "International students: start with your campus counseling center and international student office, and the in-network list of your student health plan. 988 has interpreters by phone in more than 240 languages."
+    }
+   ],
+   "entries": [
+    "us-hrsa",
+    "us-samhsa",
+    "us-988"
+   ]
+  }
+ },
+ "local": {
+  "id": "us-state",
+  "checked": "2026-11-29",
+  "verified": true,
+  "basis": "official",
+  "source": {
+   "name": "Medicaid.gov; CDC",
+   "url": "https://medicaid.gov/about-us/where-can-people-get-help-medicaid-chip/index.html"
+  },
+  "note": {
+   "zh": "每一州自己的社會服務機關網址這次沒有逐一查證，所以連到 Medicaid.gov 的各州列表和 211。",
+   "en": "Each state’s own human services address was not checked one by one in this check, so this links to the Medicaid.gov state list and 211."
+  }
+ }
+}

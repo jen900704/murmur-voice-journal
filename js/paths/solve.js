@@ -30,8 +30,8 @@ export const SOLVE = {
       branch: {
         when: 'none',
         text: {
-          zh: '有些事不是能解開的問題，像是失去，或是別人的決定。這種時候，換個角度看，或先寫下來，通常比找做法合適。',
-          en: "Some things are not problems that can be solved, such as a loss or another person's choice. Looking at it from another angle, or writing it out, usually fits better than listing options.",
+          zh: '有些事不是能解開的問題，像是失去，或是別人的決定。這種時候，換個角度看，或先寫下來，有時比找做法合適。',
+          en: "Some things are not problems that can be solved, such as a loss or another person's choice. Looking at it from another angle, or writing it out, can fit better than listing options.",
         },
         go: ['lens', 'write'],
         stay: { zh: '還是往下走', en: 'Carry on anyway' },
@@ -73,7 +73,7 @@ export const SOLVE = {
       of: 'options',
       short: { zh: '先試這個', en: 'The one to try' },
       q: { zh: '選一個先試。', en: 'Pick one to try first.' },
-      hint: { zh: '不是選最好的，是選現在做得到的。', en: 'Not the best one. The one that can be done now.' },
+      hint: { zh: '不用是最完美的。選一個好處比代價多、現在也做得到的。', en: 'It does not have to be the perfect one. Choose one whose good points outweigh its costs and that can be done now.' },
     },
     {
       id: 'first',

@@ -245,7 +245,7 @@ export function createSupportMapView(ctx) {
           h('p', { class: 'paths-pair-label' }, lk() === 'en' ? k.rowEn : k.rowZh),
           rows[k.id].length
             ? h('ul', { class: 'smap-names' }, rows[k.id].map((n) => h('li', {}, h('span', { class: 'smap-mark smap-mark--' + n.shape, 'aria-hidden': 'true' }), h('span', { class: 'smap-node-name' }, n.name))))
-            : h('p', { class: 'smap-nobody' }, T().nobody, ' ', h('button', { type: 'button', class: 'link', 'data-key': `map-help-link-${k.id}`, onclick: () => ctx.toHelp() }, T().nobodyLink))
+            : h('p', { class: 'smap-nobody' }, T().nobody, ' ', h('button', { type: 'button', class: 'link', 'data-key': `map-help-link-${k.id}`, onclick: () => ctx.toHelp(k.id) }, T().nobodyLink))
         )
       )
     );

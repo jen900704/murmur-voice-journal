@@ -31,7 +31,7 @@ export const WISH = {
       tag: { zh: '阻礙', en: 'Obstacle' },
       short: { zh: '阻礙', en: 'Obstacle' },
       q: { zh: '在自己這邊，最可能擋住它的是什麼？', en: 'On your own side, what is most likely to get in the way?' },
-      hint: { zh: '像是一個習慣、一種情緒、一個念頭。', en: 'A habit, a feeling or a thought, for example.' },
+      hint: { zh: '像是一個習慣、一種情緒、一個念頭。停一下，想想它出現時的樣子。', en: 'A habit, a feeling or a thought, for example. Pause and picture how it shows up.' },
       // seeing that a wish is not feasible and putting it down is a complete ending
       letGo: {
         label: { zh: '這個願望現在不太可行，先放下', en: 'This wish is not feasible for now. Put it down' },

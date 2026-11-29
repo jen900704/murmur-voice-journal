@@ -17,11 +17,14 @@ Murmur has no server of its own, no account and no analytics. What you write and
 | Optional learner's decision log | IndexedDB `murmur` (settings) | Delete everything |
 | Language and other settings | IndexedDB `murmur` (settings) | Delete everything |
 | Help-line region, calm-voice switch, dismissed notes | localStorage keys starting with `murmur-` | Delete everything |
+| 找資源 (the resource finder): the place you typed, only if you tick "remember this place" | localStorage `murmur-resource-place` | Untick the box, or delete everything |
 | AI conversation key (only if you add one) | IndexedDB `murmur` (settings), unencrypted | Delete everything |
 
 Backups you export are unencrypted JSON files and contain your text. Keep them somewhere private. Saved next-step paths are in every backup. The support map holds other people's names, so it is in a backup only after you switch that on in the map.
 
 The next-step paths, the next-step cards and the support map are never sent to an AI feature, and they are not part of the data donation, the 語言鏡, the journal search or 一起玩.
+
+找資源 (the resource finder) keeps the need you picked, the place you typed and your two choices in memory only while it is open. The place is matched on your device against a list that ships with the app; typing it makes no request. Nothing from the finder goes to IndexedDB, a backup, an AI feature or the data donation, and the finder is never given your journal, 換角度 or voice text. In 家裡不安全 nothing is written anywhere, a remembered place is not used, moving around adds nothing to the browser history, and "Quick exit" replaces the page with a weather site. Calls and texts you make from any page can still appear in your phone's call log.
 
 ## What can leave the device
 
@@ -31,6 +34,7 @@ Nothing leaves unless you do one of the things below. With the AI switch off (th
 
 - **Sharing a card or postcard**: only the image, through your phone's share sheet.
 - **Saving the support map as a picture**: only when you press "Save as a picture". The image file holds the nicknames on the map; where it goes after that is up to you.
+- **Links and phone numbers in 找資源**: a link opens the official site's own page with nothing filled in, and without a referrer. The place you typed is not in the link. If a later version offers a link with the place filled in, it is a separate second button under the line "Opening this sends the place you typed to that site"; no such link ships today. Calling or texting a line shares your phone number with that service. The finder's own data files are part of the app and come from the same host as the app, like every other app file.
 - **The question exchange link**: only the question's number, plus an answer if you choose to share it.
 - **An exchange link or QR code in 一起玩**: the card's id, the nickname you typed and your answer in sealed form, to the person you send it to, through the app you choose. Not to Murmur: the content sits in the part of the link after `#`, which a browser does not send to the website. The other person can keep what you send.
 
