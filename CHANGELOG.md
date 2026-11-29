@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-11-29 (last): seven corrections and the freeze, design round 5
+
+- 換角度: the two windows and Mumu are drawn at 91% around the middle of the band, so 15px stays clear above and below at 375 (17px on a wide column). The window swap is unchanged in its own units and follows the scale.
+- Today: topic labels are 15px with a 1.4 line height (English stays 13px under 360px wide so no label breaks there); tiles stay 84px with 30px icons. Mumu sits 3.6px lower, into the near hill, and still waves.
+- Tab bar: the 2px 玉 bar over the current tab is gone. The 玉 soft pill, the 玉 icon and the bold label remain; the pill's shape is the cue that does not depend on colour.
+- Brand mark: the cloud arch is one continuous 1.8px round-capped line with no inward hooks at its foot. `icons/favicon.svg` has the same arch with its heavier line.
+- 語言鏡's empty state: 4px from the heading to the copy and 10px from the copy to the link.
+- Help sheet: 找其他資源 has a 20px 玉 line compass. 好慌, 找其他資源 and 家裡不安全 share a 24px leading slot, a 12px gap and an 18px chevron, so their words start on one line.
+- The design system is frozen: `docs/design-system.md` opens with "Do not break" (ten principles and the palette), and `AGENTS.md` points to it.
+- The brief asked for weight 500 on the topic labels; the interface has three weights, so they are Murmur Round 400.
+
 ## 2026-11-29 (late night): optical refinement, design round 4
 
 - Heroes are composed for one height (160px at 375, 184px at most) instead of scaling with the column. Today: Mumu sits whole in front of a low near hill (120px wide on a phone, 144px on a wide column, at 32% of the band), the far hill is one broad curve, there is one sprout, and the sun is 40px or 48px; the hills stretch with the band while the round things keep their size. 換角度: two staggered windows (76 by 116 and 88 by 132, leaning 9 and 7 degrees apart) frame one landscape from two places with the same 金盞 sun in both, and Mumu stands by the second one and looks at it. The window swap follows the new geometry.

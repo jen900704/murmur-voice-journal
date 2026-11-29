@@ -523,15 +523,15 @@ function chevron() {
   return el;
 }
 
-// The door to the finder: the one large block of the help sheet and of About. A flat 玉 field
-// with white text, a quarter circle holding the compass, and the whole block is one button.
+// The door to the finder: a neutral card like the rows around it, with a 20px 玉 line compass
+// in the same 24px slot as their icons, and the whole block is one button.
 export function finderCard({ h, lang, onOpen }) {
   ensureCss();
   const t = TEXT[lkey(lang)];
   return h(
     'button',
     { type: 'button', class: 'res-door', 'data-key': 'resources-open', onclick: onOpen },
-    h('span', { class: 'res-door-mark', 'aria-hidden': 'true' }, icon('compass', { size: 30 })),
+    h('span', { class: 'res-door-mark', 'aria-hidden': 'true' }, lineIcon('find', { size: 20 })),
     h('span', { class: 'res-door-title' }, t.more),
     h('span', { class: 'res-door-body' }, t.doorBody),
     h('span', { class: 'res-door-go' }, h('span', { class: 'sr-only' }, t.doorOpen), chevron())

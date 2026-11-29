@@ -7179,7 +7179,40 @@ h2 { font-size: 20px; }
 :root.night-mode { --field-line: var(--edge); }
 .ll-play { border: 1.5px solid var(--field-line); }
 
-/* ---------- tab bar: sturdier icons, and a current tab you can tell without colour ---------- */
+/* ---------- tab bar: sturdier icons (the 2px bar over the current tab went in round 5) ---------- */
 .tab .ic-line .ln, .tab .ic-line .lg { stroke-width: 2px; }
-.tab { position: relative; }
-.tab.on::before { content: ''; display: block; position: absolute; inset: 0 auto auto 50%; width: 24px; height: 2px; margin: 0 0 0 -12px; border: 0; border-radius: 0; background: var(--jade-line); transform: none; opacity: 1; }
+
+/* ==========================================================================
+   Round 5 (2026-11-29): the last corrections before the system is frozen. The last layer.
+   Nothing new: seven small fixes. See "Do not break" in docs/design-system.md.
+   ========================================================================== */
+
+/* ---------- 換角度: the windows and Mumu at 91%, with room above and below ----------
+   js/world.js draws the two windows at 91% around the middle of the band, so 14px or more
+   stay clear above and below at 375 and on a wide column. Mumu takes the same scale and the
+   same middle: 73px (80 at most), its box 15 units above the band's foot. */
+.view.lens .lens-hero .mumu {
+  --mumu-size: min(80px, calc(72.8 * var(--u))) !important;
+  left: calc(50% + 35.5 * var(--u));
+  bottom: calc(15 * var(--u));
+}
+
+/* ---------- Today: Mumu sits into the near hill instead of touching its crest ---------- */
+.view.today > .lens-hero .mumu, .view.today > .composer-hero .mumu { bottom: 11.25%; }
+
+/* ---------- Today's nine topics: a 15px label, 1.4 line height (the brief's 500 is Round 400: there are three weights) ---------- */
+.nine .nine-tile, .nine .nine-tile:nth-child(n) { font: 400 15px/1.4 var(--body); }
+/* English on a 320px phone keeps round 4's 13px, so no label breaks in two there */
+@media (max-width: 359px) { :lang(en) .nine .nine-tile, :lang(en) .nine .nine-tile:nth-child(n) { font-size: 13px; } }
+
+/* ---------- the brand mark: one open arch, a 1.8px line ---------- */
+.brand-sprout .bm-line { stroke-width: 1.8; }
+
+/* ---------- 語言鏡's empty state: 4px from the heading to the copy, 10px to the link ---------- */
+.ll-all-none .ll-none-body { margin-top: 4px; }
+.ll-all-none .ll-none-go { margin-top: -3px; } /* a 44px target around an 18px line: 13px of air above the words, less 3 */
+
+/* ---------- tab bar: the current tab is the 玉 soft pill, the 玉 icon and the bold label ----------
+   The pill's shape is the cue that does not depend on colour (with aria-current for a screen
+   reader); the 2px bar above it said the same thing twice and is gone. */
+.tab.on::before { content: none; display: none; }

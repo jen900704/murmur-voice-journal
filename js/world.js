@@ -163,18 +163,32 @@ const landB = (x, y) =>
   `<path class="w-land-far2" d="M${x - 4} ${y + 136}V${y + 86}C${x + 30} ${y + 70} ${x + 58} ${y + 62} ${x + 92} ${y + 72}V${y + 136}z"/>` +
   `<path class="w-land-near" d="M${x - 4} ${y + 136}V${y + 112}C${x + 28} ${y + 106} ${x + 60} ${y + 92} ${x + 92} ${y + 96}V${y + 136}z"/>`;
 
-// 換角度 home (round 4): two staggered windows, 76 by 116 and 88 by 132, leaning 9 degrees
+// 換角度 home (rounds 4 and 5): two staggered windows, 76 by 116 and 88 by 132, leaning 9 degrees
 // one way and 7 the other, the second 12 lower, overlapping by 14, and drawn over the first.
 // The drawing is 280 by 160 and is fitted to the band's height (meet), so the group keeps
-// its shape and sits in the middle at every width; Mumu (css/style.css) stands at the right
-// of the second window, in the same units (--u), and looks at it. Nothing is cropped.
+// its shape and sits in the middle at every width. Round 5 draws the whole group at 91%
+// (LENS_SCALE) around its own middle, which is moved to the middle of the band, so 14.8 units
+// stay clear above the first window and below the second. Mumu (css/style.css)
+// stands at the right of the second window, in the same units (--u) and at the same scale,
+// and looks at it. Nothing is cropped. The swap (css/style.css, is-swapping) is written in
+// the windows' own units, inside the scaled group, so it needs no change when the scale does.
 export const LENS_WINDOWS = { a: [69, 71, 76, 116, -9], b: [137, 83, 88, 132, 7] };
+export const LENS_SCALE = 0.91;
+const LENS_MID = [140, 83.6]; // the middle of the two leaning windows as drawn: from 12 (the first one's top) to 155.3 (the second one's lower corner)
 function lensHome() {
   return {
     w: 280,
     h: 160,
     fit: 'xMidYMid meet',
-    layers: [[0, archWindow('w-win-a', ...LENS_WINDOWS.a, landA) + archWindow('w-win-b', ...LENS_WINDOWS.b, landB)]],
+    layers: [
+      [
+        0,
+        `<g transform="translate(140 80) scale(${LENS_SCALE}) translate(${-LENS_MID[0]} ${-LENS_MID[1]})">` +
+          archWindow('w-win-a', ...LENS_WINDOWS.a, landA) +
+          archWindow('w-win-b', ...LENS_WINDOWS.b, landB) +
+          '</g>',
+      ],
+    ],
   };
 }
 

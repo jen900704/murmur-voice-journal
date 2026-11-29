@@ -219,3 +219,15 @@
 .help-sheet .res-crisis, .res-about .res-crisis { padding-bottom: 10px; }
 .res-door { padding-top: 7px; padding-bottom: 7px; }
 .res-door:active { padding-top: 6px; padding-bottom: 6px; }
+
+/* ---------- round 5 (2026-11-29): one leading slot ----------
+   好慌, 找其他資源 and 家裡不安全 each start with a 玉 line icon in a 24px slot, 12px before
+   the words, and end in the same 18px chevron, so the three rows' words start on one line. */
+.res-calm-row, .res-unsafe-row { gap: 12px; }
+.res-calm-row > .icon, .res-unsafe-row > .icon, .res .res-unsafe-row > .icon, .res .res-door-mark { display: grid; place-items: center; flex: none; width: 24px; height: 24px; margin: 0; line-height: 0; }
+.res-door { grid-template-columns: 24px minmax(0, 1fr); column-gap: 12px; }
+.res .res-door-mark { grid-row: 1 / span 2; align-self: center; }
+.res .res-door-mark .icon { display: block; margin: 0; line-height: 0; }
+.res .res-door-title, .res .res-door-body { grid-column: 2; }
+.res-door .ic-line .ln { stroke: var(--jade-line); }
+.res-chev, .res .res-door-go { width: 18px; height: 18px; }

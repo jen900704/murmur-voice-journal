@@ -100,9 +100,10 @@ const T = {
   tabWords: '<circle class="ln" cx="10.5" cy="10.5" r="6.5"/><path class="ln" d="M15.3 15.3l5.2 5.2"/><rect class="a am" x="7" y="9" width="7" height="3" rx="1"/>',
   tabJournal: '<rect class="ln" x="5" y="3.5" width="14" height="17" rx="2.5"/><path class="ln" d="M9 8.5h6M9 12.5h6"/><circle class="a am" cx="9.6" cy="16.5" r="1.5"/>',
   tabAbout: '<circle class="ln" cx="12" cy="12" r="8.5"/><path class="ln" d="M12 11.5v5"/><circle class="a am" cx="12" cy="7.9" r="1.4"/>',
-  // the help sheet's two marks, in the line's colour only
+  // the help sheet's three marks, in the line's colour only (find: a compass, the door to 找資源)
   calm: '<rect class="ln" x="3" y="6.5" width="18" height="11" rx="5.5"/><path class="ln" d="M7 12q1.25-2.6 2.5 0t2.5 0t2.5 0t2.5 0"/>',
   lock: '<path class="ln" d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/><rect class="ln" x="5.5" y="10.5" width="13" height="10" rx="2.5"/><circle class="dot" cx="12" cy="15.5" r="1.4"/>',
+  find: '<circle class="ln" cx="12" cy="12" r="8.5"/><path class="ln" d="M15.6 8.4l-2.1 5.1-5.1 2.1 2.1-5.1z"/>',
   next: '<path class="ln" d="M9 20.5V4M6 20.5h6"/><path class="ln a am" d="M9 6h8l2.5 2.75L17 11.5H9z"/>',
   around: '<circle class="ln" cx="12" cy="12" r="8.5"/><circle class="lg" cx="12" cy="3.5" r="1.8"/><circle class="lg" cx="4.7" cy="16.2" r="1.8"/><circle class="lg" cx="19.3" cy="16.2" r="1.8"/><circle class="ln a ab" cx="12" cy="12" r="3"/>',
 };
