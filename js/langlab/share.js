@@ -8,6 +8,7 @@
 //   buildReportContent  the report holds counts, rates, intervals and counted words; never text
 // Everything is made on this device. The only fetches are the app's own bundled fonts, so the
 // PNG is drawn in the same faces as the page.
+import { lkey, loc, isWide, htmlLang, marks as punct } from '../locale.js';
 import { holdsBack, softLine } from '../safety.js';
 import { FAMILIES, FAMILY_TEXT, topWords } from './clues.js';
 import { esc } from './fingerprint.js';
@@ -85,7 +86,7 @@ export const SHARE_TEXT = {
     notEnough: (need) => `文字還不夠，約需 ${need} 個單位`,
     few: '次數太少，不算比率',
     zero: '沒有數到的類別',
-    gate: (s) => `比率要有足夠的文字才列出：人稱和否定詞約 ${s.minWords.A} 個單位，其他類別約 ${s.minWords.B} 或 ${s.minWords.openC} 個單位，而且至少數到 ${s.minHitsForRate} 次。英文一個單字算一個單位，中文每 ${s.zhCharsPerUnit} 個字算一個單位。不夠的時候只列次數。`,
+    gate: (minA, minB, minC, hits, per) => `比率要有足夠的文字才列出：人稱和否定詞約 ${minA} 個單位，其他類別約 ${minB} 或 ${minC} 個單位，而且至少數到 ${hits} 次。英文一個單字算一個單位，中文每 ${per} 個字算一個單位。不夠的時候只列次數。`,
     topTitle: '最常數到的字',
     topRow: (w, n, kind) => `${w} ×${n}（${kind}）`,
     topNone: '沒有數到七種記號裡的字。',
@@ -156,7 +157,7 @@ export const SHARE_TEXT = {
     notEnough: (need) => `Not enough text yet, about ${need} units needed`,
     few: 'Too few hits for a rate',
     zero: 'Categories with no hits',
-    gate: (s) => `A rate is listed only above a minimum amount of text: about ${s.minWords.A} units for pronouns and negations, about ${s.minWords.B} or ${s.minWords.openC} units for the other categories, and at least ${s.minHitsForRate} hits. One English word is one unit; ${s.zhCharsPerUnit} Chinese characters are one unit. Below that, only the count is listed.`,
+    gate: (minA, minB, minC, hits, per) => `A rate is listed only above a minimum amount of text: about ${minA} units for pronouns and negations, about ${minB} or ${minC} units for the other categories, and at least ${hits} hits. One English word is one unit; ${per} Chinese characters are one unit. Below that, only the count is listed.`,
     topTitle: 'Counted words that came up most',
     topRow: (w, n, kind) => `${w} ×${n} (${kind})`,
     topNone: 'No words of the seven marks were counted.',
@@ -176,7 +177,7 @@ export const SHARE_TEXT = {
   },
 };
 
-const lk = (uiLang) => (uiLang === 'en' ? 'en' : 'zh');
+const lk = (uiLang) => lkey(uiLang);
 const isCjk = (s) => /[　-鿿＀-￯]/.test(s);
 export const dateText = (t) => {
   const d = new Date(t);
@@ -331,7 +332,7 @@ function mumuLine(x, y, scale) {
 // that were picked, Mumu's line drawing on paper, the "not a diagnosis" line and the app's
 // name on an ink block. Every piece of text is escaped.
 export function shareCardSvg(c) {
-  const zh = c.lang !== 'en';
+  const zh = isWide(c.lang);
   const X = 72;
   const out = [`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${CARD_W} ${CARD_H}" width="${CARD_W}" height="${CARD_H}" font-family="${F_BLACK}">`];
   out.push(`<style>${MUMU_CSS}</style>`);
@@ -441,7 +442,7 @@ export function buildReportContent({ analysis, clues = null, rangeKey = 'all', f
     langs,
     zeroLabel: T.zero,
     sep: T.sep,
-    gate: analysis ? T.gate(analysis.settings) : '',
+    gate: analysis ? T.gate(analysis.settings.minWords.A, analysis.settings.minWords.B, analysis.settings.minWords.openC, analysis.settings.minHitsForRate, analysis.settings.zhCharsPerUnit) : '',
     topTitle: T.topTitle,
     top: top.slice(0, 12),
     topNone: T.topNone,
@@ -483,7 +484,7 @@ export function reportHtml(r) {
     `.lead{margin:14px 0;padding:10px 14px;background:${C.sun};font-weight:700}table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:5px 8px 5px 0;text-align:left;vertical-align:top;border-bottom:1px solid #d8d3c6}` +
     `thead th{border-bottom:2.5px solid ${INK};font-weight:900}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}td.note{color:${MUTED}}ul{margin:6px 0;padding-left:20px}dl{margin:6px 0}dt{font-weight:900;float:left;margin-right:10px}dd{margin:0 0 4px}` +
     REPORT_PRINT_CSS;
-  const out = [`<!doctype html><html lang="${r.lang === 'en' ? 'en' : 'zh-Hant-TW'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${e(r.title)}</title><style>${css}</style></head><body>`];
+  const out = [`<!doctype html><html lang="${htmlLang(r.lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${e(r.title)}</title><style>${css}</style></head><body>`];
   out.push(`<h1>${e(r.title)}</h1><p class="small">${e(r.made)}</p><p class="lead">${e(r.disclaimer)}</p><p>${e(r.noText)}</p>`);
   out.push(`<h2>${e(r.factsTitle)}</h2><dl>${r.facts.map(([a, b]) => `<dt>${e(a)}</dt><dd>${e(b)}</dd>`).join('')}</dl>`);
   if (r.empty) out.push(`<p>${e(r.empty)}</p>`);
@@ -493,7 +494,7 @@ export function reportHtml(r) {
       out.push(`<tr><th scope="row">${e(row.label)}</th><td class="n">${row.count}</td>` + (row.note ? `<td class="note" colspan="2">${e(row.note)}</td>` : `<td class="n">${e(row.rate)}</td><td>${e(row.interval)}</td>`) + '</tr>');
     }
     out.push('</tbody></table>');
-    if (l.zero.length) out.push(`<p class="small">${e(r.zeroLabel)}${r.lang === 'en' ? ': ' : '：'}${e(l.zero.join(r.sep))}</p>`);
+    if (l.zero.length) out.push(`<p class="small">${e(r.zeroLabel)}${punct(r.lang).colon}${e(l.zero.join(r.sep))}</p>`);
   }
   if (r.gate) out.push(`<p class="small">${e(r.gate)}</p>`);
   out.push(`<h2>${e(r.topTitle)}</h2>` + (r.top.length ? `<p>${e(r.top.map((t) => t.text).join(r.sep))}</p>` : `<p>${e(r.topNone)}</p>`));
@@ -528,7 +529,7 @@ function flow(text, maxEm, pieces = null) {
 
 // The same report as one tall picture, for phones where printing to PDF is not at hand.
 export function reportSvg(r) {
-  const zh = r.lang !== 'en';
+  const zh = isWide(r.lang);
   const X = 60;
   const W = REPORT_W - 2 * X;
   const body = [];
@@ -795,7 +796,7 @@ export function shareScreen({ h, getLang, model, toast, onBack }) {
 // print rules in css/language.css show this article alone while html.ll-printing is set.
 export function reportScreen({ h, getLang, report: r, toast, onBack }) {
   const T = SHARE_TEXT[lk(getLang())];
-  const en = r.lang === 'en';
+  const en = !isWide(r.lang);
   const status = h('p', { class: 'll-status', role: 'status', 'aria-live': 'polite', 'data-key': 'll-mreport-status' });
   const print = () => {
     const rootEl = document.documentElement;
@@ -870,3 +871,5 @@ export function reportScreen({ h, getLang, report: r, toast, onBack }) {
     ),
   ];
 }
+
+loc('share', SHARE_TEXT);

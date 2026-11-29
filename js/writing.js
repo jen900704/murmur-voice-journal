@@ -7,6 +7,7 @@
 //
 // A saved text is a normal Murmur entry in the silent check-in shape (silent: true,
 // features: null), with the prompt text in `prompt` and the writing in `note`.
+import { lkey, loc, marks, EXTRA_KEYS } from './locale.js';
 import { checkRisk, softOnly, softLine, helpList } from './safety.js';
 
 export const NOTE_MAX = 4000; // the whole stored note
@@ -146,7 +147,7 @@ const T = {
 
 // ---------- pure helpers (tests/writing.test.mjs) ----------
 
-const langKey = (lang) => (lang === 'en' ? 'en' : 'zh');
+const langKey = (lang) => lkey(lang);
 
 export function promptsFor(weight, lang) {
   return (PROMPTS[weight] || []).map((p) => ({ id: p.id, text: p[langKey(lang)] }));
@@ -180,7 +181,7 @@ export function writingPromptId(entry) {
   if (typeof id === 'string' && findPrompt(id)) return id;
   if (typeof entry.prompt !== 'string' || !entry.prompt) return null;
   for (const weight of WEIGHTS) {
-    const p = PROMPTS[weight].find((x) => x.zh === entry.prompt || x.en === entry.prompt);
+    const p = PROMPTS[weight].find((x) => [x.zh, x.en, ...EXTRA_KEYS.map((k) => x[k])].includes(entry.prompt));
     if (p) return p.id;
   }
   return null;
@@ -228,7 +229,7 @@ export function closingBlock({ cared = [], line = '' } = {}, lang = 'zh-TW') {
   if (!items.length && !self) return '';
   const out = [L.closingHead];
   if (items.length) out.push(L.closingCared, ...items.map((c) => `- ${c}`));
-  if (self) out.push(`${L.closingSelf}${lang === 'en' ? ' ' : ''}${self}`);
+  if (self) out.push(`${L.closingSelf}${marks(lang).gap}${self}`);
   return out.join('\n');
 }
 
@@ -631,3 +632,5 @@ export function writingSheet({ h, getLang, db, toast, onSaved, onUpdated }) {
     return writeStage(rerender, view);
   };
 }
+
+loc('writing', { prompts: PROMPTS, text: T });

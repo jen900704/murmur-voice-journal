@@ -1,6 +1,7 @@
 // The word fingerprint (用字指紋): a still poster in 圓方 blocks, drawn only from counts and from
 // the counted words themselves (never from free text). Returns an SVG string; every piece of
 // text in it is escaped.
+import { lkey, isWide } from '../locale.js';
 import { FAMILIES, FAMILY_TEXT, topWords, topFamily } from './clues.js';
 
 export const FP_W = 360;
@@ -38,8 +39,8 @@ export function fingerprintWords(words, k = 7) {
 // most, each beside its mark and its kind, no numbers). The second is for the page that already
 // shows the seven counts as bars right above the poster, so the same numbers are not read twice.
 export function fingerprintSvg({ counts, words, uiLang = 'zh-TW', date = '', title, topLabel, foot, rows = 'counts', rowsLabel = '' }) {
-  const zh = uiLang !== 'en';
-  const F = FAMILY_TEXT[zh ? 'zh' : 'en'];
+  const zh = isWide(uiLang);
+  const F = FAMILY_TEXT[lkey(uiLang)];
   const top = topFamily(counts);
   const max = Math.max(1, ...FAMILIES.map((f) => counts[f]));
   const out = [`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${FP_W} ${FP_H}" width="${FP_W}" height="${FP_H}" font-family="${FONT}">`];

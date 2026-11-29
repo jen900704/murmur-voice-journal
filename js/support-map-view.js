@@ -6,6 +6,7 @@
 //   names are set with text nodes in the page and escaped in the SVG
 //   the picture can be saved as a PNG by the person; a name the stricter risk reading stops
 //   (holdsBack) is left off the picture
+import { lkey, pick, pickS, marks } from './locale.js';
 import { holdsBack } from './safety.js';
 import { mascotSvg } from './mascot.js';
 import { RINGS, SHAPES, HELPS, PROMPTS, NAME_MAX, MAX_NODES, MAP_TEXT, newNode, ringFull, byHelp, mapSvg, MAP_SIZE } from './support-map.js';
@@ -23,9 +24,9 @@ function mumuCenter() {
 export function createSupportMapView(ctx) {
   const { h, add, getLang, rerender, toast, db } = ctx;
   ensureCss();
-  const lk = () => (getLang() === 'en' ? 'en' : 'zh');
+  const lk = () => lkey(getLang());
   const T = () => MAP_TEXT[lk()];
-  const tx = (o) => (lk() === 'en' ? o.en : o.zh);
+  const tx = (o) => pick(o, getLang());
 
   const ms = {
     nodes: [],
@@ -222,7 +223,7 @@ export function createSupportMapView(ctx) {
               h('span', { class: 'smap-mark smap-mark--' + n.shape, 'aria-hidden': 'true' }),
               h('span', { class: 'sr-only' }, T().edit),
               h('span', { class: 'smap-node-name' }, n.name),
-              h('span', { class: 'smap-node-meta' }, [...n.helps.map((k) => tx(HELPS.find((x) => x.id === k))), n.mutual ? T().alsoMutual : null, n.heavy ? T().alsoHeavy : null].filter(Boolean).join(lk() === 'en' ? ', ' : '、'))
+              h('span', { class: 'smap-node-meta' }, [...n.helps.map((k) => tx(HELPS.find((x) => x.id === k))), n.mutual ? T().alsoMutual : null, n.heavy ? T().alsoHeavy : null].filter(Boolean).join(marks(getLang()).comma))
             ))
           ))
         );
@@ -242,7 +243,7 @@ export function createSupportMapView(ctx) {
         h(
           'div',
           { class: 'smap-who-row', 'data-key': `map-who-${k.id}` },
-          h('p', { class: 'paths-pair-label' }, lk() === 'en' ? k.rowEn : k.rowZh),
+          h('p', { class: 'paths-pair-label' }, pickS(k, 'row', getLang())),
           rows[k.id].length
             ? h('ul', { class: 'smap-names' }, rows[k.id].map((n) => h('li', {}, h('span', { class: 'smap-mark smap-mark--' + n.shape, 'aria-hidden': 'true' }), h('span', { class: 'smap-node-name' }, n.name))))
             : h('p', { class: 'smap-nobody' }, T().nobody, ' ', h('button', { type: 'button', class: 'link', 'data-key': `map-help-link-${k.id}`, onclick: () => ctx.toHelp(k.id) }, T().nobodyLink))

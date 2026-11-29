@@ -17,6 +17,7 @@
 // screen again), field by field, and whatever fails falls back to the fixed content.
 // Results are cached by input so reopening shows the same text.
 
+import { lkey } from './locale.js';
 import { holdsBack } from './safety.js';
 import { retrieve, referenceBlock, citedIds, stripCitations } from './rag.js';
 import { CHOICES } from './scene.js';
@@ -30,7 +31,7 @@ export const PROMPT_VERSION = 'lens-llm-2';
 export async function deviceProvider(lang) {
   const LM = globalThis.LanguageModel;
   if (!LM || typeof LM.availability !== 'function') return null;
-  const languages = [lang === 'en' ? 'en' : 'zh'];
+  const languages = [lkey(lang)];
   try {
     const a = await LM.availability({ expectedInputs: [{ type: 'text', languages }], expectedOutputs: [{ type: 'text', languages }] });
     if (a !== 'available') return null;
@@ -184,7 +185,7 @@ const QUESTIONS_SCHEMA = { type: 'object', properties: { questions: { type: 'arr
 
 // The lens's questions, reworded to fit this worry. Keeps each question's intent and order.
 export async function adaptQuestions({ provider, lens, lang, concern, topics = [] }) {
-  const lk = lang === 'en' ? 'en' : 'zh';
+  const lk = lkey(lang);
   const fixed = lens[lk].steps.map((s) => s.q);
   if (!provider || !concern || holdsBack(concern)) return { questions: fixed, adapted: fixed.map(() => false), source: 'fixed' };
   const system = `You help a person look at one worry through the ${lens.en.name} approach in counseling (psychoeducation for self-reflection, not therapy). Reword each of the approach's questions so it fits this person's worry, keeping exactly the same intent, order and number of questions. Each must be one question, under ${lk === 'zh' ? 60 : 160} characters, ending with a question mark, and may echo a short exact phrase of theirs in 「」 or quotes. ${RULES[lk]} ${RISK_RULE} Reply with JSON only: {"questions": [...]}.`;
@@ -211,7 +212,7 @@ const QUESTION_SCHEMA = { type: 'object', properties: { question: { type: 'strin
 const IDENTIFYING = /(地址|住址|身分證|電話|手機號|公司名|校名|密碼|帳號|創傷|病史|address|phone number|\bID number|password|employer|trauma|medical history)/i;
 const COMPANION = /(我好想你|想你了|我會一直陪|我愛你|i miss you|i missed you|i love you|i'?ll always be)/i;
 export async function personalQuestion({ provider, lang, writing = [] }) {
-  const lk = lang === 'en' ? 'en' : 'zh';
+  const lk = lkey(lang);
   const texts = writing.filter((x) => typeof x === 'string' && x.trim() && !holdsBack(x)).slice(-6);
   if (!provider || texts.length < 2) return null;
   const system = `You write one short question for a person's private journal app, based on a few lines they wrote recently. The question is curious and warm about their days, the way a thoughtful acquaintance would ask, and is not a companion or friend persona. One question, under ${lk === 'zh' ? 40 : 120} characters, ending with a question mark. It may echo one short exact phrase of theirs in 「」 or quotes; never state or guess any fact about them that they did not write. Never ask for names of people, workplaces or schools, addresses, phone or ID numbers. Do not ask about health, illness or painful past events. ${RULES[lk]} ${RISK_RULE} Reply with JSON only: {"question": "..."}.`;
@@ -228,7 +229,7 @@ export async function personalQuestion({ provider, lang, writing = [] }) {
 
 // One optional follow-up after an answer: a question, reflecting an exact phrase, no advice.
 export async function followUp({ provider, lens, lang, concern, question, answer }) {
-  const lk = lang === 'en' ? 'en' : 'zh';
+  const lk = lkey(lang);
   if (!provider || !answer || String(answer).trim().length < 6 || holdsBack(`${concern}\n${answer}`)) return null;
   const system = `You are helping a person go one step further with the ${lens.en.name} approach (self-reflection, not therapy). Write ONE short follow-up question that picks up an exact short phrase from their answer, quoted in 「」 (Chinese) or double quotes (English), and stays within this approach's way of looking. No advice, no interpretation, no praise. Under ${lk === 'zh' ? 50 : 140} characters. ${RULES[lk]} ${RISK_RULE} Reply with JSON only: {"question": "..."}.`;
   const user = `${personBlock(concern, [answer])}\nThe question they just answered: ${fence(question)}`;
@@ -264,7 +265,7 @@ const SUMMARY_SCHEMA = {
 // The lens's view of this person's situation, one thing to try, and the card.
 // Fields that fail a check come back as null so the caller keeps its fixed text for them.
 export async function personalSummary({ provider, lens, lang, concern, answers = [], region }) {
-  const lk = lang === 'en' ? 'en' : 'zh';
+  const lk = lkey(lang);
   const all = [concern, ...answers].filter(Boolean).join('\n');
   const empty = { perspective: null, tryThis: null, cardLine: null, card: null, cited: [], source: 'fixed' };
   if (!provider || !concern || holdsBack(all)) return empty;
@@ -296,7 +297,13 @@ ${RULES[lk]} ${RISK_RULE}${referenceBlock(chunks)}`;
 
 // Which provider to use now. The caller passes the AI setting and key; the on-device model
 // is preferred whenever it is available, since then nothing leaves the device.
+// The guards on what a model writes (no praise, no diagnosis, no advice, exact quotes) are
+// written for Traditional Chinese and English only. In Japanese, Spanish and Simplified
+// Chinese no model is asked: the fixed, reviewed text is used.
+export const aiLangOk = (lang) => ['zh', 'en'].includes(lkey(lang));
+
 export async function pickProvider({ lang, aiEnabled, key, model, callModel }) {
+  if (!aiLangOk(lang)) return null;
   const device = await deviceProvider(lang).catch(() => null);
   if (device) return device;
   if (aiEnabled && key && callModel) return keyProvider({ key, model, callModel });

@@ -4,6 +4,7 @@
 //   every free-text field goes through the lens's risk pause (ctx.guard) before the next step
 //   the person's words are quoted under a label, never built into a sentence
 //   nothing here is sent anywhere; a finished path is saved only when the person presses save
+import { lkey, loc, pick, pickS, marks } from '../locale.js';
 import { checkRisk, softOnly, softLine } from '../safety.js';
 import { mascot } from '../mascot.js';
 import { play } from '../motion.js';
@@ -105,18 +106,20 @@ const TEXT = {
   },
 };
 
+loc('paths.view', TEXT);
+
 const HALF_DAY = 12 * 3600 * 1000;
 
 export function createPathsView(ctx) {
   const { h, add, getLang, rerender, toast, db } = ctx;
   ensureCss();
-  const lk = () => (getLang() === 'en' ? 'en' : 'zh');
+  const lk = () => lkey(getLang());
   const T = () => TEXT[lk()];
   const Q = () => QUIZ_TEXT[lk()];
   const CT = () => CARD_TEXT[lk()];
   const tx = (o) => (o ? o[lk()] : '');
-  const destName = (d) => (lk() === 'en' ? d.en : d.zh);
-  const destLine = (d) => (lk() === 'en' ? d.lineEn : d.lineZh);
+  const destName = (d) => pick(d, getLang());
+  const destLine = (d) => pickS(d, 'line', getLang());
 
   const ps = {
     screen: 'home', // home, kind, result, cards, optin, step, branch, done, saved, stopped
@@ -288,8 +291,8 @@ export function createPathsView(ctx) {
               ps.kind = null;
               show(id === 'act' ? 'kind' : 'result');
             } },
-            h('strong', {}, lk() === 'en' ? w.en : w.zh),
-            h('span', {}, lk() === 'en' ? w.subEn : w.subZh)
+            h('strong', {}, pick(w, getLang())),
+            h('span', {}, pickS(w, 'sub', getLang()))
           );
         })
       ),
@@ -316,7 +319,7 @@ export function createPathsView(ctx) {
           h('button', { type: 'button', class: `paths-want paths-want--${n}`, 'data-key': `kind-${k.id}`, onclick: () => {
             ps.kind = k.id;
             show('result');
-          } }, h('strong', {}, lk() === 'en' ? k.en : k.zh))
+          } }, h('strong', {}, pick(k, getLang())))
         )
       ),
       h('div', { class: 'actions left' }, h('button', { type: 'button', class: 'btn ghost', 'data-key': 'paths-back', onclick: () => show('home') }, T().back)),
@@ -555,12 +558,12 @@ export function createPathsView(ctx) {
       const v = a[s.id];
       return [s.a, s.b].map((part) => {
         const id = `paths-pair-${part.key}`;
-        const input = h('input', { type: 'text', id, 'data-key': id, maxlength: String(s.max), placeholder: part.phZh ? (lk() === 'en' ? part.phEn : part.phZh) : null, oninput: (e) => {
+        const input = h('input', { type: 'text', id, 'data-key': id, maxlength: String(s.max), placeholder: part.phZh ? (pickS(part, 'ph', getLang())) : null, oninput: (e) => {
           v[part.key] = e.target.value;
           syncNext();
         } });
         input.value = v[part.key] || '';
-        return h('div', { class: 'paths-field' }, h('label', { for: id, class: 'paths-item-label' }, lk() === 'en' ? part.en : part.zh, part.optional && !s.optional ? h('span', { class: 'muted small' }, ` (${T().optional})`) : null), input);
+        return h('div', { class: 'paths-field' }, h('label', { for: id, class: 'paths-item-label' }, pick(part, getLang()), part.optional && !s.optional ? h('span', { class: 'muted small' }, ` (${T().optional})`) : null), input);
       });
     }
     if (s.type === 'sort') {
@@ -570,7 +573,7 @@ export function createPathsView(ctx) {
       const card = VALUE_CARDS[k];
       return [
         h('p', { class: 'muted small paths-pile-count', 'data-key': 'values-count' }, T().pile(k + 1, n)),
-        h('div', { class: `pcard paths-value paths-value--${k % 4}`, 'data-key': 'values-card', 'data-value': card.id }, h('strong', {}, lk() === 'en' ? card.en : card.zh)),
+        h('div', { class: `pcard paths-value paths-value--${k % 4}`, 'data-key': 'values-card', 'data-value': card.id }, h('strong', {}, pick(card, getLang()))),
         h('div', { class: 'chips wrap paths-piles', role: 'group', 'aria-labelledby': 'paths-q' }, PILES.map((p) => {
           const on = a.sort[card.id] === p.id;
           return h('button', { type: 'button', class: 'chip' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false', 'data-key': `pile-${p.id}`, onclick: () => {
@@ -593,14 +596,14 @@ export function createPathsView(ctx) {
           return h('button', { type: 'button', class: 'chip' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false', disabled: !on && a.top.length >= s.maxItems, 'data-key': `top-${v.id}`, onclick: () => {
             a.top = on ? a.top.filter((x) => x !== v.id) : [...a.top, v.id];
             rerender();
-          } }, lk() === 'en' ? v.en : v.zh);
+          } }, pick(v, getLang()));
         })),
       ];
     }
     if (s.type === 'fit') {
       a.fit = a.fit && typeof a.fit === 'object' ? a.fit : {};
       return topValues().map((v) =>
-        h('div', { class: 'paths-fit' }, h('p', { class: 'paths-pair-label', id: `fit-${v.id}` }, lk() === 'en' ? v.en : v.zh), h('div', { class: 'chips wrap', role: 'group', 'aria-labelledby': `fit-${v.id}` }, FITS.map((f) => {
+        h('div', { class: 'paths-fit' }, h('p', { class: 'paths-pair-label', id: `fit-${v.id}` }, pick(v, getLang())), h('div', { class: 'chips wrap', role: 'group', 'aria-labelledby': `fit-${v.id}` }, FITS.map((f) => {
           const on = a.fit[v.id] === f.id;
           return h('button', { type: 'button', class: 'chip small' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false', 'data-key': `fit-${v.id}-${f.id}`, onclick: () => {
             a.fit[v.id] = f.id;
@@ -618,7 +621,7 @@ export function createPathsView(ctx) {
           return h('button', { type: 'button', class: 'chip' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false', 'data-key': `gap-${v.id}`, onclick: () => {
             a[s.id] = v.id;
             rerender();
-          } }, lk() === 'en' ? v.en : v.zh);
+          } }, pick(v, getLang()));
         })),
       ];
     }
@@ -743,19 +746,19 @@ export function createPathsView(ctx) {
         const parts = [s.a, s.b].filter((part) => v && typeof v[part.key] === 'string' && v[part.key].trim());
         if (!parts.length) continue;
         out.push(head(s));
-        for (const part of parts) out.push(labelled(lk() === 'en' ? part.en : part.zh, v[part.key].trim()));
+        for (const part of parts) out.push(labelled(pick(part, getLang()), v[part.key].trim()));
       } else if (s.type === 'sort') {
         const very = VALUE_CARDS.filter((c) => v && v[c.id] === 'very');
-        if (very.length) out.push(h('h3', { class: 'paths-answer-head' }, tx(PILES[0])), h('p', { class: 'paths-fixed' }, very.map((c) => (lk() === 'en' ? c.en : c.zh)).join(lk() === 'en' ? ', ' : '、')));
+        if (very.length) out.push(h('h3', { class: 'paths-answer-head' }, tx(PILES[0])), h('p', { class: 'paths-fixed' }, very.map((c) => (pick(c, getLang()))).join(marks(getLang()).comma)));
       } else if (s.type === 'fit') {
         const tops = (Array.isArray(a.top) ? a.top : []).map(valueById).filter(Boolean);
         const rows = tops.filter((t) => v && FITS.some((f) => f.id === v[t.id]));
         if (!rows.length) continue;
         out.push(head(s));
-        for (const t of rows) out.push(h('p', { class: 'paths-fixed' }, `${lk() === 'en' ? t.en : t.zh}${lk() === 'en' ? ': ' : '：'}${tx(FITS.find((f) => f.id === v[t.id]))}`));
+        for (const t of rows) out.push(h('p', { class: 'paths-fixed' }, `${pick(t, getLang())}${marks(getLang()).colon}${tx(FITS.find((f) => f.id === v[t.id]))}`));
       } else if (s.type === 'pickValue') {
         const t = valueById(v);
-        if (t) out.push(head(s), h('p', { class: 'paths-fixed' }, lk() === 'en' ? t.en : t.zh));
+        if (t) out.push(head(s), h('p', { class: 'paths-fixed' }, pick(t, getLang())));
       }
     }
     return out;

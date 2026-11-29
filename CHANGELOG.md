@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-29: Japanese, Spanish and Simplified Chinese (architecture and safety)
+
+- Five languages: `zh-TW`, `zh-CN`, `en`, `ja`, `es`. The written tables stay as they are; `js/locale.js` gives every string an id, and `locales/ja.json`, `es.json` and `zh-CN.json` hold translations (most still `null`: Japanese and Spanish show English until filled, Simplified Chinese is converted from Traditional by `js/zh-t2s.js`). `tools/i18n-extract.mjs` keeps the files in step; `tests/i18n.test.mjs` reports coverage.
+- Language from the browser on a first visit, a picker in About with each language under its own name, and the same picker on the first screen when the browser speaks one of the added languages. `<html lang>` follows.
+- Risk screen: Japanese and Spanish patterns (self, others, abuse, control, denial and past, idiom exclusions) with pinned must-catch and must-pass sets. Help lines for Japan, Spain, Mexico and mainland China, and the Spanish routes of 988, each read against its source on 2026-11-29 (`docs/data-sources.md`).
+- The resource finder shows help lines only outside Taiwan and the US. The language mirror and the AI wording are off where their word lists or guards do not exist yet (Japanese and Spanish; AI also in Simplified Chinese).
+- Fonts: Spanish accents in the base subsets; two small Japanese subsets fetched on demand; Simplified Chinese uses system fonts.
+
 ## 2026-11-24 (afternoon): 換角度 becomes the core
 
 - The lens summary quotes the person's answers question by question; no sentences are built around them. Topics and bedtime worry themes can be combined.

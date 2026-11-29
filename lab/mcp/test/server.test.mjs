@@ -119,7 +119,7 @@ test('lenses_for_topic rejects a topic the app does not have', async () => {
 });
 
 test('get_help_lines returns the app list for each region and language', async () => {
-  for (const region of ['TW', 'US', 'other']) {
+  for (const region of ['TW', 'US', 'JP', 'ES', 'MX', 'CN', 'other']) {
     for (const lang of ['zh-TW', 'en']) {
       const d = await call('get_help_lines', { region, lang });
       const src = resourcesFor(lang, region);
@@ -153,7 +153,7 @@ test('check_risk: a match always includes help lines and says it is not an asses
       assert.ok(Array.isArray(d.help_lines) && d.help_lines.length > 0, 'help lines present');
       for (const group of d.help_lines) assert.ok(group.lines.length > 0 && group.lines.every((l) => l.number || l.url || l.label));
       if (args.region) assert.deepEqual(d.help_lines.map((g) => g.region), [args.region]);
-      else assert.deepEqual(d.help_lines.map((g) => g.region), ['TW', 'US', 'other']);
+      else assert.deepEqual(d.help_lines.map((g) => g.region), ['TW', 'US', 'JP', 'ES', 'MX', 'CN', 'other']);
     }
   }
 });

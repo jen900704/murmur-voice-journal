@@ -304,6 +304,8 @@ test('on a short phone (375 by 667) the question, the field and Next fit above t
   for (const [locale, colorScheme] of [['en-US', 'dark'], ['zh-TW', 'light']]) {
     const ctx = await browser.newContext({ locale, colorScheme, viewport: { width: 375, height: 667 }, baseURL: 'http://localhost:8787/', timezoneId: 'Asia/Taipei' });
     const page = await ctx.newPage();
+    // by day: in the evening the bedtime card sits above the composer and the page is longer
+    await page.clock.install({ time: new Date('2026-11-24T15:00:00+08:00') });
     await openToday(page);
     // every area's first questions, so the longest wording is among them
     for (let area = 0; area < 9; area++) {

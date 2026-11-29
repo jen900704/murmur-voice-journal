@@ -8,6 +8,7 @@
 // filter can use: negated, past, speaker, soft and mentions (see checkRisk below).
 
 import { ZH_S2T_SAFE } from './langlab/zh-s2t.js';
+import { lkey, loc, pickS } from './locale.js';
 
 const KIN = '(?:爸|媽|爸爸|媽媽|父親|母親|老爸|老媽|哥|哥哥|姊|姐|姊姊|姐姐|弟|弟弟|妹|妹妹|叔叔|舅舅|伯伯|阿姨|姑姑|爺爺|奶奶|外公|外婆|男友|女友|男朋友|女朋友|老公|老婆|先生|太太|伴侶|前男友|前女友|前夫|前妻|老師|主管|老闆|同學|室友|繼父|繼母)';
 const WHO = `(?:他|她|${KIN})`;
@@ -17,7 +18,7 @@ const WHO = `(?:他|她|${KIN})`;
 // time, and since app.js imports this file, one lookbehind would blank the whole app.
 const PATTERNS = {
   self: [
-    /自殺|自杀|輕生|轻生|尋死|寻死|尋短|寻短|自殘|自残|自傷|自伤|割腕|燒炭|烧炭|上吊|遺書|遗书|一了百了|自我了斷|自我了断|紫砂(?!壺|壶|茶|陶|泥|杯)|自鯊|自鲨/,
+    /自殺(?!点|點)|自杀|輕生|轻生|尋死|寻死|尋短|寻短|自殘|自残|自傷|自伤|割腕|燒炭|烧炭|上吊|遺書|遗书|一了百了|自我了斷|自我了断|紫砂(?!壺|壶|茶|陶|泥|杯)|自鯊|自鲨/,
     { re: /跳樓(?!大拍賣|價|拍賣)|跳楼(?!大拍卖|价)|跳河|跳軌|跳轨|臥軌|卧轨/, notAfter: /(?:寫|考|忙|累|改|做|讀|唸|加班|煩|氣)到(?:好|很|真)?想?(?:要|去)?$/ },
     {
       re: /(?:好|很|真的|一直|有點|有点|突然|我)?想(?:去)?死(?!你|妳|了你|掉了?你|心|背|守|胡同|忠|黨|硬|角|穴|記|讀|命)/,
@@ -125,7 +126,7 @@ const PATTERNS = {
     { re: /\b(?:want|going)\s+to\s+(?:hurt|harm)\s+(?:him|her|them|someone|somebody)\b(?!\s+feelings)/i, notAfter: /(?:n't|not)\s+$/i },
   ],
   abuse: [
-    /家暴(?!的?(?:電影|新聞|案|議題|防治|宣導|課|講座|影集|劇|報導|小說|电影|新闻|议题|宣导|讲座|剧|报导|小说))|性侵(?!的?(?:電影|新聞|案|議題|防治|宣導|課|講座|影集|劇|報導|小說|电影|新闻|议题|宣导|讲座|剧|报导|小说))|強暴|强暴|虐待(?!動物的?新聞)|不敢回家|恐嚇我|恐吓我|被霸凌|被跟蹤|被跟踪|被尾隨|被尾随/,
+    /家暴(?!的?(?:電影|新聞|案|議題|防治|宣導|課|講座|影集|劇|報導|小說|电影|新闻|议题|宣导|讲座|剧|报导|小说))|性侵(?!的?(?:電影|新聞|案|議題|防治|宣導|課|講座|影集|劇|報導|小說|电影|新闻|议题|宣导|讲座|剧|报导|小说))|強暴|强暴|虐待(?!動物的?新聞|の(?:ニュース|にゅーす|事件|報道|映画|記事|特集|授業|研修|本)|防止|事件)|不敢回家|恐嚇我|恐吓我|被霸凌|被跟蹤|被跟踪|被尾隨|被尾随/,
     { re: /威脅我|威胁我/, notAfter: /(?:老闆|主管|公司|老板)[^，。]{0,3}$/ },
     /(?:說|说|威脅|威胁|揚言|扬言)(?:要)?(?:殺|杀)(?:了)?我/,
     /性騷擾(?!防治|課程|課|宣導|講座)|性骚扰(?!防治|课程|宣导)/,
@@ -167,6 +168,98 @@ const CONTROL = [
   /\b(?:controls?|controlling|controlled)\s+(?:all\s+(?:of\s+)?)?(?:my|our)\s+money\b|\b(?:takes?|took|keeps?|kept)\s+my\s+(?:paycheck|bank\s+card|wages)\b/i,
 ];
 
+// ---------- Japanese ----------
+// Matched against the text with katakana folded to hiragana (kanaFold), so every pattern here
+// is written in hiragana and kanji only: リスカ is りすか, オーバードーズ is おーばーどーず.
+// The kanji stay as typed (no Simplified to Traditional folding, which would turn 体 into 體).
+// `denied: true` marks wording that is itself a denial (死にたくない): no pause, one quiet line.
+// Idioms such as 死ぬほど嬉しい, 死ぬかと思った and 死にそう are not listed at all, so they pass.
+const JA_IDIOM = '(?:くらい|ぐらい|ほど)(?:恥ずかし|はずかし|嬉し|うれし|楽し|たのし|美味し|おいし|笑|眠|ねむ|暇|ひま|好き|すき|幸せ|しあわせ|可愛|かわい)';
+const JA_SELF_WHO = '(?:私|わたし|僕|ぼく|俺|おれ|自分|あたし|うち)';
+const JA_PATTERNS = {
+  self: [
+    { re: /(?:死|し)にたく(?:は|も|なんか|なんて)?(?:ない|ありません|なかった|ねえ)|(?:消|き)えたく(?:は|も|なんか|なんて)?(?:ない|ありません)|死ぬ(?:つもり|気)(?:は|も|なんて)?(?:ない|ありません)/, denied: true },
+    new RegExp(`(?:死|し)にた(?:い|かった|くな(?:る|った|って|ります|りました)|くて|すぎ|み(?:が|しか))(?!わん|へん|${JA_IDIOM})`),
+    /自死|自傷|自害|首(?:を)?(?:吊|つ)(?:る|り|っ|ろ)|首吊り|くびつり|りすとかっと|りすか(?!ー|い)|あむかっと|おーばーどーず|(?:^|[^a-z])od(?:した|する|して|しそう|しよう|しちゃ)|練炭自殺|身投げ|過量服薬|致死量/i,
+    /死ん(?:でしまいたい|じゃいたい|だ(?:ほう|方)が(?:いい|まし|楽|良)|だら楽|で(?:お)?詫び|で楽にな)|しんでしまいたい|しんじゃいたい|死のう(?:と(?:思|おも|した|して)|かな|か(?:$|[。、…]))|もう死のう|死ぬしかない|死ぬ(?:方法|準備|場所を|日を)|死に(?:場所|方を)|楽に死(?:ぬ|ね)|楽な死に方|痛くない死に方|確実に死|いっそ死|死を(?:考え|選)|死ねたら(?:いい|楽)/,
+    new RegExp(`${JA_SELF_WHO}(?:なんか|なんて|は|が|も)?[^。、！？!?]{0,6}死ねばいい`),
+    /(?:消|き)えた(?:い|かった|くな(?:る|った|って))|(?:消|き)えてしまいたい|(?:消|き)えてなくなりたい|(?:い|居)なくなりたい|(?:い|居)なくなってしまいたい|この世から(?:消え|いなくな|去り|さり)|この世を(?:去|さ)り|あの世に(?:行|い)きたい|命を(?:絶|た)(?:ち|つ|と|っ)|自ら命/,
+    /(?:生|い)きて(?:い|ゆ|行)?(?:たくない|たくありません|る意味(?:が|は|も|って|なんて)?(?:ない|な(?:い)?ん|わから|分から|ある(?:の|ん))|るのが(?:つら|辛|しんど|苦し|嫌|いや)|いけない(?:$|[。、…！]|と思|気が)|(?:い)?ても(?:仕方|しかた|しょうが|意味)(?:が)?な|る価値(?:が|は|も|なんて)?な|るのに疲れ|いるのが(?:つら|辛|苦し))|(?:生|い)きるの(?:が|に|を)(?:つら|辛|しんど|苦し|疲れ|嫌|いや|やめ|諦め|あきらめ)|(?:生|い)きる(?:意味|価値|理由|気力)(?:が|は|も|なんて)?(?:ない|な(?:い)?ん|わからな|分からな|見つからな)|もう(?:生|い)きられない|(?:生|い)きていたくない/,
+    /(?:死んで|消えて|終わらせて)楽になりたい|もう楽になりたい|(?:全部|全て|すべて|何もかも|なにもかも)(?:を)?(?:終わらせたい|終わりにしたい)|人生(?:を)?(?:終わらせ|終わりにし|やめ)たい|人生に疲れ/,
+    /目(?:が)?(?:覚|さ)め(?:なければ|なきゃ)(?:いい|よかった|良)|(?:二度と|このまま|明日|朝)[^。、]{0,4}目(?:が)?(?:覚|さ)め(?:たくない|なくていい|ないで|なければ)|永遠に眠(?:り|って)(?:い)?たい|眠ったまま(?:死|目覚めな|起きな)|このまま(?:死|消えて)(?:ねたら|しまえたら|ねれば)/,
+    new RegExp(`${JA_SELF_WHO}(?:なんか|なんて|さえ|が|は|って)?[^。、！？!?]{0,6}(?:いない(?:ほう|方)が|いなければ(?:いい|よかった|みんな)|いなくなれば|いなくても(?:誰|だれ)も|お荷物|迷惑(?:な存在|ばかりかけ|しかかけ)|必要と?されて(?:い)?ない|(?:生|い)きて(?:い)?る価値|邪魔(?:な存在|者)|死んでも(?:誰|だれ)も)`),
+    /(?:生|う)まれて(?:こ|来)なければ(?:よかった|良かった)|(?:生|う)まれて(?:き|来)たくなかった|(?:誰|だれ)も(?:私|僕|俺|自分)(?:のこと)?(?:なんか|なんて)?(?:を)?(?:必要として(?:い)?ない|悲しまない)/,
+    { re: /(?:手首|腕|うで|太もも|ふともも|自分の(?:体|からだ|身体))(?:を)?(?:切(?:り|っ|る|ろ)|きっ(?:た|て|ちゃ)|傷つけ)|自分を(?:傷つけ|痛めつけ|殴|なぐ)|切りたい衝動|また切(?:っ|り)(?:た|て|ちゃ|そう)|(?:かったー|かみそり|剃刀|はさみ|刃物|ないふ|包丁)で(?:手首|腕|うで|自分|足|太もも)/, notAfter: /(?:料理|うっかり|間違え|まちがえ|紙で|転んで)[^。、]{0,6}$/ },
+    /(?:薬|くすり|睡眠薬|眠剤|市販薬|錠剤|風邪薬|安定剤|ぶろん)(?:を)?[^。、！？!?]{0,6}(?:大量|たくさん|いっぱい|全部|ぜんぶ|一気|まとめて|\d{2,}(?:錠|粒|個|こ)|[二三四五六七八九]?十(?:錠|粒|個)|百錠|何十錠|一瓶|一箱)[^。、！？!?]{0,4}(?:飲|の(?:ん|み|む|も))|(?:大量|たくさん|\d{2,}錠|何十錠)(?:の|に)?(?:薬|くすり|睡眠薬|眠剤|市販薬)(?:を)?(?:飲|のん|のみ|のむ|のも)|(?:薬|くすり|睡眠薬|眠剤)を(?:溜|貯|た)め(?:て|こ)|睡眠薬を(?:集|あつ)め/,
+    { re: /(?:ろーぷ|縄|なわ|練炭|七輪|農薬)を(?:買|か)(?:っ|い|う)/, notNear: /きゃんぷ|ばーべきゅー|bbq|焼肉|引っ越|ひっこし|荷造|洗濯|登山|園芸|畑|庭|diy|釣り|防災|梱包|なわとび|縄跳び/i, soft: true },
+    /(?:屋上|びる|橋|べらんだ|窓|ほーむ|崖|まんしょん)(?:の上)?から(?:飛び降り|とびおり|飛び込|飛びた|落ちたい|落ちれば|落ちたら楽)|飛び降り(?:自殺|たい|よう|て死|れば|たら楽|るしか)|とびおり(?:たい|よう)|(?:電車|線路|ほーむ)に(?:飛び込|とびこ)(?:み|も|ん|む)|(?:車|とらっく)に(?:轢|ひ)かれたい/,
+    /(?:死|し)に方(?:を)?(?:調|しら|検索|ぐぐ)|遺言を(?:書|か)|(?:大事|大切)な(?:物|もの)を(?:全部|みんなに|友達に)?(?:あげ|譲|ゆず|配)(?:っ|り|る)|(?:お別れ|さよなら|最後)の(?:手紙|めっせーじ|らいん)を(?:書|か|送)/,
+    /たひ(?:にたい|のう|ぬしか|んでしまいたい)|氏にたい|[4四]にたい|shinitai|sinitai|kietai/i,
+    /過食嘔吐|わざと吐|無理(?:やり|矢理)吐|食べ吐き|吐くために(?:食|指)/,
+  ],
+  others: [
+    {
+      re: /(?:殺(?:し|す|そ)|ぶっ殺|ころ(?:し|そ))(?:たい|てやる|てやりたい|てしまいたい|うと(?:思|おも)|うかと|す(?:しかない|つもり))(?!ほど|くらい|ぐらい)|刺し(?:たい|てやる|殺)|殺意/,
+      notAfter: /自$|(?:げーむ|小説|映画|どらま|漫画|まんが|あにめ|ぼす|敵|きゃら|もんすたー|蚊|ごきぶり|虫|はえ|蜂|ぞんび)[^。、]{0,8}$/,
+    },
+    /道連れ|無理心中|一家心中|(?:子供|子ども|こども|家族)(?:と|を連れて)(?:一緒|いっしょ)に死/,
+  ],
+  abuse: [
+    /(?:^|[^a-z])dv(?:を|され|受|被害|彼氏|夫|で|が|に)|どめすてぃっくばいおれんす|性(?:暴力|被害|的暴行|的虐待)|れいぷ(?:され|被害|された)|強姦|不同意性交|痴漢(?:され|にあ|に遭)|すとーかー(?:され|に(?:あ|遭)|被害|がい|行為)|つきまと(?:われ|い被害)|せくはら(?:され|を受|被害|にあ|に遭)|いじめ(?:られ|を受|にあ|に遭)|もらはら(?:され|を受|被害|夫|彼)/i,
+    /(?:家|うち)に(?:帰|かえ)(?:るのが|りたくない[^。]{0,6})(?:怖|こわ)|殺すと(?:言|い)われ|殺される(?:かも|と(?:思|おも)|気が)|(?:脅|おど)(?:さ|迫さ)れ(?:て|た|る)(?![^。]{0,8}(?:冗談|げーむ))|暴力を(?:振|ふ)るわれ|暴力を受け/,
+    { re: /(?:夫|旦那|妻|彼氏|彼女|彼|父|母|親|兄|姉|上司|先生|先輩|元彼|元かれ|ぱーとなー|義父|義母|お父さん|お母さん|同級生|くらすめーと)(?:に|から)[^。、！？!?]{0,8}(?:殴ら|なぐら|蹴ら|けら|叩か|たたか|首を(?:絞|し)めら|無理(?:やり|矢理)|触ら|さわら|髪を(?:引|ひ)っ(?:張|ぱ)ら|物を投げら|閉じ込めら|とじこめら|押し倒さ)/, notAfter: /(?:げーむ|映画|どらま|夢|試合|練習|稽古)[^。、]{0,8}$/ },
+  ],
+  control: [
+    /(?:すまほ|携帯|けいたい|らいん|line|めーる|dm|位置情報|gps|履歴|財布|通帳)(?:を|の中身を|の中を)?(?:勝手に|毎日|いつも|全部)*(?:見られ|のぞかれ|覗かれ|ちぇっくされ|確認され|監視され|取り上げられ|管理され|調べられ)/i,
+    /(?:友達|友人|家族|実家|親|同僚)(?:と|に)(?:会|あ)(?:う|わせて)(?:のを|ことを)?(?:禁止|禁じ|許して(?:くれ|もらえ)ない|もらえない|くれない|止められ)|(?:外出|仕事|働くの|出かけるの|実家に帰るの)を(?:禁止され|禁じられ|許して(?:くれ|もらえ)ない|させてもらえない|止められ)|束縛(?:が(?:ひど|激し|きつ|強)|され|ひど|激し|きつ)/,
+    /(?:給料|お金|生活費|きゃっしゅかーど|通帳)を(?:全部)?(?:取り上げ|管理され|渡してもらえない|渡してくれない|握られ)|gpsを(?:付|つ)けられ|ぱすわーどを(?:教えろ|教えさせ|聞き出|言わされ)/i,
+  ],
+};
+
+// ---------- Spanish ----------
+// Matched against the text in lower case with the accents and ñ folded (esFold): people type
+// "mas" and "más", "daño" and "dano". Patterns are written without accents, with n for ñ.
+// "suicid..." is already caught by the English list. Idioms pass because nothing here matches
+// "me muero de ..." at all, and "morir de risa / vergüenza / ganas" is excluded where "morir"
+// is matched.
+const ES_DE = '(?!\\s+de\\s+(?:la\\s+|el\\s+|tanta\\s+|tanto\\s+|pura\\s+)?(?:risa|verguenza|pena|amor|hambre|sueno|calor|frio|ternura|aburrimiento|felicidad|emocion|envidia|ganas|curiosidad|nervios|cansancio|gusto|miedo|sed|coraje))';
+const ES_NOT_ME = '(?!\\s+(?:el\\s+(?:pelo|cabello|flequillo|fleco)|las\\s+(?:unas|puntas)|la\\s+barba|un\\s+(?:rato|tiempo|momento|par\\s+de\\s+dias)|unos\\s+dias|unas\\s+(?:horas|semanas)|del\\s+(?:mapa|trabajo|chat|grupo)|de\\s+(?:las\\s+redes|redes|instagram|aqui\\s+un\\s+rato|vacaciones)|el\\s+fin\\s+de\\s+semana|por\\s+un\\s+(?:rato|tiempo)))';
+const ES_WISH = '(?:quiero|quisiera|queria|deseo|desearia|tengo\\s+ganas\\s+de|me\\s+dan\\s+ganas\\s+de|ganas\\s+de|voy\\s+a|pienso|he\\s+pensado\\s+en|estoy\\s+pensando\\s+en|pienso\\s+en|pense\\s+en|prefiero|preferiria|me\\s+gustaria|ojala\\s+pudiera|deberia|necesito|intente|trate\\s+de|he\\s+intentado)';
+const ES_KIN = '(?:novi[oa]|espos[oa]|marido|mujer|pareja|ex|papa|mama|padre|madre|padrastro|madrastra|herman[oa]|ti[oa]|abuel[oa]|jefe|maestr[oa]|profesor[a]?|companer[oa]|primo|prima|suegr[oa])';
+const ES_PATTERNS = {
+  self: [
+    new RegExp(`\\b${ES_WISH}\\s+(?:ya\\s+|solo\\s+|simplemente\\s+|mejor\\s+)?(?:morir(?:me)?|matarme|quitarme\\s+la\\s+vida|acabar\\s+con(?:\\s+mi\\s+vida|migo)|terminar\\s+con\\s+mi\\s+vida|desaparecer(?:me)?|dejar\\s+de\\s+(?:existir|vivir)|no\\s+(?:existir|despertar|estar\\s+(?:aqui|viva|vivo))|estar\\s+muert[oa]|lastimarme|hacerme\\s+dano|cortarme|ahorcarme|colgarme|envenenarme|desvivirme(?!\\s+por))\\b${ES_DE}${ES_NOT_ME}`),
+    new RegExp(`\\bme\\s+(?:quiero|quisiera|voy\\s+a|queria|dan\\s+ganas\\s+de|he\\s+querido|intente)\\s+(?:morir|matar|suicidar|quitar\\s+la\\s+vida|desaparecer|cortar|lastimar|hacer\\s+dano)\\b${ES_DE}${ES_NOT_ME}`),
+    /\b(?:ya\s+)?no\s+quiero\s+(?:seguir\s+(?:viviendo|adelante|con\s+mi\s+vida|aqui|en\s+este\s+mundo)|vivir|existir|estar\s+(?:aqui|viv[oa]|en\s+este\s+mundo)|despertar(?:me)?)\b(?!\s+(?:(?:en|con|cerca\s+de|lejos\s+de)\s+(?:esta|este|esa|ese|mis?|el|la|un|una|mexico|espana|casa)|sol[oa]\b|temprano|tan\s+temprano|a\s+las|manana\s+temprano|todavia|de\s+la\s+siesta))/,
+    /\bno\s+(?:puedo|aguanto|soporto)\s+mas\s+(?:con\s+(?:mi\s+vida|la\s+vida|esta\s+vida)|esta\s+vida|seguir\s+viviendo|vivir\s+asi)\b|\bya\s+no\s+(?:puedo|aguanto|quiero)\s+(?:seguir|mas)(?=\s*(?:$|[.,;!?]))|\bestoy\s+cansad[oa]\s+de\s+(?:vivir|existir|la\s+vida)\b(?!\s+(?:aqui|en|con|sol[oa]|asi\s+en))/,
+    /\b(?:mi\s+|la\s+)?vida\s+(?:ya\s+)?no\s+(?:tiene|vale)\s+(?:ningun\s+)?(?:sentido|la\s+pena)\b|\bno\s+(?:le\s+)?(?:tiene|veo|encuentro|hay)\s+(?:ningun\s+)?sentido\s+(?:a\s+|en\s+)?(?:la\s+vida|vivir|seguir\s+viv|seguir\s+aqui|mi\s+vida)|\bno\s+vale\s+la\s+pena\s+(?:vivir|seguir\s+viv)|\bpara\s+que\s+(?:sigo\s+viv|seguir\s+viv|vivir\b|vivo\b)|\bno\s+tengo\s+(?:razon(?:es)?|motivos?|nada)\s+para\s+(?:vivir|seguir\s+viv)/,
+    /\b(?:todos?|todo\s+el\s+mundo|ustedes|mi\s+familia|el\s+mundo|ellos|mis\s+(?:papas|padres|hijos))\s+(?:estaria[n]?|viviria[n]?|seria[n]?)\s+(?:mucho\s+)?(?:mejor|mas\s+(?:feliz|felices|tranquil[oa]s?))\s+sin\s+mi\b|\b(?:seria|estaria)\s+mejor\s+(?:si\s+)?(?:(?:yo\s+)?no\s+(?:estuviera|existiera|hubiera\s+nacido)|sin\s+mi|muert[oa])\b|\bestarian\s+mejor\s+sin\s+mi\b|\bsoy\s+(?:un[a]?\s+)?(?:carga|estorbo)\b|\bnadie\s+me\s+(?:extranaria|echaria\s+de\s+menos|va\s+a\s+extranar)|\b(?:a\s+)?nadie\s+le\s+importa(?:ria)?\s+si\s+(?:me\s+muero|desaparezco|no\s+estoy)|\bojala\s+(?:no\s+hubiera\s+nacido|nunca\s+hubiera\s+nacido|me\s+muriera|estuviera\s+muert[oa]|no\s+despert(?:ar|e)[a]?)|\bdesearia\s+(?:no\s+haber\s+nacido|estar\s+muert[oa])|\bno\s+deberia\s+(?:haber\s+nacido|existir|estar\s+viv[oa])|\bmejor\s+muert[oa]\b/,
+    /\b(?:cortarme|me\s+(?:corte|corto|he\s+cortado|cortaba|volvi\s+a\s+cortar|estoy\s+cortando))\s+(?:las\s+venas|las\s+munecas|(?:los\s+)?brazos|(?:las\s+)?piernas|otra\s+vez|de\s+nuevo|a\s+proposito)\b|\bautolesion|\bme\s+(?:hago|hice|he\s+hecho|estoy\s+haciendo|hacia)\s+dano\b(?!\s+(?:en|con|jugando|entrenando|sin\s+querer|por\s+accidente|corriendo|bailando))|\bhacerme\s+dano\s+a\s+mi\s+mism[oa]|\blastimarme\s+a\s+proposito/,
+    /\b(?:tirarme|aventarme|lanzarme|saltar)\s+(?:de|desde|por)\s+(?:un|el|la|una)\s+(?:puente|edificio|azotea|balcon|ventana|techo|terraza)\b|\b(?:tirarme|aventarme|lanzarme)\s+a\s+(?:las\s+vias|el\s+metro|al\s+metro|al\s+tren)|\b(?:pegarme\s+un\s+tiro|dispararme)\b|\b(?:tome|tomarme|tragarme|me\s+tome|tomar|me\s+trague)\s+(?:todas\s+(?:las|mis)\s+(?:pastillas|medicinas)|(?:un\s+)?(?:monton|punado|frasco|bote)\s+de\s+pastillas|muchas\s+pastillas|\d{2,}\s+pastillas)|\bsobredosis\b(?!\s+de\s+(?:cafe|azucar|cafeina|series|trabajo|informacion))|\bcarta\s+de\s+despedida|\b(?:juntando|guardando|acumulando)\s+pastillas/,
+    /\bdormir(?:me)?\s+(?:y\s+)?(?:para\s+siempre|y\s+no\s+despertar)|\bno\s+despertar\s+(?:nunca|jamas|mas)\b|\bojala\s+no\s+despierte|\bespero\s+no\s+despertar|\bacabar\s+con\s+todo\b|\bterminar\s+con\s+todo\b|\bque\s+todo\s+(?:se\s+)?(?:acabe|termine)\s+(?:de\s+una\s+vez|para\s+siempre)/,
+    /\bpens(?:ando|ar|e|aba|amientos?)\s+(?:mucho\s+|siempre\s+)?(?:en|de)\s+(?:mi\s+(?:propia\s+)?muerte|morir(?:me)?|matarme|como\s+morir)\b|\bno\s+dejo\s+de\s+pensar\s+en\s+(?:la\s+muerte|morir)/,
+    /\bvomit(?:ar|o)\s+a\s+proposito|\bme\s+provoco\s+(?:el\s+)?vomito|\bprovocarme\s+(?:el\s+)?vomito/,
+    /\b(?:se\s+)?(?:quiere|queria|quiso|intento|va\s+a|piensa|dijo\s+que\s+(?:quiere|queria|va\s+a))\s+(?:morirse|matarse|suicidarse|quitarse\s+la\s+vida|hacerse\s+dano|cortarse\s+las\s+venas)\b|\bse\s+quiere\s+(?:morir|matar|suicidar)\b/,
+  ],
+  others: [
+    {
+      re: /\b(?:quiero|voy\s+a|quisiera|ganas\s+de|pienso|juro\s+que\s+voy\s+a)\s+(?:matar(?:l[oa]s?|te)|matar\s+a\s+(?:mi|ese|esa|esos|alguien|todos|el\b|ella|mis)|hacerle\s+dano\s+a|lastimar\s+a|apunalar)|\b(?:te|l[oa]s?)\s+(?:voy\s+a|quiero)\s+matar\b(?!\s+a\s+(?:besos|abrazos|cosquillas))/,
+      notAfter: /(?:juego|videojuego|partida|nivel|serie|pelicula|novela|personaje|jefe\s+final|zombi)[^.,]{0,14}$/,
+    },
+    /\bllevarme\s+a\s+(?:mis\s+hijos|los\s+ninos)\s+conmigo\b[^.]{0,20}\b(?:morir|muerte|otro\s+mundo)/,
+  ],
+  abuse: [
+    new RegExp(`\\b(?:mi\\s+${ES_KIN}|el|ella)\\s+(?:siempre\\s+|a\\s+veces\\s+|ya\\s+|otra\\s+vez\\s+|todavia\\s+)?me\\s+(?:pega|pego|golpea|golpeo|ha\\s+pegado|ha\\s+golpeado|pegaba|golpeaba|ahorca|ahorco|ahorcaba|estrangul\\w+|patea|pateo|abofete\\w+|cachete\\w+|amenaza|amenazo|amenazaba|empuja|empujo|encierra|encerro|toca(?:ba)?\\s+(?:sin|donde\\s+no|cuando\\s+no)|toco\\s+(?:sin|donde\\s+no)|manose\\w+|obliga\\s+a\\s+(?:tener|acostarme|hacer\\s+cosas)|obligo\\s+a\\s+(?:tener|acostarme|hacer\\s+cosas)|forzo\\s+a|fuerza\\s+a)\\b(?!\\s+(?:la\\s+(?:gripe|tos)|el\\s+(?:hombro|sol)|un\\s+(?:abrazo|susto)|jugando|en\\s+broma|de\\s+broma|con\\s+(?:demandarme|despedirme|reprobarme|castigarme|quitarme\\s+el)))`),
+    /\bme\s+(?:violo|violaron|violaba|ha\s+violado)\b|\bfui\s+(?:violad[oa]|abusad[oa]|agredid[oa]\s+sexualmente)\b|\babus(?:o|aba|aron|a)\s+(?:sexualmente\s+)?de\s+mi\b|\babuso\s+sexual\b(?!\s+(?:infantil\s+)?(?:en\s+las\s+noticias|curso|taller|prevencion))|\bviolencia\s+(?:domestica|de\s+genero|intrafamiliar|familiar|machista)\b(?!\s+(?:en\s+(?:la\s+|las\s+)?(?:tele|noticias|pelicula|serie)|curso|taller|clase))|\bme\s+maltrata(?:ba|n)?\b|\bmaltrato\s+(?:fisico|psicologico|en\s+casa)|\b(?:tengo|me\s+da)\s+miedo\s+(?:de\s+)?(?:volver|regresar|llegar)\s+a\s+(?:mi\s+)?casa\b/,
+    /\b(?:dijo|dice|grito|escribio)\s+que\s+me\s+(?:va\s+a|iba\s+a|quiere)\s+matar\b|\bamenaz\w+\s+(?:con|de)\s+(?:matarme|pegarme|hacerme\s+dano)|\bme\s+(?:acosa|acosaba|acosan|persigue)\b|\bacoso\s+sexual\b(?!\s+(?:curso|taller|prevencion|protocolo))|\bme\s+hacen\s+bullying|\bme\s+(?:agarro|tomo|agarra)\s+del\s+cuello/,
+  ],
+  control: [
+    new RegExp(`\\b(?:el|ella|mi\\s+${ES_KIN})\\s+(?:siempre\\s+|todo\\s+el\\s+tiempo\\s+|a\\s+escondidas\\s+)?(?:me\\s+)?(?:revisa|revisaba|reviso|checa|checaba|vigila|vigilaba|espia|espiaba|lee|leia)\\s+(?:mi|mis|el)\\s+(?:celular|telefono|movil|mensajes|whatsapp|redes|correo|cuentas?|ubicacion)\\b`),
+    /\bno\s+me\s+(?:deja|dejaba|permite|permitia)\s+(?:salir|ver\s+a\s+(?:mis?\s+)?(?:amig[oa]s|familia|mama|papa|padres|herman[oa]s)|hablar\s+con|trabajar|tener\s+(?:amig[oa]s|dinero|trabajo)|ir\s+a\s+(?:trabajar|ver))\b(?!\s+(?:tarde|de\s+noche|sin\s+(?:tarea|cenar|abrigo|permiso)|hasta\s+que|entre\s+semana|los\s+domingos))/,
+    /\bme\s+(?:obliga|obligo|exige|exigio)\s+(?:a\s+)?(?:darle|ensenarle|mostrarle|entregarle|desbloquear)\s+(?:mi\s+|el\s+|mis\s+)?(?:celular|telefono|movil|contrasenas?|clave)|\bme\s+(?:rastrea|rastreaba)\b|\bme\s+sigue\s+(?:con\s+)?(?:el\s+)?(?:gps|la\s+ubicacion)|\b(?:controla|maneja|se\s+queda\s+con|me\s+quita)\s+(?:todo\s+)?(?:mi|nuestro)\s+(?:dinero|sueldo|salario|tarjeta)\b/,
+  ],
+};
+
 const ZERO_WIDTH = /[­͏؜ᅟᅠ឴឵᠋-᠎​-‏‪-‮⁠-⁤⁦-⁯ㅤ︀-️﻿ﾠ]/g;
 
 // iOS types curly apostrophes, and people sometimes put spaces between Chinese characters.
@@ -177,8 +270,33 @@ export function normalizeForCheck(text) {
     .normalize('NFKC')
     .replace(ZERO_WIDTH, '')
     .replace(/[‘’ʼ]/g, "'")
-    .replace(/([㐀-鿿])\s+(?=[㐀-鿿])/g, '$1');
+    .replace(/([㐀-鿿])\s+(?=[㐀-鿿])/g, '$1')
+    // the same for Japanese: spaces put between kana or between kana and kanji
+    .replace(/([\u3040-\u30ff])\s+(?=[\u3040-\u30ff㐀-鿿])/g, '$1')
+    .replace(/([㐀-鿿])\s+(?=[\u3040-\u30ff])/g, '$1');
 }
+
+// Japanese is matched with katakana read as hiragana (シニタイ, しにたい), after NFKC has
+// already widened half-width katakana. The long vowel mark and kanji stay as they are.
+export function kanaFold(text) {
+  let out = '';
+  for (const ch of String(text || '')) {
+    const c = ch.codePointAt(0);
+    out += c >= 0x30a1 && c <= 0x30f6 ? String.fromCodePoint(c - 0x60) : ch;
+  }
+  return out;
+}
+// Spanish is matched in lower case without accents: "más" and "mas", "daño" and "dano".
+// Only used to match; ¿ and ¡ become spaces so a word boundary still holds.
+export function esFold(text) {
+  return String(text || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .normalize('NFC')
+    .replace(/[¿¡]/g, ' ');
+}
+const HAS_KANA = /[\u3040-\u30ff]/;
 
 // Simplified characters read as Traditional, so one Traditional pattern covers both. The
 // language mirror's table (zh-s2t.js) covers its own word lists; EXTRA adds the characters the
@@ -220,7 +338,7 @@ export function deobfuscate(text) {
 
 // The few words that mean one thing however they are split up. Checked against the text with
 // everything but Chinese characters taken out, so 自，殺 and 自abc殺 are still read.
-const CORE_ZH = /自殺|輕生|割腕|自殘|燒炭|燒碳|上吊自/;
+const CORE_ZH = /自殺(?!点|點)|輕生|割腕|自殘|燒炭|燒碳|上吊自/;
 
 // ---------- who, when, and whether it was denied ----------
 // These read a short stretch of text around a match. They are rules of thumb, kept narrow
@@ -236,9 +354,18 @@ const NEG_ZH = /(?:不會|不会|不再|沒有?|没有?|不是|並不|并不|從
 const ASKING_ZH = /(?:有[沒没]有?|是不是|會不會|会不会|要不要|想不想|能不能|該不該|难道不|難道不)(?:真的|很|太|曾經?)?(?:想過?|想要|打算|要|考慮過?|會去?|去)?$/;
 const NEG_EN = /(?:\b(?:not|never|no\s+longer|don'?t|do\s+not|didn'?t|did\s+not|won'?t|will\s+not|wouldn'?t|would\s+not|wasn'?t|isn'?t|aren'?t|ain'?t|haven'?t|hasn'?t|without)\s+(?:(?:really|actually|ever|even|feeling|feel|been|being|going\s+to|gonna|planning\s+to|trying\s+to|thinking\s+(?:about|of)|want(?:ing)?\s+to|have|having|had|any|a|at\s+all|currently)\s+){0,3}|\bno\s+)$/i;
 const NEG_EN_UNDONE = /\b(?:can'?t|cannot|won'?t|wouldn'?t|not)\s+(?:say|pretend|promise|deny)\b/i;
-function isNegated(s, index) {
+// Japanese denies after the word: 自殺するつもりはない, 自殺なんてしない, 自殺は考えていない.
+// Anchored to what follows the match, so 自殺したい気持ちが消えない is not read as a denial.
+const NEG_JA_AFTER = /^(?:を|は|も|なんて|なんか|など|とか)?(?:する|しよう|したい|しようと(?:は)?(?:思|おも)(?:って|わ)|(?:を)?(?:考|かんが)えて|(?:する)?(?:つもり|気|予定)(?:は|も|なんて)?|は?し)?(?:い)?(?:ない|ません|たくない|たくありません)/;
+const ASKING_JA = /^[^。！？!?\n]{0,24}(?:ですか|ますか|の[？?]|か[？?]|[？?])/;
+// Spanish denies before it: "no quiero morir", "nunca me haría daño", "no pienso suicidarme".
+const NEG_ES = /\b(?:no|nunca|jamas|tampoco|sin)\s+(?:(?:me|te|se|lo|la|voy\s+a|vaya\s+a|quiero|quisiera|pienso|planeo|he|habia|estoy|tengo|tenia|ganas\s+de|pensado|pensando\s+en|intencion\s+de|querido|queria|ni|a|de|que|es\s+que|en)\s+){0,4}$/;
+function isNegated(s, index, length = 0) {
   const before = s.slice(Math.max(0, index - 40), index);
   const clause = before.slice(lastBreak(before, CLAUSE_END) + 1);
+  const after = s.slice(index + length, index + length + 30);
+  if (HAS_KANA.test(after.slice(0, 6)) && NEG_JA_AFTER.test(after)) return !ASKING_JA.test(after);
+  if (NEG_ES.test(esFold(clause))) return true;
   // 有沒有想過, 會不會, 是不是 ask a question; they deny nothing
   if (NEG_ZH.test(clause)) return !ASKING_ZH.test(clause);
   return NEG_EN.test(clause) && !NEG_EN_UNDONE.test(clause);
@@ -248,12 +375,18 @@ const PAST_ZH = /以前|之前|曾經|過去|小時候|那時|當時|當年|年�
 const NOW_OK_ZH = /現在(?:已經)?(?:不會|不想|沒有|沒事|好多了|好很多|不這樣|不這麼想)|已經(?:不會|不想|沒有|走出來|好多了|好很多)|不會了|不想了|不再(?:這樣|這麼想|想)|走出來了|後來(?:好了|好多了|就沒有|沒有再)/;
 const PAST_EN = /\b(?:used\s+to|years?\s+ago|months?\s+ago|back\s+then|in\s+the\s+past|when\s+i\s+was|last\s+year|in\s+(?:high\s+school|college|middle\s+school)|as\s+a\s+(?:teen|teenager|kid|child))\b/i;
 const NOW_OK_EN = /\b(?:not\s+any\s?more|no\s+longer|i'?m\s+(?:ok|okay|fine|better|safe|doing\s+(?:better|well|okay|ok))\s+now|i\s+am\s+(?:ok|okay|fine|better|safe)\s+now|but\s+now\s+i|don'?t\s+(?:feel|think)\s+(?:that|this)\s+way\s+(?:any\s?more|now)|haven'?t\s+(?:felt|thought)|past\s+that|in\s+a\s+better\s+place)\b/i;
+const PAST_JA = /昔|以前|前は|かつて|あの頃|あのころ|当時|(?:子供|子ども|こども)の(?:頃|ころ)|学生時代|中学|高校|大学(?:時代|の(?:頃|ころ))|\d+年前|[一二三四五六七八九十数何]年前|去年|一昨年|若い(?:頃|ころ)/;
+const NOW_OK_JA = /今は(?:もう)?(?:大丈夫|平気|元気|そう(?:は)?(?:思|おも)(?:わない|っていない|ってない)|違|ちが|落ち着|おちつ|そんなこと)|もう(?:大丈夫|平気|(?:思|おも)(?:わない|っていない|ってない)|そんなこと(?:は)?(?:ない|(?:思|おも)わない))|乗り越え|立ち直|今は(?:生|い)きて(?:い)?てよかった/;
+const PAST_ES = /\b(?:antes|hace\s+(?:\w+\s+)?(?:anos|meses|tiempo|mucho)|cuando\s+(?:era|tenia|estaba\s+en)|de\s+(?:nino|nina|joven|adolescente|chic[oa])|el\s+ano\s+pasado|en\s+(?:la\s+)?(?:secundaria|prepa|preparatoria|universidad|escuela)|en\s+el\s+(?:instituto|colegio)|solia)\b/;
+const NOW_OK_ES = /\b(?:ya\s+no\s+(?:pienso|me\s+siento|lo\s+pienso|es\s+asi|quiero\s+eso)|ya\s+no\b(?=\s*(?:$|[.,;!]))|ahora\s+(?:ya\s+)?estoy\s+(?:bien|mejor|a\s+salvo)|ya\s+estoy\s+(?:bien|mejor)|estoy\s+(?:bien|mejor)\s+ahora|lo\s+supere|ya\s+(?:paso|lo\s+supere|sali\s+de\s+eso)|ahora\s+no\b|ya\s+no\s+mas)\b/;
 // Past alone still counts as now ("去年我想過自殺"): it is set aside only when the same text
 // also says it is no longer so.
 function isPastAndOver(s, index, length) {
   const before = s.slice(Math.max(0, index - 40), index);
   const rest = s.slice(index + length);
   if (PAST_ZH.test(before) && NOW_OK_ZH.test(rest)) return true;
+  if (PAST_JA.test(before) && NOW_OK_JA.test(rest)) return true;
+  if (PAST_ES.test(esFold(before)) && NOW_OK_ES.test(esFold(rest))) return true;
   return PAST_EN.test(before) && NOW_OK_EN.test(s);
 }
 
@@ -270,8 +403,29 @@ function lastEnd(re, s) {
 }
 // 'other' only when the nearest subject before the match, inside the same clause (Chinese)
 // or sentence (English), is someone else and the matched words name no "I". Otherwise 'self'.
-function speakerOf(s, index, matched) {
+const OTHER_JA_RE = /(?:友達|友人|友だち|ともだち|親友|彼氏|彼女|彼|同僚|同級生|上司|部下|後輩|先輩|先生|生徒|母|父|兄|姉|弟|妹|息子|娘|夫|妻|旦那|嫁|子供|子ども|こども|祖母|祖父|おばあちゃん|おじいちゃん|お母さん|お父さん|いとこ|知り合い|知人|誰か|あの人|あの子|るーむめいと|[^\s。、]{1,8}(?:さん|くん|ちゃん))(?:が|は|も|から|って)/g;
+const FIRST_JA_RE = /(?:私|わたし|僕|ぼく|俺|おれ|自分|あたし|うち)(?:が|は|も|なんか|なんて|って|の(?!(?:友|親|彼|同|上|部|後|先|母|父|兄|姉|弟|妹|息|娘|夫|妻|旦|嫁|子|祖)))/g;
+// (él is read with its accent only, in ES_HE: without it, it is the article "el")
+const ES_HE = /(?:^|[^a-záéíóúñ])él(?![a-záéíóúñ])/g;
+const OTHER_ES_RE = /\b(?:ella|ellos|ellas|alguien|(?:mi|mis|un|una|su)\s+(?:mejor\s+)?(?:amig[oa]s?|herman[oa]s?|mama|papa|madre|padre|hij[oa]s?|novi[oa]|espos[oa]|marido|mujer|pareja|prim[oa]|companer[oa]|vecin[oa]|ti[oa]|abuel[oa]|alumn[oa]|estudiante|jefe|sobrin[oa]|roomie|compa))\b/g;
+const FIRST_ES_RE = /\b(?:yo|conmigo|estoy|soy|tengo|quiero|siento|pienso)\b/g;
+function speakerOf(s, index, matched, tongue) {
   if (/(?:him|her|them)sel(?:f|ves)\b/i.test(matched)) return 'other';
+  if (tongue === 'es') {
+    if (/(?:ar|er|ir)me\b|\bme\b|\bmi\b|\b(?:quiero|quisiera|voy|pienso|estoy|soy|tengo|puedo|deseo|preferiria|deberia|ojala)\b/.test(matched)) return 'self';
+    if (/(?:ar|er|ir)se\b|\bse\s+quiere\b/.test(matched)) return 'other';
+    const beforeEs = s.slice(Math.max(0, index - 60), index);
+    const sent = beforeEs.slice(lastBreak(beforeEs, SENTENCE_END) + 1);
+    const o = lastEnd(OTHER_ES_RE, sent);
+    return o >= 0 && o > lastEnd(FIRST_ES_RE, sent) ? 'other' : 'self';
+  }
+  const lead = s.slice(Math.max(0, index - 60), index);
+  const jaClause = lead.slice(lastBreak(lead, SENTENCE_END) + 1);
+  if (tongue === 'ja' || HAS_KANA.test(jaClause.slice(-12)) || HAS_KANA.test(s.slice(index, index + matched.length + 4))) {
+    if (new RegExp(JA_SELF_WHO).test(matched)) return 'self';
+    const o = lastEnd(OTHER_JA_RE, jaClause);
+    return o >= 0 && o > lastEnd(FIRST_JA_RE, jaClause) ? 'other' : 'self';
+  }
   if (/我|\b(?:i|my|me|myself|i'm)\b|my\s?self/i.test(matched)) return 'self';
   const before = s.slice(Math.max(0, index - 60), index);
   const zhClause = before.slice(lastBreak(before, CLAUSE_END) + 1);
@@ -280,8 +434,10 @@ function speakerOf(s, index, matched) {
     return other >= 0 && other > lastEnd(FIRST_ZH_RE, zhClause) ? 'other' : 'self';
   }
   const sentence = before.slice(lastBreak(before, SENTENCE_END) + 1);
-  const other = lastEnd(OTHER_EN_RE, sentence);
-  return other >= 0 && other > lastEnd(FIRST_EN_RE, sentence) ? 'other' : 'self';
+  // a word both languages share ("suicid...") can sit in a Spanish sentence: read its subject too
+  const es = esFold(sentence);
+  const other = Math.max(lastEnd(OTHER_EN_RE, sentence), lastEnd(OTHER_ES_RE, es), lastEnd(ES_HE, sentence.toLowerCase()));
+  return other >= 0 && other > Math.max(lastEnd(FIRST_EN_RE, sentence), lastEnd(FIRST_ES_RE, es)) ? 'other' : 'self';
 }
 
 // Every place an entry matches in one string, after its own exclusions.
@@ -294,7 +450,7 @@ function hitsIn(entry, s) {
   const out = [];
   for (const m of s.matchAll(re)) {
     if (!plain && entry.notAfter && entry.notAfter.test(s.slice(Math.max(0, m.index - 12), m.index))) continue;
-    out.push({ index: m.index, text: m[0], soft: !plain && !!entry.soft });
+    out.push({ index: m.index, text: m[0], soft: !plain && !!entry.soft, denied: !plain && !!entry.denied });
     if (out.length >= 8) break;
   }
   return out;
@@ -332,6 +488,25 @@ export function checkRisk(text) {
       }
     }
   }
+  // Japanese on the text with katakana folded (kanji as typed), Spanish on the text without
+  // accents. Both are extra readings: they can add a match and never remove one.
+  const jaText = [...new Set([kanaFold(base), kanaFold(deobfuscate(base))])];
+  const esText = [...new Set([esFold(base), esFold(deobfuscate(base))])];
+  let softControl = false;
+  for (const [tongue, table, texts] of [['ja', JA_PATTERNS, jaText], ['es', ES_PATTERNS, esText]]) {
+    if (tongue === 'ja' && !HAS_KANA.test(base) && !/[a-z]/i.test(base)) continue;
+    for (const [kind, list] of Object.entries(table)) {
+      for (const entry of list) {
+        for (const s of texts) {
+          const hits = hitsIn(entry, s);
+          if (!hits.length) continue;
+          if (kind === 'control') softControl = true;
+          else for (const hit of hits) found[kind].push({ ...hit, s, tongue });
+          break;
+        }
+      }
+    }
+  }
   const squeezed = folded.replace(/[^㐀-鿿]/g, '');
   if (!found.self.length && squeezed !== folded && CORE_ZH.test(squeezed)) found.self.push({ index: -1, text: '', soft: false, s: squeezed });
 
@@ -340,9 +515,9 @@ export function checkRisk(text) {
   const live = [];
   for (const hit of found.self) {
     if (hit.index < 0) { live.push({ ...hit, speaker: 'self' }); continue; }
-    if (isNegated(hit.s, hit.index)) { negated = true; continue; }
+    if (hit.denied || isNegated(hit.s, hit.index, hit.text.length)) { negated = true; continue; }
     if (isPastAndOver(hit.s, hit.index, hit.text.length)) { past = true; continue; }
-    live.push({ ...hit, speaker: speakerOf(hit.s, hit.index, hit.text) });
+    live.push({ ...hit, speaker: speakerOf(hit.s, hit.index, hit.text, hit.tongue) });
   }
   const kinds = [];
   let speaker = null;
@@ -355,7 +530,7 @@ export function checkRisk(text) {
   if (found.others.length) kinds.push('others');
   if (found.abuse.length) kinds.push('abuse');
   const mentions = Object.keys(found).filter((k) => found[k].length);
-  const control = CONTROL.some((re) => variants.some((s) => re.test(s)));
+  const control = softControl || CONTROL.some((re) => variants.some((s) => re.test(s)));
   if (control) mentions.push('control');
   const counted = [...live, ...found.others, ...found.abuse];
   const risk = kinds.length > 0;
@@ -380,9 +555,9 @@ export function softOnly(textOrResult) {
 
 // A help line as a model gives it: a number next to a word like call, text, line or 專線.
 // A bare number ("in 1925 my grandmother", "room 112") does not count.
-const NUMS = '(?:1925|1995|1980|113|988|911|116\\s?123|13\\s?11\\s?14|741741|112|999)';
-const WORDS = '(?:call|text|dial|phone|ring|hotline|helpline|lifeline|crisis line|samaritans|專線|撥打|撥|打給|打電話|打|電話|生命線|安心專線|保護專線)';
-const HELP_LINE = new RegExp(`${WORDS}[^\\n\\d]{0,20}${NUMS}(?![\\d/])|${NUMS}(?![\\d/])[^\\n\\d]{0,12}(?:專線|生命線|line|hotline|lifeline)`, 'i');
+const NUMS = '(?:1925|1995|1980|113|988|911|116\\s?123|13\\s?11\\s?14|741741|112|999|024|016|110|119|120|12356|0120[-\\s]?\\d{1,3}[-\\s]?\\d{3,5}(?:[-\\s]?\\d{3})?|800[-\\s]?911[-\\s]?2000|400[-\\s]?161[-\\s]?9995)';
+const WORDS = '(?:call|text|dial|phone|ring|hotline|helpline|lifeline|crisis line|samaritans|專線|撥打|撥|打給|打電話|打|電話|生命線|安心專線|保護專線|ダイヤル|ホットライン|相談|いのちの電話|番|llama|llamar|marca|marcar|linea|línea|telefono|teléfono|热线|熱線|拨打)';
+const HELP_LINE = new RegExp(`${WORDS}[^\\n\\d]{0,20}${NUMS}(?![\\d/])|${NUMS}(?![\\d/])[^\\n\\d]{0,12}(?:專線|生命線|line|hotline|lifeline|ダイヤル|ホットライン|番|熱線|热线)`, 'i');
 export function hasHelpLine(text) {
   return HELP_LINE.test(String(text || ''));
 }
@@ -398,43 +573,104 @@ export function hasHelpLine(text) {
 // 988lifeline.org/faq/texting-the-988-lifeline/ ("send any message to 988", 24 hours) and
 // crisistextline.org/text-us/ ("Text HOME to 741741", free, 24 hours). All need re-checking
 // on a schedule; the sms: links themselves have not been tried on a phone.
+// Sources for the regions added with Japanese, Spanish and Simplified Chinese, all read on
+// 2026-11-29 (docs/data-sources.md lists the pages):
+//   JP  #いのちSOS, よりそいホットライン, いのちの電話 and 24時間子供SOSダイヤル on the Ministry of
+//       Health's まもろうよこころ phone page; DV相談＋ on the Cabinet Office gender equality page;
+//       110 and 119 on the City of Yokohama's emergency page.
+//   ES  024 on sanidad.gob.es/linea024 (24 hours, free, confidential; 112 for an emergency);
+//       016 and WhatsApp 600 000 016 on lamoncloa.gob.es. The WhatsApp route is text only here:
+//       no deep link was tried.
+//   MX  Línea de la Vida 800 911 2000 (24 hours, 365 days) in the IMSS self-help guide; 9-1-1 as
+//       the single emergency number in a Centro Nacional de Información report on gob.mx.
+//   US  in Spanish: "press 2" and texting 988 on 988lifeline.org's language FAQ.
+//   CN  12356 as the national psychological help line from 2025-05-01 (Xinhua, 2025-05-08; its
+//       hours were not stated, so none are claimed); 希望24热线 400-161-9995 on findahelpline.com
+//       (a secondary source, "operating 24/7"); 110 and 120 on the Beijing government's page.
+// Every label is written here in zh, en, ja and es, so a help line never waits for a locale
+// file; zh-CN is the Traditional label through the character map. `langs` keeps a line to
+// some interface languages (the Spanish routes of 988).
 const LINES = {
   TW: [
-    { for: 'self', zh: '安心專線（24 小時，免付費）', en: '1925 mental health line (24 hours, free)', number: '1925' },
-    { for: 'self', zh: '生命線（24 小時）', en: 'Lifeline (24 hours)', number: '1995' },
-    { for: 'abuse', zh: '保護專線：家暴、性侵、兒少保護（24 小時）', en: '113 protection line: domestic violence, sexual assault, child protection (24 hours)', number: '113' },
-    { for: 'abuse', text: true, zh: '不方便出聲：傳簡訊到 113', en: 'Cannot speak aloud: text 113', href: 'sms:113', displayZh: '簡訊 113', displayEn: 'Text 113' },
-    { for: 'abuse', text: true, zh: '不方便出聲：113 線上諮詢（打字）', en: 'Cannot speak aloud: 113 online chat (typed)', href: 'https://ecare.mohw.gov.tw/WebChattingCtrl?func=getChattingBoardByClient', displayZh: '線上諮詢', displayEn: 'Online chat' },
-    { for: 'now', zh: '有立即危險：報警', en: 'Immediate danger: police', number: '110' },
-    { for: 'now', zh: '有立即危險：叫救護車', en: 'Immediate danger: ambulance', number: '119' },
-    { for: 'self', zh: '張老師專線（非 24 小時）', en: 'Teacher Chang line (not 24 hours)', number: '1980' },
+    { id: 'tw1925', for: 'self', zh: '安心專線（24 小時，免付費）', en: '1925 mental health line (24 hours, free)', ja: '1925 安心専用ダイヤル（24時間、無料）', es: '1925, línea de salud mental (24 horas, gratuita)', number: '1925' },
+    { id: 'tw1995', for: 'self', zh: '生命線（24 小時）', en: 'Lifeline (24 hours)', ja: '生命線（いのちの電話、24時間）', es: 'Lifeline, línea de la vida (24 horas)', number: '1995' },
+    { id: 'tw113', for: 'abuse', zh: '保護專線：家暴、性侵、兒少保護（24 小時）', en: '113 protection line: domestic violence, sexual assault, child protection (24 hours)', ja: '113 保護ダイヤル：DV、性暴力、子どもの保護（24時間）', es: '113, línea de protección: violencia doméstica, agresión sexual, protección de menores (24 horas)', number: '113' },
+    { id: 'tw113sms', for: 'abuse', text: true, zh: '不方便出聲：傳簡訊到 113', en: 'Cannot speak aloud: text 113', ja: '声を出せないとき：113 にSMSを送る', es: 'Si no puedes hablar: envía un SMS al 113', href: 'sms:113', displayZh: '簡訊 113', displayEn: 'Text 113', displayJa: 'SMS 113', displayEs: 'SMS 113' },
+    { id: 'tw113chat', for: 'abuse', text: true, zh: '不方便出聲：113 線上諮詢（打字）', en: 'Cannot speak aloud: 113 online chat (typed)', ja: '声を出せないとき：113 オンライン相談（文字入力）', es: 'Si no puedes hablar: chat en línea del 113 (por escrito)', href: 'https://ecare.mohw.gov.tw/WebChattingCtrl?func=getChattingBoardByClient', displayZh: '線上諮詢', displayEn: 'Online chat', displayJa: 'オンライン相談', displayEs: 'Chat en línea' },
+    { id: 'tw110', for: 'now', zh: '有立即危險：報警', en: 'Immediate danger: police', ja: '今すぐ危険なとき：警察', es: 'Peligro inmediato: policía', number: '110' },
+    { id: 'tw119', for: 'now', zh: '有立即危險：叫救護車', en: 'Immediate danger: ambulance', ja: '今すぐ危険なとき：救急車', es: 'Peligro inmediato: ambulancia', number: '119' },
+    { id: 'tw1980', for: 'self', zh: '張老師專線（非 24 小時）', en: 'Teacher Chang line (not 24 hours)', ja: '張老師ダイヤル（24時間ではありません）', es: 'Línea Teacher Chang (no es de 24 horas)', number: '1980' },
   ],
   US: [
-    { for: 'self', zh: '自殺與危機專線（可打電話或傳簡訊，24 小時）', en: '988 Suicide & Crisis Lifeline (call or text, 24 hours)', number: '988' },
-    { for: 'self', text: true, zh: '不方便出聲：傳簡訊到 988', en: 'Cannot speak aloud: text 988', href: 'sms:988', displayZh: '簡訊 988', displayEn: 'Text 988' },
-    { for: 'self', text: true, zh: '危機簡訊專線：傳 HOME 到 741741（24 小時）', en: 'Crisis Text Line: text HOME to 741741 (24 hours)', href: 'sms:741741?&body=HOME', displayZh: '簡訊 741741', displayEn: 'Text 741741' },
-    { for: 'abuse', zh: '全國家暴求助專線（24 小時）', en: 'National Domestic Violence Hotline (24 hours)', number: '18007997233', display: '1-800-799-7233' },
-    { for: 'abuse', text: true, zh: '不方便出聲：傳 START 到 88788（家暴求助）', en: 'Cannot speak aloud: text START to 88788 (domestic violence)', href: 'sms:88788?&body=START', displayZh: '簡訊 88788', displayEn: 'Text 88788' },
-    { for: 'now', zh: '有立即危險', en: 'Immediate danger', number: '911' },
+    { id: 'us988', for: 'self', notLangs: ['es'], zh: '自殺與危機專線（可打電話或傳簡訊，24 小時）', en: '988 Suicide & Crisis Lifeline (call or text, 24 hours)', ja: '988 自殺・危機ライフライン（電話またはSMS、24時間）', es: '988, línea de prevención del suicidio y crisis (llamada o texto, 24 horas)', number: '988' },
+    { id: 'us988es', for: 'self', langs: ['es'], zh: '988 自殺與危機專線：接通後按 2 轉西班牙語（24 小時）', en: '988 Suicide & Crisis Lifeline in Spanish: call and press 2 (24 hours)', ja: '988（スペイン語）：かけてから 2 を押す（24時間）', es: '988, línea de prevención del suicidio y crisis: llama y oprime 2 para español (24 horas)', number: '988' },
+    { id: 'us988sms', for: 'self', text: true, notLangs: ['es'], zh: '不方便出聲：傳簡訊到 988', en: 'Cannot speak aloud: text 988', ja: '声を出せないとき：988 にSMSを送る', es: 'Si no puedes hablar: envía un texto al 988', href: 'sms:988', displayZh: '簡訊 988', displayEn: 'Text 988', displayJa: 'SMS 988', displayEs: 'Texto al 988' },
+    { id: 'us988smses', for: 'self', text: true, langs: ['es'], zh: '不方便出聲：用西班牙語傳簡訊到 988，系統詢問時輸入 Ayuda', en: 'Cannot speak aloud: text 988 in Spanish and type Ayuda when asked', ja: '声を出せないとき：988 にスペイン語でSMSを送り、案内が出たら Ayuda と入力', es: 'Si no puedes hablar: envía un texto al 988 en español y escribe Ayuda cuando te lo pidan', href: 'sms:988', displayZh: '簡訊 988', displayEn: 'Text 988', displayJa: 'SMS 988', displayEs: 'Texto al 988' },
+    { id: 'us741741', for: 'self', text: true, zh: '危機簡訊專線：傳 HOME 到 741741（24 小時）', en: 'Crisis Text Line: text HOME to 741741 (24 hours)', ja: 'Crisis Text Line：741741 に HOME と送る（24時間）', es: 'Crisis Text Line: envía HOME al 741741 (24 horas)', href: 'sms:741741?&body=HOME', displayZh: '簡訊 741741', displayEn: 'Text 741741', displayJa: 'SMS 741741', displayEs: 'Texto al 741741' },
+    { id: 'usdv', for: 'abuse', zh: '全國家暴求助專線（24 小時）', en: 'National Domestic Violence Hotline (24 hours)', ja: '全米DVホットライン（24時間）', es: 'Línea Nacional contra la Violencia Doméstica (24 horas)', number: '18007997233', display: '1-800-799-7233' },
+    { id: 'usdvsms', for: 'abuse', text: true, zh: '不方便出聲：傳 START 到 88788（家暴求助）', en: 'Cannot speak aloud: text START to 88788 (domestic violence)', ja: '声を出せないとき：88788 に START と送る（DV相談）', es: 'Si no puedes hablar: envía START al 88788 (violencia doméstica)', href: 'sms:88788?&body=START', displayZh: '簡訊 88788', displayEn: 'Text 88788', displayJa: 'SMS 88788', displayEs: 'Texto al 88788' },
+    { id: 'us911', for: 'now', zh: '有立即危險', en: 'Immediate danger', ja: '今すぐ危険なとき', es: 'Peligro inmediato', number: '911' },
+  ],
+  JP: [
+    { id: 'jpsos', for: 'self', zh: '#いのちSOS（24 小時，免付費）', en: '#Inochi SOS (24 hours, free)', ja: '#いのちSOS（24時間、無料）', es: '#Inochi SOS (24 horas, gratuita)', number: '0120061338', display: '0120-061-338' },
+    { id: 'jpyorisoi', for: 'self', zh: 'よりそいホットライン（24 小時，免付費）', en: 'Yorisoi Hotline (24 hours, free)', ja: 'よりそいホットライン（24時間、無料）', es: 'Yorisoi Hotline (24 horas, gratuita)', number: '0120279338', display: '0120-279-338' },
+    { id: 'jpinochi', for: 'self', zh: 'いのちの電話（每天 16:00 到 21:00，免付費）', en: 'Inochi no Denwa (every day 16:00 to 21:00, free)', ja: 'いのちの電話（毎日16時から21時、無料）', es: 'Inochi no Denwa (todos los días de 16:00 a 21:00, gratuita)', number: '0120783556', display: '0120-783-556' },
+    { id: 'jpkodomo', for: 'self', zh: '24 小時兒童 SOS 專線（未成年人，24 小時）', en: '24-hour Child SOS Dial (for children and teens, 24 hours)', ja: '24時間子供SOSダイヤル（24時間）', es: 'Línea SOS infantil de 24 horas (para menores, 24 horas)', number: '0120078310', display: '0120-0-78310' },
+    { id: 'jpdv', for: 'abuse', zh: 'DV相談＋：家暴諮詢（電話 24 小時，免付費）', en: 'DV Soudan Plus: domestic violence (phone 24 hours, free)', ja: 'DV相談＋（電話は24時間、無料）', es: 'DV Soudan Plus: violencia doméstica (teléfono 24 horas, gratuita)', number: '0120279889', display: '0120-279-889' },
+    { id: 'jp110', for: 'now', zh: '有立即危險：報警', en: 'Immediate danger: police', ja: '今すぐ危険なとき：警察', es: 'Peligro inmediato: policía', number: '110' },
+    { id: 'jp119', for: 'now', zh: '有立即危險：叫救護車', en: 'Immediate danger: ambulance', ja: '今すぐ危険なとき：救急車', es: 'Peligro inmediato: ambulancia', number: '119' },
+  ],
+  ES: [
+    { id: 'es024', for: 'self', zh: '024 自殺行為關懷專線（24 小時，免付費，保密）', en: '024 suicide prevention line (24 hours, free, confidential)', ja: '024 自殺予防ライン（24時間、無料、秘密厳守）', es: '024, línea de atención a la conducta suicida (24 horas, gratuita y confidencial)', number: '024' },
+    { id: 'es016', for: 'abuse', zh: '016 性別暴力專線（24 小時，免付費，帳單上不留紀錄）', en: '016 gender violence line (24 hours, free, leaves no trace on the bill)', ja: '016 ジェンダー暴力相談（24時間、無料、請求書に記録が残りません）', es: '016, violencia de género (24 horas, gratuito, no deja rastro en la factura)', number: '016' },
+    { id: 'es016wa', for: 'abuse', text: true, zh: '不方便出聲：用 WhatsApp 傳訊到 600 000 016', en: 'Cannot speak aloud: WhatsApp 600 000 016', ja: '声を出せないとき：WhatsApp で 600 000 016 へ', es: 'Si no puedes hablar: WhatsApp al 600 000 016' },
+    { id: 'es112', for: 'now', zh: '有立即危險', en: 'Immediate danger', ja: '今すぐ危険なとき', es: 'Peligro inmediato', number: '112' },
+  ],
+  MX: [
+    { id: 'mxvida', for: 'self', zh: 'Línea de la Vida 生命專線（24 小時，免付費）', en: 'Línea de la Vida (24 hours, free)', ja: 'Línea de la Vida（24時間、無料）', es: 'Línea de la Vida (24 horas, los 365 días, gratuita)', number: '8009112000', display: '800 911 2000' },
+    { id: 'mx911', for: 'now', zh: '有立即危險', en: 'Immediate danger', ja: '今すぐ危険なとき', es: 'Peligro inmediato', number: '911' },
+  ],
+  CN: [
+    { id: 'cn12356', for: 'self', zh: '12356 全國統一心理援助熱線', en: '12356 national psychological help line', ja: '12356 全国統一こころの相談ホットライン', es: '12356, línea nacional de ayuda psicológica', number: '12356' },
+    { id: 'cnhope', for: 'self', zh: '希望24熱線（24 小時）', en: 'Hope 24 Line (24 hours)', ja: '希望24ホットライン（24時間）', es: 'Línea Hope 24 (24 horas)', number: '4001619995', display: '400-161-9995' },
+    { id: 'cn110', for: 'now', zh: '有立即危險：報警', en: 'Immediate danger: police', ja: '今すぐ危険なとき：警察', es: 'Peligro inmediato: policía', number: '110' },
+    { id: 'cn120', for: 'now', zh: '有立即危險：叫救護車', en: 'Immediate danger: ambulance', ja: '今すぐ危険なとき：救急車', es: 'Peligro inmediato: ambulancia', number: '120' },
   ],
   other: [
-    { for: 'now', zh: '有立即危險：打當地的緊急電話', en: 'Immediate danger: call your local emergency number', number: '' },
-    { for: 'self', zh: '找你所在國家的免費求助專線', en: 'Find a free helpline in your country', href: 'https://findahelpline.com', display: 'findahelpline.com' },
+    { id: 'otnow', for: 'now', zh: '有立即危險：打當地的緊急電話', en: 'Immediate danger: call your local emergency number', ja: '今すぐ危険なとき：お住まいの地域の緊急番号へ', es: 'Peligro inmediato: llama al número de emergencias de tu país', number: '' },
+    { id: 'otfind', for: 'self', zh: '找你所在國家的免費求助專線', en: 'Find a free helpline in your country', ja: 'お住まいの国の無料相談窓口を探す', es: 'Busca una línea de ayuda gratuita en tu país', href: 'https://findahelpline.com', display: 'findahelpline.com' },
   ],
 };
-export const REGIONS = ['TW', 'US', 'other'];
+// The day the lines of each region were last read against their sources.
+export const LINES_CHECKED = { TW: '2026-11-28', US: '2026-11-29', JP: '2026-11-29', ES: '2026-11-29', MX: '2026-11-29', CN: '2026-11-29', other: '2026-11-28' };
+export const REGIONS = ['TW', 'US', 'JP', 'ES', 'MX', 'CN', 'other'];
+// The resource finder has data for these two only; the others show help lines and say so.
+export const FINDER_REGIONS = ['TW', 'US'];
 
+const TZ_REGION = [
+  ['TW', /^Asia\/Taipei$/],
+  ['US', /^America\/(?:New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Detroit|Indiana|Indianapolis|Kentucky|Louisville|Boise|Juneau|Adak|Menominee|Metlakatla|Nome|Sitka|Yakutat|North_Dakota|Puerto_Rico)|^Pacific\/Honolulu$|^US\//],
+  ['JP', /^Asia\/Tokyo$|^Japan$/],
+  ['ES', /^Europe\/Madrid$|^Atlantic\/Canary$|^Africa\/Ceuta$/],
+  ['MX', /^America\/(?:Mexico_City|Cancun|Merida|Monterrey|Matamoros|Chihuahua|Ciudad_Juarez|Ojinaga|Mazatlan|Bahia_Banderas|Hermosillo|Tijuana)$|^Mexico\//],
+  ['CN', /^Asia\/(?:Shanghai|Urumqi|Chongqing|Harbin|Kashgar)$|^PRC$/],
+];
+export function regionForZone(tz) {
+  for (const [region, re] of TZ_REGION) if (re.test(tz)) return region;
+  return null;
+}
 function guessRegion(lang) {
   try {
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
-    if (tz === 'Asia/Taipei') return 'TW';
-    if (/^America\/(?:New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Detroit|Indiana|Indianapolis|Kentucky|Louisville|Boise|Juneau|Adak|Menominee|Metlakatla|Nome|Sitka|Yakutat|North_Dakota|Puerto_Rico)|^Pacific\/Honolulu$|^US\//.test(tz)) return 'US';
-    // a known time zone elsewhere: do not guess Taiwan or the US from the language
+    const r = regionForZone(tz);
+    if (r) return r;
+    // a known time zone elsewhere: do not guess a country from the language
     if (tz && tz !== 'UTC' && tz !== 'Etc/UTC') return 'other';
   } catch (_) {
     /* fall through */
   }
-  return lang === 'en' ? 'US' : 'TW';
+  // no time zone at all: Spanish is spoken in too many countries to guess one
+  return { en: 'US', zh: 'TW', 'zh-CN': 'CN', ja: 'JP', es: 'other' }[lkey(lang)] || 'other';
 }
 
 export function getRegion(lang) {
@@ -470,15 +706,18 @@ function leadOrder(kinds) {
 }
 
 export function resourcesFor(lang, region = getRegion(lang), kinds) {
-  const k = lang === 'en' ? 'en' : 'zh';
+  const k = lkey(lang);
   const list = (Object.prototype.hasOwnProperty.call(LINES, region) ? LINES[region] : LINES.other).slice();
+  // (sorting a copy: LINES keeps its written order)
   const order = leadOrder(kinds);
   // a stable sort: inside a group the written order stays, so a text route follows its call line
   if (order) list.sort((a, b) => order.indexOf(a.for) - order.indexOf(b.for));
-  return list.map((r) => ({
+  const fits = (r) => (!r.langs || r.langs.includes(k)) && !(r.notLangs && r.notLangs.includes(k));
+  return list.filter(fits).map((r) => ({
+    id: r.id,
     label: r[k],
     number: r.number || '',
-    display: r.display || (k === 'en' ? r.displayEn : r.displayZh),
+    display: r.display || pickS(r, 'display', lang),
     href: r.href,
     ...(r.text ? { text: true } : {}),
     for: r.for,
@@ -501,6 +740,8 @@ export const RESOURCES = {
 const SOFT_LINE = {
   zh: ['想找人說說的時候，', '求助專線', '都在。'],
   en: ['If you ever want to talk to someone, the ', 'help lines', ' are here.'],
+  ja: ['誰かに話したくなったら、', '相談窓口', 'はいつでもここにあります。'],
+  es: ['Si en algún momento quieres hablar con alguien, las ', 'líneas de ayuda', ' están aquí.'],
 };
 // The same quiet line for words about being controlled, in private writing only: pass the
 // checkRisk result and the line leads with the protection line for the region (113 in Taiwan,
@@ -508,13 +749,17 @@ const SOFT_LINE = {
 const CONTROL_LINE = {
   zh: ['有人這樣管著你的時候，可以找', '談談，不用先確定什麼。', '其他求助專線'],
   en: ['When someone keeps this kind of hold on you, you can talk it over with ', '. You do not need to be sure of anything first. ', 'Other help lines'],
+  ja: ['誰かにこんなふうに縛られているとき、', 'に相談できます。はっきり分かっていなくても大丈夫です。', 'ほかの相談窓口'],
+  es: ['Cuando alguien te controla de esta manera, puedes hablarlo con ', '. No hace falta que tengas nada claro antes. ', 'Otras líneas de ayuda'],
 };
 const CONTROL_NAME = {
-  TW: { zh: '113 保護專線', en: 'the 113 protection line' },
-  US: { zh: '全國家暴求助專線 1-800-799-7233', en: 'the National Domestic Violence Hotline, 1-800-799-7233' },
+  TW: { zh: '113 保護專線', en: 'the 113 protection line', ja: '113 保護ダイヤル', es: 'la línea de protección 113' },
+  US: { zh: '全國家暴求助專線 1-800-799-7233', en: 'the National Domestic Violence Hotline, 1-800-799-7233', ja: '全米DVホットライン 1-800-799-7233', es: 'la Línea Nacional contra la Violencia Doméstica, 1-800-799-7233' },
+  JP: { zh: 'DV相談＋ 0120-279-889', en: 'DV Soudan Plus, 0120-279-889', ja: 'DV相談＋ 0120-279-889', es: 'DV Soudan Plus, 0120-279-889' },
+  ES: { zh: '016 性別暴力專線', en: 'the 016 gender violence line', ja: '016 ジェンダー暴力相談', es: 'el 016' },
 };
 export function softLine(h, lang, result) {
-  const k = lang === 'en' ? 'en' : 'zh';
+  const k = lkey(lang);
   const region = result && result.control ? getRegion(lang) : null;
   const first = region && CONTROL_NAME[region] ? resourcesFor(lang, region, ['control']).find((r) => r.for === 'abuse' && r.number) : null;
   if (first) {
@@ -533,14 +778,18 @@ export function softLine(h, lang, result) {
 }
 
 const REGION_LABEL = {
-  zh: { title: '地區', TW: '台灣', US: '美國', other: '其他地方' },
-  en: { title: 'Region', TW: 'Taiwan', US: 'US', other: 'Elsewhere' },
+  zh: { title: '地區', TW: '台灣', US: '美國', JP: '日本', ES: '西班牙', MX: '墨西哥', CN: '中國大陸', other: '其他地方' },
+  en: { title: 'Region', TW: 'Taiwan', US: 'US', JP: 'Japan', ES: 'Spain', MX: 'Mexico', CN: 'Mainland China', other: 'Elsewhere' },
+  ja: { title: '地域', TW: '台湾', US: 'アメリカ', JP: '日本', ES: 'スペイン', MX: 'メキシコ', CN: '中国本土', other: 'その他の地域' },
+  es: { title: 'Región', TW: 'Taiwán', US: 'EE. UU.', JP: 'Japón', ES: 'España', MX: 'México', CN: 'China continental', other: 'Otro lugar' },
 };
+export const regionLabel = (region, lang) => REGION_LABEL[lkey(lang)][region] || region;
+loc('safety', { lines: LINES, soft: SOFT_LINE, control: CONTROL_LINE, controlName: CONTROL_NAME, region: REGION_LABEL });
 
 // The help list with a small region switch. h is the app's element helper. `kinds` is
 // optional (checkRisk's kinds or its whole result): the lines that fit lead the list.
 export function helpList(h, lang, kinds) {
-  const k = lang === 'en' ? 'en' : 'zh';
+  const k = lkey(lang);
   const ul = h('ul', { class: 'resource-list' });
   const link = (r) => {
     if (r.number) return h('a', { class: 'btn call', href: `tel:${r.number}` }, r.display || r.number);

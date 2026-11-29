@@ -72,7 +72,8 @@ test('quiz: every result lists every other place, once, and shows its reason in 
 test('quiz: the mapping is fixed (the same choice always gives the same answer)', () => {
   for (const c of combos()) assert.deepEqual(suggest({ ...c }), suggest({ ...c }));
   const src = read('js/paths/quiz.js');
-  assert.ok(!/Math\.random|getRandomValues|import /.test(src), 'the quiz uses no randomness and imports nothing');
+  assert.ok(!/Math\.random|getRandomValues/.test(src), 'the quiz uses no randomness');
+  assert.deepEqual([...src.matchAll(/^import .* from '([^']+)';$/gm)].map((m) => m[1]), ['../locale.js'], 'the quiz imports only the language helper');
 });
 
 test('looking back is held after a low rating or a risk pause for 36 hours, and late at night', () => {

@@ -4,6 +4,7 @@
 //
 // Ranking is BM25 over weighted fields, with a boost when the whole query appears as written
 // and a small nudge toward newer items. See docs/search-and-rag.md for the formula.
+import { lkey, loc } from './locale.js';
 import { lensById, isNonAnswer, lensForTopics, lensForSession } from './lenses.js';
 import { mascot } from './mascot.js';
 
@@ -508,7 +509,7 @@ export function createJournalSearch({ h, getLang, db, getEntries, openEntry, ope
   const index = createIndex({ fields: JOURNAL_FIELDS });
   const st = { q: '', ready: false, loading: null, sources: { entries: [], nights: [], sessions: [] }, dom: null, timer: null };
   const L = () => S[getLang()] || S.en;
-  const lk = () => (getLang() === 'en' ? 'en' : 'zh');
+  const lk = () => lkey(getLang());
   const fmt = (ts, opts = { dateStyle: 'medium' }) => new Intl.DateTimeFormat(getLang(), opts).format(new Date(ts));
 
   // Read what is stored now and bring the index in line with it. Called each time the Journal
@@ -715,3 +716,5 @@ export function createJournalSearch({ h, getLang, db, getEntries, openEntry, ope
     size: () => index.size,
   };
 }
+
+loc('search', S);

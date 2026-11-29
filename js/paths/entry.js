@@ -1,6 +1,7 @@
 // The two small doors into the next-step tools: a row on the 換角度 home and one line after a
 // 換角度 summary ("想往下一步走？"). Loaded by dynamic import from js/lens-view.js, so the
 // lens still works if this file cannot be fetched. It also loads css/paths.css.
+import { lkey, loc } from '../locale.js';
 import { icon } from '../icons.js';
 
 export function ensureCss() {
@@ -38,7 +39,7 @@ export const ENTRY_TEXT = {
     aboutMapOpen: 'Open',
   },
 };
-const T = (lang) => ENTRY_TEXT[lang === 'en' ? 'en' : 'zh'];
+const T = (lang) => ENTRY_TEXT[lkey(lang)];
 
 // On the 換角度 home, under its own tiles.
 export function homeRow({ h, lang, onPaths, onMap }) {
@@ -62,3 +63,5 @@ export function aboutRow({ h, lang, onMap }) {
   const t = T(lang);
   return h('div', { class: 'paths-about', 'data-key': 'map-about' }, h('h2', {}, t.aboutMap), h('p', {}, t.aboutMapBody), h('button', { type: 'button', class: 'btn', 'data-key': 'map-about-open', onclick: onMap }, t.aboutMapOpen));
 }
+
+loc('paths.entry', ENTRY_TEXT);

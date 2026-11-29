@@ -7,6 +7,7 @@
 // This file and js/breathe.js import each other. That is safe because each only calls the
 // other's functions after both modules have loaded.
 
+import { lkey, loc, LOCALE_CODES } from './locale.js';
 import { breatheFlow } from './breathe.js';
 import { pickVoice, voicesReady, unlockSpeech } from './bedtime.js';
 import { helpList } from './safety.js';
@@ -112,7 +113,7 @@ export function createSpeaker(getLang) {
     voicesReady().catch(() => {});
     import('./db.js')
       .then(async (db) => {
-        for (const l of ['zh-TW', 'en']) saved[l] = await db.getSetting(`voice-${l}`, null);
+        for (const l of LOCALE_CODES) saved[l] = await db.getSetting(`voice-${l}`, null);
       })
       .catch(() => {});
   }
@@ -143,7 +144,7 @@ export function createSpeaker(getLang) {
       try {
         if (typeof speechSynthesis === 'undefined' || typeof SpeechSynthesisUtterance === 'undefined') return false;
         const lang = getLang();
-        const voice = pickVoice(lang === 'en' ? 'en' : 'zh', saved[lang]);
+        const voice = pickVoice(lkey(lang), saved[lang]);
         if (!voice) return false;
         speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(sentence);
@@ -345,3 +346,5 @@ export function calmSheet({ h, getLang }) {
     ];
   };
 }
+
+loc('calm', S);

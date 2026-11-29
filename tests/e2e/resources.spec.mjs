@@ -214,6 +214,8 @@ test.describe('resource finder, place and privacy', () => {
     await page.locator('#brand-help').click();
     // crisis lines first, then the door
     await expect(page.locator('#help .resource-list a[href="tel:1925"]')).toBeVisible();
+    // the door's module loads on first use, a moment after the lines are drawn
+    await key(page, 'resources-open').waitFor();
     expect(await page.evaluate(() => {
       const list = document.querySelector('#help .resource-list');
       const door = document.querySelector('[data-key="resources-open"]');

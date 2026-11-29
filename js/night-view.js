@@ -1,5 +1,6 @@
 // The bedtime ritual: set a worry down, note one kind thing, listen to a short wind-down
 // track, and get a postcard. Every step can be skipped. No streaks, no reminders of missed days.
+import { lkey, loc } from './locale.js';
 import { TRACKS, THEMES, THEME_TRACK, trackById, buildScript, BedtimePlayer, pickVoice, voicesFor, voicesReady, unlockSpeech } from './bedtime.js';
 import { cardSvg, postcardPng, sharePng } from './postcard.js';
 import { checkRisk, helpList } from './safety.js';
@@ -144,7 +145,7 @@ export function isEvening(d = new Date()) {
 export function createNightView({ h, add, getLang, rerender, toast, db, onExit, latestMood, openGentle }) {
   const st = { run: 0, preparing: false, stage: 'card', worry: '', themes: [], keep: true, kind: '', track: null, player: null, line: '', lineIndex: 0, paused: false, readAlong: false, postcard: null, jar: [], voiceName: null };
   const L = () => S[getLang()] || S.en;
-  const lk = () => (getLang() === 'en' ? 'en' : 'zh');
+  const lk = () => lkey(getLang());
   // suggested track: mod and store once loaded, optIn, and dec for tonight's suggestion
   const pol = { mod: null, store: null, optIn: undefined, dec: null, whyOpen: false };
   const PT = () => pol.mod.policyText(getLang());
@@ -493,7 +494,7 @@ export function createNightView({ h, add, getLang, rerender, toast, db, onExit, 
     const script = buildScript(trackId, st.themes, lang);
     await voicesReady();
     if (run !== st.run) return; // the person left while voices were loading
-    const voice = pickVoice(lang === 'en' ? 'en' : 'zh', st.voiceName);
+    const voice = pickVoice(lkey(lang), st.voiceName);
     st.readAlong = !voice;
     st.paused = false;
     st.line = '';
@@ -521,7 +522,7 @@ export function createNightView({ h, add, getLang, rerender, toast, db, onExit, 
     const track = trackById(st.track);
     if (!track) return tone();
     const t = track[lk()];
-    const voices = voicesFor(getLang() === 'en' ? 'en' : 'zh');
+    const voices = voicesFor(lkey(getLang()));
     return h(
       'div',
       { class: 'night-play' },
@@ -709,7 +710,7 @@ export function createNightView({ h, add, getLang, rerender, toast, db, onExit, 
     }
     const lines = L().sendLines;
     const date = new Intl.DateTimeFormat(getLang(), { dateStyle: 'long' }).format(new Date());
-    const svgFor = (line) => cardSvg({ seed: `send-${line}-${date}`, line, label: getLang() === 'en' ? 'Good night' : '晚安', date });
+    const svgFor = (line) => cardSvg({ seed: `send-${line}-${date}`, line, label: L().nightLabel, date });
     const pick = st.sendPick ?? null;
     const preview = pick !== null ? h('div', { class: 'send-preview', role: 'img', 'aria-label': lines[pick] }) : null;
     if (preview) preview.innerHTML = svgFor(lines[pick]);
@@ -905,3 +906,5 @@ export function createNightView({ h, add, getLang, rerender, toast, db, onExit, 
   // active: a ritual step is on screen; busy: that, or a track is getting ready to play
   return { view, card, begin, active: () => st.stage !== 'card', busy: () => st.stage !== 'card' || st.preparing, stopAll };
 }
+
+loc('night', S);

@@ -5,6 +5,7 @@
 //          typed (the language mirror, live), a microphone, and 下一步
 // What happens after 下一步 (the three doors, saving once) is in js/app.js. Text that matches
 // the risk check is never lit, counted or drawn: help lines are shown and the words stay.
+import { loc, pick, mirrorOk } from './locale.js';
 import { checkRisk, holdsBack, softOnly, softLine, helpList } from './safety.js';
 import { icon } from './icons.js';
 import { AREAS, areaById, allQuestions, pickQuestion, DECK } from './questions.js';
@@ -71,7 +72,6 @@ export const RECENT_KEY = 'recentQuestions';
 
 export function createComposer({ h, add, getLang, render, toast, getState, recStage, onNext, exchangeBox, db, aiQuestion }) {
   const L = () => S[getLang()] || S['zh-TW'];
-  const zh = () => getLang() !== 'en';
   const c = { noBack: '', stage: 'grid', text: '', area: null, q: null, riskPause: false, riskOk: '', recent: null, local: null, flip: 0, lit: 0, ai: '', fromTile: null };
   let clues = null;
   let cluesWait = null;
@@ -153,6 +153,11 @@ export function createComposer({ h, add, getLang, render, toast, getState, recSt
     }
     // a phrase that was denied or is in the past: no pause, one quiet line under the marks
     const quiet = softOnly(found) ? softLine(h, getLang(), found) : null;
+    // no word lists for Japanese or Spanish yet: the words are shown plain, with no marks
+    if (!mirrorOk(getLang())) {
+      lit.replaceChildren(h('p', { class: 'composer-lit-text' }, text.slice(0, 600)), ...(quiet ? [quiet] : []));
+      return;
+    }
     if (!clues) {
       // one redraw when the word lists arrive, however many keys were pressed while waiting:
       // a second redraw would find nothing new and take the pop away from the first marks
@@ -212,7 +217,7 @@ export function createComposer({ h, add, getLang, render, toast, getState, recSt
               },
             },
             h('span', { class: 'nine-icon', 'aria-hidden': 'true' }, icon(a.icon, { size: 26 })),
-            h('span', { class: 'nine-name' }, zh() ? a.zh : a.en)
+            h('span', { class: 'nine-name' }, pick(a, getLang()))
           )
         )
       ),
@@ -295,7 +300,7 @@ export function createComposer({ h, add, getLang, render, toast, getState, recSt
           ? h(
               'p',
               { class: 'q-area' },
-              h('span', { class: 'q-area-name', 'data-key': 'q-area' }, h('span', { 'aria-hidden': 'true' }, icon(area.icon, { size: 18 })), zh() ? area.zh : area.en),
+              h('span', { class: 'q-area-name', 'data-key': 'q-area' }, h('span', { 'aria-hidden': 'true' }, icon(area.icon, { size: 18 })), pick(area, getLang())),
               idle ? h('button', { type: 'button', class: 'link q-area-change', 'data-key': 'composer-area-clear', onclick: () => ((c.stage = 'grid'), (c.area = null), (c.q = null), render()) }, s.areaChange) : null
             )
           : null,
@@ -465,3 +470,5 @@ export function createComposer({ h, add, getLang, render, toast, getState, recSt
     },
   };
 }
+
+loc('composer', S);

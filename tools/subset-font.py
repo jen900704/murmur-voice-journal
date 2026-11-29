@@ -1,7 +1,10 @@
 """Build the bundled fonts, each cut down to the characters the app's own text uses so they
 stay small enough to work offline:
-  fonts/murmur-round.woff2  from jf open huninn (justfont, SIL OFL 1.1): interface text
-  fonts/murmur-black.woff2  from Noto Sans TC Black (Google/Adobe, SIL OFL 1.1): big titles and numerals
+  fonts/murmur-round.woff2     from jf open huninn (justfont, SIL OFL 1.1): interface text
+  fonts/murmur-black.woff2     from Noto Sans TC Black (Google/Adobe, SIL OFL 1.1): big titles and numerals
+  fonts/murmur-round-ja.woff2  the same two sources, cut to what Japanese needs on top of the
+  fonts/murmur-black-ja.woff2  files above: kana, Japanese punctuation and the characters of
+                               locales/ja.json. Loaded only when the language is Japanese.
 
 Under the OFL a subset is a modified version, so it carries its own name ("Murmur Round")
 and keeps the original copyright notice; fonts/OFL-jf-open-huninn.txt is the licence.
@@ -12,37 +15,86 @@ Usage:
   pip install fonttools brotli
   python3 tools/subset-font.py /tmp/open-huninn-font/font/jf-openhuninn-2.1.ttf
   python3 tools/subset-font.py NotoSansTC-Black.otf "Murmur Black" fonts/murmur-black.woff2
+  python3 tools/subset-font.py /tmp/open-huninn-font/font/jf-openhuninn-2.1.ttf "Murmur Round JA" fonts/murmur-round-ja.woff2 --locale ja
+  python3 tools/subset-font.py NotoSansTC-Black.otf "Murmur Black JA" fonts/murmur-black-ja.woff2 --locale ja
 
-Run it again after adding interface text with characters the font does not have yet.
+Run it again after adding interface text with characters the font does not have yet, and
+after locales/ja.json or locales/es.json gains text.
 The person's own writing is shown in the system font, so it never depends on this subset.
+
+What each language gets (measured 2026-11-29, see docs/architecture.md):
+  es     accented letters and ¿ ¡ « » are in both sources; they are part of the base files.
+  ja     jf open huninn has the kana and every JIS level 1 kanji. Noto Sans TC Black has the
+         kana but lacks about 280 of those kanji (new-form characters such as 図 and 変): a
+         title that uses one shows it in the system's Japanese font. A Japanese Black source
+         (Noto Sans JP Black) would close that gap.
+  zh-CN  neither source has the Simplified characters (about a quarter of the app's text as
+         Simplified is missing from each), so zh-CN uses the system's Simplified fonts for
+         all text (css/style.css, html[lang=zh-Hans-CN]) and no Simplified text is scanned here.
+
+The script prints how many wanted characters the source font does not have.
 """
 
 import glob
+import json
 import sys
 
 from fontTools import subset
 from fontTools.ttLib import TTFont
 
-SRC = sys.argv[1] if len(sys.argv) > 1 else '/tmp/open-huninn-font/font/jf-openhuninn-2.1.ttf'
-FAMILY = sys.argv[2] if len(sys.argv) > 2 else 'Murmur Round'
-OUT = sys.argv[3] if len(sys.argv) > 3 else 'fonts/murmur-round.woff2'
+args = [a for a in sys.argv[1:] if not a.startswith('--')]
+LOCALE = None
+if '--locale' in sys.argv:
+    LOCALE = sys.argv[sys.argv.index('--locale') + 1]
+    args = [a for a in args if a != LOCALE]
+SRC = args[0] if len(args) > 0 else '/tmp/open-huninn-font/font/jf-openhuninn-2.1.ttf'
+FAMILY = args[1] if len(args) > 1 else 'Murmur Round'
+OUT = args[2] if len(args) > 2 else 'fonts/murmur-round.woff2'
+
+
+def locale_text(code):
+    """Every translated string of one locale file (null entries have no text yet)."""
+    with open(f'locales/{code}.json', encoding='utf8') as f:
+        return ''.join(v for v in json.load(f).values() if isinstance(v, str))
+
 
 chars = set(chr(c) for c in range(0x20, 0x7F))
-chars |= set('，。、；：？！「」『』（）《》〈〉…～・—–→↗')
-# Murmur Black also sets the person's own line on the keepsake card, so it carries the 5,401
-# common characters of Big5 (tools/big5-common.txt) as well, to avoid mixed weights in a line.
-if 'Black' in FAMILY:
-    with open('tools/big5-common.txt', encoding='utf8') as f:
-        chars |= set(f.read())
-# the resource finder's cards are drawn from data/resources/*.json, so that text counts too
-for path in glob.glob('js/**/*.js', recursive=True) + glob.glob('data/resources/*.json') + ['index.html', 'manifest.webmanifest']:
-    with open(path, encoding='utf8') as f:
-        chars |= set(f.read())
+if LOCALE == 'ja':
+    # hiragana, katakana (with the long vowel mark and middle dot), CJK punctuation, full-width forms
+    chars |= set(chr(c) for c in range(0x3041, 0x3097)) | set(chr(c) for c in range(0x30A0, 0x3100))
+    chars |= set('、。，．・：；？！「」『』（）［］【】〜ー…々〆〇￥＃＋％＆＠') | set(chr(c) for c in range(0xFF10, 0xFF1A))
+    chars |= set(locale_text('ja'))
+    # what the code itself writes in Japanese: the language's own name and the help lines
+    import re
+    with open('js/locale.js', encoding='utf8') as f:
+        chars |= set(ch for ch in f.read() if '\u3040' <= ch <= '\u30ff') | set('日本語')
+    with open('js/safety.js', encoding='utf8') as f:
+        for m in re.finditer(r"\b(?:ja|displayJa): '([^']*)'|\bja: \[([^\]]*)\]|\bja: \{([^}]*)\}", f.read()):
+            chars |= set(''.join(g or '' for g in m.groups()))
+elif LOCALE:
+    raise SystemExit(f'no font recipe for locale {LOCALE}: es is part of the base files, zh-CN uses system fonts')
+else:
+    chars |= set('，。、；：？！「」『』（）《》〈〉…～・—–→↗')
+    # Spanish: Latin-1 letters, inverted marks and guillemets, so es needs no file of its own
+    chars |= set('áéíóúüñÁÉÍÓÚÜÑ¿¡«»ªº“”‘’')
+    # Murmur Black also sets the person's own line on the keepsake card, so it carries the 5,401
+    # common characters of Big5 (tools/big5-common.txt) as well, to avoid mixed weights in a line.
+    if 'Black' in FAMILY:
+        with open('tools/big5-common.txt', encoding='utf8') as f:
+            chars |= set(f.read())
+    # the resource finder's cards are drawn from data/resources/*.json, so that text counts too
+    # js/zh-t2s.js is a conversion table, not text anyone reads
+    for path in [p for p in glob.glob('js/**/*.js', recursive=True) if not p.endswith('zh-t2s.js')] + glob.glob('data/resources/*.json') + ['data/recs.json', 'index.html', 'manifest.webmanifest']:
+        with open(path, encoding='utf8') as f:
+            chars |= set(f.read())
+    chars |= set(locale_text('es'))
 
 opts = subset.Options()
 opts.flavor = 'woff2'
 opts.layout_features = ['*']
 font = TTFont(SRC)
+have = set(font.getBestCmap().keys())
+missing = sorted(ch for ch in chars if ord(ch) not in have and ord(ch) > 0x20 and not ('' <= ch <= ''))
 sub = subset.Subsetter(opts)
 sub.populate(text=''.join(sorted(chars)))
 sub.subset(font)
@@ -56,4 +108,7 @@ for rec in font['name'].names:
         rec.string = f'{FAMILY}; subset made for Murmur'
 font.flavor = 'woff2'
 font.save(OUT)
-print(OUT, len(chars), 'characters')
+kept = len(font.getBestCmap())
+print(OUT, len(chars), 'characters wanted,', kept, 'in the file,', len(missing), 'not in the source font')
+if missing and '--missing' in sys.argv:
+    print(''.join(missing))

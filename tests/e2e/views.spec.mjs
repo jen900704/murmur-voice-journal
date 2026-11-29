@@ -33,7 +33,7 @@ for (const [locale, scheme] of [
 
 test('language switch persists across reloads', async ({ page }) => {
   await page.goto('/#about');
-  await page.getByRole('button', { name: '中文' }).click();
+  await page.getByRole('button', { name: '繁體中文', exact: true }).click();
   await expect(page.locator('h1')).toContainText('低語日記');
   await page.reload();
   await expect(page.locator('h1')).toContainText('低語日記');

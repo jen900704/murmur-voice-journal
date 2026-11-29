@@ -12,11 +12,12 @@
 //
 // The data (data/resources/*.json) is same-origin and precached by sw.js; typing a place
 // makes no request at all.
-import { checkRisk, helpList, getRegion, setRegion, REGIONS, resourcesFor } from '../safety.js';
+import { lkey, loc, pick, marks, htmlLang, DATA_NS } from '../locale.js';
+import { checkRisk, helpList, getRegion, setRegion, REGIONS, FINDER_REGIONS, regionLabel, resourcesFor } from '../safety.js';
 import { icon } from '../icons.js';
 import { CATEGORIES, FROM, plan, crisisRow, prefillUrl } from './rules.js';
 import { matchPlace, MAX_PLACE } from './places.js';
-import { TEXT, SCRIPTS } from './text.js';
+import { TEXT, SCRIPTS, SCRIPT_GLOSS } from './text.js';
 
 const FILES = { manifest: 'manifest.json', tw: 'tw.json', us: 'us.json', counties: 'tw-counties.json', twPlaces: 'tw-places.json', usPlaces: 'us-places.json' };
 const PLACE_KEY = 'murmur-resource-place';
@@ -43,6 +44,10 @@ function loadData() {
       });
     dataPromise = Promise.all(Object.values(FILES).map(get)).then((list) => {
       const d = Object.fromEntries(Object.keys(FILES).map((k, i) => [k, list[i]]));
+      // the cards' text gets its ids for the other languages (js/locale.js)
+      loc(DATA_NS.tw, d.tw);
+      loc(DATA_NS.us, d.us);
+      loc(DATA_NS.counties, d.counties);
       return { manifest: d.manifest, tw: d.tw, us: d.us, counties: d.counties, gaz: { tw: d.twPlaces, us: d.usPlaces } };
     });
     dataPromise.catch(() => (dataPromise = null));
@@ -79,9 +84,12 @@ function caption(r) {
 
 export function resourcesSheet({ h, getLang, close, from = null }) {
   ensureCss();
-  const k = () => (getLang() === 'en' ? 'en' : 'zh');
+  const k = () => lkey(getLang());
   const T = () => TEXT[k()];
-  const tr = (o) => (o ? o[k()] || o.zh || '' : '');
+  const tr = (o) => (o ? pick(o, getLang()) || o.zh || '' : '');
+  // Taiwan and the US have data; every other region shows its help lines and says so
+  const noFinder = () => !FINDER_REGIONS.includes(st.region);
+  const noFinderNote = () => h('p', { class: 'res-note', 'data-key': 'res-no-finder' }, st.region === 'other' ? T().other : T().finderOnly(regionLabel(st.region, getLang())));
   const start = Object.prototype.hasOwnProperty.call(FROM, from) ? FROM[from] : null;
   const st = { cat: start, text: '', place: null, who: 'self', cost: false, remember: false, region: getRegion(getLang()), data: null, failed: false, risk: null };
   const remembered = savedPlace();
@@ -198,7 +206,7 @@ export function resourcesSheet({ h, getLang, close, from = null }) {
           st.place = null;
           if (st.text) rematch();
           draw();
-        } }, T().region[r])
+        } }, regionLabel(r, getLang()))
       )
     );
   }
@@ -210,7 +218,7 @@ export function resourcesSheet({ h, getLang, close, from = null }) {
       { class: 'res-foot' },
       T().foot,
       ' ',
-      h('span', { class: 'res-src' }, `${T().source}${k() === 'en' ? ': ' : '：'}`, src.name || '', item.basis === 'secondary' ? `（${T().secondary}）` : '', ' · ', `${T().checked} ${item.checked || ''}`)
+      h('span', { class: 'res-src' }, `${T().source}${marks(getLang()).colon}`, src.name || '', item.basis === 'secondary' ? `（${T().secondary}）` : '', ' · ', `${T().checked} ${item.checked || ''}`)
     );
   }
 
@@ -229,7 +237,11 @@ export function resourcesSheet({ h, getLang, close, from = null }) {
   function sayPanel(id) {
     const cat = st.cat;
     const first = st.region === 'US' ? 1 : 0; // the language the call is made in comes first
-    const line = (pair) => h('li', {}, h('span', { class: 'res-say-main', lang: first ? 'en' : 'zh-Hant' }, pair[first]), h('span', { class: 'res-say-gloss', lang: first ? 'zh-Hant' : 'en' }, pair[1 - first]));
+    // under it, what the line means: in Japanese or Spanish when that is the app's language,
+    // otherwise the other of the two written languages
+    const own = ['ja', 'es'].includes(k());
+    const line = (pair) =>
+      h('li', {}, h('span', { class: 'res-say-main', lang: first ? 'en' : 'zh-Hant' }, pair[first]), h('span', { class: 'res-say-gloss', lang: own ? htmlLang(getLang()) : first ? 'zh-Hant' : 'en' }, own ? pick(SCRIPT_GLOSS.get(pair), getLang()) : pair[1 - first]));
     const block = (title, pairs) => [h('p', { class: 'res-say-title' }, title), h('ul', { class: 'res-say' }, pairs.map(line))];
     const self = block(T().saySelf, [SCRIPTS.self[cat]]);
     const other = block(T().sayOther, [SCRIPTS.other[cat]]);
@@ -250,7 +262,7 @@ export function resourcesSheet({ h, getLang, close, from = null }) {
       { class: 'res-card' + (e.verified ? '' : ' res-card--unverified'), 'data-key': `res-card-${e.id}` },
       h('h4', {}, tr(e.name)),
       h('p', { class: 'res-what' }, tr(e.what)),
-      e.hours ? h('p', { class: 'res-hours' }, `${T().hours}${k() === 'en' ? ': ' : '：'}`, tr(e.hours)) : null,
+      e.hours ? h('p', { class: 'res-hours' }, `${T().hours}${marks(getLang()).colon}`, tr(e.hours)) : null,
       e.note ? h('p', { class: 'res-small' }, tr(e.note)) : null,
       h(
         'div',
@@ -278,7 +290,7 @@ export function resourcesSheet({ h, getLang, close, from = null }) {
         { class: 'res-card', 'data-key': `res-card-${l.id}` },
         h('h4', {}, name),
         h('p', { class: 'res-what' }, T().dvLocal),
-        h('div', { class: 'res-actions' }, l.canCall ? callBtn(l.tel, `${T().call} ${l.display}`.replace('轉', k() === 'en' ? T().dvExt : '轉'), `res-call-${l.id}`) : h('span', { class: 'res-tag' }, T().confirmSite)),
+        h('div', { class: 'res-actions' }, l.canCall ? callBtn(l.tel, `${T().call} ${l.display}`.replace('轉', k() === 'zh' ? '轉' : k() === 'zh-CN' ? '转' : T().dvExt), `res-call-${l.id}`) : h('span', { class: 'res-tag' }, T().confirmSite)),
         sayPanel(l.id),
         foot(l)
       );
@@ -336,7 +348,7 @@ export function resourcesSheet({ h, getLang, close, from = null }) {
   function resultNodes() {
     if (st.failed) return [h('p', { class: 'res-note', role: 'status' }, T().broken)];
     if (!st.data) return [h('p', { class: 'muted', role: 'status' }, T().loading)];
-    if (st.region === 'other') return [h('p', { class: 'res-note' }, T().other)];
+    if (noFinder()) return [noFinderNote()];
     const p = plan({ lang: getLang(), region: st.region, category: st.cat, place: st.place && st.place.id ? st.place : null, cost: st.cost, data: st.data });
     const out = [];
     const status = [];
@@ -430,8 +442,8 @@ export function resourcesSheet({ h, getLang, close, from = null }) {
       h('p', { class: 'res-lead' }, T().lead),
       crisis(),
       regionChips(),
-      st.region === 'other'
-        ? h('p', { class: 'res-note' }, T().other)
+      noFinder()
+        ? noFinderNote()
         : [
             h('p', { class: 'res-pick-title', id: 'res-pick-title' }, T().pick),
             h(
@@ -460,8 +472,8 @@ export function resourcesSheet({ h, getLang, close, from = null }) {
       h('div', { class: 'res-head' }, h('h2', { tabindex: '-1' }, T().cats[st.cat]), h('button', { type: 'button', class: 'link', 'data-key': 'res-cats-back', onclick: () => setCat(null) }, T().backToCats)),
       crisis(),
       safe ? h('ul', { class: 'res-items res-safe-notes', 'data-key': 'res-safe-notes' }, T().safeNotes.map((s) => h('li', {}, s))) : null,
-      st.region === 'other' ? regionChips() : null,
-      st.region === 'other' ? null : refine(),
+      noFinder() ? regionChips() : null,
+      noFinder() ? null : refine(),
       results,
       h('p', { class: 'res-foot res-foot--page' }, T().foot),
     ];
@@ -489,6 +501,6 @@ export function resourcesSheet({ h, getLang, close, from = null }) {
 // The row under the help lines in About: crisis lines first, then this door.
 export function moreRow({ h, lang, onOpen }) {
   ensureCss();
-  const t = TEXT[lang === 'en' ? 'en' : 'zh'];
+  const t = TEXT[lkey(lang)];
   return h('div', { class: 'res-more' }, h('p', { class: 'res-small' }, t.moreBody), h('button', { type: 'button', class: 'btn', 'data-key': 'resources-open', onclick: onOpen }, t.more));
 }

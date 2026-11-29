@@ -13,6 +13,7 @@
 // Couple safety, by what is absent: no location, no phone or message checks, no read
 // receipts, no view of the other person's activity, no streaks, no counts of passes. Leaving
 // is silent. Nothing from here goes to a model, the language mirror, search or a postcard.
+import { lkey, htmlLang } from '../locale.js';
 import { checkRisk, holdsBack, softLine, helpList } from '../safety.js';
 import { MODES, LEVELS, FOR_ME, cardById, cardText, pairText, cardsFor, ceiling, gentler } from './decks.js';
 import { GAMES, LADDER_SETS, createTable, shuffle } from './games.js';
@@ -37,7 +38,7 @@ const count = (s) => [...String(s || '')].length;
 
 export function modesSheet({ h, getLang, toast, close, incoming = null }) {
   ensureCss();
-  const lang = () => (getLang() === 'en' ? 'en' : 'zh');
+  const lang = () => lkey(getLang());
   const T = () => MODES_TEXT[lang()];
   const say = (msg) => toast && toast(msg);
   const st = {
@@ -102,7 +103,7 @@ export function modesSheet({ h, getLang, toast, close, incoming = null }) {
       h('span', {}, h('span', { class: 'modes-check-label' }, label), hint ? h('span', { class: 'muted small modes-check-hint' }, hint) : null)
     );
   const cardBlock = (text, mode, tag) =>
-    h('div', { class: `modes-card modes-card--${mode}`, ...key('modes-card') }, tag ? h('p', { class: 'modes-card-tag' }, tag) : null, h('p', { class: 'modes-card-text', lang: lang() === 'en' ? 'en' : 'zh-TW' }, text));
+    h('div', { class: `modes-card modes-card--${mode}`, ...key('modes-card') }, tag ? h('p', { class: 'modes-card-tag' }, tag) : null, h('p', { class: 'modes-card-text', lang: htmlLang(getLang()) }, text));
   const three = (...buttons) => h('div', { class: 'modes-three' }, buttons);
   const btn = (k, label, onclick, cls = '') => h('button', { type: 'button', class: 'btn' + cls, ...key(k), onclick }, label);
   const backLink = (to = 'home') => h('button', { type: 'button', class: 'link modes-back', ...key('modes-back'), onclick: () => (to === 'home' ? home() : go(to)) }, T().back);

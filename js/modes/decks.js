@@ -11,6 +11,7 @@
 // Murmur writes its own questions. Nothing here is sexual, and nothing here may match NEVER.
 // Deep cards about something hard ask what helped and what is wanted now, not what happened.
 
+import { lkey, loc } from '../locale.js';
 export const MODES = ['couple', 'friends', 'family'];
 export const LEVELS = ['light', 'closer', 'deep'];
 export const KINDS = ['ask', 'guess', 'thanks', 'dare'];
@@ -219,7 +220,7 @@ export const DARE_NEVER = [
 // Words that take a warm family for granted: a card that uses one must carry the flag.
 export const WARM_WORDS = /全家|我們家|家裡的故事|長輩|像我這個年紀|謝謝你一直沒說|whole family|our family|family story|family outing|\belder|when you were my age|thank-you you have never/i;
 
-const lk = (lang) => (lang === 'en' ? 'en' : 'zh');
+const lk = (lang) => lkey(lang);
 export const cardText = (card, lang) => (card ? card[lk(lang)] : '');
 export const cardById = (id) => DECK.find((c) => c.id === id) || null;
 export const pairText = (pair, lang) => pair[lk(lang)];
@@ -303,3 +304,5 @@ export function deckProblems() {
   for (const c of FOR_ME) checkText(c.id, c.zh, c.en);
   return out;
 }
+
+loc('decks', { deck: DECK, pairs: PAIRS, forMe: FOR_ME });

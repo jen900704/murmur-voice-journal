@@ -1,7 +1,8 @@
 // Words from speech, only when the browser can recognise speech on this device. Audio is never
 // sent to a server from here: if the on-device mode cannot be confirmed, nothing is recognised
 // and the recording is used for the voice measures alone.
-const tagFor = (lang) => (lang === 'en' ? 'en-US' : 'zh-TW');
+import { localeOf } from './locale.js';
+const tagFor = (lang) => localeOf(lang).speech;
 
 // Resolves to true only when the browser reports that this language is ready to run locally.
 // "downloadable" does not count: fetching a language pack would be a network request.

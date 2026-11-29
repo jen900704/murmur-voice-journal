@@ -11,6 +11,7 @@
 // relationship modes imports this file (tests/egress.test.mjs checks the import graph).
 // Pure data and functions; runs in Node for the tests.
 
+import { loc } from './locale.js';
 export const RINGS = [
   { id: 1, zh: '最靠近', en: 'Closest' },
   { id: 2, zh: '靠近', en: 'Closer' },
@@ -255,3 +256,5 @@ export const MAP_TEXT = {
     back: 'Back',
   },
 };
+
+loc('supportMap', { rings: RINGS, shapes: SHAPES, helps: HELPS, prompts: PROMPTS, text: MAP_TEXT });

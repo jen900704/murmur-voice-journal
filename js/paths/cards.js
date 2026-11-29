@@ -6,6 +6,7 @@
 
 // Pictures: circles, half circles and square blocks only, in the four spot colours, on a
 // 100 x 100 field. Classes are coloured in css/paths.css (j 玉, r 朱, s 黃, p 粉, i 墨, w 紙).
+import { loc } from '../locale.js';
 const ART = {
   door: '<rect class="i" x="30" y="18" width="40" height="64"/><path class="s" d="M36 82V44a14 14 0 0 1 28 0v38z"/><circle class="r" cx="58" cy="60" r="4"/>',
   bridge: '<path class="j" d="M10 66a40 40 0 0 1 80 0z"/><path class="w" d="M30 66a20 20 0 0 1 40 0z"/><rect class="i" x="10" y="66" width="80" height="10"/><circle class="r" cx="50" cy="20" r="6"/>',
@@ -132,3 +133,5 @@ export const CARD_TEXT = {
     pick: (w) => `Choose "${w}"`,
   },
 };
+
+loc('paths.cards', { cards: CARDS, text: CARD_TEXT });

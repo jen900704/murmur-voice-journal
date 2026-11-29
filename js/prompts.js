@@ -4,6 +4,7 @@
 // Share links carry only a prompt's index, so the two lists stay parallel; from here on, add
 // new prompts at the end rather than replacing one in place.
 
+import { loc, lkey } from './locale.js';
 export const DAILY = {
   'zh-TW': [
     '今天你注意到了什麼小事？',
@@ -97,8 +98,10 @@ export function dayNumber(date = new Date()) {
 }
 
 export function promptOfDay(lang, date = new Date()) {
-  const list = DAILY[lang] || DAILY.en;
+  const list = DAILY[lang] || DAILY[lkey(lang)] || DAILY.en;
   // a fixed shuffle so neighbouring days are not neighbouring prompts
   const i = (dayNumber(date) * 17 + 5) % list.length;
   return { index: i, text: list[i] };
 }
+
+loc('prompts', DAILY);

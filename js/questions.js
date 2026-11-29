@@ -5,6 +5,7 @@
 // health. Every question can be skipped with the shuffle.
 // The 40 daily prompts (js/prompts.js) come first in the full list, so old #ask=N links keep
 // their numbers; the deck follows.
+import { lkey, loc } from './locale.js';
 import { DAILY } from './prompts.js';
 
 // The nine areas, in grid order, with the icon (js/icons.js), the lens topics each one feeds
@@ -112,12 +113,12 @@ export const NEVER_ASK = /(地址|住址|身分證|電話|手機號|公司名|�
 // a follow-up must stay open: never "did you do it"
 export const CLOSED_BACK = /(了嗎|了沒|有沒有去|做了嗎|^did you|^did it|^have you|^is that still|^are you still)/i;
 
-const lk = (lang) => (lang === 'en' ? 'en' : 'zh');
+const lk = (lang) => lkey(lang);
 
 // Every question with its number: the daily prompts (d0..d39), then the deck. The number is
 // what #ask=N carries.
 export function allQuestions(lang) {
-  const daily = (DAILY[lang] || DAILY.en).map((text, i) => ({ id: `d${i}`, area: null, level: 'light', text }));
+  const daily = (DAILY[lang] || DAILY[lkey(lang)] || DAILY.en).map((text, i) => ({ id: `d${i}`, area: null, level: 'light', text }));
   return [...daily, ...DECK.map((q) => ({ id: q.id, area: q.area, level: q.level, presumes: q.presumes, sensory: q.sensory, text: q[lk(lang)] }))].map((q, index) => ({ ...q, index }));
 }
 export const questionById = (id, lang) => allQuestions(lang).find((q) => q.id === id) || null;
@@ -174,3 +175,5 @@ export function pickQuestion({ lang = 'zh-TW', area = null, recent = [], counts 
   }
   return pool[pool.length - 1];
 }
+
+loc('questions', { areas: AREAS, deck: DECK, backLead: BACK_LEAD });

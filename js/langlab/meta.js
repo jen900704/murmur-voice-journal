@@ -2,6 +2,7 @@
 // These are Murmur's own names. The short internal ids (negate, tentat, posemo ...) are only
 // keys; they are not LIWC variables and the numbers cannot be compared with LIWC output.
 
+import { lkey, loc } from '../locale.js';
 const M = {
   i: {
     en: ['I-words', 'Words that point at the writer: I, me, my, mine, myself.', 'It shows how often you wrote from your own point of view. It does not say why, and it is not a sign of any trait or state in one person.'],
@@ -272,7 +273,7 @@ const GROUP_LABELS = {
   zh: { core: '代名詞與否定', thinking: '思考的方式', feelings: '感受的詞與語氣', social: '人與關係', power: '位置與禮貌', loss: '失落與哀悼', drives: '動機', moral: '道德主題', style: '寫作風格', topics: '主題', empath: '主題詞（Empath）' },
 };
 
-const key = (lang) => (lang === 'en' ? 'en' : 'zh');
+const key = (lang) => lkey(lang);
 
 export function scoreMeta(id, uiLang) {
   const base = id.startsWith('empath:') ? 'empath' : id;
@@ -432,7 +433,7 @@ export function chooseObservations(res, cmp, max = 3) {
 export function observationText(item, uiLang, textLang) {
   const k = key(uiLang);
   const T = OBS_TEMPLATES[k];
-  const unit = OBS_UNIT[k][textLang === 'en' ? 'en' : 'zh'];
+  const unit = OBS_UNIT[k][lkey(textLang)];
   const n = obsRate(item.value);
   const pro = OBS_PRONOUN[item.id];
   if (pro && item.kind === 'counts') return T.pronoun(pro[k][0], pro[k][1], unit, n);
@@ -483,7 +484,7 @@ const VALID_TEXT = {
 // Returns { checked: boolean, text } for the language of the analysed text.
 export function validationNote(id, textLang, uiLang) {
   const T = VALID_TEXT[key(uiLang)];
-  const v = VALIDATION[textLang === 'en' ? 'en' : 'zh'];
+  const v = VALIDATION[lkey(textLang)];
   const auc = v.auc[id];
   const shown = auc === undefined ? '' : auc.toFixed(2).replace(/^0/, '');
   if (textLang === 'en') {
@@ -493,3 +494,5 @@ export function validationNote(id, textLang, uiLang) {
   if (auc === undefined) return { checked: false, text: T.zhNone };
   return { checked: true, auc, text: T.zhGrat(shown) };
 }
+
+loc('langMeta', { scores: M, notice: NOTICE, simplified: SIMPLIFIED_NOTE, groupNotes: GROUP_NOTES, groupLabels: GROUP_LABELS, obsPhrase: OBS_PHRASE, obsPronoun: OBS_PRONOUN, obsUnit: OBS_UNIT, obsTemplates: OBS_TEMPLATES, validText: VALID_TEXT });

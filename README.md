@@ -217,6 +217,7 @@ js/recorder.js        microphone capture, decoding, resampling to 16 kHz
 js/db.js              IndexedDB storage
 js/viz.js             voice shapes and charts (SVG)
 js/i18n.js            Traditional Chinese and English text
+js/locale.js          five languages over the two written ones: ids, lookup, fallback (locales/*.json)
 js/lenses.js          theory-lens content (14 approaches, zh-TW and en)
 js/lens-view.js       theory-lens screens
 js/safety.js          risk-language check and help lines

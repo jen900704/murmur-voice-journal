@@ -62,3 +62,23 @@ Also not confirmed on the check date, and worded that way in the app: whether 19
 ## Keeping it fresh
 
 `node tools/check-resources.mjs` lists entries older than 120 days and marks those past 180, which the app hides on its own. To re-check an entry: read its `source.url`, correct the entry, set `checked` to the day you read it, and update "Last full check" above when all are done. A person should look at every change to a phone number before it ships.
+
+## Help lines in the regions added with Japanese, Spanish and Simplified Chinese
+
+These are the crisis lines in `js/safety.js` (`LINES`), not finder data: the resource finder still covers Taiwan and the US only, and in these regions it shows the help lines and says so. Every row was read on 2026-11-29. A route that could not be confirmed as a link is shown as text with no `tel`, `sms` or web link.
+
+| Region | What | Source | Read | How it is used |
+|---|---|---|---|---|
+| JP | #いのちSOS 0120-061-338 (24 hours, free); よりそいホットライン 0120-279-338 (24 hours, free); いのちの電話 0120-783-556 (every day 16:00 to 21:00, free); 24時間子供SOSダイヤル 0120-0-78310 (24 hours) | 厚生労働省 まもろうよこころ 電話相談 https://www.mhlw.go.jp/mamorouyokokoro/soudan/tel/index.html ; the child line also on 文部科学省 https://www.mext.go.jp/a_menu/shotou/seitoshidou/06112216.html | 2026-11-29 | Call buttons. The ministry page's own link for the child line pointed at another number when read, so the number shown is the one printed on both pages |
+| JP | DV相談＋ 0120-279-889 (phone 24 hours) | 内閣府男女共同参画局 https://www.gender.go.jp/policy/sokushin/ouen/safe/dv/ | 2026-11-29 | Call button; leads the list for abuse and control. Its chat (12:00 to 22:00) is not linked: no address was verified |
+| JP | 110 police, 119 fire and ambulance | 横浜市 https://www.city.yokohama.lg.jp/lang/residents/living-guide/emergency/110-119.html | 2026-11-29 | Immediate danger |
+| ES | 024 (24 hours, 365 days, free, confidential); 112 for an imminent emergency | Ministerio de Sanidad https://www.sanidad.gob.es/linea024/home.htm | 2026-11-29 | Call buttons |
+| ES | 016 (24 hours, free, leaves no trace on the bill); WhatsApp 600 000 016 | La Moncloa, "Teléfono 016: ¿qué es y cómo funciona?" https://www.lamoncloa.gob.es/serviciosdeprensa/notasprensa/igualdad/Paginas/2026/telefono-016-que-es.aspx | 2026-11-29 | 016 is a call button. The WhatsApp number is text only (no deep link was tried) |
+| MX | Línea de la Vida 800 911 2000 (24 hours, 365 days, free, confidential) | IMSS, guía de autoayuda https://www.imss.gob.mx/sites/all/statics/salud/mental/GuiaAutoayuda.pdf ; 24-hour service also in PAHO https://www.paho.org/es/noticias/18-6-2024-celebran-25-anos-linea-vida | 2026-11-29 | Call button. No protection line was verified for Mexico, so abuse leads with 911 |
+| MX | 9-1-1 as the single emergency number | Centro Nacional de Información, "Llamadas de emergencia al número único 9-1-1" https://www.gob.mx/cms/uploads/attachment/file/911650/Llamadas_de_emergencia_9-1-1_202401.pdf | 2026-11-29 | Immediate danger |
+| US, Spanish | 988: press 2 for Spanish; text 988 in Spanish and type Ayuda when asked | 988 Lifeline FAQ https://988lifeline.org/faq/calling-the-988-lifeline/faq-is-the-988-lifeline-available-in-other-languages-for-non-english-speakers/ | 2026-11-29 | Shown in place of the English 988 rows when the interface is Spanish |
+| CN | 12356, the national psychological help line, in use nationwide from 2025-05-01 | 新华社 2025-05-08 https://www.news.cn/politics/20250508/b45e439c15bb4732858ad5c7640e9ba9/c.html | 2026-11-29 | Call button. The article does not state its hours, so the label claims none |
+| CN | 希望24热线 400-161-9995 ("operating 24/7") | findahelpline.com (a secondary source; "information verified by this helpline") https://findahelpline.com/countries/cn | 2026-11-29 | Call button; secondary basis |
+| CN | 110 police, 120 ambulance | 北京市人民政府 https://english.beijing.gov.cn/travellinginbeijing/quickguideontravelservices/traveltips/202108/t20210811_2466839.html | 2026-11-29 | Immediate danger |
+
+Not added because no page was read for them: Japan's こころの健康相談統一ダイヤル hours by prefecture, チャイルドライン, 189; Spain's ANAR line for minors; a Mexican protection line; mainland China's 12338. Re-check all of the above on the same schedule as the Taiwan and US lines.

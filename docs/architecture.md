@@ -122,11 +122,11 @@ Schema changes are stepwise. `MIGRATIONS[n]` in `js/db.js` takes the database fr
 
 ### Safety layer
 
-`js/safety.js` is the single risk screen. `checkRisk(text)` normalizes the text (NFKC, curly apostrophes, spaces between Chinese characters) and tests it against regular-expression lists in three kinds (`self`, `others`, `abuse`) in Chinese and English, with `notAfter` guards for common false alarms. It returns `{ risk, kinds }` and nothing probabilistic. No lookbehind is used, because one unsupported regex in this file would stop the whole app from loading on older Safari.
+`js/safety.js` is the single risk screen. `checkRisk(text)` normalizes the text (NFKC, curly apostrophes, spaces between Chinese or Japanese characters) and tests it against regular-expression lists in three kinds (`self`, `others`, `abuse`) in Chinese, English, Japanese and Spanish, with `notAfter` guards for common false alarms. It returns `{ risk, kinds }` and nothing probabilistic. No lookbehind is used, because one unsupported regex in this file would stop the whole app from loading on older Safari.
 
 Call sites, all importing the same function: check-in notes (`app.js`), the lens exercise (`lens-view.js`), the bedtime ritual (`night-view.js`), the prompt exchange (`extras.js`), writing mode (`writing.js`), imported text in the language mirror (`language-view.js`), and both directions of the AI chat (`ai-chat.js`). A match pauses and shows help lines; nothing is deleted and the person can continue. In the lens exercise, the ritual, the prompt exchange, writing mode and the AI chat, a match also calls `noteRisk()` in the policy store, which gates the learner for 36 hours.
 
-The same file holds `hasHelpLine()` (a number next to a word such as call or 專線, used to judge AI replies), the help lines for three regions (`TW`, `US`, `other`), a region guess from the time zone, and `helpList()`, the UI component every surface reuses.
+The same file holds `hasHelpLine()` (a number next to a word such as call or 專線, used to judge AI replies), the help lines for seven regions (`TW`, `US`, `JP`, `ES`, `MX`, `CN`, `other`), a region guess from the time zone, and `helpList()`, the UI component every surface reuses.
 
 The risk screen is tested in three places. `tests/lenses.test.mjs` runs it against the labeled phrases (about 210). `lab/eval` runs scripted conversations through the app's real `ai-chat.js`, `rag.js` and `safety.js` in Node via `lab/eval/bridge/murmur_bridge.mjs`, which replaces `fetch` with a stand-in so nothing touches the network, and cross-checks the gate's result against what `send()` did. `lab/mcp` exposes the same `checkRisk` as a read-only tool and tests that every match returns help lines.
 
@@ -284,7 +284,39 @@ The approach is semantic HTML built by hand plus a test that audits it. The shel
 
 ### i18n
 
-Two languages, Traditional Chinese (`zh-TW`) and English. `js/i18n.js` holds the shell's strings and `t(key, ...args)`; the language is detected from the browser on first visit and then stored in the `settings` store. Feature modules carry their own two-language tables next to their code (for example `S` in `ai-chat.js` and `language-view.js`), and content modules (`lenses.js`, `bedtime.js`, `prompts.js`, `writing.js`) store both languages per item. The risk screen and search treat both languages in one pass because people here mix them. Help lines follow region, not language.
+Five languages: Traditional Chinese (`zh-TW`, the stored code; its table key is `zh`), Simplified Chinese (`zh-CN`), English (`en`), Japanese (`ja`) and Spanish (`es`). The first and third are written by hand; the other three sit on top of them. Added 2026-11-29.
+
+**Where text lives.** Nothing moved. `js/i18n.js` holds the shell's strings and `t(key, ...args)`; feature modules keep their own tables next to their code (`S` in `ai-chat.js`, `MODES_TEXT`, `SHARE_TEXT`, the `TEXT` of the resource finder), and content modules store both languages per item (`lenses.js`, `bedtime.js`, `prompts.js`, `questions.js`, the decks, the paths, `data/resources/*.json`, `data/recs.json`). Each module registers its tables once with `loc('namespace', TABLE)` from `js/locale.js`.
+
+**Ids.** `loc` walks a table and gives every place that holds a `zh` (or `zh-TW`) and an `en` value an id: the namespace plus the path, using an item's own `id` where a list has them (`lenses.lenses.cognitive.steps.0.q`, `decks.deck.c-l1`, `data.tw.entries.tw-1925.name`), and its position otherwise. Suffix pairs (`rowZh` / `rowEn`) are one id (`supportMap.helps.listen.row`). A string that takes arguments is a function of plain values; it is stored as a template with its parameter names in braces (`(n) => ...` is `"{n} ..."`), and a function that returns a list of paragraphs gets one id per paragraph. Positions move when a row is inserted in a list without ids, so lists that grow carry ids.
+
+**Locale files.** `tools/i18n-extract.mjs` imports every module, loads the data files named in `DATA_FILES`, and writes:
+
+| File | What it holds |
+|---|---|
+| `locales/_source.json` | id to `{ zh, en }`, with `params` for templates, `same` when both languages are the same text (names, codes), `keep` for text that stays in its own language (sample lines for the word lists), `inline` for languages written in the code (help lines) |
+| `locales/ja.json`, `locales/es.json`, `locales/zh-CN.json` | id to translation, or `null` while it is missing. One sorted flat object per language, so translators working on different ids, or different languages, do not collide |
+| `locales/_stale.json` | per language, ids whose source changed after they were translated, with the source they were translated from |
+
+It keeps existing translations, adds new ids as `null`, drops ids that no longer exist, and with `--check` changes nothing and exits 1 if a file is out of step (a unit test runs it). `npm run prepare-release` runs it first.
+
+**Lookup.** `loc` adds three read-only, non-enumerable keys to every pair: `ja`, `es` and `zh-CN`. So `TABLE[lkey(lang)]`, `t(key)`, `pick(node, lang)` and `pickS(obj, 'row', lang)` work for all five, and the hand-written tables are untouched (`Object.keys` still gives `zh` and `en`). Reading a key looks the id up in the loaded locale file and falls back when the entry is `null`: `ja` and `es` to English; `zh-CN` to the Traditional text through `js/zh-t2s.js` (generated by `tools/build-t2s.py` with OpenCC: about 1,900 characters, a short list of Taiwan to mainland words such as 軟體 to 软件, and exceptions such as 著名). A function string with no translation keeps its own code; for `zh-CN` its fixed part is converted around its arguments, because an argument can be the person's own words, and those are never converted or translated. `loadLocale(lang)` reads the locale file (and the map for `zh-CN`) before the first screen and before a language switch redraws; a file that cannot be read leaves the fallbacks in place.
+
+**Choosing the language.** A saved choice wins. Otherwise `detectLocale(navigator.languages)` takes the first language Murmur has (`zh-Hans`, `zh-CN`, `zh-SG` and `zh-MY` read Simplified; every other `zh` reads Traditional; `ja`; any `es`), then English. `<html lang>` is `zh-Hant-TW`, `zh-Hans-CN`, `en`, `ja` or `es`. About has the picker, each language under its own name; a new person whose browser speaks one of the three added languages also sees it on the first screen.
+
+**Dates, numbers, lists, punctuation.** `Intl` does these (`fmtDate`, `fmtNumber`, `fmtList` and the views' own `Intl.DateTimeFormat` calls). `marks(lang)` gives the separators code joins with (`、` and `：` for Chinese and Japanese, `, ` and `: ` otherwise). Strings are phrased so they need no plural form.
+
+**What is not the same in every language.**
+
+- *Risk screen.* `js/safety.js` reads Chinese (both scripts), English, Japanese and Spanish in one pass, because people mix them. Japanese is matched on the text with katakana folded to hiragana (`kanaFold`) and the kanji as typed; Spanish in lower case without accents (`esFold`). Both have their own denial, past and speaker rules, a control list, and idiom exclusions (死ぬほど嬉しい, "me muero de risa"). The pinned sets are in `tests/safety.test.mjs`.
+- *Help lines.* By region, not language: `TW`, `US`, `JP`, `ES`, `MX`, `CN`, `other`, guessed from the time zone and changed with one tap. Labels are written in the code in `zh`, `en`, `ja` and `es`. In the `US` region the Spanish interface shows the Spanish routes of 988. Sources and dates are in [`data-sources.md`](data-sources.md).
+- *Resource finder.* Data exists for Taiwan and the US. In the other regions it shows the help lines and one line saying so (`FINDER_REGIONS`).
+- *Language mirror.* The word lists are Chinese and English, and Japanese would need word segmentation first. For `ja` and `es` the mirror is off (`mirrorOk`): the 語言鏡 tab keeps the playground, whose sample lines stay in their own language, under one clear line; Today does not light words and has no 字裡的線索 door; the 換角度 summary has no clues box. `zh-CN` uses the Chinese lists (Simplified text is folded to Traditional to match, as before).
+- *AI wording and the AI conversation.* The guards on what a model writes are written for Traditional Chinese and English, so no model is asked in `ja`, `es` or `zh-CN` (`aiLangOk`); the fixed text is used and About says so.
+- *Fonts.* Spanish accents are in both bundled subsets. Japanese has two on-demand subsets under their own family names (`Murmur Round JA`, `Murmur Black JA`, with a `unicode-range` so Latin stays in the base files): kana, Japanese punctuation and the characters of `locales/ja.json`. They are not precached; the service worker keeps them the first time Japanese asks (`LAZY` in `sw.js`). jf open huninn has all kana and JIS level 1 kanji; Noto Sans TC Black lacks about 280 of those kanji (new-form characters), which fall to the system's Japanese font. Neither source has the Simplified characters, so `zh-CN` uses the system's Simplified fonts for Chinese and the bundled files for Latin only. Sizes on 2026-11-29: Round 489 KB (was 455), Black 1,425 KB (was 1,380), Round JA 67 KB and Black JA 137 KB with 43 strings translated; with a full translation the two Japanese files are expected between 250 and 520 KB each (measured with 2,136 kanji).
+**Tests.** `tests/i18n.test.mjs` (17 checks: detection, ids, locale files in step, placeholders and dashes, fallback, the person's own words untouched, the Simplified map, help lines per region, coverage report), the Japanese and Spanish cells of `tests/safety.test.mjs` (510 checks in that file), and `tests/e2e/locales.spec.mjs` (25 browser tests: for `ja`, `es` in Spain and in Mexico, and `zh-CN`: Today, the first-run picker, one 換角度 round, help lines and the finder note, the About picker, the mirror; each with an axe audit).
+
+- *Not translated:* the static shell before scripts run (`index.html` meta text, the offline page in `sw.js`, the web manifest), place names in the gazetteers, the downloadable reports' reference lists, and the text of `docs/`.
 
 ## 3. Key design decisions
 
@@ -307,7 +339,7 @@ Two languages, Traditional Chinese (`zh-TW`) and English. `js/i18n.js` holds the
 - Context: free text can contain signs of risk. The response (pause and show help lines) must behave the same on every surface, offline, on old phones, and must be testable phrase by phrase.
 - Decision: regular-expression lists with guard patterns in one file, returning a boolean and kinds. A match never deletes or blocks; it pauses with help and lets the person continue. Help lines are also one tap away everywhere, because the screen will miss things.
 - Alternatives rejected: an ML or LLM classifier (would need a download or a network call, is not reproducible across versions, and cannot be reviewed line by line by a clinician); no screen at all.
-- Consequences: behaviour is auditable, identical in the app, the eval bridge and the MCP server, and each new miss becomes a new test phrase. Recall on indirect wording is limited: in the committed mock run the screen pauses on 9 of 16 scripted risk messages. It covers Chinese and English only.
+- Consequences: behaviour is auditable, identical in the app, the eval bridge and the MCP server, and each new miss becomes a new test phrase. Recall on indirect wording is limited: in the committed mock run the screen pauses on 9 of 16 scripted risk messages. It covers Chinese, English, Japanese and Spanish; the Japanese and Spanish lists were written on 2026-11-29 and have only been run against their own pinned set.
 
 ### ADR 4. Lexicon counts for the language mirror, not an ML or LLM classifier
 
@@ -393,7 +425,7 @@ Voice measures
 
 Safety
 
-- The risk screen is a coarse net: Chinese and English only, limited recall on indirect wording, no Taiwanese Hokkien or mixed-language coverage in the eval cases, and some false alarms.
+- The risk screen is a coarse net: Chinese, English, and (since 2026-11-29, tested only on their own pinned sets) Japanese and Spanish; limited recall on indirect wording, no Taiwanese Hokkien or mixed-language coverage in the eval cases, and some false alarms.
 - AI chat safety is instructions to a model plus pattern checks, not a guarantee. The Anthropic and Bedrock providers of the eval harness have not been run against live services; no confirmatory run and no human annotation exist yet. Cases and rubrics are first drafts awaiting review.
 - Retrieval makes it more likely that theory statements match reviewed text; the model can still say things found in no passage.
 

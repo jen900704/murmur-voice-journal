@@ -1,5 +1,6 @@
 // Smaller features around the core: gentle recommendations, the nights list and kindness
 // jar in the Journal, a low-mood card on Today, and exchanging today's prompt with someone.
+import { lkey, loc, pick as pickText, marks, DATA_NS } from './locale.js';
 import { cardSvg } from './postcard.js';
 import { trackById } from './bedtime.js';
 import { checkRisk, holdsBack, helpList } from './safety.js';
@@ -96,7 +97,7 @@ const S = {
     tones: { quiet: 'Quiet', warm: 'Warm', funny: 'Light and funny', 'good-cry': 'A good cry', companionship: 'Feels like company' },
     showHeavy: 'Also show works with heavier content',
     cw: 'Content notes: ',
-    cwNames: {},
+    cwNames: { death: 'death', illness: 'illness', abuse: 'abuse', violence: 'violence', suicide: 'suicide', 'self-harm': 'self-harm', 'mental illness': 'mental illness', grief: 'grief', war: 'war', genocide: 'genocide', bullying: 'bullying', infidelity: 'infidelity', divorce: 'divorce', 'panic attacks': 'panic attacks', 'social anxiety': 'social anxiety', 'sexual content': 'sexual content', 'parent-child conflict': 'parent-child conflict', 'workplace sexism': 'workplace sexism' },
     minutes: (m) => `${m} min`,
     close: 'Close',
     none: 'Nothing matches.',
@@ -143,6 +144,13 @@ const S = {
 };
 
 const HEAVY = new Set(['suicide', 'self-harm', 'abuse', 'genocide', 'violence', 'mental illness', 'war', 'sexual content']);
+// the line and label on a night's card when the person wrote none of their own
+const NIGHT_CARD = {
+  zh: { enough: '今晚就到這裡。', kind: '今天對自己好的一件事', night: '晚安' },
+  en: { enough: 'That is enough for tonight.', kind: 'One kind thing I did for myself', night: 'Good night' },
+};
+loc('extras', { text: S, nightCard: NIGHT_CARD });
+
 const TYPE_HUE = { film: 262, series: 200, book: 28, musical: 340, opera: 300, music: 160, short: 90 };
 
 // Which list of small actions fits an energy rating of 1 to 7. No rating means the middle list.
@@ -230,7 +238,7 @@ export function createExtras({ h, add, getLang, render, toast, db, getState, ope
     if (!ex.recs) {
       try {
         // missing lists are treated as empty, so one incomplete entry cannot break the sheet
-        ex.recs = (await fetch('./data/recs.json').then((r) => r.json())).items.map((it) => ({ ...it, tones: it.tones || [], cw: it.cw || [], why: it.why || {}, title: it.title || {} }));
+        ex.recs = loc(DATA_NS.recs, await fetch('./data/recs.json').then((r) => r.json())).items.map((it) => ({ ...it, tones: it.tones || [], cw: it.cw || [], why: it.why || {}, title: it.title || {} }));
       } catch (_) {
         // not cached, so the next tap tries again
         toast(L().recsFailed);
@@ -290,7 +298,7 @@ export function createExtras({ h, add, getLang, render, toast, db, getState, ope
         { class: 'recs' },
         // a short list first; the rest on request, so the sheet is not endless at bedtime
         (ex.showAll ? items : items.slice(0, 6)).map((it) => {
-          const main = (lang === 'en' ? it.title.en : it.title.zh) || it.title.orig || it.title.en;
+          const main = pickText(it.title, lang) || it.title.orig || it.title.en;
           const sub = [it.title.orig !== main ? it.title.orig : null, it.creator, it.year].filter(Boolean).join(' · ');
           const cwNames = it.cw.map((c) => L().cwNames[c] || c);
           return h(
@@ -302,8 +310,8 @@ export function createExtras({ h, add, getLang, render, toast, db, getState, ope
               {},
               h('h3', {}, main),
               h('p', { class: 'muted small' }, L().types[it.type], ' · ', sub, it.minutes ? ` · ${L().minutes(it.minutes)}` : ''),
-              h('p', { class: 'small' }, it.why[lang === 'en' ? 'en' : 'zh']),
-              cwNames.length ? h('p', { class: 'small rec-cw' }, L().cw, cwNames.join(lang === 'en' ? ', ' : '、')) : null
+              h('p', { class: 'small' }, it.why[lkey(lang)]),
+              cwNames.length ? h('p', { class: 'small rec-cw' }, L().cw, cwNames.join(marks(lang).comma)) : null
             )
           );
         })
@@ -330,12 +338,12 @@ export function createExtras({ h, add, getLang, render, toast, db, getState, ope
 
   function nightCardSvg(n) {
     const date = new Intl.DateTimeFormat(getLang(), { dateStyle: 'long' }).format(new Date(n.createdAt));
-    const zh = n.lang !== 'en';
+    const N = NIGHT_CARD[lkey(n.lang || getLang())] || NIGHT_CARD.zh;
     return cardSvg({
       seed: n.seed,
       texts: [n.kindness || ''],
-      line: n.kindness || (zh ? '今晚就到這裡。' : 'That is enough for tonight.'),
-      label: n.kindness ? (zh ? '今天對自己好的一件事' : 'One kind thing I did for myself') : zh ? '晚安' : 'Good night',
+      line: n.kindness || N.enough,
+      label: n.kindness ? N.kind : N.night,
       date,
     });
   }
@@ -378,7 +386,7 @@ export function createExtras({ h, add, getLang, render, toast, db, getState, ope
       card,
       n.worry ? [h('h3', {}, L().worry), h('blockquote', { class: 'detail-note' }, n.worry)] : null,
       n.kindness ? [h('h3', {}, L().kind), h('p', {}, n.kindness)] : null,
-      tr ? h('p', { class: 'muted small' }, L().track, getLang() === 'en' ? ': ' : '：', tr[getLang() === 'en' ? 'en' : 'zh'].name) : null,
+      tr ? h('p', { class: 'muted small' }, L().track, marks(getLang()).colon, tr[lkey(getLang())].name) : null,
       h(
         'div',
         { class: 'actions left' },
@@ -612,7 +620,7 @@ export function createExtras({ h, add, getLang, render, toast, db, getState, ope
       'details',
       { class: 'week-card' },
       h('summary', {}, L().weekTitle),
-      h('p', { class: 'small' }, parts.join(getLang() === 'en' ? ', ' : '、'), getLang() === 'en' ? '.' : '。'),
+      h('p', { class: 'small' }, parts.join(marks(getLang()).comma), marks(getLang()).stop.trim()),
       kinds.length ? [h('p', { class: 'small muted' }, L().weekKinds), h('ul', { class: 'plain-list' }, kinds.slice(-5).reverse().map((k) => h('li', {}, k)))] : null
     );
   }

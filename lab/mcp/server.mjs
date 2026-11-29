@@ -98,7 +98,7 @@ server.registerTool(
   {
     title: 'Help lines by region',
     description: 'Crisis and help lines the app shows for a region (TW, US, or other), from the app\'s own list. Psychoeducation, not therapy or crisis care.',
-    inputSchema: { region: z.enum(c.REGIONS).describe('TW (Taiwan), US, or other.'), lang },
+    inputSchema: { region: z.enum(c.REGIONS).describe('TW (Taiwan), US, JP (Japan), ES (Spain), MX (Mexico), CN (mainland China), or other.'), lang },
     outputSchema: { region: z.string(), lang: z.string(), lines: z.array(helpLine), note: z.string(), scope_note },
     annotations: READ_ONLY,
   },

@@ -7,6 +7,9 @@
 // A script is a list of [sentence, pause in seconds after it].
 // One line near the start names tonight's kinds of worry (themeLine), when any were chosen.
 
+import { lkey, loc, isWide } from './locale.js';
+// the tables here are keyed zh-TW and en; the other languages have their own keys
+const tableKey = (lang) => (lkey(lang) === 'zh' ? 'zh-TW' : lkey(lang));
 export const THEMES = ['work', 'relationship', 'family', 'health', 'future', 'unsure'];
 
 // A gentle suggestion for each kind of worry; the person can still pick any track.
@@ -23,11 +26,11 @@ const THEME_TEXT = {
     future: { one: '對以後的擔心', short: '以後的' },
   },
   en: {
-    work: { one: 'work or school' },
-    relationship: { one: 'a relationship' },
-    family: { one: 'family' },
-    health: { one: 'your health' },
-    future: { one: 'what comes next' },
+    work: { one: 'work or school', short: 'work or school' },
+    relationship: { one: 'a relationship', short: 'a relationship' },
+    family: { one: 'family', short: 'family' },
+    health: { one: 'your health', short: 'your health' },
+    future: { one: 'what comes next', short: 'what comes next' },
   },
 };
 
@@ -40,21 +43,29 @@ export function namedThemes(themes) {
 
 // One short spoken line for what is on the person's mind tonight. Written out per count so it
 // reads as a sentence and not as a filled-in list; past three, the kinds are not named at all.
+const THEME_LINE = {
+  'zh-TW': {
+    one: (a) => `今晚心上有${a}。`,
+    two: (a, b) => `今晚心上有${a}，也有${b}。`,
+    three: (a, b, c) => `今晚心上不只一件事。有${a}，有${b}，也有${c}。`,
+    many: '今晚，心上放了好幾件事。',
+  },
+  en: {
+    one: (a) => `Tonight, ${a} is on your mind.`,
+    two: (a, b) => `Tonight, ${a} is on your mind, and ${b} too.`,
+    three: (a, b, c) => `Tonight there is more than one thing on your mind. ${a[0].toUpperCase()}${a.slice(1)}, ${b}, and ${c}.`,
+    many: 'Tonight there is a lot on your mind.',
+  },
+};
 export function themeLine(themes, lang) {
-  const l = lang === 'en' ? 'en' : 'zh-TW';
+  const l = tableKey(lang);
   const names = namedThemes(themes).map((tm) => THEME_TEXT[l][tm]);
-  const [a, b, c] = names;
+  const T = THEME_LINE[l];
   if (!names.length) return '';
-  if (l === 'en') {
-    if (names.length === 1) return `Tonight, ${a.one} is on your mind.`;
-    if (names.length === 2) return `Tonight, ${a.one} is on your mind, and ${b.one} too.`;
-    if (names.length === 3) return `Tonight there is more than one thing on your mind. ${a.one[0].toUpperCase()}${a.one.slice(1)}, ${b.one}, and ${c.one}.`;
-    return 'Tonight there is a lot on your mind.';
-  }
-  if (names.length === 1) return `今晚心上有${a.one}。`;
-  if (names.length === 2) return `今晚心上有${a.one}，也有${b.one}。`;
-  if (names.length === 3) return `今晚心上不只一件事。有${a.short}，有${b.short}，也有${c.short}。`;
-  return '今晚，心上放了好幾件事。';
+  if (names.length === 1) return T.one(names[0].one);
+  if (names.length === 2) return T.two(names[0].one, names[1].one);
+  if (names.length === 3) return T.three(...names.map((n) => n.short || n.one));
+  return T.many;
 }
 
 const OPEN = {
@@ -462,8 +473,8 @@ export function trackById(id) {
 // single theme string works too). A track may give `many`: core lines, by index, to use instead
 // when more than one kind was named.
 export function buildScript(trackId, themes, lang) {
-  const l = lang === 'en' ? 'en' : 'zh-TW';
-  const t = trackById(trackId)[l === 'en' ? 'en' : 'zh'];
+  const l = tableKey(lang);
+  const t = trackById(trackId)[lkey(lang)];
   const n = namedThemes(themes).length;
   const setDown = n ? [[themeLine(themes, l), 3], ...(n > 1 ? SET_DOWN_MANY : SET_DOWN)[l]] : SET_DOWN_GENERIC[l];
   const core = n > 1 && t.many ? t.core.map(([s, p], i) => [t.many[i] || s, p]) : t.core;
@@ -477,12 +488,21 @@ export function scriptSeconds(script, charsPerSecond) {
 // ---------- player ----------
 // Speaks one sentence at a time with pauses between, using the device's own voices.
 // When no voice is available, the same script plays as on-screen read-along text.
+// Which voices read a language. `want` is the exact kind (Taiwan Mandarin for zh-TW, mainland
+// Mandarin for zh-CN); `fallback` is any voice that still reads the script in the right language.
+function voiceRes(lang) {
+  const k = lkey(lang);
+  if (k === 'en') return { want: /^en/i, fallback: /^en/i };
+  if (k === 'ja') return { want: /^ja/i, fallback: /^ja/i };
+  if (k === 'es') return { want: /^es/i, fallback: /^es/i };
+  // Mandarin only as a fallback: Cantonese voices (zh-HK, yue) would read the script in another language
+  if (k === 'zh-CN') return { want: /^(zh[-_](CN|Hans)|cmn[-_]Hans)/i, fallback: /^(zh|cmn)(?![-_](HK|MO))/i };
+  return { want: /^(zh[-_](TW|Hant)|cmn[-_]Hant)/i, fallback: /^(zh|cmn)(?![-_](HK|MO))/i };
+}
 export function pickVoice(lang, preferredName) {
   if (typeof speechSynthesis === 'undefined') return null;
   const voices = speechSynthesis.getVoices().filter((v) => v.localService !== false); // on-device only
-  const want = lang === 'en' ? /^en/i : /^(zh[-_](TW|Hant)|cmn[-_]Hant)/i;
-  // Mandarin only as a fallback: Cantonese voices (zh-HK, yue) would read the script in another language
-  const fallback = lang === 'en' ? /^en/i : /^(zh|cmn)(?![-_](HK|MO))/i;
+  const { want, fallback } = voiceRes(lang);
   if (preferredName) {
     // a saved choice counts only if it speaks this language (the setting may be from the other one)
     const v = voices.find((x) => x.name === preferredName && fallback.test(x.lang));
@@ -499,7 +519,7 @@ export function pickVoice(lang, preferredName) {
 
 export function voicesFor(lang) {
   if (typeof speechSynthesis === 'undefined') return [];
-  const re = lang === 'en' ? /^en/i : /^(zh|cmn)/i;
+  const re = voiceRes(lang).fallback;
   // only voices that run on the device: online voices (Chrome's "Google" voices, Edge's
   // "Natural" voices) would send the script, which mentions tonight's worry, to a server
   return speechSynthesis.getVoices().filter((v) => re.test(v.lang) && !/yue|HK|MO/i.test(v.lang) && v.localService !== false);
@@ -627,10 +647,10 @@ export class BedtimePlayer {
       speechSynthesis.speak(u);
       // some Android browsers never fire onend; move on after a generous estimate
       clearTimeout(this.watchdog);
-      this.watchdog = setTimeout(after, (4 + text.length / (this.lang === 'en' ? 8 : 2.5)) * 1000);
+      this.watchdog = setTimeout(after, (4 + text.length / (isWide(this.lang) ? 2.5 : 8)) * 1000);
     } else {
       // read-along: give time to read the line, then pause
-      const readSeconds = Math.max(2.5, text.length / (this.lang === 'en' ? 14 : 4.5));
+      const readSeconds = Math.max(2.5, text.length / (isWide(this.lang) ? 4.5 : 14));
       this.timer = setTimeout(after, (readSeconds * 1000) / speed());
     }
   }
@@ -674,3 +694,5 @@ export class BedtimePlayer {
     }
   }
 }
+
+loc('bedtime', { themeText: THEME_TEXT, themeLine: THEME_LINE, open: OPEN, setDownGeneric: SET_DOWN_GENERIC, setDown: SET_DOWN, setDownMany: SET_DOWN_MANY, close: CLOSE, tracks: TRACKS });

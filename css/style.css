@@ -5110,6 +5110,33 @@ html:root body .policy-optin {
    system font: the bundled font only holds the characters of the app's text, and their
    writing should read as theirs. One weight; emphasis comes from size and spacing. */
 :root { --own: ui-sans-serif, system-ui, -apple-system, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif; }
+
+/* ---------- languages ----------
+   Spanish needs only accented letters, which are in the two bundled fonts.
+   Japanese adds two small subsets (kana and the kanji of its own text), fetched only when the
+   page is in Japanese; a kanji the Black source lacks falls to the system's Japanese font.
+   Simplified Chinese uses the system's own fonts for Chinese: neither bundled source has its
+   characters, and a line that mixes two typefaces reads worse than one plain one. The
+   "Latin" faces reuse the bundled files for letters and numerals only (no second download). */
+@font-face { font-family: 'Murmur Round JA'; src: url('../fonts/murmur-round-ja.woff2') format('woff2'); font-weight: 400; font-display: swap; unicode-range: U+3000-30FF, U+3400-9FFF, U+FF00-FFEF; }
+@font-face { font-family: 'Murmur Black JA'; src: url('../fonts/murmur-black-ja.woff2') format('woff2'); font-weight: 900; font-display: swap; unicode-range: U+3000-30FF, U+3400-9FFF, U+FF00-FFEF; }
+@font-face { font-family: 'Murmur Round Latin'; src: url('../fonts/murmur-round.woff2') format('woff2'); font-weight: 400; font-display: swap; unicode-range: U+0020-024F, U+2010-205E; }
+@font-face { font-family: 'Murmur Black Latin'; src: url('../fonts/murmur-black.woff2') format('woff2'); font-weight: 900; font-display: swap; unicode-range: U+0020-024F, U+2010-205E; }
+html[lang='ja'] {
+  --display: 'Murmur Black JA', 'Murmur Black', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Noto Sans JP', 'Noto Sans CJK JP', Meiryo, sans-serif;
+  --body: 'Murmur Round JA', 'Murmur Round', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Noto Sans JP', 'Noto Sans CJK JP', Meiryo, sans-serif;
+  --own: ui-sans-serif, system-ui, -apple-system, 'Hiragino Sans', 'Yu Gothic', 'Noto Sans JP', 'Noto Sans CJK JP', Meiryo, sans-serif;
+}
+html[lang='zh-Hans-CN'] {
+  --display: 'Murmur Black Latin', 'PingFang SC', 'Noto Sans SC', 'Noto Sans CJK SC', 'Source Han Sans SC', 'Microsoft YaHei', sans-serif;
+  --body: 'Murmur Round Latin', ui-sans-serif, system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif;
+  --own: ui-sans-serif, system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif;
+}
+/* the language choice: each language under its own name, as chips that wrap */
+.lang.lang-all { display: block; }
+.lang.lang-all .lang-chips { margin-top: 8px; }
+.lang-first { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 10px 24px 0; }
+.lang-chips .chip, .lang-first .chip { min-height: 44px; font-family: var(--own); }
 body { font-family: var(--body); letter-spacing: .01em; font-synthesis-weight: none; }
 h1, h2, h3, h4, strong, b, .btn, button { font-weight: 400; }
 h1, h2, h3 { letter-spacing: .02em; }

@@ -2,6 +2,7 @@
 // used, with every number traced back to the exact words. Everything runs on this device.
 // Nothing typed or imported here is sent anywhere, and nothing is saved unless you choose
 // "keep in Murmur".
+import { lkey, loc, pick as pickText, marks, intlTag, mirrorOk } from './locale.js';
 import { checkRisk, holdsBack, softOnly, softLine, helpList } from './safety.js';
 import { analyze, findScore, compare, timeSeries, sourcesOf, highlightSpans, GROUPS, INDICES, CI_LEVEL, MIN_HITS_FOR_RATE, MIN_WORDS } from './langlab/score.js';
 import { scoreMeta, groupLabel, groupNote, NOTICE, OBS_TEMPLATES, chooseObservations, observationText, validationNote } from './langlab/meta.js';
@@ -30,6 +31,7 @@ const PCT = Math.round(CI_LEVEL * 100);
 
 const S = {
   'zh-TW': {
+    notYet: '語言鏡的字表目前只有中文和英文，還不能讀日文和西班牙文。下面的例句保留原文；用中文或英文打字，字一樣會亮。',
     title: '語言鏡',
     allTitle: '你寫過的所有字',
     allLead: '不用另外寫。這裡自動整理你在 Murmur 寫過的字：每天的回答、換角度的煩惱和回答、睡前放下的心事和對自己好的事。都在這支手機上算。',
@@ -205,6 +207,7 @@ const S = {
     back: '回到結果',
   },
   en: {
+    notYet: 'The language mirror has word lists for Chinese and English only, so it cannot read Japanese or Spanish yet. The sample lines below stay in their own language, and anything typed in Chinese or English still lights up.',
     title: 'Language mirror',
     allTitle: 'All your words',
     allLead: 'No extra writing needed. This gathers what you have already written in Murmur: daily answers, worries and answers from 換角度, and bedtime notes. Counted on this phone.',
@@ -563,7 +566,7 @@ export function createLanguageView({ h, add, getLang, toast, openSheet, getWritt
   }
 
   // ---------- home ----------
-  const fl = () => (getLang() === 'en' ? 'en' : 'zh');
+  const fl = () => lkey(getLang());
 
   // text with its counted words marked (js/langlab/clues.js)
   const litNodes = (text, spans, limit) => litNodesWith(h, text, spans, limit);
@@ -620,6 +623,8 @@ export function createLanguageView({ h, add, getLang, toast, openSheet, getWritt
 
   function home() {
     const s = L();
+    // Japanese and Spanish: no word lists yet, so only the playground and one clear line
+    const off = !mirrorOk(getLang());
     const F = FAMILY_TEXT[fl()];
     if (st.kept === null) refreshKept().then(() => st.screen === 'home' && st.kept.length && draw());
     const ta = h('textarea', { id: 'll-text', class: 'll-text', rows: '3', placeholder: s.pastePlaceholder, 'data-key': 'll-text' });
@@ -799,7 +804,7 @@ export function createLanguageView({ h, add, getLang, toast, openSheet, getWritt
       if (c.total && mumu.dataset.state !== 'happy') setMumu('happy');
       else if (!c.total && mumu.dataset.state !== 'idle') setMumu('idle');
       clearTimeout(sayTimer);
-      sayTimer = setTimeout(() => (said.textContent = FAMILIES.filter((f) => c.counts[f]).map((f) => s.legendCount(F[f].name, c.counts[f])).join(getLang() === 'en' ? '; ' : '；')), 900);
+      sayTimer = setTimeout(() => (said.textContent = FAMILIES.filter((f) => c.counts[f]).map((f) => s.legendCount(F[f].name, c.counts[f])).join(marks(getLang()).semi)), 900);
     };
     const setMumu = (state) => {
       const fresh = mascot(state, { size: 64 });
@@ -817,7 +822,8 @@ export function createLanguageView({ h, add, getLang, toast, openSheet, getWritt
     setLegend();
     if (getWritten && (st.written === null || Date.now() - st.writtenAt > 1500)) loadWritten();
     return [
-      getWritten ? allWords() : null,
+      off ? h('p', { class: 'll-notice', role: 'note', 'data-key': 'll-not-yet' }, s.notYet) : null,
+      getWritten && !off ? allWords() : null,
       h('div', { class: 'll-head' }, h('div', {}, h('h2', {}, getWritten ? s.playTitle : s.title), h('p', { class: 'll-lead' }, s.lead)), mumu),
       h(
         'div',
@@ -851,14 +857,14 @@ export function createLanguageView({ h, add, getLang, toast, openSheet, getWritt
           )
         )
       ),
-      guess,
-      h('div', { class: 'll-status', role: 'status', 'aria-live': 'polite' }, st.busy ? h('p', {}, st.busy) : null, st.notes.map((n) => h('p', { class: 'll-note' }, n))),
-      h('button', { type: 'button', class: 'btn primary', 'data-key': 'll-analyze', disabled: !!st.busy, onclick: run }, s.analyze),
-      playShare,
-      importBox(),
+      off ? null : guess,
+      off ? null : h('div', { class: 'll-status', role: 'status', 'aria-live': 'polite' }, st.busy ? h('p', {}, st.busy) : null, st.notes.map((n) => h('p', { class: 'll-note' }, n))),
+      off ? null : h('button', { type: 'button', class: 'btn primary', 'data-key': 'll-analyze', disabled: !!st.busy, onclick: run }, s.analyze),
+      off ? null : playShare,
+      off ? null : importBox(),
       h('p', { class: 'll-honest', 'data-key': 'll-honest' }, s.honest, ' ', h('button', { type: 'button', class: 'link', 'data-key': 'll-how', 'aria-expanded': openSheet ? null : st.howOpen ? 'true' : 'false', onclick: () => (openSheet ? openSheet(() => howContent()) : ((st.howOpen = !st.howOpen), draw())) }, s.howLink)),
       !openSheet && st.howOpen ? h('div', { class: 'll-how', 'data-key': 'll-how-body' }, howContent()) : null,
-      keptList(),
+      off ? null : keptList(),
     ];
   }
 
@@ -874,7 +880,7 @@ export function createLanguageView({ h, add, getLang, toast, openSheet, getWritt
     const top = topFamily(c.counts);
     const date = new Date().toISOString().slice(0, 10).replace(/-/g, '.');
     const svgText = fingerprintSvg({ counts: c.counts, words: c.words, uiLang: getLang(), date, title: s.fpTitle, topLabel: s.fpTop, foot: s.fpFoot });
-    const art = h('div', { class: 'll-fp-art', role: 'img', 'data-key': 'll-fp-art', 'aria-label': s.fpAlt(FAMILIES.map((f) => s.legendCount(F[f].name, c.counts[f])).join(getLang() === 'en' ? '; ' : '；')) });
+    const art = h('div', { class: 'll-fp-art', role: 'img', 'data-key': 'll-fp-art', 'aria-label': s.fpAlt(FAMILIES.map((f) => s.legendCount(F[f].name, c.counts[f])).join(marks(getLang()).semi)) });
     // built by js/langlab/fingerprint.js from counts and counted words only, every text escaped
     art.innerHTML = svgText;
     return h(
@@ -1053,7 +1059,7 @@ export function createLanguageView({ h, add, getLang, toast, openSheet, getWritt
                   h('span', { class: `ll-m ll-m-${f}` }, F[f].name),
                   h('span', { class: 'll-abar', 'aria-hidden': 'true' }, h('span', { class: 'll-abar-fill', style: `--w:${(sum.counts[f] / top).toFixed(3)}` })),
                   h('span', { class: 'll-abar-n' }, String(sum.counts[f])),
-                  h('span', { class: 'll-abar-words' }, topWords(sum.words[f], 3).map(([w]) => w).join(getLang() === 'en' ? ', ' : '、'))
+                  h('span', { class: 'll-abar-words' }, topWords(sum.words[f], 3).map(([w]) => w).join(marks(getLang()).comma))
                 )
               )
             )
@@ -1071,7 +1077,7 @@ export function createLanguageView({ h, add, getLang, toast, openSheet, getWritt
           { class: 'plain-list nine-over', 'aria-labelledby': 'll-nine-title', 'data-key': 'nine-overview' },
           AREAS.map((a, i) => {
             const n = sum.topics[a.id] || 0;
-            const name = fl() === 'en' ? a.en : a.zh;
+            const name = pickText(a, getLang());
             return h('li', { class: 'nine-cell' + (n ? ' has' : ''), style: `--i:${i}`, 'data-key': `nine-cell-${a.id}`, 'aria-label': s.nineCell(name, n) }, h('span', { class: 'nine-sq', 'aria-hidden': 'true', style: `--s:${n ? (0.35 + 0.65 * (n / areaTop)).toFixed(3) : 0}` }), h('span', { class: 'nine-cell-n', 'aria-hidden': 'true' }, String(n)), h('span', { class: 'nine-cell-name', 'aria-hidden': 'true' }, name));
           })
         )
@@ -1081,7 +1087,7 @@ export function createLanguageView({ h, add, getLang, toast, openSheet, getWritt
       const date = new Date().toISOString().slice(0, 10).replace(/-/g, '.');
       // the bars above already give the seven counts, so this poster shows another view of the
       // same writing: the counted words that came up most, each with its mark, no numbers again
-      const art = h('div', { class: 'll-fp-art ll-all-fp', role: 'img', 'data-key': 'll-all-fp', 'aria-label': s.fpAlt(`${s.fpWords}${getLang() === 'en' ? ': ' : '：'}${fingerprintWords(sum.words).map((x) => s.fpWordOf(x.w, F[x.f].name)).join(getLang() === 'en' ? ', ' : '、')}`) });
+      const art = h('div', { class: 'll-fp-art ll-all-fp', role: 'img', 'data-key': 'll-all-fp', 'aria-label': s.fpAlt(`${s.fpWords}${marks(getLang()).colon}${fingerprintWords(sum.words).map((x) => s.fpWordOf(x.w, F[x.f].name)).join(marks(getLang()).comma)}`) });
       // built by js/langlab/fingerprint.js from counts and counted words only, every text escaped
       art.innerHTML = fingerprintSvg({ counts: sum.counts, words: sum.words, uiLang: getLang(), date, title: s.fpTitle, topLabel: s.fpTop, foot: s.fpFoot, rows: 'words', rowsLabel: s.fpWords });
       add(box, art);
@@ -1105,7 +1111,7 @@ export function createLanguageView({ h, add, getLang, toast, openSheet, getWritt
   function keptList() {
     const s = L();
     if (!st.kept || !st.kept.length) return null;
-    const fmtDate = (t) => new Intl.DateTimeFormat(getLang(), { dateStyle: 'medium' }).format(new Date(t));
+    const fmtDate = (t) => new Intl.DateTimeFormat(intlTag(getLang()), { dateStyle: 'medium' }).format(new Date(t));
     return h(
       'div',
       { class: 'll-kept' },
@@ -1147,7 +1153,7 @@ export function createLanguageView({ h, add, getLang, toast, openSheet, getWritt
 
   // "What stood out": up to three plain sentences, each a button that opens its evidence.
   function observations(res, cmp) {
-    const T = OBS_TEMPLATES[getLang() === 'en' ? 'en' : 'zh'];
+    const T = OBS_TEMPLATES[lkey(getLang())];
     const pick = chooseObservations(res, cmp);
     const basis = pick.mode === 'baseline' ? T.basis.baseline : pick.hadBaseline ? T.basis.countsAfterBaseline : T.basis.counts;
     return h(
@@ -1227,7 +1233,7 @@ export function createLanguageView({ h, add, getLang, toast, openSheet, getWritt
     const cmp = st.earlier && st.earlier.byLang[st.lang] ? compare(res, st.earlier.byLang[st.lang]) : null;
     const pct = res.scores.filter((x) => x.enough && x.count >= MIN_HITS_FOR_RATE);
     const max = Math.max(1, ...pct.map((x) => (x.ci ? x.ci[1] : x.value)));
-    const out = [h('h2', {}, s.results), h('p', { class: 'll-notice', role: 'note', 'data-key': 'll-notice' }, NOTICE[getLang() === 'en' ? 'en' : 'zh'])];
+    const out = [h('h2', {}, s.results), h('p', { class: 'll-notice', role: 'note', 'data-key': 'll-notice' }, NOTICE[lkey(getLang())])];
     if (st.risk) out.push(h('div', { class: 'll-help', role: 'note', 'data-key': 'll-help' }, h('h3', {}, s.riskTitle), h('p', {}, s.riskBody), helpList(h, getLang(), st.riskKinds)));
     out.push(observations(res, cmp));
     out.push(fingerprint());
@@ -1509,9 +1515,9 @@ export function createLanguageView({ h, add, getLang, toast, openSheet, getWritt
       const rest = (sc.nTypes ?? sc.contributors.length) - top.length;
       if (rest > 0) out.push(h('p', { class: 'muted small' }, s.moreWords(rest)));
     }
-    if (sc.negated && sc.negated.length) out.push(h('p', { class: 'muted small' }, `${s.negatedTitle}: ${sc.negated.map((c) => `${c.word} ×${c.count}`).join(getLang() === 'en' ? ', ' : '、')}`));
+    if (sc.negated && sc.negated.length) out.push(h('p', { class: 'muted small' }, `${s.negatedTitle}: ${sc.negated.map((c) => `${c.word} ×${c.count}`).join(marks(getLang()).comma)}`));
     if (sc.counterfactual && sc.contributors.length) {
-      out.push(h('div', { class: 'll-cf', 'data-key': 'll-cf' }, h('h3', {}, s.cfTitle), h('p', {}, s.cf(sc.counterfactual.words.join(getLang() === 'en' ? ', ' : '、'), show(sc, sc.counterfactual.value), show(sc, sc.value)))));
+      out.push(h('div', { class: 'll-cf', 'data-key': 'll-cf' }, h('h3', {}, s.cfTitle), h('p', {}, s.cf(sc.counterfactual.words.join(marks(getLang()).comma), show(sc, sc.counterfactual.value), show(sc, sc.value)))));
     }
     out.push(h('div', { class: 'll-cannot', role: 'note', 'data-key': 'll-cannot' }, h('h3', {}, s.cannot), h('p', {}, m.limits)));
     // the words in place: text nodes and <mark> only, never markup built from the text
@@ -1540,3 +1546,5 @@ export function createLanguageView({ h, add, getLang, toast, openSheet, getWritt
     active: () => st.screen !== 'home' || !!st.text || st.files.length > 0,
   };
 }
+
+loc('languageView', S);

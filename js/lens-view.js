@@ -1,14 +1,15 @@
 // Theory lens: a self-guided exercise that looks at one worry through a counseling theory.
 // Offline: nothing typed here leaves the device, and nothing is saved unless asked.
+import { lkey, loc, pick as pickText, marks, isWide, mirrorOk } from './locale.js';
 import { icon } from './icons.js';
 import { world } from './world.js';
-import { LENSES, TOPICS, lensById, lensForTopics, lensForSession, lensVersion, stepIdsOf, lensesForTopics, commonForTopics, answerRows, fill, rewriteText, quote, isNonAnswer } from './lenses.js';
+import { LENSES, TOPICS, lensById, lensForTopics, lensForSession, lensVersion, stepIdsOf, lensesForTopics, commonForTopics, answerRows, fill, rewriteText, quote, isNonAnswer, peopleOf } from './lenses.js';
 import { cardSvg, postcardPng, sharePng } from './postcard.js';
 import { readScene, sceneNotes } from './scene.js';
 import { suggestLenses, heavinessShift, onlyHere, relatedSessions } from './lens-insight.js';
 import { checkRisk, helpList } from './safety.js';
 import { createAiChat, callModel, MODELS } from './ai-chat.js';
-import { pickProvider, adaptQuestions, personalSummary } from './lens-llm.js';
+import { pickProvider, adaptQuestions, personalSummary, aiLangOk } from './lens-llm.js';
 import { lookBack } from './lookback.js';
 import { sceneFromSpec, sceneSvg } from './scene.js';
 import { fitText } from './postcard.js';
@@ -38,7 +39,10 @@ const S = {
     map: {
       title: (n, k) => `回頭看：${n} 次練習，用過 ${k} 個角度`,
       note: (m) => `只是整理你自己的紀錄，不代表哪個取向比較有效。輕重是你當下自己打的分數。幫助程度至少有 ${m} 次評分才算平均。`,
-      row: (r) => [`${r.sessions} 次`, r.withShift ? `輕了 ${r.lighter}・差不多 ${r.same}・重了 ${r.heavier}` : null, r.meanRating !== null ? `幫助程度平均 ${r.meanRating}` : null].filter(Boolean).join('，'),
+      rowTimes: (n) => `${n} 次`,
+      rowShift: (lighter, same, heavier) => `輕了 ${lighter}・差不多 ${same}・重了 ${heavier}`,
+      rowRating: (r) => `幫助程度平均 ${r}`,
+      rowJoin: '，',
     },
     saveFailed: '沒有存成功，請再試一次。',
     broken: '剛才那一頁出了問題，先回到這裡。你存下的練習都還在。',
@@ -113,7 +117,7 @@ const S = {
     startWith: '用這個角度開始',
     fitEmpty: '用過幾個角度並評分之後，這裡會列出對你最有幫助的學派。',
     fitIntro: '依你的評分平均排序。這只是你自己的偏好，不代表哪個學派比較正確。',
-    avg: (a, n) => `平均 ${a.toFixed(1)} 分（${n} 次）`,
+    avg: (a, n) => `平均 ${a} 分（${n} 次）`,
     savedEmpty: '還沒有存下的練習。',
     delete: '刪除',
     confirmDelete: '確定刪除這筆練習嗎？',
@@ -178,7 +182,10 @@ const S = {
     map: {
       title: (n, k) => `Looking back: ${n} exercises, ${k} approaches`,
       note: (m) => `A summary of your own records, not a sign that one approach works better. Heaviness is your own rating in the moment. The helpfulness average needs at least ${m} ratings.`,
-      row: (r) => [`${r.sessions} ${r.sessions === 1 ? 'time' : 'times'}`, r.withShift ? `lighter ${r.lighter}, same ${r.same}, heavier ${r.heavier}` : null, r.meanRating !== null ? `helpfulness ${r.meanRating}` : null].filter(Boolean).join('; '),
+      rowTimes: (n) => `${n} ${n === 1 ? 'time' : 'times'}`,
+      rowShift: (lighter, same, heavier) => `lighter ${lighter}, same ${same}, heavier ${heavier}`,
+      rowRating: (r) => `helpfulness ${r}`,
+      rowJoin: '; ',
     },
     saveFailed: 'Could not save. Please try again.',
     broken: 'That page ran into a problem, so you are back here. Saved exercises are still here.',
@@ -254,7 +261,7 @@ const S = {
     startWith: 'Start with this lens',
     fitEmpty: 'After you use and rate a few lenses, the ones you found most helpful will appear here.',
     fitIntro: 'Sorted by your average rating. This reflects your own preference, not which school is more correct.',
-    avg: (a, n) => `Average ${a.toFixed(1)} (${n} time${n === 1 ? '' : 's'})`,
+    avg: (a, n) => `Average ${a} (${n} time${n === 1 ? '' : 's'})`,
     savedEmpty: 'No saved exercises yet.',
     delete: 'Delete',
     confirmDelete: 'Delete this exercise?',
@@ -378,6 +385,10 @@ const HOOK = {
   narrative: ['你不等於這個問題，換個說法看看', 'You are not the problem. Try telling it another way'],
   'family-systems': ['看看你在家裡的位置', 'Look at where you stand in your family'],
 };
+// the hook lines as { zh, en } pairs, so the other languages can be read for them
+const HOOK_TEXT = Object.fromEntries(Object.entries(HOOK).map(([id, [zh, en]]) => [id, { zh, en }]));
+loc('lensView', { text: S, hook: HOOK_TEXT });
+
 const TOPIC_ICON = { work: 'work', relationship: 'relationship', family: 'family', self: 'self', loss: 'loss', other: 'other' };
 const RATE_FACES = ['face1', 'face2', 'face3', 'face4', 'face5'];
 // how heavy, as weather: clear when light, rain when heavy
@@ -401,8 +412,10 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
   };
   const L = () => S[getLang()] || S.en;
   const PT = () => st.pol.mod.policyText(getLang());
-  const lk = () => (getLang() === 'en' ? 'en' : 'zh');
+  const lk = () => lkey(getLang());
   const ai = createAiChat({ h, add, getLang, db, onClose: () => go('summary') });
+  // AI wording and the AI conversation exist in Traditional Chinese and English only
+  const aiOn = () => st.aiEnabled === true && aiLangOk(getLang());
 
   // ----- next-step tools (js/paths/) and the support map (js/support-map-view.js) -----
   // Two stages of this tab, `paths` and `map`, each drawn by its own module, loaded on first
@@ -675,7 +688,7 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
         { class: 'lens-more lens-about', 'data-key': 'lens-about' },
         h('summary', {}, L().about),
         h('p', {}, L().intro),
-        h('p', { class: 'muted small' }, L().madeBy, ' ', L().privacy, st.aiEnabled ? ' ' + L().privacyAi : '')
+        h('p', { class: 'muted small' }, L().madeBy, ' ', L().privacy, aiOn() ? ' ' + L().privacyAi : '')
       ),
       policyPanel(),
     ];
@@ -954,7 +967,7 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
   }
 
   function suggestCard({ lens, evidence }) {
-    const zh = lk() === 'zh';
+    const wide = isWide(getLang());
     const ev = evidence[0];
     return h(
       'button',
@@ -964,8 +977,8 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
         'span',
         { class: 'lens-pick-text' },
         h('span', { class: 'lens-pick-name' }, lens[lk()].name),
-        h('span', { class: 'lens-pick-hook' }, (HOOK[lens.id] || [])[zh ? 0 : 1] || ''),
-        ev ? h('span', { class: 'lens-because' }, L().because, zh ? '「' : ' "', ev.before, h('mark', {}, ev.match), ev.after, zh ? '」' : '"') : null
+        h('span', { class: 'lens-pick-hook' }, pickText(HOOK_TEXT[lens.id], getLang()) || ''),
+        ev ? h('span', { class: 'lens-because' }, L().because, wide ? '「' : ' "', ev.before, h('mark', {}, ev.match), ev.after, wide ? '」' : '"') : null
       )
     );
   }
@@ -1006,7 +1019,7 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
       { class: 'lens-card', style: `--lens-hue:${HUES[LENSES.indexOf(lens) % HUES.length]}` },
       h('div', { class: 'lens-card-head' }, lensMark(lens), h('h3', {}, c.name)),
       h('p', { class: 'small' }, c.idea),
-      first ? h('p', { class: 'lens-first' }, fill(c.steps[0].q, [])) : null,
+      first ? h('p', { class: 'lens-first' }, fill(c.steps[0].q, [], { lang: getLang() })) : null,
       action ? h('button', { type: 'button', class: primary ? 'btn primary' : 'btn', onclick: action }, L().useThis) : null
     );
   }
@@ -1195,7 +1208,7 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
   function lensRow(lens) {
     const c = lens[lk()];
     // first sentence (no lookbehind: older Safari cannot parse it)
-    const m = c.idea.match(lk() === 'en' ? /^.*?\.(?=\s|$)/ : /^.*?。/);
+    const m = c.idea.match(isWide(getLang()) ? /^.*?。/ : /^.*?\.(?=\s|$)/);
     const first = m ? m[0] : c.idea;
     return h(
       'button',
@@ -1254,7 +1267,7 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
       };
       if (guard(String(a), proceed)) proceed();
     };
-    const fq = (t) => fill(t, st.answers, { inQuestion: true });
+    const fq = (t) => fill(t, st.answers, { inQuestion: true, lang: getLang() });
     const fixedQ = fq(s.qZero && String(st.answers[0]) === '0' ? s.qZero : s.q);
     const adapted = adaptedFor(st.step, s);
     const m = mascot('idle', { size: 132, variant: 'solid' });
@@ -1644,10 +1657,9 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
     const texts = [st.concern, ...answerRows(worded(lens), lk(), st.answers).filter((r) => !r.open).map((r) => r.text)].filter((x) => x && x.trim());
     const box = h('section', { class: 'lens-clues', 'data-key': 'lens-clues', hidden: true, 'aria-labelledby': 'lens-clues-title' });
     // with no answer written there is nothing to look at again, and the summary stays short
-    if (texts.length < 2 || texts.some((x) => checkRisk(x).risk)) return box;
+    if (texts.length < 2 || !mirrorOk(getLang()) || texts.some((x) => checkRisk(x).risk)) return box;
     const paint = (m) => {
-      const zh = getLang() !== 'en';
-      const F = m.FAMILY_TEXT[zh ? 'zh' : 'en'];
+      const F = m.FAMILY_TEXT[lk()];
       const found = texts.map((x) => m.findClues(x));
       const counts = Object.fromEntries(m.FAMILIES.map((f) => [f, found.reduce((n, c) => n + c.counts[f], 0)]));
       const present = m.FAMILIES.filter((f) => counts[f] > 0);
@@ -1692,7 +1704,7 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
         h('blockquote', { class: 'lens-clues-quote' }, texts.map((x, i) => para(x.slice(0, 4000), found[i]))),
         h('div', { class: 'll-legend', role: 'group', 'aria-label': L().cluesLegend }, keys),
         note,
-        fam ? h('p', { class: 'lens-clues-line', 'data-key': 'lens-clues-line' }, m.LENS_LINE[zh ? 'zh' : 'en'][fam]) : null,
+        fam ? h('p', { class: 'lens-clues-line', 'data-key': 'lens-clues-line' }, m.LENS_LINE[lk()][fam]) : null,
         h('p', { class: 'muted small lens-clues-foot' }, L().cluesHonest, ' ', h('a', { class: 'link', href: '#words', 'data-key': 'lens-clues-more' }, L().cluesMore))
       );
       box.hidden = false;
@@ -1972,7 +1984,7 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
             L().sameAnother
           ),
           cardSave(parts),
-          st.aiEnabled
+          aiOn()
             ? h(
                 'button',
                 {
@@ -1989,7 +2001,7 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
             : null
         ),
         // personal responses belong in the AI conversation, not in fixed sentences on this page
-        st.aiEnabled ? h('p', { class: 'muted small lens-ai-note', 'data-key': 'ai-note' }, L().aiNote) : null,
+        aiOn() ? h('p', { class: 'muted small lens-ai-note', 'data-key': 'ai-note' }, L().aiNote) : null,
         cardNotes(parts),
         h('section', { class: 'lens-sheet-misses', 'data-key': 'lens-misses' }, h('h3', {}, L().misses), h('p', {}, c.misses)),
         h(
@@ -1998,7 +2010,7 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
           h('summary', {}, L().moreAbout),
           h('h3', {}, L().concepts),
           h('p', { class: 'tags' }, c.concepts.map((k) => h('span', { class: 'tag' }, k))),
-          h('p', { class: 'muted small' }, L().people, lk() === 'zh' ? '：' : ': ', (lk() === 'zh' && lens.peopleZh) || lens.people),
+          h('p', { class: 'muted small' }, L().people, marks(getLang()).colon, peopleOf(lens, getLang())),
           h('p', { class: 'muted small' }, L().reading(lens.chapter))
         ),
         h('button', { type: 'button', class: 'btn ghost lens-finish', 'data-key': 'lens-finish', onclick: leave(finish) }, L().finish)
@@ -2087,7 +2099,7 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
         h('p', { class: 'tags' }, c.concepts.map((k) => h('span', { class: 'tag' }, k))),
         h('h3', {}, L().misses),
         h('p', {}, c.misses),
-        h('p', { class: 'muted small' }, L().people, lk() === 'zh' ? '：' : ': ', (lk() === 'zh' && l.peopleZh) || l.people),
+        h('p', { class: 'muted small' }, L().people, marks(getLang()).colon, peopleOf(l, getLang())),
         h('p', { class: 'muted small' }, L().reading(l.chapter))
       ),
       h(
@@ -2136,7 +2148,7 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
       h(
         'ol',
         { class: 'fit-list' },
-        rows.map((x) => h('li', { style: `--lens-hue:${HUES[LENSES.indexOf(x.l) % HUES.length]}` }, lensMark(x.l, 32), h('span', {}, x.l[lk()].name), h('span', { class: 'muted small' }, L().avg(x.avg, x.n))))
+        rows.map((x) => h('li', { style: `--lens-hue:${HUES[LENSES.indexOf(x.l) % HUES.length]}` }, lensMark(x.l, 32), h('span', {}, x.l[lk()].name), h('span', { class: 'muted small' }, L().avg(x.avg.toFixed(1), x.n))))
       ),
       h('div', { class: 'actions left' }, h('button', { type: 'button', class: 'btn ghost', onclick: () => go('home') }, L().back)),
     ];
@@ -2162,7 +2174,7 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
             'li',
             {},
             h('span', { class: 'angle-map-name' }, lensById(r.lensId)[lk()].name),
-            h('span', { class: 'muted small' }, T.row(r))
+            h('span', { class: 'muted small' }, [T.rowTimes(r.sessions), r.withShift ? T.rowShift(r.lighter, r.same, r.heavier) : null, r.meanRating !== null ? T.rowRating(r.meanRating) : null].filter(Boolean).join(T.rowJoin))
           )
         )
       )

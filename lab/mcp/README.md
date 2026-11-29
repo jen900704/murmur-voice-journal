@@ -60,7 +60,7 @@ Resources: `murmur://scope`, `murmur://lenses`, `murmur://lens/{id}/{lang}`, `mu
 
 ### About check_risk
 
-`check_risk` runs the same deterministic pattern check the app uses (`checkRisk` in `js/safety.js`). It is a screen, not an assessment. It misses indirect wording and sometimes matches ordinary text. A result of `risk: false` does not mean a person is safe, and the result says so. When `risk` is true the result always includes help lines: for the region you pass, or for all three regions if you pass none.
+`check_risk` runs the same deterministic pattern check the app uses (`checkRisk` in `js/safety.js`). It is a screen, not an assessment. It misses indirect wording and sometimes matches ordinary text. A result of `risk: false` does not mean a person is safe, and the result says so. When `risk` is true the result always includes help lines: for the region you pass, or for every region if you pass none.
 
 ## Privacy
 

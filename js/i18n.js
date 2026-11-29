@@ -1,4 +1,7 @@
-// Traditional Chinese and English copy.
+// Traditional Chinese and English copy. Japanese, Spanish and Simplified Chinese are read
+// through js/locale.js from locales/*.json under the ids i18n.<key>.
+import { loc, lkey, isLocale, htmlLang, detectLocale } from './locale.js';
+
 export const STRINGS = {
   'zh-TW': {
     appName: 'Murmur 低語日記',
@@ -194,6 +197,7 @@ export const STRINGS = {
     deleteAll: '刪除所有資料',
     confirmDeleteAll: '這會刪除這個裝置上所有的錄音、分析結果、睡前紀錄和存下的「換個角度看看」練習，而且無法復原。確定嗎？',
     experimentalTitle: '實驗功能',
+    aiLangNote: 'AI 功能目前只有繁體中文和英文。在這個語言下會用固定、審過的文字，不會送出任何內容。',
     aiAbout: '打開之後，用到 AI 功能時，文字會用你自己的 Anthropic API 金鑰傳送到 Anthropic，依照它的 API 資料政策處理。會送出的是：換角度練習裡你寫的心事和回答（用來改寫問題、追問一句、寫小結），以及練習後 AI 對話裡你輸入的文字。「今天」的 AI 出題預設不會送出任何東西；只有你另外打開下面那個開關，按下「請 AI 出一題」時，才會送出你最近寫的最多六句話（包含你在聲音紀錄上留的文字）。錄音、聲音的數字和睡前紀錄不會被傳送。金鑰只存在這個瀏覽器裡（未加密），對話不會存在這個裝置上。如果瀏覽器有內建的裝置端模型，會優先用它，那時不會送出任何東西。AI 不是心理師，可能會說錯話。完整的表格在 PRIVACY.md。',
     aiEnable: '用 AI 功能時把文字送到 Anthropic（預設關閉）',
     localSpeech: '用這支手機本身的語音辨識，把說的話變成字（實驗，預設關閉）',
@@ -439,6 +443,7 @@ export const STRINGS = {
     deleteAll: 'Delete all data',
     confirmDeleteAll: 'This deletes every recording, measurement, bedtime note, and saved theory-lens exercise on this device, and cannot be undone. Continue?',
     experimentalTitle: 'Experimental features',
+    aiLangNote: 'The AI features work in Traditional Chinese and English only for now. In this language the fixed, reviewed text is used and nothing is sent.',
     aiAbout: 'When this is on, AI features send text to Anthropic with your own API key, handled under its API data policy. What is sent: the worry and answers you write in a 換角度 exercise (to reword its questions, ask one follow-up and write the summary), and what you type in the AI conversation after an exercise. The AI question on Today sends nothing by default; only if you also turn on the switch below, and tap "Ask the AI for a question", are up to six of your most recent lines sent (including lines you added to voice entries). Recordings, voice measurements and bedtime notes are not sent. The key is stored only in this browser (not encrypted), and the conversation is not saved on this device. If the browser has its own on-device model, that is used first and nothing is sent. The AI is not a counselor and can be wrong. The full table is in PRIVACY.md.',
     aiEnable: 'Send text to Anthropic for AI features (off by default)',
     localSpeech: "Turn speech into words with this phone's own recognition (experimental, off by default)",
@@ -459,7 +464,7 @@ export const STRINGS = {
     sourceCode: 'Source code',
     methodsNote: 'Methods and the validation against Praat (recorded human speech, plus codec and noise tests) are in the README on GitHub.',
     installHint: 'To use it like an app: in Safari, tap Share, then Add to Home Screen. In Chrome, choose Install app from the menu.',
-    units: { '/s': 'syllables/s', st: 'semitones' },
+    units: { '/s': 'syllables/s', st: 'semitones', s: 's' },
     voiceReportTitle: 'My voice report',
     voiceReportAbout: 'One report with how the five measures are computed, how far each can be trusted, your usual range, your last recordings, and the links with mood. It is made on this device, is not uploaded, and holds no audio.',
     voiceReportDemo: 'Only demo data is loaded, so the report will be labeled as synthetic.',
@@ -495,16 +500,45 @@ export const STRINGS = {
   },
 };
 
+loc('i18n', STRINGS);
+
+// Two small tables js/app.js uses outside t(): they live here so they can be read in Node.
+export const IMPORTED = loc('app.imported', {
+  zh: { voice: (n) => `聲音日記 ${n} 筆`, nights: (n) => `睡前紀錄 ${n} 筆`, sessions: (n) => `「換個角度看看」練習 ${n} 筆`, done: (list) => `已匯入${list}` },
+  en: {
+    voice: (n) => `${n} voice entr${n === 1 ? 'y' : 'ies'}`,
+    nights: (n) => `${n} bedtime note${n === 1 ? '' : 's'}`,
+    sessions: (n) => `${n} lens exercise${n === 1 ? '' : 's'}`,
+    done: (list) => `Imported ${list}`,
+  },
+});
+// shown on every page while this browser's storage does not answer
+export const STORAGE_DOWN = loc('app.storageDown', {
+  'zh-TW': '這個裝置現在無法儲存，新的紀錄關掉後不會留下。請稍後重新整理再試一次。',
+  en: 'Entries cannot be saved on this device right now, so new ones will be gone when you close the app. Please reload and try again later.',
+});
+
 let lang = 'en';
 
+// The language for a first visit, from the browser's list: the first one Murmur has
+// (zh-Hans, zh-CN and zh-SG read Simplified, other zh reads Traditional), otherwise English.
 export function detectLang() {
-  const l = (navigator.languages && navigator.languages[0]) || navigator.language || 'en';
-  return /^zh/i.test(l) ? 'zh-TW' : 'en';
+  const list = typeof navigator === 'undefined' ? [] : navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en'];
+  return detectLocale(list);
+}
+
+// True when the browser's own language is one of the three that live in locale files, so the
+// first screen offers the language choice instead of assuming it.
+export function offersNewLanguage() {
+  return ['zh-CN', 'ja', 'es'].includes(detectLang());
 }
 
 export function setLang(l) {
-  lang = STRINGS[l] ? l : 'en';
-  document.documentElement.lang = lang;
+  lang = isLocale(l) ? l : 'en';
+  if (typeof document !== 'undefined') {
+    document.documentElement.lang = htmlLang(lang);
+    document.documentElement.dataset.locale = lang;
+  }
 }
 
 export function getLang() {
@@ -512,6 +546,6 @@ export function getLang() {
 }
 
 export function t(key, ...args) {
-  const v = STRINGS[lang][key] ?? STRINGS.en[key];
+  const v = STRINGS[lkey(lang) === 'zh' ? 'zh-TW' : lkey(lang)][key] ?? STRINGS.en[key];
   return typeof v === 'function' ? v(...args) : v;
 }

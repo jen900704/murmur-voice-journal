@@ -1,10 +1,11 @@
 // The next-step paths, in the order they are listed. Each is one short sitting kept on the
 // device, with two fixed notes at the end: what it borrows from and what it cannot do.
 // "One complete sitting" from the design brief is deferred (docs/design-modes.md).
+import { loc } from '../locale.js';
 import { SOLVE } from './solve.js';
 import { SMALL } from './small-action.js';
 import { WISH } from './wish-plan.js';
-import { VALUES } from './values.js';
+import { VALUES, VALUE_CARDS, PILES, FITS } from './values.js';
 import { LOOKBACK } from './look-back.js';
 
 export const PATHS = [SOLVE, SMALL, WISH, VALUES, LOOKBACK];
@@ -70,3 +71,5 @@ export function freeText(path, answers, onlyStep = null) {
   }
   return out.map((x) => x.trim()).filter(Boolean);
 }
+
+loc('paths', { paths: PATHS, next: NEXT_LABELS, values: { cards: VALUE_CARDS, piles: PILES, fits: FITS } });

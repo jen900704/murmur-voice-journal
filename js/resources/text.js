@@ -1,6 +1,8 @@
 // Every string of the resource finder, Traditional Chinese and English. The words are 列出
 // ("listed"), never 推薦 ("recommended"): this page lists official doors, in a fixed written
 // order, and says where each line came from and when it was checked.
+import { loc } from '../locale.js';
+
 export const TEXT = {
   zh: {
     title: '找資源',
@@ -10,6 +12,7 @@ export const TEXT = {
     regionTitle: '地區',
     region: { TW: '台灣', US: '美國', other: '其他地方' },
     other: '這一版只有台灣和美國的資料。其他地方可以先找當地的免費求助專線。',
+    finderOnly: (place) => `找資源目前只有台灣和美國的資料。${place}的求助專線在上面。`,
     pick: '你想找哪一種幫忙？',
     cats: {
       talk: '想找人說說話',
@@ -89,6 +92,7 @@ export const TEXT = {
     regionTitle: 'Region',
     region: { TW: 'Taiwan', US: 'US', other: 'Elsewhere' },
     other: 'This version has data for Taiwan and the US only. Elsewhere, start with a free helpline in your country.',
+    finderOnly: (place) => `This finder covers Taiwan and the US for now. The help lines for ${place} are above.`,
     pick: 'What kind of help are you looking for?',
     cats: {
       talk: 'Someone to talk to',
@@ -200,3 +204,17 @@ export const SCRIPTS = {
     ],
   },
 };
+
+// What each script line means, as a { zh, en } pair with an id, so the gloss under a line can
+// be shown in Japanese or Spanish. The line itself always stays in the language of the call.
+export const SCRIPT_GLOSS = new Map();
+const glossOf = (node) => {
+  if (Array.isArray(node) && node.length === 2 && node.every((x) => typeof x === 'string')) {
+    const pair = { zh: node[0], en: node[1] };
+    SCRIPT_GLOSS.set(node, pair);
+    return pair;
+  }
+  if (Array.isArray(node)) return node.map(glossOf);
+  return Object.fromEntries(Object.entries(node).map(([k, v]) => [k, glossOf(v)]));
+};
+loc('resources', { text: TEXT, scripts: glossOf(SCRIPTS) });

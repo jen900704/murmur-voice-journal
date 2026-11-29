@@ -1,6 +1,7 @@
 import { icon } from './icons.js';
 import { world, ornament, timeOfDay, SKY } from './world.js';
-import { t, setLang, getLang, detectLang, STRINGS } from './i18n.js';
+import { t, setLang, getLang, detectLang, offersNewLanguage, STRINGS, IMPORTED, STORAGE_DOWN } from './i18n.js';
+import { lkey, pick as pickText, marks, LOCALES, htmlLang, intlTag, loadLocale, fmtList, mirrorOk } from './locale.js';
 import { Recorder, decodeToMono16k, isSupported, TARGET_SR } from './recorder.js';
 import { FEATURE_INFO, FEATURE_VERSION, median } from './features.js';
 import { personalBaseline, baselineK, spearman, fmtR, mad, distinctCount } from './stats.js';
@@ -89,7 +90,7 @@ function fmtFeature(key, v) {
 }
 
 function fmtDate(ts, opts) {
-  return new Intl.DateTimeFormat(getLang(), opts).format(new Date(ts));
+  return new Intl.DateTimeFormat(intlTag(getLang()), opts).format(new Date(ts));
 }
 
 function toast(msg) {
@@ -346,7 +347,7 @@ async function savePending({ quiet = false } = {}) {
   savePending.busy = false;
   if (!p.silent) {
     state.askIndex = null;
-    state.promptIndex = (state.promptIndex + 1) % DAILY[getLang() === 'en' ? 'en' : 'zh-TW'].length;
+    state.promptIndex = (state.promptIndex + 1) % DAILY[getLang()].length;
   }
   // an answered question is used up; a mood-only check-in leaves the composer as it was
   if (p.prompt) {
@@ -663,12 +664,13 @@ function composerHero(withMumu, firstVisit = false) {
     h(
       'div',
       { class: 'ticket hero-ticket' },
-      h('p', { class: 'ticket-date' }, h('span', { class: 'ticket-num' }, `${now.getMonth() + 1}/${now.getDate()}`), h('span', { class: 'ticket-day' }, h('b', {}, t('tabToday')), now.toLocaleDateString(getLang() === 'zh-TW' ? 'zh-TW' : 'en-US', { weekday: 'long' }))),
+      h('p', { class: 'ticket-date' }, h('span', { class: 'ticket-num' }, fmtDate(now, { month: 'numeric', day: 'numeric' })), h('span', { class: 'ticket-day' }, h('b', {}, t('tabToday')), now.toLocaleDateString(intlTag(getLang()), { weekday: 'long' }))),
       ornament(),
       composer.view()
     ),
     idle ? h('p', { class: 'muted small composer-how' }, composer.how()) : null,
     firstVisit ? h('p', { class: 'small composer-first', 'data-key': 'first-note' }, t('welcomeNote')) : null,
+    firstVisit && state.langAsk ? langFirstRun() : null,
     // for nights when speaking aloud is not possible, and days with no words: mood alone
     idle
       ? h('button', { type: 'button', class: 'link center', 'data-key': 'silent-checkin', onclick: () => {
@@ -765,7 +767,7 @@ function litQuote(text, cls = 'doors-quote') {
 function doorsQuote(p) {
   const area = areaById(p.topic);
   return [
-    h('p', { class: 'muted small doors-q', 'data-key': 'doors-question' }, area ? h('span', { class: 'doors-area' }, getLang() === 'en' ? area.en : area.zh) : null, p.prompt),
+    h('p', { class: 'muted small doors-q', 'data-key': 'doors-question' }, area ? h('span', { class: 'doors-area' }, pickText(area, getLang())) : null, p.prompt),
     litQuote(p.note),
     h('button', { type: 'button', class: 'link doors-edit', 'data-key': 'doors-edit', onclick: () => {
       composer.edit(p.note);
@@ -820,7 +822,8 @@ function doors(p) {
       if (location.hash !== '#lens') location.hash = '#lens';
       else render();
     }, 0),
-    door('clues', 'mirror', t('wordsDoorTitle'), t('doorCluesBody'), () => (words() ? openSheet(cluesSheet(words())) : needWords()), 1),
+    // 字裡的線索 needs word lists, which Japanese and Spanish do not have yet
+    mirrorOk(getLang()) ? door('clues', 'mirror', t('wordsDoorTitle'), t('doorCluesBody'), () => (words() ? openSheet(cluesSheet(words())) : needWords()), 1) : null,
     null
   );
 }
@@ -829,7 +832,6 @@ function doors(p) {
 // words behind it, and what this cannot tell. The full mirror is one tap away.
 function cluesSheet(text) {
   return () => {
-    const zh = getLang() !== 'en';
     const out = [h('h2', { 'data-key': 'clues-title' }, t('wordsDoorTitle'))];
     const found = checkRisk(text);
     if (found.risk) {
@@ -843,7 +845,7 @@ function cluesSheet(text) {
       return out;
     }
     const c = cluesMod.findClues(text);
-    const F = cluesMod.FAMILY_TEXT[zh ? 'zh' : 'en'];
+    const F = cluesMod.FAMILY_TEXT[lkey(getLang())];
     out.push(
       litQuote(text, 'doors-quote clues-quote'),
       c.total
@@ -851,7 +853,7 @@ function cluesSheet(text) {
             'ul',
             { class: 'plain-list clues-list', 'data-key': 'clues-list' },
             cluesMod.FAMILIES.filter((f) => c.counts[f]).map((f, i) =>
-              h('li', { style: `--i:${i}` }, h('span', { class: `ll-m ll-m-${f}` }, F[f].name), h('span', { class: 'clues-n' }, String(c.counts[f])), h('span', { class: 'clues-words' }, cluesMod.topWords(c.words[f], 6).map(([w, n]) => (n > 1 ? `${w} ×${n}` : w)).join(zh ? '、' : ', ')), h('span', { class: 'muted small clues-note' }, F[f].note))
+              h('li', { style: `--i:${i}` }, h('span', { class: `ll-m ll-m-${f}` }, F[f].name), h('span', { class: 'clues-n' }, String(c.counts[f])), h('span', { class: 'clues-words' }, cluesMod.topWords(c.words[f], 6).map(([w, n]) => (n > 1 ? `${w} ×${n}` : w)).join(marks(getLang()).comma)), h('span', { class: 'muted small clues-note' }, F[f].note))
             )
           )
         : h('p', { class: 'muted', 'data-key': 'clues-none' }, t('cluesNone')),
@@ -1002,7 +1004,7 @@ function silentSection() {
           {},
           h('span', { class: 'muted small' }, fmtDate(e.createdAt, { dateStyle: 'medium', timeStyle: 'short' }), ' · ', [rating(t('mood'), e.mood), rating(t('energy'), e.energy)].filter(Boolean).join(' · ')),
           // an answer from Today's composer shows the question it answered and its area
-          e.prompt && e.note ? h('span', { class: 'answer-q muted small', 'data-key': `answer-q-${e.id}` }, areaById(e.topic) ? h('span', { class: 'doors-area' }, getLang() === 'en' ? areaById(e.topic).en : areaById(e.topic).zh) : null, e.prompt) : null,
+          e.prompt && e.note ? h('span', { class: 'answer-q muted small', 'data-key': `answer-q-${e.id}` }, areaById(e.topic) ? h('span', { class: 'doors-area' }, pickText(areaById(e.topic), getLang())) : null, e.prompt) : null,
           e.note ? h('span', { class: 'answer-text' }, ' ', e.note) : null,
           ' ',
           // any answer can be kept out of the follow-up questions that quote earlier words
@@ -1308,7 +1310,7 @@ function viewTrends(wrap) {
       add(tbody, h('tr', {}, h('th', { scope: 'row' }, t('feat')[f.key][0]), cell(m, moodOk), cell(en, energyOk)));
     }
     add(table, tbody);
-    add(links, table, h('p', { class: 'muted small' }, `n = ${rated.length}`, getLang() === 'en' ? '. ' : '。', t('linksCaveat')));
+    add(links, table, h('p', { class: 'muted small' }, `n = ${rated.length}`, marks(getLang()).stop, t('linksCaveat')));
   }
   add(wrap, links, voiceReportBlock(!real));
   return wrap;
@@ -1543,13 +1545,12 @@ function settleLensImport() {
 
 function importedText(n, nights, sessions) {
   if (!nights && !sessions) return t('imported', n);
-  const zh = getLang() !== 'en';
+  const T = IMPORTED[lkey(getLang())];
   const parts = [];
-  if (n) parts.push(zh ? `聲音日記 ${n} 筆` : `${n} voice entr${n === 1 ? 'y' : 'ies'}`);
-  if (nights) parts.push(zh ? `睡前紀錄 ${nights} 筆` : `${nights} bedtime note${nights === 1 ? '' : 's'}`);
-  if (sessions) parts.push(zh ? `「換個角度看看」練習 ${sessions} 筆` : `${sessions} lens exercise${sessions === 1 ? '' : 's'}`);
-  if (zh) return `已匯入${parts.join('、')}`;
-  return `Imported ${parts.length > 2 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : parts.join(' and ')}`;
+  if (n) parts.push(T.voice(n));
+  if (nights) parts.push(T.nights(nights));
+  if (sessions) parts.push(T.sessions(sessions));
+  return T.done(fmtList(parts, getLang()));
 }
 
 async function importJson(file) {
@@ -1676,29 +1677,21 @@ function viewAbout() {
     ),
     h(
       'div',
-      { class: 'lang' },
+      { class: 'lang lang-all' },
       h('span', { id: 'lang-label' }, t('language')),
       h(
         'div',
-        { class: 'seg', role: 'group', 'aria-labelledby': 'lang-label' },
-        [
-          ['zh-TW', '中文'],
-          ['en', 'English'],
-        ].map(([code, label]) =>
+        { class: 'chips wrap lang-chips', role: 'group', 'aria-labelledby': 'lang-label' },
+        LOCALES.map((l) => [l.code, l.name]).map(([code, label]) =>
           h(
             'button',
             {
               type: 'button',
-              class: 'seg-btn' + (getLang() === code ? ' on' : ''),
+              class: 'chip small' + (getLang() === code ? ' on' : ''),
               'aria-pressed': getLang() === code ? 'true' : 'false',
               'data-key': `lang-${code}`,
-              lang: code,
-              onclick: () => {
-                // the switch shows at once, also when the choice cannot be stored
-                setLang(code);
-                db.setSetting('lang', code).catch(() => {});
-                render();
-              },
+              lang: htmlLang(code),
+              onclick: () => chooseLang(code),
             },
             label
           )
@@ -1757,6 +1750,7 @@ function viewAbout() {
     ),
     h('h2', {}, t('experimentalTitle')),
     h('p', { class: 'small' }, t('aiShort')),
+    ['zh-TW', 'en'].includes(getLang()) ? null : h('p', { class: 'small', role: 'note', 'data-key': 'ai-lang-note' }, t('aiLangNote')),
     more('about-ai', t('aiMore'), h('p', { class: 'small' }, t('aiAbout'))),
     h(
       'label',
@@ -1890,7 +1884,7 @@ function viewAbout() {
       h('summary', {}, h('h2', { class: 'inline' }, t('installTitle'))),
       h('p', { class: 'small' }, t('installHint'))
     ),
-    h('p', { class: 'muted small' }, h('a', { href: 'https://github.com/jen900704/murmur-voice-journal', rel: 'noopener' }, t('sourceCode')), getLang() === 'en' ? '. ' : '。', t('methodsNote'))
+    h('p', { class: 'muted small' }, h('a', { href: 'https://github.com/jen900704/murmur-voice-journal', rel: 'noopener' }, t('sourceCode')), marks(getLang()).stop, t('methodsNote'))
   );
   return wrap;
 }
@@ -1987,7 +1981,7 @@ function deviceModelReady() {
     deviceModelReady.v = false;
     const LM = globalThis.LanguageModel;
     if (LM && typeof LM.availability === 'function') {
-      const languages = [getLang() === 'en' ? 'en' : 'zh'];
+      const languages = [htmlLang(getLang()).slice(0, 2)];
       Promise.resolve(LM.availability({ expectedInputs: [{ type: 'text', languages }], expectedOutputs: [{ type: 'text', languages }] }))
         .then((a) => (deviceModelReady.v = a === 'available'))
         .catch(() => {});
@@ -2012,7 +2006,7 @@ const composer = createComposer({
     // offered once there is some writing to draw on, and a model the person has allowed
     // The on-device model sends nothing anywhere. With the person's own key the recent notes
     // would go to Anthropic, so that path needs its own switch (About), off by default.
-    available: () => state.entries.filter((e) => !e.demo && e.note).length >= 2 && (deviceModelReady() || (state.aiEnabled && state.aiKeySet && state.aiUseNotes === true)),
+    available: () => ['zh-TW', 'en'].includes(getLang()) && state.entries.filter((e) => !e.demo && e.note).length >= 2 && (deviceModelReady() || (state.aiEnabled && state.aiKeySet && state.aiUseNotes === true)),
     ask: async () => {
       const [{ pickProvider, personalQuestion }, { callModel }] = await Promise.all([import('./lens-llm.js'), import('./ai-chat.js')]);
       const [key, model] = await Promise.all([db.getSetting('aiKey', ''), db.getSetting('aiModel', AI_MODELS[0].id)]);
@@ -2104,11 +2098,30 @@ const nightView = createNightView({
   openGentle: () => extras.openGentle(),
 });
 
+// The language switch: the locale file is read first (ja, es and zh-CN have one), then every
+// screen is drawn again. The switch shows at once also when the choice cannot be stored.
+async function chooseLang(code) {
+  // stored first, so a reload in the middle of the switch still comes back in this language
+  db.setSetting('lang', code).catch(() => {});
+  await loadLocale(code);
+  setLang(code);
+  state.langAsk = false;
+  state.promptIndex = promptOfDay(getLang()).index;
+  deviceModelReady.v = undefined;
+  render();
+}
+// Each language under its own name, for About and for the first screen.
+function langFirstRun() {
+  return h(
+    'div',
+    { class: 'lang lang-first', 'data-key': 'lang-first', role: 'group', 'aria-label': 'Language / 語言 / 语言 / 言語 / Idioma' },
+    LOCALES.map((l) =>
+      h('button', { type: 'button', class: 'chip small' + (getLang() === l.code ? ' on' : ''), 'aria-pressed': getLang() === l.code ? 'true' : 'false', 'data-key': `first-lang-${l.code}`, lang: l.html, onclick: () => chooseLang(l.code) }, l.name)
+    )
+  );
+}
+
 // shown on every page while this browser's storage does not answer
-const STORAGE_DOWN = {
-  'zh-TW': '這個裝置現在無法儲存，新的紀錄關掉後不會留下。請稍後重新整理再試一次。',
-  en: 'Entries cannot be saved on this device right now, so new ones will be gone when you close the app. Please reload and try again later.',
-};
 
 // Today depends on the clock: the bedtime card comes in the evening and the prompt changes with
 // the date. Returns true when either changed since the last look.
@@ -2274,7 +2287,12 @@ async function init() {
     }),
     get('localSpeech', false),
   ]);
-  setLang(savedLang || detectLang());
+  // a new person whose browser speaks Japanese, Spanish or Simplified Chinese sees the
+  // language choice on the first screen; everyone else finds it in About
+  state.langAsk = !savedLang && offersNewLanguage();
+  const firstLang = savedLang || detectLang();
+  await loadLocale(firstLang);
+  setLang(firstLang);
   state.localSpeech = localSpeech === true;
   state.keepAudio = keepAudio;
   state.welcomed = welcomed === true;

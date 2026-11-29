@@ -23,7 +23,7 @@
 //     addresses, no explainers, and the county's office line is the only local row.
 // An unverified entry stays listed but never as a phone or web link (canCall and canLink are
 // false); the card says to confirm on the official site.
-import { resourcesFor } from '../safety.js';
+import { resourcesFor, REGIONS } from '../safety.js';
 
 export const CATEGORIES = ['talk', 'clinician', 'money', 'housing', 'unsafe', 'care', 'substances', 'unsure'];
 export const ORDER = ['free24', 'line', 'official'];
@@ -46,7 +46,7 @@ export function isStale(checked, today = new Date(), limit = STALE_DAYS) {
 // 家裡不安全 leads with the protection line.
 export function crisisRow(lang, region, category) {
   // only a known region is passed on: a stray string must still get a crisis row
-  const where = region === 'TW' || region === 'US' ? region : 'other';
+  const where = REGIONS.includes(region) ? region : 'other';
   const all = resourcesFor(lang, where, category === 'unsafe' ? ['abuse'] : undefined);
   const row = [];
   const seen = new Set();
@@ -93,8 +93,8 @@ export function plan({ lang = 'zh-TW', region = 'TW', category = null, place = n
     if (region === 'TW' && data.counties && usable(data.counties, today, limit)) {
       const c = data.counties.counties.find((x) => x.id === place.id);
       const meta = { source: data.counties.source, checked: data.counties.checked };
-      if (c && safe) out.local.push({ id: `tw-dv-${c.id}`, kind: 'dv', name: { zh: c.dv.zh, en: c.dv.en }, tel: c.dv.tel, display: c.dv.display, ext: c.dv.ext || '', verified: c.dv.verified, canCall: !!(c.dv.verified && c.dv.tel), ...meta });
-      else if (c) out.local.push({ id: `tw-social-${c.id}`, kind: 'social', name: { zh: c.social.zh, en: c.social.en }, verified: c.social.verified, canCall: false, ...meta });
+      if (c && safe) out.local.push({ id: `tw-dv-${c.id}`, kind: 'dv', name: c.dv, tel: c.dv.tel, display: c.dv.display, ext: c.dv.ext || '', verified: c.dv.verified, canCall: !!(c.dv.verified && c.dv.tel), ...meta });
+      else if (c) out.local.push({ id: `tw-social-${c.id}`, kind: 'social', name: c.social, verified: c.social.verified, canCall: false, ...meta });
     }
     if (region === 'US' && !safe && doc.local && usable(doc.local, today, limit)) {
       out.local.push({ ...doc.local, id: `us-state-${place.id}`, kind: 'state', state: place.id, canLink: true });

@@ -3,6 +3,7 @@
 // Six families read the same hand-authored categories as the full analysis (js/langlab/score.js);
 // "should" has its own short list here, because the full analysis has no such category.
 // This only counts words. It says nothing about a person.
+import { loc, baseKey } from '../locale.js';
 import { analyze } from './score.js';
 
 export const FAMILIES = ['self', 'others', 'feel', 'absolute', 'should', 'maybe', 'time'];
@@ -195,7 +196,9 @@ export const TEASERS = {
   ],
   en: [FAMOUS.en[1], FAMOUS.en[3]],
 };
-export const famousLines = (lang) => (lang === 'en' ? [...FAMOUS.en, ...FAMOUS.zh] : [...FAMOUS.zh, ...FAMOUS.en]);
+// The sample lines stay in the language they were written in, whatever the interface
+// language is: the word lists read Chinese and English only. They have no locale ids.
+export const famousLines = (lang) => (baseKey(lang) === 'en' ? [...FAMOUS.en, ...FAMOUS.zh] : [...FAMOUS.zh, ...FAMOUS.en]);
 
 // Text with its counted words marked: text nodes and <mark> only, never markup built from the
 // text. `h` is the app's element helper, so this file stays free of the DOM until it is called.
@@ -212,3 +215,5 @@ export function litNodes(h, text, spans, limit = Infinity) {
   if (at < end) out.push(document.createTextNode(text.slice(at, end)));
   return out;
 }
+
+loc('clues', { family: FAMILY_TEXT, lensLine: LENS_LINE });

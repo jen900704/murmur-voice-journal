@@ -26,6 +26,7 @@
 //
 // Pure functions with a seedable RNG, so the same file runs in Node for the tests.
 
+import { loc } from './locale.js';
 export const POLICY_VERSION = 'murmur-ts-1';
 export const SCHEMA = 1;
 export const N0 = 3;
@@ -531,3 +532,5 @@ export function newSeed() {
     return hashSeed(`${Date.now()}-${Math.random()}`);
   }
 }
+
+loc('policy', POLICY_TEXT);

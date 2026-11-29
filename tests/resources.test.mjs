@@ -323,8 +323,9 @@ test('import graph: journal, lens and voice text never reaches the resource modu
     seen.add(p);
     for (const m of read(p).matchAll(/(?:from\s+|import\s*\(\s*)['"](\.{1,2}\/[^'"]+)['"]/g)) queue.push(new URL(m[1], `file:///${p}`).pathname.slice(1));
   }
-  // everything it can load: itself, the risk screen (and its character table) and the icons
-  assert.deepEqual([...seen].sort(), [...dir, 'js/icons.js', 'js/langlab/zh-s2t.js', 'js/safety.js'].sort());
+  // everything it can load: itself, the risk screen (and its character table), the icons, and
+  // the language helper with its Traditional to Simplified map
+  assert.deepEqual([...seen].sort(), [...dir, 'js/icons.js', 'js/langlab/zh-s2t.js', 'js/locale.js', 'js/safety.js', 'js/zh-t2s.js'].sort());
   for (const p of dir) {
     const src = read(p);
     assert.ok(!/indexedDB|\bdb\.|listEntries|listLensSessions|listNights|transcript|st\.concern|st\.answers/.test(src), `${p} reads stored words`);
@@ -333,7 +334,8 @@ test('import graph: journal, lens and voice text never reaches the resource modu
     assert.ok(!/XMLHttpRequest|sendBeacon|WebSocket|EventSource|navigator\.geolocation/.test(src), p);
   }
   // the pure files import nothing but each other and the help lines
-  assert.ok(!/^import /m.test(read('js/resources/places.js')) && !/^import /m.test(read('js/resources/text.js')));
+  assert.ok(!/^import /m.test(read('js/resources/places.js')));
+  assert.deepEqual([...read('js/resources/text.js').matchAll(/^import .* from '([^']+)';$/gm)].map((m) => m[1]), ['../locale.js']);
   // what the callers hand over: where it was opened from, a fixed id, and nothing else
   assert.deepEqual(Object.keys(FROM).sort(), ['about', 'advice', 'company', 'help', 'listen', 'practical']);
   const app = read('js/app.js');

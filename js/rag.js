@@ -3,6 +3,7 @@
 // lens's idea, key concepts, what it may miss, the reason behind each question, and the help
 // lines. This module never reads storage and is never given the journal; the one piece of the
 // person's text it sees is the message they are sending anyway, used only to choose passages.
+import { baseKey } from './locale.js';
 import { LENSES, lensById, fill, firstStepNumber } from './lenses.js';
 import { resourcesFor, getRegion } from './safety.js';
 import { createIndex, parseQuery, tokenize } from './search.js';
@@ -67,7 +68,7 @@ export function retrieve(message, lensId, { k = 3, lang = 'zh-TW', region } = {}
   if (HELP_SEEKING.test(text)) picked.push(chunks.find((c) => c.kind === 'help'));
   for (const r of index.search(q, { filter: (d) => d.lensId === lensId })) picked.push(byId.get(r.id));
   for (const c of chunks) if (c.lensId === lensId && !picked.includes(c)) picked.push(c);
-  const lk = lang === 'en' ? 'en' : 'zh';
+  const lk = baseKey(lang);
   const strong = new Set([...q.terms].filter(([, v]) => v.strong).map(([term]) => term));
   return picked.slice(0, k).map((c) => {
     // for the list of concept names, keep the ones the message touches; else the first few
@@ -108,7 +109,7 @@ export function stripCitations(reply) {
 // beyond the lens name.
 export function basedOn(chunks, lang = 'zh-TW', reply = '') {
   if (!chunks.length) return '';
-  const lk = lang === 'en' ? 'en' : 'zh';
+  const lk = baseKey(lang);
   const cited = citedIds(reply, chunks);
   const used = cited.length ? chunks.filter((c) => cited.includes(c.id)) : chunks;
   const names = [];

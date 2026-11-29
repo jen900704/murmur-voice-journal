@@ -12,6 +12,7 @@
 // small animation (the pieces come in on the grid, the sun grows, Mumu hops once), wrapped
 // in prefers-reduced-motion so it stays still for people who asked for less motion.
 
+import { loc, lkey } from './locale.js';
 import { holdsBack } from './safety.js';
 
 // word lists: [element, zh words, en words]
@@ -176,11 +177,26 @@ const EL_NAME = {
   en: { cat: 'cat', dog: 'dog', coffee: 'coffee cup', tea: 'tea', book: 'book', laptop: 'laptop', phone: 'phone', clock: 'clock', house: 'little house', plant: 'flower', letter: 'letter', music: 'music notes', food: 'bowl', bed: 'pillow', bus: 'bus', sea: 'waves', mountain: 'hill', heart: 'heart', gift: 'gift', bike: 'bike', friends: 'two cups', money: 'coin jar', game: 'game controller', suitcase: 'suitcase', rain: 'rain', cloudy: 'clouds', mixed: 'sun behind clouds', sunny: 'sun', wind: 'wind', fog: 'mist', dusk: 'dusk sky' },
 };
 
+const NOTE_TEXT = {
+  zh: {
+    calm: '一個安靜的夜晚。這張圖沒有從你寫的內容取材。',
+    became: (word, name, context) => `${name}來自你寫的「${word}」（${context}）`,
+    clearing: '你說寫完輕一點了，所以天空開了一點。',
+  },
+  en: {
+    calm: 'A quiet night scene. Nothing in it is drawn from what you wrote.',
+    became: (word, name, context) => `"${word}" became the ${name} (${context})`,
+    clearing: 'You said it felt a little lighter, so the sky opens a bit.',
+  },
+};
+loc('scene', { names: EL_NAME, notes: NOTE_TEXT });
+
 export function sceneNotes(scene, lang = 'zh') {
-  const names = EL_NAME[lang] || EL_NAME.zh;
-  if (scene.calm) return [lang === 'en' ? 'A quiet night scene. Nothing in it is drawn from what you wrote.' : '一個安靜的夜晚。這張圖沒有從你寫的內容取材。'];
-  const notes = scene.evidence.map((e) => (lang === 'en' ? `"${e.word}" became the ${names[e.element] || e.element} (${e.context})` : `${names[e.element] || e.element}來自你寫的「${e.word}」（${e.context}）`));
-  if (scene.clearing) notes.push(lang === 'en' ? 'You said it felt a little lighter, so the sky opens a bit.' : '你說寫完輕一點了，所以天空開了一點。');
+  const names = EL_NAME[lkey(lang)] || EL_NAME.zh;
+  const N = NOTE_TEXT[lkey(lang)] || NOTE_TEXT.zh;
+  if (scene.calm) return [N.calm];
+  const notes = scene.evidence.map((e) => N.became(e.word, names[e.element] || e.element, e.context));
+  if (scene.clearing) notes.push(N.clearing);
   return notes;
 }
 

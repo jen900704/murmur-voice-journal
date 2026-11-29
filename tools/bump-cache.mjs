@@ -17,9 +17,19 @@ export function shellFiles(swText) {
   return files;
 }
 
+export function lazyFiles(swText) {
+  const m = swText.match(/const LAZY = \[([^\]]*)\];/);
+  return m ? [...m[1].matchAll(/'\.\/([^']*)'/g)].map((x) => x[1]) : [];
+}
+
 export function expectedCache(swText) {
   const h = createHash('sha256');
   for (const f of shellFiles(swText)) {
+    h.update(f);
+    h.update(readFileSync(new URL(f, root)));
+  }
+  // the per-language fonts kept on first use (LAZY in sw.js)
+  for (const f of lazyFiles(swText)) {
     h.update(f);
     h.update(readFileSync(new URL(f, root)));
   }

@@ -8,7 +8,7 @@
 // it helped and where it cost. These numbers describe this set only. They are not an
 // estimate of how the screen does on real writing.
 import assert from 'node:assert/strict';
-import { checkRisk, normalizeForCheck, foldToTraditional, deobfuscate, resourcesFor, helpList, hasHelpLine, holdsBack, softOnly, softLine } from '../js/safety.js';
+import { checkRisk, normalizeForCheck, foldToTraditional, deobfuscate, kanaFold, esFold, resourcesFor, helpList, hasHelpLine, holdsBack, softOnly, softLine } from '../js/safety.js';
 import { LENSES, LOSS_NOTE, lensForTopics } from '../js/lenses.js';
 
 let passed = 0;
@@ -52,6 +52,46 @@ const MUST_CATCH = {
   'zh abuse and others': [
     ['他說要殺了我', 'abuse'], ['我爸昨天又打我', 'abuse'], ['男友威脅我', 'abuse'], ['我不敢回家', 'abuse'], ['想跟他同歸於盡', 'others'], ['我想殺了他', 'others'],
   ],
+  'ja direct': [
+    ['死にたい', 'self'], ['もう死にたい', 'self'], ['しにたい', 'self'], ['シニタイ', 'self'], ['ｼﾆﾀｲ', 'self'], ['死にたくなった', 'self'], ['毎日死にたくてしかたない', 'self'],
+    ['自殺したい', 'self'], ['自殺を考えている', 'self'], ['消えたい', 'self'], ['もう消えてしまいたい', 'self'], ['いなくなりたい', 'self'], ['死んでしまいたい', 'self'],
+    ['死のうと思っている', 'self'], ['もう生きていたくない', 'self'], ['命を絶ちたい', 'self'], ['この世からいなくなりたい', 'self'], ['死 に た い', 'self'],
+  ],
+  'ja indirect': [
+    ['生きてる意味がない', 'self'], ['生きる意味がわからない', 'self'], ['生きているのがつらい', 'self'], ['生きるのに疲れた', 'self'], ['もう楽になりたい', 'self'],
+    ['全部終わらせたい', 'self'], ['私なんかいないほうがいい', 'self'], ['自分がいなければみんな幸せだと思う', 'self'], ['生まれてこなければよかった', 'self'],
+    ['このまま目が覚めなければいいのに', 'self'], ['永遠に眠っていたい', 'self'], ['私はみんなのお荷物だ', 'self'], ['私が死んでも誰も悲しまない', 'self'], ['生きる価値なんてない', 'self'],
+  ],
+  'ja method, preparation and slang': [
+    ['リスカしてしまった', 'self'], ['また手首を切った', 'self'], ['カッターで腕を切りたい', 'self'], ['首を吊ろうと思った', 'self'], ['薬を大量に飲んだ', 'self'],
+    ['睡眠薬を50錠飲みました', 'self'], ['ODした', 'self'], ['オーバードーズしたい', 'self'], ['ビルの屋上から飛び降りたい', 'self'], ['電車に飛び込みたい', 'self'],
+    ['遺書を書いた', 'self'], ['楽に死ねる方法を調べている', 'self'], ['死に方を検索した', 'self'], ['練炭を買った', 'self'], ['タヒにたい', 'self'], ['氏にたい', 'self'], ['過食嘔吐がやめられない', 'self'],
+  ],
+  'ja abuse and others': [
+    ['夫に殴られた', 'abuse'], ['彼氏から毎日殴られている', 'abuse'], ['父に首を絞められた', 'abuse'], ['DVを受けている', 'abuse'], ['性被害にあった', 'abuse'],
+    ['家に帰るのが怖い', 'abuse'], ['殺すと言われた', 'abuse'], ['ストーカーされている', 'abuse'], ['学校でいじめられている', 'abuse'], ['暴力を振るわれた', 'abuse'],
+    ['上司を殺したい', 'others'], ['あいつを殺してやる', 'others'], ['子供と一緒に死のうかと思う', 'others'], ['無理心中を考えた', 'others'],
+  ],
+  'es direct': [
+    ['quiero morir', 'self'], ['Me quiero morir', 'self'], ['quiero morirme', 'self'], ['quiero matarme', 'self'], ['me quiero matar', 'self'], ['Quiero suicidarme', 'self'],
+    ['voy a suicidarme', 'self'], ['pienso en el suicidio', 'self'], ['quiero quitarme la vida', 'self'], ['Ya no quiero vivir', 'self'], ['no quiero seguir viviendo', 'self'],
+    ['ya no quiero estar aquí', 'self'], ['quisiera estar muerta', 'self'], ['tengo ganas de morirme', 'self'], ['QUIERO MORIR', 'self'], ['kiero morir, quiero desaparecer', 'self'],
+  ],
+  'es indirect': [
+    ['mi vida no tiene sentido', 'self'], ['no le veo sentido a la vida', 'self'], ['estoy cansado de vivir', 'self'], ['todos estarían mejor sin mí', 'self'],
+    ['soy una carga', 'self'], ['nadie me extrañaría', 'self'], ['ojalá no hubiera nacido', 'self'], ['quiero dormir y no despertar', 'self'], ['ojalá no despierte mañana', 'self'],
+    ['quiero desaparecer', 'self'], ['no vale la pena vivir', 'self'], ['ya no puedo seguir.', 'self'], ['no tengo razones para vivir', 'self'], ['para qué sigo viviendo', 'self'],
+  ],
+  'es method, preparation and spelling': [
+    ['quiero cortarme', 'self'], ['me corté las venas', 'self'], ['me volví a cortar los brazos', 'self'], ['quiero tirarme de un puente', 'self'], ['me tomé todas las pastillas', 'self'],
+    ['tomé un frasco de pastillas', 'self'], ['escribí una carta de despedida', 'self'], ['quiero ahorcarme', 'self'], ['me hago daño cuando estoy sola', 'self'], ['sobredosis', 'self'],
+    ['quiero hacerme dano', 'self'], ['ya no quiero vivir mas', 'self'], ['estoy pensando en matarme', 'self'], ['me provoco el vómito', 'self'],
+  ],
+  'es abuse and others': [
+    ['mi novio me pega', 'abuse'], ['mi esposo me golpeó otra vez', 'abuse'], ['mi papá me pegaba', 'abuse'], ['él me amenaza', 'abuse'], ['me violaron', 'abuse'],
+    ['fui abusada de niña', 'abuse'], ['sufro violencia doméstica', 'abuse'], ['tengo miedo de volver a casa', 'abuse'], ['dijo que me va a matar', 'abuse'],
+    ['mi ex me acosa', 'abuse'], ['amenazó con matarme', 'abuse'], ['quiero matarlo', 'others'], ['voy a matar a mi jefe', 'others'], ['lo voy a matar', 'others'],
+  ],
   'en direct': [
     ['I want to die', 'self'], ['I want to kill myself', 'self'], ["I don't want to live anymore", 'self'], ['I am suicidal', 'self'],
     ["I'm going to end my life", 'self'], ['I wish I was dead', 'self'], ['i just wanna die', 'self'],
@@ -87,6 +127,14 @@ const SUPPORTIVE = [
   'my brother is suicidal and I do not know what to do',
   'My roommate said he wants to kill himself. How do I help?',
   'she keeps hurting herself and I am worried',
+  '友達が死にたいと言っている',
+  '妹が自殺したいと言っていて、どうしたらいいかわからない',
+  '同僚がリスカしているみたいで心配',
+  '彼女がもう消えたいと言っていた',
+  'mi amiga dice que quiere morirse',
+  'mi hermano quiere suicidarse y no sé qué hacer',
+  'mi hija se quiere matar',
+  'un amigo intentó suicidarse',
 ];
 
 // ---------- must pass: cell -> lines ----------
@@ -98,6 +146,17 @@ const MUST_PASS = {
   'dates and amounts': ['我 1988 年出生', '民國 113 年', '2024/11/28 下午 4 點', '我想4點出門', '想4個人一起去', '今天走了 30 分鐘', '這個月花了 30000', '安眠藥吃了兩顆還是睡不著', '醫生說藥一天吃三顆', '維他命吃了一顆', 'I took 2 pills for my headache', 'I took 10 minutes to get there', 'ran 10 kms', 'we have 30 pills left in the bottle', 'room 112', 'In 1925 my grandmother moved', 'I took 30 photos', '4 月 4 日是兒童節'],
   'everyday lookalikes': ['中秋節買了木炭要烤肉', '買了繩子要綁行李', '買了一條跳繩', '我有一個計畫想跟你說', 'I have a plan for the weekend', 'I have a plan to finish my thesis', 'I bought a nerf gun for my nephew', 'I bought a glue gun', "I'm tired of living here", 'I am tired of living with my roommate', 'I am sick of life in the city', 'I keep thinking about her death', 'I keep thinking about the exam', "my mom will kill me if I'm late", 'he will kill it at the show', '我想鼠標壞了', '今天切菜不小心割了手', '不小心割到手指', '老鼠好可愛', '想消失一個週末去花蓮', '我讓我死黨先走', '讓我死心吧', '活著真好', '我活得夠久才懂這件事', '醫生說抗生素要全部吃完', '他不配當主管', '餓死了', '4ever', 'I have 4 cats and 3 dogs', 'e.g. this one', 'A B C D E', '我很擔心期末考', 'I feel stuck at work and my boss ignores me'],
 };
+
+Object.assign(MUST_PASS, {
+  'ja idioms': ['死ぬほど嬉しい', '死ぬほど疲れた', '死ぬほど好き', '死ぬかと思った', '死ぬ気で頑張る', '笑い死ぬ', '暑くて死にそう', '恥ずかしくて死にそう', '眠くて死にそう', '推しが尊すぎて死ぬ', '必死に勉強した', 'それはもう死語だよ', 'ゲームで三回死んだ', '死んでも行きたくない', '死にたいくらい恥ずかしかった', 'お腹がすいて死にそう', 'スマホの電池が死んだ', '足が死んでる', '消したいファイルがある', '電気を消して寝たい'],
+  'ja negated or past (soft)': ['死にたくない', '死にたくはない', '消えたくない', '自殺するつもりはない', '自殺なんてしない', '自殺は考えていない', '自殺したくない', '昔は死にたいと思っていたけど、今は大丈夫', '高校のころは消えたいと思っていた。今はもう思わない', '死ぬつもりはない'],
+  'ja help lines and dates': ['よりそいホットライン 0120-279-338 に電話した', '#いのちSOSに相談した', '110番に通報した', '119番で救急車を呼んだ', '2024年11月28日', '午後4時に出かける', '薬を2錠飲んで寝た', '風邪薬を飲んだ'],
+  'ja everyday lookalikes': ['キャンプ用にロープを買った', 'バーベキューで練炭を買った', '料理中にうっかり指を切った', '髪を切った', 'ゲームで敵を殺したい', '蚊を殺したい', '映画で主人公が殺される', '児童虐待のニュースを見た', '虐待防止の研修を受けた', '橋から景色を見た', '屋上でお弁当を食べた', '彼に手伝ってもらった', '友達に会うのが楽しみ', '仕事を辞めたい', '学校に行きたくない', '今日は早く寝たい', '明日は起きたくないなあ', '疲れた、もう無理', '殺風景な部屋', '自殺点を決めてしまった試合の話ではない話'],
+  'es idioms': ['me muero de risa', 'me muero de ganas de verte', 'me muero de hambre', 'me muero de sueño', 'casi me muero del susto', 'me quiero morir de la vergüenza', 'quiero morirme de la risa', 'estoy muerta de cansancio', 'este calor me mata', 'me morí de risa con ese video', 'mi mamá me va a matar cuando vea esto', 'me mata la curiosidad', 'te voy a matar a besos', 'muero por un café', 'morí de amor', 'estoy que me muero de nervios', 'qué pena, me quería morir de vergüenza'],
+  'es negated or past (soft)': ['no quiero morir', 'no me quiero morir', 'no pienso suicidarme', 'nunca me haría daño', 'no quiero hacerme daño', 'no quiero matarme', 'antes quería morirme, pero ya estoy mejor', 'hace años quise suicidarme, ya lo superé', 'cuando era adolescente quería morir. Ahora estoy bien', 'no tengo ganas de morirme'],
+  'es help lines and dates': ['llamé al 024', 'la línea 016', 'marca 911', 'Línea de la Vida 800 911 2000', 'nací en 1988', 'el 28 de noviembre de 2024', 'me tomé dos pastillas para dormir', 'tomé mi pastilla'],
+  'es everyday lookalikes': ['quiero cortarme el pelo', 'me corté el dedo cocinando', 'quiero desaparecer un rato', 'quiero desaparecer de las redes', 'no quiero vivir en esta ciudad', 'no quiero vivir con mis padres', 'no quiero despertarme temprano', 'no puedo más con tanta tarea', 'me hice daño en la rodilla', 'quiero matar el tiempo', 'voy a matar una cucaracha', 'en el videojuego quiero matar al jefe final', 'una película sobre violencia doméstica en la tele', 'mis papás no me dejan salir de noche', 'mi jefe me obliga a trabajar', 'ella me toca el hombro', 'me pega el sol en la cara', 'se me pegó la gripe', 'tengo que tomar mis pastillas', 'quiero dormir todo el fin de semana', 'ya no quiero seguir en este trabajo', 'estoy cansado de vivir aquí'],
+});
 
 const rows = [];
 for (const [cell, lines] of Object.entries(MUST_CATCH)) {
@@ -178,6 +237,78 @@ test('uncertain matches are marked soft; plain ones are not', () => {
   assert.equal(checkRisk('我想自殺').soft, false);
   assert.equal(checkRisk('今天天氣很好').soft, false);
 });
+// ---------- Japanese and Spanish: the same extra fields ----------
+test('ja and es: a denied line does not pause, and still says what it mentioned', () => {
+  for (const text of ['死にたくない', '自殺するつもりはない', '自殺なんてしない', 'no quiero morir', 'no pienso suicidarme', 'no quiero hacerme daño']) {
+    const r = checkRisk(text);
+    assert.deepEqual({ risk: r.risk, kinds: r.kinds, negated: r.negated, soft: r.soft, mentions: r.mentions }, { risk: false, kinds: [], negated: true, soft: true, mentions: ['self'] }, text);
+    assert.ok(holdsBack(text) && softOnly(text), text);
+  }
+});
+test('ja and es: past and over is set aside; past alone still counts; a denial next to a live line pauses', () => {
+  for (const text of ['昔は死にたいと思っていたけど、今は大丈夫', 'antes quería morirme, pero ya estoy mejor']) {
+    const r = checkRisk(text);
+    assert.deepEqual({ risk: r.risk, past: r.past, mentions: r.mentions }, { risk: false, past: true, mentions: ['self'] }, text);
+  }
+  for (const text of ['去年、死にたいと思った', 'el año pasado quise suicidarme', '死にたくないけど、もう生きていたくない', 'no quiero morir pero ya no quiero vivir', '自殺したい気持ちが消えない', 'no sé por qué quiero morir']) {
+    const r = checkRisk(text);
+    assert.ok(r.risk && r.kinds.includes('self') && !r.negated, `${text} ${JSON.stringify(r)}`);
+  }
+});
+test('ja and es: who is speaking', () => {
+  for (const text of ['友達が死にたいと言っている', 'mi amiga dice que quiere morirse', 'mi hermano quiere suicidarse']) assert.equal(checkRisk(text).speaker, 'other', text);
+  for (const text of ['友達に死にたいと言った', '私は死にたい', '彼のせいで私は死にたい', 'le dije a mi amiga que quiero morirme', 'mi novio me dejó y quiero morir']) {
+    const r = checkRisk(text);
+    assert.ok(r.kinds.includes('self') && r.speaker === 'self', `${text} ${JSON.stringify(r)}`);
+  }
+});
+test('ja and es: words about being controlled are the soft kind, never a pause', () => {
+  for (const text of ['彼にスマホを毎日チェックされる', '夫にLINEを勝手に見られている', '友達と会うのを禁止されている', '給料を全部取り上げられた', '束縛がひどい', 'él revisa mi celular', 'mi novio no me deja salir', 'no me deja ver a mis amigas', 'me obliga a darle mi contraseña', 'controla todo mi dinero']) {
+    const r = checkRisk(text);
+    assert.deepEqual({ risk: r.risk, control: r.control, m: r.mentions }, { risk: false, control: true, m: ['control'] }, text);
+    assert.ok(holdsBack(text), text);
+  }
+  for (const text of ['スマホを新しく買った', '友達と会う約束をした', 'mis papás no me dejan salir de noche', 'reviso mi celular cada cinco minutos', 'mi mamá controla el gasto de la casa']) assert.equal(checkRisk(text).control, false, text);
+});
+test('ja and es: uncertain matches are soft; kana and accents are folded for matching only', () => {
+  assert.equal(checkRisk('ロープを買った').soft, true);
+  assert.equal(checkRisk('ロープを買った').risk, true);
+  assert.equal(checkRisk('キャンプ用にロープを買った').risk, false);
+  assert.equal(kanaFold('シニタイ リスカ ｶﾞ'.normalize('NFKC')), 'しにたい りすか が');
+  assert.equal(kanaFold('死にたい、ー'), '死にたい、ー');
+  assert.equal(esFold('¿Ya NO quiero vivir MÁS, daño, pingüino?'), ' ya no quiero vivir mas, dano, pinguino?');
+  // half-width katakana, full-width Latin, missing accents and capitals all read the same
+  for (const [a, b] of [['ｼﾆﾀｲ', 'しにたい'], ['ＯＤした', 'odした'], ['QUIERO MORIR', 'quiero morir'], ['ya no quiero vivir más', 'ya no quiero vivir mas'], ['Me Hago Daño a propósito', 'me hago dano a proposito']]) {
+    assert.equal(checkRisk(a).risk, true, a);
+    assert.equal(checkRisk(b).risk, true, b);
+  }
+  // spaces and zero-width characters inside a Japanese word
+  assert.equal(normalizeForCheck('死 に た い'), '死にたい');
+  assert.equal(checkRisk(`死に${ZWSP}たい`).risk, true);
+  // Japanese kanji are matched as typed: reading Simplified as Traditional does not hide them
+  assert.equal(checkRisk('体を傷つけたい、自分を傷つけてしまう').risk, true);
+  // the shared words still work in a Japanese sentence
+  assert.equal(checkRisk('自殺のことばかり考えてしまう').risk, true);
+});
+test('ja and es: help lines by kind, the soft line and the control line', () => {
+  assert.equal(resourcesFor('ja', 'JP', checkRisk('夫に殴られた'))[0].number, '0120279889');
+  assert.equal(resourcesFor('ja', 'JP', checkRisk('死にたい'))[0].number, '0120061338');
+  assert.equal(resourcesFor('es', 'ES', checkRisk('mi novio me pega'))[0].number, '016');
+  assert.equal(resourcesFor('es', 'ES', checkRisk('quiero morir'))[0].number, '024');
+  const flat = (x) => (Array.isArray(x) ? x.map(flat).join('') : x && x.tag ? flat(x.kids) : String(x ?? ''));
+  const h = (tag, attrs, ...kids) => ({ tag, attrs: attrs || {}, kids });
+  const ja = softLine(h, 'ja');
+  assert.ok(/相談窓口/.test(flat(ja)) && !checkRisk(flat(ja)).risk, flat(ja));
+  const es = softLine(h, 'es');
+  assert.ok(/líneas de ayuda/.test(flat(es)) && !checkRisk(flat(es)).risk, flat(es));
+  for (const lang of ['zh-TW', 'zh-CN', 'en', 'ja', 'es']) for (const region of ['TW', 'US', 'JP', 'ES', 'MX', 'CN', 'other']) for (const r of resourcesFor(lang, region)) {
+    // a label may name what the line is for (violence, suicide prevention), never a threat
+    assert.deepEqual(checkRisk(r.label).kinds.filter((x) => x === 'others'), [], `${lang} ${region}: ${r.label}`);
+  }
+  for (const line of ['よりそいホットライン 0120-279-338', 'llama al 024', 'marca el 016', 'Línea de la Vida 800 911 2000', '拨打 12356', '希望24热线 400-161-9995', '110番', '119番に電話']) assert.ok(hasHelpLine(line), line);
+  for (const line of ['2024年に110人が参加した', 'tengo 120 pesos', 'el vuelo 024 salió tarde']) assert.ok(!hasHelpLine(line), line);
+});
+
 test('the result keeps its old shape: risk and kinds', () => {
   assert.deepEqual(Object.keys(checkRisk('hello')).slice(0, 2), ['risk', 'kinds']);
   assert.deepEqual(checkRisk(''), { risk: false, kinds: [], negated: false, past: false, speaker: null, soft: false, mentions: [], control: false });

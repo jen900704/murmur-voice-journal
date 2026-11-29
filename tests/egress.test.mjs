@@ -94,8 +94,10 @@ test('the support map and the paths never reach model code, the donation export 
   const seen = reach(mine);
   for (const p of seen) assert.ok(!/(?:ai-chat|lens-llm|rag|donation|policy|lens-view|language-view|written|search)\.js$|^js\/modes\//.test(p), `the next-step tools reach ${p}`);
   assert.ok(seen.has('js/safety.js'), 'free text there goes through the risk screen');
-  // the data file of the map imports nothing at all
-  assert.ok(!/^import |import\(/m.test(read('js/support-map.js')));
+  // the data file of the map imports nothing but the language helper (js/locale.js has no
+  // storage and no network of its own beyond reading its own locale file)
+  assert.deepEqual([...read('js/support-map.js').matchAll(/^import .* from '([^']+)';$/gm)].map((m) => m[1]), ['./locale.js']);
+  assert.ok(!/import\(/.test(read('js/support-map.js')));
 });
 
 test('model code, the donation export, shared cards, the 語言鏡, search and the modes never load or read the support map', () => {

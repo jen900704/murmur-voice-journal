@@ -6,6 +6,7 @@
 //
 // This file and js/calm.js import each other; each only calls the other after both have loaded.
 
+import { loc, marks } from './locale.js';
 import { createSpeaker, groundingStage, voiceToggle, redrawAndFocus, calmStrings } from './calm.js';
 
 const S = {
@@ -283,7 +284,7 @@ export function breatheFlow({ h, getLang, speaker = createSpeaker(getLang), patt
     return h(
       'div',
       { class: 'breathe-flow' + (compact ? ' compact' : '') },
-      compact ? null : h('p', { class: 'muted small breathe-intro' }, `${L().how[st.pattern]}${getLang() === 'en' ? ' ' : ''}${L().care}`),
+      compact ? null : h('p', { class: 'muted small breathe-intro' }, `${L().how[st.pattern]}${marks(getLang()).gap}${L().care}`),
       chooser,
       // in the compact form the circle only appears once breathing starts
       compact && !running ? null : h('div', { class: 'breathe-stage' }, circle),
@@ -302,3 +303,5 @@ export function breatheSheet({ h, getLang }) {
   const L = () => S[getLang()] || S.en;
   return (rerender) => [h('h2', {}, L().title), flow.render(rerender)];
 }
+
+loc('breathe', S);

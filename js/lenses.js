@@ -18,6 +18,8 @@
 // `noticed` and `experiment` (with placeholders) are no longer shown in the app; the content
 // review export and lab/mcp still read them. The summary page uses SUMMARY_TEXT below.
 
+import { loc, lkey, pick, EXTRA_KEYS } from './locale.js';
+
 export const TOPICS = ['work', 'relationship', 'family', 'self', 'loss', 'other'];
 
 export const LENSES = [
@@ -768,6 +770,14 @@ const LOSS_TEXT = {
   },
 };
 
+// A lens made from another one (loss wording, a saved step order): zh and en are made once;
+// ja, es and zh-CN are made when read, from whatever the locale files hold at that moment.
+function derive(out, make) {
+  for (const lang of ['zh', 'en']) out[lang] = make(lang);
+  for (const key of EXTRA_KEYS) Object.defineProperty(out, key, { enumerable: false, configurable: true, get: () => make(key) });
+  return out;
+}
+
 const lossCache = new Map();
 // The lens as it should read for these topics. With 'loss' among them (and the lens allowed
 // for loss) the loss wording replaces the questions, short forms and small thing to try; step
@@ -776,11 +786,10 @@ const lossCache = new Map();
 export function lensForTopics(lens, topics) {
   if (!lens || !LOSS_TEXT[lens.id] || !topicList(topics).includes('loss')) return lens;
   if (!lossCache.has(lens.id)) {
-    const out = { ...lens, lossWording: true };
-    for (const lang of ['zh', 'en']) {
+    const out = derive({ ...lens, lossWording: true }, (lang) => {
       const t = LOSS_TEXT[lens.id][lang];
-      out[lang] = { ...lens[lang], tryThis: t.tryThis, lossNote: LOSS_NOTE[lang], steps: lens[lang].steps.map((s, i) => (t.steps[i] ? { ...s, ...t.steps[i] } : s)) };
-    }
+      return { ...lens[lang], tryThis: t.tryThis, lossNote: LOSS_NOTE[lang], steps: lens[lang].steps.map((s, i) => (t.steps[i] ? { ...s, ...t.steps[i] } : s)) };
+    });
     lossCache.set(lens.id, out);
   }
   return lossCache.get(lens.id);
@@ -829,9 +838,7 @@ export function lensForSession(lens, session) {
   if (!sessionCache.has(lens)) sessionCache.set(lens, new Map());
   const made = sessionCache.get(lens);
   if (!made.has(key)) {
-    const out = { ...lens, savedOrder: true };
-    for (const lang of ['zh', 'en']) out[lang] = { ...lens[lang], steps: order.map((id) => lens[lang].steps.find((s) => s.id === id)) };
-    made.set(key, out);
+    made.set(key, derive({ ...lens, savedOrder: true }, (lang) => ({ ...lens[lang], steps: order.map((id) => lens[lang].steps.find((s) => s.id === id)) })));
   }
   return made.get(key);
 }
@@ -918,11 +925,14 @@ export function isNonAnswer(text) {
 // Fill {1}, {2}, ... with earlier answers. A blank or "not sure" answer becomes an ellipsis,
 // with the quotation marks around it dropped.
 // Inside a question (opts.inQuestion) answers are cut shorter, and a blank one reads as "it".
+const FILL_WORDS = { zh: { it: '它', open: '……' }, en: { it: 'it', open: '…' } };
 export function fill(template, answers, opts = {}) {
+  // the language of the template: given, or read from its letters (kana, Chinese characters)
   const zh = /[\u4e00-\u9fff]/.test(template);
-  return template.replace(/([「"“]?)\{(\d)\}([」"”]?)/g, (_, open, i, close) => {
+  const W = FILL_WORDS[opts.lang ? lkey(opts.lang) : /[\u3040-\u30ff]/.test(template) ? 'ja' : zh ? 'zh' : 'en'];
+  return template.replace(/([「"“«]?)\{(\d)\}([」"”»]?)/g, (_, open, i, close) => {
     const a = answers[Number(i) - 1];
-    if (isNonAnswer(a)) return opts.inQuestion ? (zh ? '它' : 'it') : zh ? '……' : '…';
+    if (isNonAnswer(a)) return opts.inQuestion ? W.it : W.open;
     // one trailing full stop is dropped so a quoted answer does not end in 「。」。 or ".".
     const q = quote(a, opts.inQuestion ? (zh ? 16 : 32) : 60);
     return open + (open || close ? q.replace(/([^.。])[.。]$/, '$1') : q) + close;
@@ -930,15 +940,41 @@ export function fill(template, answers, opts = {}) {
 }
 
 // The transformed sentence shown before a `rewrite` step.
+const REWRITE = {
+  zh: {
+    open: '上一題你先留白了，這一題也可以留白。',
+    defuse: (p) => `我注意到我有一個想法：「${p}」。`,
+    lead: '我選擇',
+    whole: (p) => `「${p}」（覺得「不得不」的部分，試著讀成「我選擇……」；不是你能選的就不用改）`,
+  },
+  en: {
+    open: 'You left the last one open. This one can stay open too.',
+    defuse: (p) => `I notice I am having the thought that "${p}".`,
+    lead: 'I choose to ',
+    whole: (p) => `"${p}" (read any "I have to" part as "I choose"; if it is not yours to choose, leave it)`,
+  },
+};
+// "I have to / I must" at the start of the person's own sentence, per language. The rest of
+// their sentence is kept exactly; where there is no such start (always so in Japanese, where
+// the obligation comes at the end) the whole sentence is shown with a note.
+const MUST = {
+  en: /^\s*i\s+(?:have to|must|need to|should|have got to)\s+(.*)$/i,
+  zh: /^\s*我(?:必須|必须|不得不|一定要|應該|应该|得(?![了到過过知獎奖病罪]))\s*(.*)$/,
+  es: /^\s*(?:yo\s+)?(?:tengo\s+que|debo|deber[ií]a|necesito|he\s+de)\s+(.*)$/i,
+};
+MUST['zh-CN'] = MUST.zh;
 export function rewriteText(kind, previous, lang) {
-  if (isNonAnswer(previous)) return lang === 'en' ? 'You left the last one open. This one can stay open too.' : '上一題你先留白了，這一題也可以留白。';
+  const T = REWRITE[lkey(lang)];
+  if (isNonAnswer(previous)) return T.open;
   const p = quote(previous, 120);
-  if (kind === 'defuse') return lang === 'en' ? `I notice I am having the thought that "${p}".` : `我注意到我有一個想法：「${p}」。`;
+  if (kind === 'defuse') return T.defuse(p);
   // "I have to / I must" -> "I choose"
-  if (lang === 'en') {
-    const m = p.match(/^\s*i\s+(?:have to|must|need to|should|have got to)\s+(.*)$/i);
-    return m ? `I choose to ${m[1]}` : `"${p}" (read any "I have to" part as "I choose"; if it is not yours to choose, leave it)`;
-  }
-  const m = p.match(/^\s*我(?:必須|不得不|一定要|應該|得(?![了到過知獎病罪]))\s*(.*)$/);
-  return m ? `我選擇${m[1]}` : `「${p}」（覺得「不得不」的部分，試著讀成「我選擇……」；不是你能選的就不用改）`;
+  const m = MUST[lkey(lang)] ? p.match(MUST[lkey(lang)]) : null;
+  return m ? `${T.lead}${m[1]}` : T.whole(p);
 }
+
+// Who an approach is associated with, as a line of names.
+const PEOPLE = LENSES.map((l) => ({ id: l.id, zh: l.peopleZh || l.people, en: l.people }));
+export const peopleOf = (lens, lang) => pick(PEOPLE.find((x) => x.id === lens.id), lang);
+
+loc('lenses', { lenses: LENSES, lossNote: LOSS_NOTE, loss: LOSS_TEXT, fill: FILL_WORDS, rewrite: REWRITE, people: PEOPLE });

@@ -1,12 +1,17 @@
 // Offline support. The cache name is set by tools/bump-cache.mjs (npm run prepare-release).
 // Every release installs its files into one versioned cache, and pages
 // are served from that cache, so a page never runs files from two different releases.
-const CACHE = 'murmur-343b286183';
+const CACHE = 'murmur-e243adeca2';
 const SHELL = [
   './',
   './index.html',
   './css/style.css',
   './js/app.js',
+  './js/locale.js',
+  './js/zh-t2s.js',
+  './locales/ja.json',
+  './locales/es.json',
+  './locales/zh-CN.json',
   './js/features.js',
   './js/stats.js',
   './js/viz.js',
@@ -145,6 +150,12 @@ self.addEventListener('activate', (e) => {
   );
 });
 
+// Fonts for one language only (Japanese kana and kanji): not part of the install, so nobody
+// else downloads them. The first time that language asks for one it is kept in this release's
+// cache, and after that it works offline like the rest. Their bytes are part of the cache name
+// (tools/bump-cache.mjs), so a rebuilt font is fetched again with the next release.
+const LAZY = ['./fonts/murmur-round-ja.woff2', './fonts/murmur-black-ja.woff2'];
+
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   const url = new URL(req.url);
@@ -160,8 +171,11 @@ self.addEventListener('fetch', (e) => {
         if (shell) return shell;
       }
       try {
-        // files outside the release list are fetched but never stored (no stray pages or query strings)
-        return await fetch(req);
+        // files outside the release list are fetched but never stored (no stray pages or query
+        // strings), except the per-language fonts named in LAZY
+        const res = await fetch(req);
+        if (res.ok && LAZY.some((f) => url.pathname.endsWith(f.slice(1)))) cache.put(req, res.clone()).catch(() => {});
+        return res;
       } catch (err) {
         // offline and this file was never cached (for example, the phone cleared storage)
         if (req.mode !== 'navigate') throw err;

@@ -3,6 +3,7 @@
 // lists and their versions and licenses, every score with its interval and the words that
 // produced it, the limits, and the references. They do not hold the text itself.
 
+import { lkey, loc, htmlLang } from '../locale.js';
 import { allScores, categoryWords, CI_LEVEL, MIN_HITS_FOR_RATE, ENGINE_VERSION } from './score.js';
 import { scoreMeta, REFERENCES, NOTICE } from './meta.js';
 
@@ -29,12 +30,12 @@ const T = {
     negated: 'Left out because a negation came just before',
     none: 'none',
     ciMethod: { 'bootstrap-items': 'bootstrap over items', 'bootstrap-sentences': 'bootstrap over sentences', wilson: 'Wilson (approximate, too narrow)' },
-    methodText: (a) => [
+    methodText: (ci, boot, minA, minB, per, hits) => [
       'English text is split into lowercase words; contractions such as "don\'t" stay whole. Chinese text is cut by longest match over Murmur\'s own word lists, falling back to single characters. Links, e-mail addresses, @mentions and #hashtags are not scored.',
       'A category rate is hits divided by units, times 100. Units are words for English and Chinese characters for Chinese. Rates in the two languages are never pooled or compared.',
-      `Each rate has a ${Math.round(a.settings.ciLevel * 100)}% interval. With ${a.settings.minUnitsForBootstrap} or more items, items are resampled with replacement (percentile bootstrap, seeded); with fewer items but ${a.settings.minUnitsForBootstrap} or more sentences, sentences are resampled; otherwise a Wilson interval is given, which treats words as independent and is too narrow.`,
+      `Each rate has a ${ci}% interval. With ${boot} or more items, items are resampled with replacement (percentile bootstrap, seeded); with fewer items but ${boot} or more sentences, sentences are resampled; otherwise a Wilson interval is given, which treats words as independent and is too narrow.`,
       'The interval covers chance variation in what was written. It does not cover missed words, wrong matches, or the gap between a word count and a state of mind.',
-      `A rate is shown only above a minimum amount of text (tier A: ${a.settings.minWords.A} units; tiers B and C: ${a.settings.minWords.B}; Chinese characters are divided by ${a.settings.zhCharsPerUnit}) and with at least ${a.settings.minHitsForRate} hits.`,
+      `A rate is shown only above a minimum amount of text (tier A: ${minA} units; tiers B and C: ${minB}; Chinese characters are divided by ${per}) and with at least ${hits} hits.`,
       'Feeling words within three words after a negation are not counted; they are listed apart.',
       '"Without top 3 words" is the same rate recomputed with the three most frequent contributing words removed from the text.',
     ],
@@ -87,12 +88,12 @@ const T = {
     negated: '因為前面有否定詞而沒有計入',
     none: '無',
     ciMethod: { 'bootstrap-items': '以每則文字重抽', 'bootstrap-sentences': '以句子重抽', wilson: 'Wilson（近似，偏窄）' },
-    methodText: (a) => [
+    methodText: (ci, boot, minA, minB, per, hits) => [
       '英文先轉成小寫再切成單字，縮寫（don\'t）保持完整。中文用 Murmur 自己的詞表做最長匹配斷詞，對不到的部分以單字計。網址、電子郵件、@提及和 #主題標籤不計分。',
       '類別比率是「次數除以單位數，再乘以 100」。英文的單位是單字，中文的單位是中文字。兩種語言的比率不會合併，也不互相比較。',
-      `每個比率都附 ${Math.round(a.settings.ciLevel * 100)}% 區間。有 ${a.settings.minUnitsForBootstrap} 則以上時，以每則文字為單位重複抽樣（百分位數 bootstrap，固定種子）；則數不夠但有 ${a.settings.minUnitsForBootstrap} 句以上時，以句子重抽；再少就用 Wilson 區間，它把每個字當成獨立的，所以偏窄。`,
+      `每個比率都附 ${ci}% 區間。有 ${boot} 則以上時，以每則文字為單位重複抽樣（百分位數 bootstrap，固定種子）；則數不夠但有 ${boot} 句以上時，以句子重抽；再少就用 Wilson 區間，它把每個字當成獨立的，所以偏窄。`,
       '區間反映的是「剛好寫了什麼」造成的隨機變動，不包含漏算、誤算，也不包含字數和心理狀態之間的落差。',
-      `文字量超過門檻才顯示比率（A 層 ${a.settings.minWords.A} 個單位；B、C 層 ${a.settings.minWords.B} 個；中文字數除以 ${a.settings.zhCharsPerUnit}），而且至少要出現 ${a.settings.minHitsForRate} 次。`,
+      `文字量超過門檻才顯示比率（A 層 ${minA} 個單位；B、C 層 ${minB} 個；中文字數除以 ${per}），而且至少要出現 ${hits} 次。`,
       '感受的詞如果前面三個詞以內有否定詞，不計入，另外列出。',
       '「拿掉前三個詞之後」是把出現最多的三個詞從文字中移除後，重新算出的比率。',
     ],
@@ -144,7 +145,7 @@ export async function sha256Hex(text) {
 
 // analysis: the result of analyze(). meta: { uiLang, files: [{ name, size, kind, items }], generatedAt, hash }
 export function buildReportData(analysis, meta = {}) {
-  const ui = meta.uiLang === 'en' ? 'en' : 'zh';
+  const ui = lkey(meta.uiLang);
   const t = T[ui];
   const languages = {};
   for (const lang of analysis.langs) {
@@ -194,7 +195,7 @@ export function buildReportData(analysis, meta = {}) {
     input: { files: meta.files || [], textSha256: meta.hash || null, skippedOtherLanguage: analysis.skipped.otherLanguage },
     settings: analysis.settings,
     lexica: analysis.lexica,
-    method: t.methodText(analysis),
+    method: t.methodText(Math.round(analysis.settings.ciLevel * 100), analysis.settings.minUnitsForBootstrap, analysis.settings.minWords.A, analysis.settings.minWords.B, analysis.settings.zhCharsPerUnit, analysis.settings.minHitsForRate),
     languages,
     limits: t.limitsList,
     intendedUse: t.cardText,
@@ -203,13 +204,13 @@ export function buildReportData(analysis, meta = {}) {
 }
 
 export function buildReportHtml(data, uiLang) {
-  const ui = uiLang === 'en' ? 'en' : 'zh';
+  const ui = lkey(uiLang);
   const t = T[ui];
   const out = [];
   const p = (s) => out.push(`<p>${esc(s)}</p>`);
   const h2 = (s) => out.push(`<h2>${esc(s)}</h2>`);
   const ul = (list) => out.push(`<ul>${list.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`);
-  out.push(`<!doctype html><html lang="${ui === 'en' ? 'en' : 'zh-Hant-TW'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(t.title)}</title><style>
+  out.push(`<!doctype html><html lang="${htmlLang(ui)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(t.title)}</title><style>
 body{font:16px/1.6 system-ui,-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;color:#24213b;background:#fff;max-width:60rem;margin:0 auto;padding:1.5rem}
 h1{font-size:1.5rem;margin:0 0 .25rem}h2{font-size:1.2rem;margin:2rem 0 .5rem;border-bottom:1px solid #dcd9e8;padding-bottom:.25rem}h3{font-size:1.05rem;margin:1.25rem 0 .25rem}
 table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid #dcd9e8;padding:.3rem .5rem;text-align:left;vertical-align:top}th{background:#f1f0f6}
@@ -284,3 +285,5 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}.muted{color:#55516e}.bo
   out.push('</body></html>');
   return out.join('\n');
 }
+
+loc('langReport', T);

@@ -4,6 +4,7 @@
 // Nothing from the conversation is stored.
 // Before each call, a few passages of the app's own lens text are looked up for the latest
 // message (js/rag.js) and added to the system prompt. The journal is never read or sent.
+import { lkey, loc } from './locale.js';
 import { lensById } from './lenses.js';
 import { checkRisk, holdsBack, helpList as regionHelpList, hasHelpLine } from './safety.js';
 import { retrieve, referenceBlock, basedOn, stripCitations } from './rag.js';
@@ -265,7 +266,7 @@ export function createAiChat({ h, add, getLang, db, onClose }) {
 
   function view(rerender) {
     const lens = lensById(st.lensId);
-    const name = lens[getLang() === 'en' ? 'en' : 'zh'].name;
+    const name = lens[lkey(getLang())].name;
     if (st.crisis) {
       return [
         h('div', { class: 'crisis', role: 'alert' }, h('h2', {}, L().crisisTitle), h('p', {}, L().crisisBody), regionHelpList(h, getLang())),
@@ -317,3 +318,5 @@ export function createAiChat({ h, add, getLang, db, onClose }) {
 
   return { open, view, close, abort };
 }
+
+loc('aiChat', S);

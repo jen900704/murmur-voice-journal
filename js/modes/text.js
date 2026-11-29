@@ -4,6 +4,7 @@
 // "counseling", "therapy", "check-up" or "compatibility": these are questions to ask each
 // other, cards, a game. tests/decks.test.mjs reads every string here.
 
+import { loc } from '../locale.js';
 export const MODES_TEXT = {
   zh: {
     title: '一起玩',
@@ -327,3 +328,5 @@ export const MODES_TEXT = {
     meHelpBody: 'You can talk it over with someone. You do not need to be sure of anything first.',
   },
 };
+
+loc('modes', MODES_TEXT);

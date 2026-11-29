@@ -6,6 +6,7 @@
 //
 // Everything here is a pure function of its arguments, so it runs in Node for the unit tests.
 
+import { lkey, loc, htmlLang, marks } from './locale.js';
 import { FEATURE_INFO, FEATURE_VERSION, median } from './features.js';
 import { mad, baselineK, spearman, distinctCount, fmtR } from './stats.js';
 
@@ -183,7 +184,8 @@ const HOW = {
   },
 };
 
-const uiOf = (lang) => (lang === 'en' ? 'en' : 'zh-TW');
+const uiOf = (lang) => (lkey(lang) === 'zh' ? 'zh-TW' : lkey(lang));
+loc('voiceReport', { text: T, how: HOW });
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const round = (v, d) => (Number.isFinite(v) ? Number(v.toFixed(d)) : null);
 const pad = (n) => String(n).padStart(2, '0');
@@ -379,7 +381,7 @@ export function buildVoiceReportHtml(data) {
     out.push(`<table><thead><tr>${cols.map((c) => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`);
   const R = data.recordings;
 
-  out.push(`<!doctype html><html lang="${ui === 'en' ? 'en' : 'zh-Hant-TW'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(data.title)}</title><style>
+  out.push(`<!doctype html><html lang="${htmlLang(ui)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(data.title)}</title><style>
 body{font:16px/1.6 system-ui,-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;color:#24213b;background:#fff;max-width:60rem;margin:0 auto;padding:1.5rem}
 h1{font-size:1.5rem;margin:0 0 .25rem}h2{font-size:1.2rem;margin:2rem 0 .5rem;border-bottom:1px solid #dcd9e8;padding-bottom:.25rem}h3{font-size:1.1rem;margin:1.75rem 0 .25rem}h4{font-size:.95rem;margin:.9rem 0 .15rem}
 table{border-collapse:collapse;width:100%;font-size:.9rem;margin:.4rem 0}th,td{border:1px solid #dcd9e8;padding:.3rem .5rem;text-align:left;vertical-align:top}th{background:#f1f0f6}
@@ -411,7 +413,7 @@ p{margin:.35rem 0}@media print{body{padding:0}h2,h3,h4{break-after:avoid}tr{brea
     out.push(`<h3>${esc(f.name)}</h3>`);
     out.push(`<h4>${esc(t.what)}</h4><p>${esc(f.what)}</p>`);
     out.push(`<h4>${esc(t.how)}</h4><p>${esc(f.how)}</p>`);
-    out.push(`<h4>${esc(t.validation)}</h4><p><span class="conf">${esc(f.confidenceLabel)}</span>${ui === 'en' ? '. ' : '。'}${esc(f.validation)}</p>`);
+    out.push(`<h4>${esc(t.validation)}</h4><p><span class="conf">${esc(f.confidenceLabel)}</span>${marks(ui).stop}${esc(f.validation)}</p>`);
     out.push(`<h4>${esc(t.range)}</h4>`);
     if (u.status === 'ok') {
       p(t.rangeLine(u.recordings, u.text.median, u.text.low, u.text.high));

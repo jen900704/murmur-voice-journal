@@ -5,6 +5,7 @@
 
 // Every place the quiz can point to. `kind: 'path'` ones are the short sittings in js/paths/;
 // the others already exist in the app (or are the card draw and the support map).
+import { loc, lkey, pick } from '../locale.js';
 export const DESTS = [
   { id: 'solve', kind: 'path', zh: '解一個問題', en: 'Solve one problem', lineZh: '把一件卡住的事拆開，選一個做法。', lineEn: 'Take one stuck thing apart and choose one way forward.' },
   { id: 'small', kind: 'path', zh: '一個小行動', en: 'One small action', lineZh: '選一件小到做得到的事，排進這幾天。', lineEn: 'Choose one thing small enough to do, and give it a time.' },
@@ -90,7 +91,7 @@ export function wantOrder(held = null) {
 
 const label = (list, id, lang) => {
   const x = list.find((y) => y.id === id);
-  return x ? (lang === 'en' ? x.en : x.zh) : '';
+  return x ? pick(x, lang) : '';
 };
 
 // { suggested, also, others, reason, held }: ids in display order. `others` is every place
@@ -111,13 +112,19 @@ export function suggest({ want, kind = null, held = null, lang = 'zh-TW' } = {})
   }
   const named = new Set([...suggested, ...also]);
   const others = DEST_IDS.filter((id) => !named.has(id));
-  const en = lang === 'en';
   const w = label(WANTS, want, lang);
   const k = want === 'act' ? label(ACT_KINDS, kind, lang) : '';
-  let reason = en ? `You picked "${w}"${k ? ` and "${k}"` : ''}.` : `你選了「${w}」${k ? `和「${k}」` : ''}。`;
-  if (held && want === 'lookback') reason += ' ' + HELD_TEXT[en ? 'en' : 'zh'][held];
+  const R = REASON[lkey(lang)];
+  let reason = k ? R.two(w, k) : R.one(w);
+  if (held && want === 'lookback') reason += ' ' + HELD_TEXT[lkey(lang)][held];
   return { suggested, also, others, reason, held: held || null };
 }
+
+// why this was suggested, in the words the person tapped
+const REASON = {
+  zh: { one: (w) => `你選了「${w}」。`, two: (w, k) => `你選了「${w}」和「${k}」。` },
+  en: { one: (w) => `You picked "${w}".`, two: (w, k) => `You picked "${w}" and "${k}".` },
+};
 
 export const QUIZ_TEXT = {
   zh: {
@@ -145,3 +152,5 @@ export const QUIZ_TEXT = {
     drawInstead: 'Rather not choose? Draw a next-step card',
   },
 };
+
+loc('paths.quiz', { dests: DESTS, wants: WANTS, kinds: ACT_KINDS, held: HELD_TEXT, reason: REASON, text: QUIZ_TEXT });
