@@ -8,9 +8,11 @@ Write down what is on your mind. Pick an angle (psychoanalytic, Adlerian, existe
 
 [Try it](https://jen900704.github.io/murmur-voice-journal/) · [Design notes](docs/change-the-angle.md) · [Architecture](docs/architecture.md) · [Research modules](#research-and-engineering-modules) · [Privacy](PRIVACY.md) · [中文說明](#中文說明)
 
-> **Not therapy, not for emergencies.** Murmur is psychoeducation for self-reflection. If you are not safe right now, contact local emergency services or find a help line at [findahelpline.com](https://findahelpline.com). Help lines for Taiwan and the US are one tap away on every screen.
+> **Not therapy, not for emergencies.** Murmur is psychoeducation for self-reflection. If you are not safe right now, contact local emergency services or find a help line at [findahelpline.com](https://findahelpline.com). Help lines for Taiwan and the US are one tap away on every screen: a small help button in the header opens them, and the bedtime ritual has its own help link.
 
-<p><img src="docs/cards.gif" width="820" alt="Three cards drawn from what people wrote: a desk with a laptop, phone and clock under clearing rain for a work worry with wind easing; a cat, tea and a house for a family worry; a heart, waves and a little house for a loss"></p>
+<p><img src="docs/screens.png" width="880" alt="Four screens of Murmur on a phone, in English. Today: Mumu, a small cloud with a sprout, sits on green hills under a sun, above the question What would you like to talk about? and nine areas to pick from. A question in the narrative approach, 2 of 3, with a typed answer. The summary: a keepsake card drawn from the answers, the person's own words quoted back, and the clues found in them. The language mirror: a typed sentence with the counted words marked, and a count for each of seven kinds of words."></p>
+
+<p><img src="docs/cards.gif" width="820" alt="Three keepsake cards arriving one after another, each drawn from what a person wrote: a laptop and a clock under a sun for a work worry; a house, a bowl of tea and a cat under drifting fog for a family worry, with its line in Chinese; a heart, the sea, a letter and a small bird for a loss. Mumu sits at the bottom of each card, and the person's own line is printed beside the picture."></p>
 
 [![tests](https://github.com/jen900704/murmur-voice-journal/actions/workflows/test.yml/badge.svg)](https://github.com/jen900704/murmur-voice-journal/actions/workflows/test.yml) ![no tracking](https://img.shields.io/badge/data-stays%20on%20device-6b8f71) ![license](https://img.shields.io/badge/license-MIT-7a6fa3)
 
@@ -235,7 +237,8 @@ tools/validate.sh     comparison with Praat on synthesized speech
 tools/make-demo.mjs   builds the synthetic demo data (demo/demo-data.json)
 tools/export-content.mjs  writes docs/content-review.md from the content
 tools/bump-cache.mjs  sets the service worker cache name from the app files
-tools/screenshots.mjs regenerates the README screenshots
+tools/screenshots.mjs regenerates the README screenshots (docs/screens.png and the single screens)
+tools/record-cards.mjs regenerates the README card animation (docs/cards.gif)
 tools/fetch-validation-audio.sh, validate_human.py, robustness.py, chrome_path.py,
 validate_mandarin.py, murmur-analyze.mjs   the human-speech validation, robustness and Mandarin pilot studies
 tests/*.test.mjs      unit tests (features, statistics, content and safety)
