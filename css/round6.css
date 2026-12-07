@@ -100,8 +100,10 @@
 .world--today .w-gap-3 { fill: var(--r6-h2); }
 .world--today .w-gap-4 { fill: var(--r6-h3); }
 .world--today .w-sun { fill: var(--r6-light); }
-.world--today .w-halo-1 { fill: var(--r6-halo1); }
-.world--today .w-halo-2 { fill: var(--r6-halo2); }
+.world--today .w-halo-1 { fill: var(--r6-halo2); opacity: 0.6; }
+/* at night the moon steps back, so the lantern is the light the eye goes to */
+:is(.hero-block, .r6-stage-sky).sky-night .world--today .w-sun { opacity: 0.82; }
+:is(.hero-block, .r6-stage-sky).sky-night .world--today .w-halo-1 { opacity: 0.45; }
 .world--today .w-sun-part { --sun: clamp(40px, 11.7vw, 48px); }
 .world--today .w-cloud-part { width: clamp(52px, 15vw, 64px); height: auto; margin: 0; color: var(--r6-cloud); }
 .world--today .w-cloud-part svg { display: block; width: 100%; height: auto; overflow: visible; }
@@ -118,7 +120,7 @@
 :is(.hero-block, .r6-stage-sky).sky-night .world--today .w-on-far path { fill: #3a7562; }
 :is(.hero-block, .r6-stage-sky).sky-night .world--today .w-on-far .w-stem { stroke: #3a7562; }
 /* at night a lantern stands beside Mumu: the one warm light on the hill, with two flat steps of
-   glow (the only see-through paint in the scene) */
+   glow, see-through like the thin wash behind the sun and the moon */
 .world--today .w-lantern-part { width: calc(56 * var(--u)); height: calc(56 * var(--u)); margin: calc(-51.3 * var(--u)) 0 0 calc(-28 * var(--u)); }
 .world--today .w-lantern-part svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .world--today .w-glow { fill: #f2b84b; }
@@ -139,10 +141,10 @@
   --r6-grain-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.32'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
   --r6-grain-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 -2.2 1.32'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
   --r6-grain: var(--r6-grain-dark);
-  --r6-grain-o: 0.075;
+  --r6-grain-o: 0.045;
 }
-@media (prefers-color-scheme: dark) { :root { --r6-grain: var(--r6-grain-light); --r6-grain-o: 0.05; } }
-.sky-night { --r6-grain: var(--r6-grain-light); --r6-grain-o: 0.06; }
+@media (prefers-color-scheme: dark) { :root { --r6-grain: var(--r6-grain-light); --r6-grain-o: 0.035; } }
+.sky-night { --r6-grain: var(--r6-grain-light); --r6-grain-o: 0.04; }
 :is(.view.today > .composer-hero > .hero-block, .r6-stage-sky)::after {
   content: '';
   position: absolute;
@@ -173,7 +175,7 @@
   padding: 0;
   border: 0;
 }
-.view.today > .composer-hero > .hero-block > .sky-date .ticket-num { font: 800 clamp(52px, 16vw, 66px)/0.9 var(--num); letter-spacing: -0.04em; color: var(--ink); }
+.view.today > .composer-hero > .hero-block > .sky-date .ticket-num { font: 600 clamp(48px, 14vw, 58px)/0.9 var(--num); letter-spacing: -0.03em; color: var(--ink); }
 .hero-block > .sky-date .ticket-day { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; font: 400 15px/1.3 var(--body); color: var(--r6-date-muted); }
 .hero-block > .sky-date .ticket-day b { font: 700 13px/1.3 var(--display); letter-spacing: 0.08em; color: var(--ink); }
 .view.today > .composer-hero > .hero-block.sky-night > .sky-date .ticket-num, .hero-block.sky-night > .sky-date .ticket-day b { color: var(--night-ink); }
@@ -346,7 +348,7 @@
   }
   .r6-stage .sky-date { position: absolute; z-index: 4; left: clamp(28px, 3.4vw, 56px); top: clamp(24px, 3.4vw, 48px); display: flex; align-items: center; gap: 16px; margin: 0; padding: 0; border: 0; }
   /* its own class names, so the date on Today stays the only .ticket-date on the page */
-  .r6-stage .sky-date .r6-stage-num { font: 800 clamp(76px, 7.4vw, 120px)/0.88 var(--num); letter-spacing: -0.045em; color: var(--ink); }
+  .r6-stage .sky-date .r6-stage-num { font: 600 clamp(70px, 6.6vw, 104px)/0.88 var(--num); letter-spacing: -0.035em; color: var(--ink); }
   .r6-stage .sky-date .r6-stage-day { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 0; font: 400 clamp(16px, 1.3vw, 20px)/1.3 var(--body); color: var(--r6-date-muted); }
   .r6-stage .sky-date .r6-stage-day b { font: 700 clamp(13px, 1vw, 15px)/1.3 var(--display); letter-spacing: 0.1em; color: var(--ink); }
   :lang(en) .r6-stage .sky-date .r6-stage-day b { text-transform: uppercase; }

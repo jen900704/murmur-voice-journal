@@ -205,14 +205,24 @@ function streak(pts, x0, len, off, w) {
   return `<path d="M${n(all[0][0])} ${n(all[0][1])}${through(all.slice(1).concat([all[0]]))}z"/>`;
 }
 // each hill: its crest, then the dry-brush strokes past it (its own paint) and the gaps in it
-// (the colour behind). The seeds were picked by eye.
+// (the colour behind). The seeds were picked by eye. Round 6c keeps only four of the twenty
+// strokes, one to a hill and spread across the width, so they read as a few deliberate marks
+// and not as a texture laid over every edge; the ones kept are drawn exactly as before.
+const KEEP_PAST = [[2], [], [1], [0]];
+const KEEP_GAPS = [[], [0], [], []];
 const HILLS = CRESTS.map((c, i) => {
   const pts = brushCrest(c, [11, 23, 37, 41][i], [1.5, 1.7, 1.9, 2.1][i]);
   const r = seeded([5, 8, 13, 21][i]);
   let past = '';
   let gaps = '';
-  for (let k = 0; k < 3; k++) past += streak(pts, 20 + k * 118 + r() * 60, (k % 2 ? -1 : 1) * (22 + r() * 26), 1.6 + r() * 1.4, 1.1 + r() * 1.2);
-  for (let k = 0; k < 2; k++) gaps += streak(pts, 60 + k * 150 + r() * 80, (k % 2 ? 1 : -1) * (16 + r() * 22), -(1.8 + r() * 1.6), 0.7 + r() * 0.8);
+  for (let k = 0; k < 3; k++) {
+    const s = streak(pts, 20 + k * 118 + r() * 60, (k % 2 ? -1 : 1) * (22 + r() * 26), 1.6 + r() * 1.4, 1.1 + r() * 1.2);
+    if (KEEP_PAST[i].includes(k)) past += s;
+  }
+  for (let k = 0; k < 2; k++) {
+    const s = streak(pts, 60 + k * 150 + r() * 80, (k % 2 ? 1 : -1) * (16 + r() * 22), -(1.8 + r() * 1.6), 0.7 + r() * 0.8);
+    if (KEEP_GAPS[i].includes(k)) gaps += s;
+  }
   return { d: `M-16 300V${n(pts[0][1])}${through(pts)}V300z`, past, gaps };
 });
 const pct = (v, of) => `${n((v / of) * 100)}%`;
@@ -267,14 +277,16 @@ function speck(x, y, r, seed, i) {
   }
   return `<path class="w-tw" style="--dl:${n((i * 1.37) % 4)}s" d="${d}z"/>`;
 }
-// two loose clusters, to the right of the date and under it, and a few on their own
-const SKY_SPECKS = [[186, 34, 1.7], [204, 22, 1.2], [214, 46, 2.4], [231, 30, 1.3], [242, 58, 1.5], [118, 112, 1.6], [134, 124, 2.2], [151, 108, 1.2], [96, 134, 1.3], [338, 146, 1.6], [360, 92, 1.2], [26, 128, 1.4], [252, 104, 1.1]];
+// six, in two loose clusters to the right of the date and under it, and one on its own, so the
+// lantern stays the night's warm light
+const SKY_SPECKS = [[186, 34, 1.7], [214, 46, 2.4], [231, 30, 1.3], [134, 124, 2.2], [96, 134, 1.3], [360, 92, 1.2]];
 // the one cloud: a single stroke of paint, heavier on its left, with a thin tail
 const CLOUD = 'M4 21C2 16 7 12 13 13C14 7 20 4 27 7C31 2 41 2 45 8C51 7 57 10 58 15C61 17 61 21 57 22C49 24 40 22 31 24C22 26 12 26 4 21zM33 27.4C40 26.5 48 27 55 26.4C49 28.3 40 28.6 33 27.4z';
 function today(tod) {
   const at = SUN_AT[tod] || SUN_AT.day;
-  // the light and two steps of its glow, flat, behind it (css/round6.css colours them by the hour)
-  const halo = `<path class="w-halo w-halo-1" d="${blob(20, 20, 35, 34, 3, 0.03, 13)}"/><path class="w-halo w-halo-2" d="${blob(20, 20, 27, 26.4, 4, 0.03, 12)}"/>`;
+  // the light and one thin wash of glow behind it, a little uneven, as a single brushed pass
+  // would leave it (css/round6.css colours it by the hour)
+  const halo = `<path class="w-halo w-halo-1" d="${blob(20, 20, 31, 29.5, 3, 0.07, 9)}"/>`;
   const orb = tod === 'night' ? `<path class="w-sun" d="${crescent()}"/>` : `<path class="w-sun" d="${blob(20, 20, 20.4, 19.6, 7, 0.028, 14)}"/>`;
   const under = [{ cls: 'w-sun-part', x: pct(at[0], 375), y: pct(at[1], 300), body: `<svg viewBox="0 0 40 40" focusable="false">${halo}${orb}</svg>` }];
   if (tod === 'night') {
