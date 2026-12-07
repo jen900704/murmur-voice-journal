@@ -386,8 +386,10 @@
   .r6-stage-feat--words .r6-stage-feat-icon { background: var(--ochre-soft); --ic-ground: var(--ochre-soft); }
   .r6-stage-feat--today .r6-stage-feat-icon { background: var(--jade-soft); --ic-ground: var(--jade-soft); }
   @media (hover: hover) { .r6-stage-feat--words:hover, .r6-stage-feat--today:hover { background: var(--r6-tile); border-radius: 14px; } }
-  .r6-stage-feat.on { outline: 2px solid var(--jade-line); outline-offset: -2px; border-radius: 14px; }
-  .r6-stage-feat--lens.on { border-radius: 20px; }
+  /* the page you are on: 換角度's block gets a line round it, the plain lines a soft fill */
+  .r6-stage-feat--lens.on { outline: 2px solid var(--jade-line); outline-offset: -2px; }
+  .r6-stage-feat--words.on, .r6-stage-feat--today.on { border-color: transparent; border-radius: 14px; background: var(--r6-tile); }
+  .r6-stage-feat--words.on + .r6-stage-feat, .r6-stage-feat.on + .r6-stage-feat--today { border-top-color: transparent; }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) { .r6-stage-feat--lens:hover { transform: translateY(-2px); } }
   .r6-stage-feat:focus-visible { outline: 2px solid var(--jade-line); outline-offset: 3px; }
   /* wide: 換角度 on the left, the other two stacked on the right */
