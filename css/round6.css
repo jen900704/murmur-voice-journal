@@ -49,10 +49,10 @@
 /* the band starts right under the header, with no strip of paper between */
 .view.today:first-child > .composer-hero:first-child > .hero-block { margin-top: -8px; }
 /* the sky follows the hour */
-.hero-block.sky-dawn { background: var(--ochre-soft); }
-.hero-block.sky-day { background: var(--jade-soft); }
-.hero-block.sky-dusk { background: var(--pink-soft); }
-.hero-block.sky-night {
+:is(.hero-block, .r6-stage-sky).sky-dawn { background: var(--ochre-soft); }
+:is(.hero-block, .r6-stage-sky).sky-day { background: var(--jade-soft); }
+:is(.hero-block, .r6-stage-sky).sky-dusk { background: var(--pink-soft); }
+:is(.hero-block, .r6-stage-sky).sky-night {
   background: var(--night);
   --r6-h1: #262d5c;
   --r6-h2: #1d2452;
@@ -65,15 +65,15 @@
 .world--today .w-hill-3 { fill: var(--r6-h3); }
 .world--today .w-hill-4 { fill: var(--r6-h4); }
 .world--today .w-sun { fill: var(--marigold); }
-.hero-block.sky-dusk .world--today .w-sun { fill: var(--persimmon); }
+:is(.hero-block, .r6-stage-sky).sky-dusk .world--today .w-sun { fill: var(--persimmon); }
 .world--today .w-sun-part { --sun: clamp(40px, 11.7vw, 48px); }
 .world--today .w-cloud-part { width: clamp(52px, 15vw, 64px); height: auto; margin: 0; color: var(--r6-cloud); }
 .world--today .w-cloud-part svg { display: block; width: 100%; height: auto; overflow: visible; }
 .world--today .w-stars-part { inset: 0 0 auto; width: 100%; height: 54%; }
 .world--today .w-stars-part svg { display: block; width: 100%; height: 100%; }
 .world--today .w-sprout-part { width: calc(27.5 * var(--u)); height: calc(20 * var(--u)); margin: calc(-18.75 * var(--u)) 0 0 calc(-13.75 * var(--u)); }
-.hero-block.sky-night .world--today .w-on-far path { fill: #3a7562; }
-.hero-block.sky-night .world--today .w-on-far .w-stem { stroke: #3a7562; }
+:is(.hero-block, .r6-stage-sky).sky-night .world--today .w-on-far path { fill: #3a7562; }
+:is(.hero-block, .r6-stage-sky).sky-night .world--today .w-on-far .w-stem { stroke: #3a7562; }
 
 /* Mumu sits on the near hill's crest (y 234 of 300), its middle at 30% of the band */
 .view.today > .composer-hero > .hero-block > .mumu {
@@ -118,6 +118,8 @@
 @media (min-width: 541px) {
   .view.today > .composer-hero > .hero-block { margin-top: 8px; border-radius: var(--r6-sheet-r); }
   .view.today:first-child > .composer-hero:first-child > .hero-block { margin-top: 8px; }
+  /* and so does every other colour block that no longer runs edge to edge */
+  .view .cblock { border-radius: var(--r6-r); }
 }
 
 /* ---------- Today: tiles and cards, borderless and soft ---------- */
