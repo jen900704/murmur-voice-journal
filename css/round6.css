@@ -3,13 +3,18 @@
    preview back is one line. Not frozen: this file changes three of the "Do not break" choices
    in docs/design-system.md on purpose, and the owner decides whether they stay:
    - corners: the sheet (28px) and the tiles and cards on Today (18 to 20px) are rounded, not
-     square or pill;
+     square or pill, and the three corner tokens (--r-s, --r-m, --r-l, 0 in the frozen system)
+     round every other card, field and button the same way;
    - colour: Today's sky follows the hour (butter, 玉 soft, 粉 soft, the bedtime navy), and
      four hill greens make a larger area of colour than the 80/12/6/2 split allows;
    - motion: the hills rise one after another when Today first appears in a session.
    Everything stays flat: no gradient, shadow, blur, glass or glow.
    ========================================================================== */
 :root {
+  /* the frozen system's corner tokens are all 0; round 6 softens them app-wide */
+  --r-s: 10px;
+  --r-m: 14px;
+  --r-l: 20px;
   --r6-hero-h: clamp(264px, 78vw, 316px); /* 292 at 375, 316 from 405 up */
   --r6-sheet-r: 28px;
   --r6-r: 18px;
