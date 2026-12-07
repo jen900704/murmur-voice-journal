@@ -180,6 +180,39 @@
 @keyframes r6-fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes r6-drift { from { transform: translateX(-8px); } to { transform: translateX(14px); } }
 
+/* ---------- the rest of the app: the same soft corners ----------
+   The frozen system squares these one by one (css/style.css), so the tokens alone do not reach
+   them. Colour blocks that run edge to edge on a phone stay square, like Today's band. */
+.btn, a.btn { border-radius: var(--pill); }
+.view textarea,
+.view input[type='text'],
+.view input[type='search'],
+.view input[type='number'],
+.view input[type='time'],
+.view input[type='password'],
+.view select,
+.sheet textarea,
+.sheet input[type='text'],
+#note,
+.search-row input,
+.ai-settings input,
+.ai-settings select,
+.reminder input[type='time'],
+.lens-plan input,
+.composer-text { border-radius: 16px; }
+.crisis, .tile, .rec-tile, .jar-pick, .lens-rewrite, .ai-msg.user, .deck-card, .door { border-radius: var(--r6-r); }
+.seg { border-radius: 14px; }
+.seg-btn, .seg-btn.on { border-radius: 10px; }
+.tag { border-radius: 8px; }
+.toast { border-radius: 16px; }
+.sheet-body, .lens-sheet-body { border-radius: var(--r6-sheet-r) var(--r6-sheet-r) 0 0; }
+.lens-sheet-body::before { border-radius: var(--pill); }
+/* 換角度's ways in: soft tiles on the paper, like Today's */
+.view.lens .lens-tiles .lens-tile { border: 0; border-radius: var(--r6-r); background: var(--r6-tile); }
+@media (hover: hover) { .view.lens .lens-tiles .lens-tile:hover { background: var(--r6-tile-hover); } }
+.view.lens .lens-tiles .lens-tile:active { padding: 14px 16px; border: 0; background: var(--pink-soft); }
+.view.lens .lens-tiles .lens-tile:nth-child(n) .lens-tile-icon { --ic-ground: var(--r6-tile); }
+
 /* ==========================================================================
    Round 6 preview: a wide screen (1024px and up). The app keeps its 540px column on the
    right; the panel on the left is the same landscape as Today, larger, with the date in its
