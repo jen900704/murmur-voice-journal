@@ -188,15 +188,16 @@ const along = (pts, x) => {
   }
   return pts[pts.length - 1][1];
 };
-// a thin stroke that follows the crest from x0 for len, off: how far above it (negative: below),
-// w: how thick it gets in the middle
+// a thin stroke that leaves the crest at x0 and runs along it for len, drifting off it as it goes,
+// as a dry brush does: off is how far above the crest it ends (negative: below, a gap in the
+// paint), w how thick it gets
 function streak(pts, x0, len, off, w) {
   const top = [];
   const bottom = [];
   for (let i = 0; i <= 8; i++) {
     const x = x0 + (len * i) / 8;
     const swell = w * Math.sin((Math.PI * i) / 8) ** 0.7;
-    const y = along(pts, x) - off;
+    const y = along(pts, x) - off * (0.25 + 0.75 * (i / 8) ** 1.4);
     top.push([x, y - swell / 2]);
     bottom.unshift([x, y + swell / 2]);
   }
@@ -210,8 +211,8 @@ const HILLS = CRESTS.map((c, i) => {
   const r = seeded([5, 8, 13, 21][i]);
   let past = '';
   let gaps = '';
-  for (let k = 0; k < 3; k++) past += streak(pts, 20 + k * 118 + r() * 60, 18 + r() * 26, 2.2 + r() * 1.6, 1 + r() * 1.3);
-  for (let k = 0; k < 2; k++) gaps += streak(pts, 60 + k * 150 + r() * 80, 14 + r() * 22, -(2.6 + r() * 2), 0.8 + r() * 0.9);
+  for (let k = 0; k < 3; k++) past += streak(pts, 20 + k * 118 + r() * 60, (k % 2 ? -1 : 1) * (22 + r() * 26), 1.6 + r() * 1.4, 1.1 + r() * 1.2);
+  for (let k = 0; k < 2; k++) gaps += streak(pts, 60 + k * 150 + r() * 80, (k % 2 ? 1 : -1) * (16 + r() * 22), -(1.8 + r() * 1.6), 0.7 + r() * 0.8);
   return { d: `M-16 300V${n(pts[0][1])}${through(pts)}V300z`, past, gaps };
 });
 const pct = (v, of) => `${n((v / of) * 100)}%`;
