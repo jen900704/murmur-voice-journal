@@ -1,6 +1,6 @@
 import { icon, lineIcon } from './icons.js';
 import { world, worldFront, timeOfDay, SKY } from './world.js';
-import { t, setLang, getLang, detectLang, offersNewLanguage, STRINGS, IMPORTED, STORAGE_DOWN } from './i18n.js';
+import { t, setLang, getLang, detectLang, offersNewLanguage, STRINGS, IMPORTED, STORAGE_DOWN, STAGE } from './i18n.js';
 import { lkey, pick as pickText, marks, LOCALES, htmlLang, intlTag, loadLocale, fmtList, mirrorOk } from './locale.js';
 import { Recorder, decodeToMono16k, isSupported, TARGET_SR } from './recorder.js';
 import { FEATURE_INFO, FEATURE_VERSION, median } from './features.js';
@@ -2210,6 +2210,48 @@ function refreshWithClock() {
   if (clockChanged()) render();
 }
 
+// Round 6 preview: the panel beside the app on a wide screen (css/round6.css shows it from
+// 1024px). The same landscape as Today, larger, with the date in its sky; under it, on the
+// paper, one line about Murmur and the three ways of looking, in the home page's order. Mumu
+// sits on the hill only while Today is open, because Today's own band is not drawn there:
+// one Mumu per screen. It is rebuilt only when what it shows changes, so the hills rise once.
+function renderStage() {
+  const el = $('#stage');
+  if (!el) return;
+  const now = new Date();
+  const tod = timeOfDay(now);
+  const onToday = state.tab === 'today' && !nightView.active();
+  const key = [getLang(), tod, onToday, now.toDateString(), state.tab].join('|');
+  if (el.dataset.key === key) return;
+  const first = !el.dataset.key;
+  el.dataset.key = key;
+  const S = STAGE[lkey(getLang())] || STAGE.en;
+  el.setAttribute('aria-label', S.label);
+  const feat = (tab, icn, name, body) =>
+    h('a', { href: `#${tab}`, class: `stage-feat stage-feat--${tab}` + (state.tab === tab ? ' on' : ''), 'aria-current': state.tab === tab ? 'page' : null }, h('span', { class: 'stage-feat-icon', 'aria-hidden': 'true' }, lineIcon(icn, { size: 24 })), h('b', { class: 'stage-feat-name' }, name), h('span', { class: 'stage-feat-body' }, body));
+  let m = null;
+  if (onToday) {
+    m = mascot('greet', { size: 168, prop: false });
+    setMascot(m, tod === 'night' || restingState() === 'sleepy' ? 'sleepy' : 'greet');
+  }
+  el.replaceChildren(
+    h(
+      'div',
+      { class: `stage-sky cblock cblock--${SKY[tod]} sky-${tod}` + (first ? ' is-rising' : '') },
+      world('today', { time: tod }),
+      h('p', { class: 'ticket-date sky-date stage-date' }, h('span', { class: 'ticket-num' }, fmtDate(now, { month: 'numeric', day: 'numeric' })), h('span', { class: 'ticket-day' }, h('b', {}, t('tabToday')), now.toLocaleDateString(intlTag(getLang()), { weekday: 'long' }))),
+      m
+    ),
+    h(
+      'div',
+      { class: 'stage-sheet' },
+      h('p', { class: 'stage-head' }, S.head),
+      h('p', { class: 'stage-lede' }, S.lede),
+      h('nav', { class: 'stage-feats', 'aria-label': S.label }, feat('lens', TAB_ICON.lens, t('tabLens'), S.lens), feat('words', TAB_ICON.words, t('tabWords'), S.words), feat('today', TAB_ICON.today, S.voiceName, S.voice))
+    )
+  );
+}
+
 function render() {
   // keep keyboard focus on the same control across re-renders
   const active = document.activeElement;
@@ -2265,6 +2307,7 @@ function render() {
     );
   }
   render.lastTab = state.tab;
+  renderStage();
   enhanceRadios(main);
   if (focusedKey) focusKey(focusedKey);
 }

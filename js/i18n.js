@@ -518,6 +518,29 @@ export const STORAGE_DOWN = loc('app.storageDown', {
   en: 'Entries cannot be saved on this device right now, so new ones will be gone when you close the app. Please reload and try again later.',
 });
 
+// Round 6 preview: the wide-screen panel beside the app (a laptop's first screen). Plain lines,
+// in the order the home page offers the three ways of looking: 換角度, 語言鏡, then the voice.
+export const STAGE = loc('app.stage', {
+  zh: {
+    label: 'Murmur 是什麼',
+    head: '寫下或說出一句話，再換個角度看看。',
+    lede: '全部留在這台裝置上。這不是諮商。',
+    lens: '用 14 種諮商取向的提問，看同一件心事。',
+    words: '看看你用了哪些字，每個數字都對得到原文。',
+    voiceName: '聲音日記',
+    voice: '說幾句話，把今天的聲音放在你平常的範圍旁邊看。',
+  },
+  en: {
+    label: 'What Murmur is',
+    head: 'Write or say one line, then look at it from another angle.',
+    lede: 'Everything stays on this device. This is not counseling.',
+    lens: 'Look at one worry through the questions of 14 counseling approaches.',
+    words: 'See which kinds of words you used, with the words behind every number.',
+    voiceName: 'Voice journal',
+    voice: "Say a few words and see today's voice next to your usual range.",
+  },
+});
+
 let lang = 'en';
 
 // The language for a first visit, from the browser's list: the first one Murmur has
