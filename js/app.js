@@ -2239,7 +2239,7 @@ function renderStage() {
       'div',
       { class: `r6-stage-sky cblock cblock--${SKY[tod]} sky-${tod}` + (first ? ' is-rising' : '') },
       world('today', { time: tod }),
-      h('p', { class: 'ticket-date sky-date r6-stage-date' }, h('span', { class: 'ticket-num' }, fmtDate(now, { month: 'numeric', day: 'numeric' })), h('span', { class: 'ticket-day' }, h('b', {}, t('tabToday')), now.toLocaleDateString(intlTag(getLang()), { weekday: 'long' }))),
+      h('p', { class: 'sky-date r6-stage-date' }, h('span', { class: 'r6-stage-num' }, fmtDate(now, { month: 'numeric', day: 'numeric' })), h('span', { class: 'r6-stage-day' }, h('b', {}, t('tabToday')), now.toLocaleDateString(intlTag(getLang()), { weekday: 'long' }))),
       m
     ),
     h(

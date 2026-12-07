@@ -223,6 +223,8 @@
 .nine .nine-tile:nth-child(n):active, .nine .nine-tile.on { padding: 6px 12px 6px 10px; border: 2px solid var(--jade-line); background: var(--jade-soft); --ic-ground: var(--jade-soft); }
 .nine .nine-tile.on::after { position: static; order: 3; margin-left: -2px; }
 .nine-tile:focus-visible { outline-offset: 3px; border-radius: var(--pill); }
+/* the pills rise into place instead of growing from small, so each keeps its full 48px while it arrives */
+@media (prefers-reduced-motion: no-preference) { .nine .nine-tile { animation-name: m-rise; } }
 
 .composer-skip { margin-top: 12px; padding: 16px 14px 16px 18px; border: 0; border-radius: 20px; background: var(--ochre-soft); --ic-ground: var(--ochre-soft); --muted: var(--muted-tint); }
 .composer-skip:focus-visible { outline-offset: 3px; }
@@ -341,10 +343,12 @@
     bottom: calc(22cqh - var(--mumu-size) * 0.175);
   }
   .r6-stage .sky-date { position: absolute; z-index: 4; left: clamp(28px, 3.4vw, 56px); top: clamp(24px, 3.4vw, 48px); display: flex; align-items: center; gap: 16px; margin: 0; padding: 0; border: 0; }
-  .r6-stage .sky-date .ticket-num { font: 800 clamp(76px, 7.4vw, 120px)/0.88 var(--num); letter-spacing: -0.045em; color: var(--ink); }
-  .r6-stage .sky-date .ticket-day { display: flex; flex-direction: column; gap: 4px; font: 400 clamp(16px, 1.3vw, 20px)/1.3 var(--body); color: var(--r6-date-muted); }
-  .r6-stage .sky-date .ticket-day b { font: 700 clamp(13px, 1vw, 15px)/1.3 var(--display); letter-spacing: 0.1em; color: var(--ink); }
-  .r6-stage .sky-night .sky-date .ticket-num, .r6-stage .sky-night .sky-date .ticket-day b { color: var(--night-ink); }
+  /* its own class names, so the date on Today stays the only .ticket-date on the page */
+  .r6-stage .sky-date .r6-stage-num { font: 800 clamp(76px, 7.4vw, 120px)/0.88 var(--num); letter-spacing: -0.045em; color: var(--ink); }
+  .r6-stage .sky-date .r6-stage-day { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 0; font: 400 clamp(16px, 1.3vw, 20px)/1.3 var(--body); color: var(--r6-date-muted); }
+  .r6-stage .sky-date .r6-stage-day b { font: 700 clamp(13px, 1vw, 15px)/1.3 var(--display); letter-spacing: 0.1em; color: var(--ink); }
+  :lang(en) .r6-stage .sky-date .r6-stage-day b { text-transform: uppercase; }
+  .r6-stage .sky-night .sky-date .r6-stage-num, .r6-stage .sky-night .sky-date .r6-stage-day b { color: var(--night-ink); }
 
   /* the paper rises over the hills */
   .r6-stage-sheet {
