@@ -89,14 +89,17 @@ function lights(a, c, b, count, wire, colours, lit) {
 
 // ---------- the hours of Today ----------
 export function timeOfDay(date = new Date()) {
+  // preview only (round 6): ?tod=dawn|day|dusk|night shows another hour's sky; drop before merging
+  const ask = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('tod') : null;
+  if (ask && ['dawn', 'day', 'dusk', 'night'].includes(ask)) return ask;
   const hr = date.getHours();
   if (hr >= 5 && hr < 10) return 'dawn';
   if (hr >= 10 && hr < 17) return 'day';
   if (hr >= 17 && hr < 20) return 'dusk';
   return 'night';
 }
-// Today's block is 玉 soft at every hour; only the sun moves (and becomes a crescent at night)
-export const SKY = { dawn: 'jade', day: 'jade', dusk: 'jade', night: 'jade' };
+// Today's sky follows the hour (round 6 preview): butter at dawn, 玉 soft by day, 粉 soft at dusk, navy at night
+export const SKY = { dawn: 'sun', day: 'jade', dusk: 'pink', night: 'night' };
 
 // (shapes are coloured from CSS, css/style.css "round 2": w-hill-far, w-hill, w-sun and w-sprout on
 // Today; w-win-a, w-win-b, w-land-* on 換角度)
@@ -105,33 +108,50 @@ export const SKY = { dawn: 'jade', day: 'jade', dusk: 'jade', night: 'jade' };
 const sprout = (x, y, s, cls) =>
   `<g class="w-sprout ${cls}" transform="translate(${x} ${y}) scale(${s})"><path class="w-stem" d="M0 0V-7"/><path d="M0 -6C-5 -5 -9 -8 -10 -13C-5 -14 -1 -11 0 -6z"/><path d="M0 -7C4 -6 8 -9 9 -13C4 -14 1 -11 0 -7z"/></g>`;
 
-// Today: little hills and one sprout (round 4). The band is 160px tall on a phone and at most
-// 184px on a wide column, so its shape runs from about 2 : 1 to 2.7 : 1. The two hills are one
-// layer that stretches with the band (preserveAspectRatio none: a hill stays a hill), and the
-// round things (the sun, the sprout, Mumu) are separate parts placed by percentage, so they
-// keep their own shape and size at every width. Both hills are behind Mumu: the far hill is
-// one broad curve that rises to the right, and the near hill is a low ground swell across the
-// whole band (its crest, under Mumu, is 24% of the band; it thins to 8% at the right edge).
-// The sun's place follows the hour, and at night it is a crescent; nothing follows a mood.
-const SUN_AT = { dawn: [246, 66], day: [282, 40], dusk: [304, 60], night: [282, 40] };
-const FAR_HILL = 'M112 160C164 124 204 80 252 80C288 80 320 93 342 104V160z';
-const NEAR_HILL = 'M0 160V136C32 127 72 121 108 121C190 121 268 137 342 147V160z';
+// Today (round 6 preview, "paper landscape"): a tall band of four flat hills, stacked like a
+// woodblock print, under a sky whose tint follows the hour (butter at dawn, 玉 soft by day,
+// 粉 soft at dusk, the bedtime navy at night; css/round6.css). The drawing is 375 by 300 and
+// stretches with the band (preserveAspectRatio none: a hill stays a hill); the round things
+// (the sun, a cloud, the sprout, Mumu) are parts placed by percentage, so they keep their own
+// shape. Each hill is its own layer, so on scroll the far ones stay behind a little (depth),
+// and on the first visit of a session they rise one after another (css/round6.css). The page's
+// sheet rises over the bottom of the band, so nothing that matters sits below y 262.
+const SUN_AT = { dawn: [262, 128], day: [298, 62], dusk: [318, 118], night: [292, 60] };
+const HILLS = [
+  // far to near; each is one closed shape from the left edge to the right edge
+  'M0 300V170C38 154 92 130 150 128C204 126 226 146 262 146C302 146 334 124 375 116V300z',
+  'M0 300V198C56 190 112 168 170 168C228 168 268 192 318 190C344 189 362 182 375 178V300z',
+  'M0 300V236C66 228 128 214 196 206C252 199 302 194 342 202C356 205 367 209 375 212V300z',
+  'M0 300V248C40 238 84 232 128 234C204 238 282 254 375 266V300z',
+];
 const pct = (v, of) => `${n((v / of) * 100)}%`;
+const SKY_DOTS = [[40, 112, 1.6], [96, 150, 1.4], [176, 96, 2], [214, 40, 4], [252, 112, 1.6], [338, 140, 1.8], [150, 30, 1.6]];
 function today(tod) {
-  const at = SUN_AT[tod] || SUN_AT.night;
+  const at = SUN_AT[tod] || SUN_AT.day;
   const orb =
     tod === 'night'
       ? '<path class="w-sun" d="M20.3 0a20 20 0 1 0 14 34a16 16 0 0 1 -14 -34z"/>'
       : '<circle class="w-sun" cx="20" cy="20" r="20"/>';
+  const under = [{ cls: 'w-sun-part', x: pct(at[0], 375), y: pct(at[1], 300), body: `<svg viewBox="0 0 40 40" focusable="false">${orb}</svg>` }];
+  if (tod === 'night') {
+    under.push({ cls: 'w-stars-part', x: '0%', y: '0%', body: `<svg viewBox="0 0 375 160" preserveAspectRatio="none" focusable="false">${stars(SKY_DOTS, '#DFB552')}</svg>` });
+  } else {
+    // one small cloud, a cousin of Mumu, drifting very slowly (CSS, and only with motion allowed)
+    under.push({ cls: 'w-cloud-part', x: tod === 'day' ? '58%' : '50%', y: tod === 'day' ? '27%' : '22%', body: `<svg viewBox="0 0 62 30" focusable="false"><g class="w-cloud-g">${cloud(0, 0, 1, 'currentColor')}</g></svg>` });
+  }
   return {
-    w: 342,
-    h: 160,
+    w: 375,
+    h: 300,
     fit: 'none',
-    // the sun is under the hills, so at dawn it rises from behind the far one
-    under: [{ cls: 'w-sun-part', x: pct(at[0], 342), y: pct(at[1], 160), body: `<svg viewBox="0 0 40 40" focusable="false">${orb}</svg>` }],
-    layers: [[0, `<path class="w-hill-far" d="${FAR_HILL}"/><path class="w-hill" d="${NEAR_HILL}"/>`]],
-    // one sprout, growing from the near hill where the far hill is behind it (the curve at t = 0.5)
-    over: [{ cls: 'w-sprout-part', x: pct(228, 342), y: pct(131, 160), body: `<svg viewBox="-11 -15 22 16" focusable="false">${sprout(0, 0, 1, 'w-on-far')}</svg>` }],
+    under,
+    layers: [
+      [0.14, `<path class="w-hill-1" d="${HILLS[0]}"/>`],
+      [0.09, `<path class="w-hill-2" d="${HILLS[1]}"/>`],
+      [0.04, `<path class="w-hill-3" d="${HILLS[2]}"/>`],
+      [0, `<path class="w-hill w-hill-4" d="${HILLS[3]}"/>`],
+    ],
+    // one sprout on the third hill, near its crest
+    over: [{ cls: 'w-sprout-part', x: pct(300, 375), y: pct(196, 300), body: `<svg viewBox="-11 -15 22 16" focusable="false">${sprout(0, 0, 1, 'w-on-far')}</svg>` }],
   };
 }
 
@@ -292,6 +312,7 @@ export function world(kind, { time = null } = {}) {
     const layer = document.createElement('span');
     layer.className = 'w-layer' + (body.includes('w-drift') ? ' w-layer--drift' : '');
     layer.style.zIndex = el.querySelector('.w-layer') ? '2' : '0';
+    layer.style.setProperty('--li', String(el.querySelectorAll('.w-layer').length));
     layer.innerHTML = frame0(sc, body);
     if (d) {
       layer._d = d;

@@ -1,0 +1,176 @@
+/* ==========================================================================
+   Round 6 preview (2026-12-07): the paper landscape. Loaded last (index.html), so taking the
+   preview back is one line. Not frozen: this file changes three of the "Do not break" choices
+   in docs/design-system.md on purpose, and the owner decides whether they stay:
+   - corners: the sheet (28px) and the tiles and cards on Today (18 to 20px) are rounded, not
+     square or pill;
+   - colour: Today's sky follows the hour (butter, 玉 soft, 粉 soft, the bedtime navy), and
+     four hill greens make a larger area of colour than the 80/12/6/2 split allows;
+   - motion: the hills rise one after another when Today first appears in a session.
+   Everything stays flat: no gradient, shadow, blur, glass or glow.
+   ========================================================================== */
+:root {
+  --r6-hero-h: clamp(264px, 78vw, 316px); /* 292 at 375, 316 from 405 up */
+  --r6-sheet-r: 28px;
+  --r6-r: 18px;
+  /* four hills, far to near: a mist green, the hill green, a middle green and 玉 */
+  --r6-h1: #c9d9ca;
+  --r6-h2: #a6bfa8;
+  --r6-h3: #7da288;
+  --r6-h4: var(--scene-jade);
+  --r6-cloud: #fffcf7;
+  --r6-tile: #efeadf; /* a tile on paper: known by its fill, icon and label, no edge */
+  --r6-tile-hover: #e8e2d4;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --r6-h1: #34483d;
+    --r6-h2: #3e574a;
+    --r6-h3: #4a6a58;
+    --r6-cloud: #3b4a42;
+    --r6-tile: var(--surface);
+    --r6-tile-hover: #323b35;
+  }
+}
+
+/* ---------- Today: the band ---------- */
+.view.today > .composer-hero > .hero-block {
+  height: var(--r6-hero-h);
+  aspect-ratio: auto;
+  margin: 0 calc(var(--gutter) * -1);
+  border-radius: 0;
+  --u: calc(var(--r6-hero-h) / 300); /* one unit of the 375 by 300 drawing, vertically */
+}
+/* the band starts right under the header, with no strip of paper between */
+.view.today:first-child > .composer-hero:first-child > .hero-block { margin-top: -8px; }
+/* the sky follows the hour */
+.hero-block.sky-dawn { background: var(--ochre-soft); }
+.hero-block.sky-day { background: var(--jade-soft); }
+.hero-block.sky-dusk { background: var(--pink-soft); }
+.hero-block.sky-night {
+  background: var(--night);
+  --r6-h1: #262d5c;
+  --r6-h2: #1d2452;
+  --r6-h3: #24483f;
+  --r6-h4: #0f1433;
+}
+.world--today .w-layer { inset: 0 -12px; } /* a hill nudged sideways never shows its end */
+.world--today .w-hill-1 { fill: var(--r6-h1); }
+.world--today .w-hill-2 { fill: var(--r6-h2); }
+.world--today .w-hill-3 { fill: var(--r6-h3); }
+.world--today .w-hill-4 { fill: var(--r6-h4); }
+.world--today .w-sun { fill: var(--marigold); }
+.hero-block.sky-dusk .world--today .w-sun { fill: var(--persimmon); }
+.world--today .w-sun-part { --sun: clamp(40px, 11.7vw, 48px); }
+.world--today .w-cloud-part { width: clamp(52px, 15vw, 64px); height: auto; margin: 0; color: var(--r6-cloud); }
+.world--today .w-cloud-part svg { display: block; width: 100%; height: auto; overflow: visible; }
+.world--today .w-stars-part { inset: 0 0 auto; width: 100%; height: 54%; }
+.world--today .w-stars-part svg { display: block; width: 100%; height: 100%; }
+.world--today .w-sprout-part { width: calc(27.5 * var(--u)); height: calc(20 * var(--u)); margin: calc(-18.75 * var(--u)) 0 0 calc(-13.75 * var(--u)); }
+.hero-block.sky-night .world--today .w-on-far path { fill: #3a7562; }
+.hero-block.sky-night .world--today .w-on-far .w-stem { stroke: #3a7562; }
+
+/* Mumu sits on the near hill's crest (y 234 of 300), its middle at 30% of the band */
+.view.today > .composer-hero > .hero-block > .mumu {
+  --mumu-size: clamp(104px, 31vw, 128px) !important;
+  left: calc(30% - var(--mumu-size) / 2);
+  bottom: calc(var(--r6-hero-h) * 0.22 - var(--mumu-size) * 0.175);
+}
+
+/* the date, set large in the sky */
+.hero-block > .ticket-date.sky-date {
+  position: absolute;
+  z-index: 4;
+  left: var(--gutter);
+  top: clamp(18px, 5.6vw, 26px);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.hero-block > .sky-date .ticket-num { font: 800 clamp(52px, 16vw, 66px)/0.9 var(--num); letter-spacing: -0.04em; color: var(--ink); }
+.hero-block > .sky-date .ticket-day { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; font: 400 15px/1.3 var(--body); color: var(--muted-tint); }
+.hero-block > .sky-date .ticket-day b { font: 700 13px/1.3 var(--display); letter-spacing: 0.08em; color: var(--ink); }
+.hero-block.sky-night > .sky-date .ticket-num, .hero-block.sky-night > .sky-date .ticket-day b { color: var(--night-ink); }
+.hero-block.sky-night > .sky-date .ticket-day { color: #b4b8d4; }
+
+/* ---------- Today: the sheet rises over the hills ---------- */
+.view.today > .composer-hero:not(.no-mumu) > .hero-ticket {
+  position: relative;
+  z-index: 5;
+  margin: calc(var(--r6-sheet-r) * -1) calc(var(--gutter) * -1) 0;
+  padding: 26px var(--gutter) 0;
+  background: var(--paper);
+  border-radius: var(--r6-sheet-r) var(--r6-sheet-r) 0 0;
+}
+/* while writing on a short phone the band is not drawn (style.css), so the sheet is plain paper */
+@media (max-height: 799px) {
+  .view.today > .composer-hero:has(.composer--write) > .hero-ticket { margin-top: 0; padding-top: 8px; border-radius: 0; }
+}
+/* on a tablet the column is narrower than the window: the band gets the sheet's corners too */
+@media (min-width: 541px) {
+  .view.today > .composer-hero > .hero-block { margin-top: 8px; border-radius: var(--r6-sheet-r); }
+  .view.today:first-child > .composer-hero:first-child > .hero-block { margin-top: 8px; }
+}
+
+/* ---------- Today: tiles and cards, borderless and soft ---------- */
+.nine { gap: 10px; }
+.nine .nine-tile, .nine .nine-tile:nth-child(n) {
+  min-height: 88px;
+  padding: 12px 6px;
+  border: 0;
+  border-radius: var(--r6-r);
+  background: var(--r6-tile);
+  --ic-ground: var(--r6-tile);
+  transition: background-color var(--motion-quick, 160ms) ease;
+}
+@media (hover: hover) { .nine .nine-tile:nth-child(n):hover { background: var(--r6-tile-hover); --ic-ground: var(--r6-tile-hover); } }
+.nine .nine-tile:nth-child(n):active, .nine .nine-tile.on { padding: 10px 4px; border: 2px solid var(--jade-line); background: var(--jade-soft); --ic-ground: var(--jade-soft); }
+.nine .nine-tile.on::after { top: 8px; right: 8px; }
+.nine-tile:focus-visible { outline-offset: 3px; border-radius: var(--r6-r); }
+
+.composer-skip { margin-top: 12px; padding: 16px 14px 16px 18px; border: 0; border-radius: 20px; background: var(--ochre-soft); --ic-ground: var(--ochre-soft); --muted: var(--muted-tint); }
+.composer-skip:focus-visible { outline-offset: 3px; }
+
+.view.today > .tool-row { gap: 10px; margin-top: 20px; }
+.view.today > .tool-row .tool-tile {
+  flex-direction: row;
+  justify-content: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 10px 8px;
+  border-radius: var(--r6-r);
+  background: var(--r6-tile);
+  font: 400 15px/1.3 var(--body);
+}
+.view.today > .tool-row .tool-icon, .view.today > .tool-row [data-key] .tool-icon {
+  width: 28px;
+  height: 28px;
+  aspect-ratio: auto;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--jade-line);
+  --ic-ground: var(--r6-tile);
+}
+.view.today > .tool-row .tool-icon .ic { width: 24px; height: 24px; }
+@media (hover: hover) { .view.today > .tool-row .tool-tile:hover { background: var(--r6-tile-hover); } }
+.view.today > .tool-row .tool-tile:active { background: var(--jade-soft); }
+.view.today > .tool-row .tool-tile:active .tool-icon { border: 0; background: transparent; --ic-ground: var(--jade-soft); }
+
+/* ---------- motion: the hills rise, once a session ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-block.is-rising .world--today .w-layer svg {
+    animation: r6-rise 1100ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--rise-at, 0ms) + var(--li, 0) * 110ms);
+  }
+  .hero-block.is-rising .world--today .w-sun-part svg { animation: r6-sun 1300ms cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: var(--rise-at, 0ms); }
+  .hero-block.is-rising > .sky-date { animation: r6-fade 800ms ease-out both; animation-delay: calc(var(--rise-at, 0ms) + 200ms); }
+  .world--today .w-cloud-part svg { animation: r6-drift 48s ease-in-out infinite alternate; }
+}
+@keyframes r6-rise { from { transform: translateY(30px); } to { transform: none; } }
+@keyframes r6-sun { from { transform: translateY(16px); } to { transform: none; } }
+@keyframes r6-fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes r6-drift { from { transform: translateX(-8px); } to { transform: translateX(14px); } }

@@ -673,16 +673,29 @@ function composerHero(withMumu, firstVisit = false) {
     }
     return m;
   };
+  const dateLine = (extra = '') =>
+    h('p', { class: 'ticket-date' + extra }, h('span', { class: 'ticket-num' }, fmtDate(now, { month: 'numeric', day: 'numeric' })), h('span', { class: 'ticket-day' }, h('b', {}, t('tabToday')), now.toLocaleDateString(intlTag(getLang()), { weekday: 'long' })));
+  // round 6 preview: the hills rise one after another when Today first appears, once per
+  // session, like Mumu's wave (a redraw inside that first moment carries on, it does not restart)
+  const nowMs = Date.now();
+  if (withMumu && !composerHero.riseAt) composerHero.riseAt = nowMs;
+  const rising = withMumu && nowMs - composerHero.riseAt < 1600;
+  const block = withMumu
+    ? h(
+        'div',
+        { class: `cblock cblock--${SKY[tod]} hero-block sky-${tod}` + (rising ? ' is-rising' : ''), style: rising ? `--rise-at:${composerHero.riseAt - nowMs}ms` : null },
+        world('today', { time: tod }),
+        // the date is set in the sky (round 6 preview); without the hill it stays on the paper
+        dateLine(' sky-date'),
+        heroMumu(),
+        worldFront('today', { time: tod })
+      )
+    : null;
   return h(
     'div',
     { class: 'lens-hero composer-hero' + (withMumu ? '' : ' no-mumu') },
-    withMumu ? h('div', { class: `cblock cblock--${SKY[tod]} hero-block` }, world('today', { time: tod }), heroMumu(), worldFront('today', { time: tod })) : null,
-    h(
-      'div',
-      { class: 'ticket hero-ticket' },
-      h('p', { class: 'ticket-date' }, h('span', { class: 'ticket-num' }, fmtDate(now, { month: 'numeric', day: 'numeric' })), h('span', { class: 'ticket-day' }, h('b', {}, t('tabToday')), now.toLocaleDateString(intlTag(getLang()), { weekday: 'long' }))),
-      composer.view()
-    ),
+    block,
+    h('div', { class: 'ticket hero-ticket' }, withMumu ? null : dateLine(), composer.view()),
     idle ? h('p', { class: 'muted small composer-how' }, composer.how()) : null,
     firstVisit ? h('p', { class: 'small composer-first', 'data-key': 'first-note' }, t('welcomeNote')) : null,
     firstVisit && state.langAsk ? langFirstRun() : null,
