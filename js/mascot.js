@@ -26,10 +26,11 @@
 //   cheeks  two 柿 dots (--persimmon) 8.8 across (8.5%), 24 either side of the middle
 //   mouth   one small mark under the eyes, from MOUTHS
 //   paw     PAW, one small rounded stub; raised (greet) or holding a note (read)
-//   line    2.5 units: 1.6px when Mumu is 80px wide, 2px at 100px
+//   line    1.8 units for the outline (round 6d, a softer green-grey ink, css/round6.css);
+//           the face keeps its darker ink
 // A pose is a row in POSES that only picks parts: where the eyes look, which mouth, how far
 // the sprout leans, which paws, a prop and small marks beside the body. Feature poses:
-//   greet    sitting on a hill, one small paw up with two short motion lines (Today)
+//   greet    sitting on a hill, one small paw up, a small shadow under it (Today)
 //   curious  looking across at the two windows (換角度)
 //   read     looking down at a small note it holds (語言鏡)
 // and the states that follow what is happening: idle (rest), listen, think, happy, sleepy.
@@ -37,7 +38,9 @@
 // A prop (the hill) is drawn with the pose unless the scene around Mumu already supplies
 // it ({ prop: false }).
 
-const BODY = 'M29 82 C11 82 4 66 15 57.5 C10 44 26 33 41 39 C46 22 79 21 85 39 C99 33 113 45 108 57.5 C120 66 113 82 95 82 Q62 86 29 82 Z';
+// round 6d: the two side lobes are no longer mirror images. The left one is a touch fuller and
+// the right one sits a little lower, as a hand would draw it; the width and height stay the same.
+const BODY = 'M29 82 C11 82 4 66 15 57 C9 43.5 25.5 32 41 38.5 C45.5 21.5 78 21.5 85.5 40 C99 35 112 46.5 107.5 58.5 C119 67 112.5 82 95 82 Q62 86 29 82 Z';
 const MID = 62; // the face's middle
 const EYE_SEP = 27;
 const EYE_Y = 61;
@@ -101,10 +104,12 @@ const cheeks = (dy = 0) => `<circle class="mm-cheek" cx="${MID - CHEEK_DX}" cy="
 const sproutPart = (deg = 0) =>
   `<g class="mumu-sprout mm-stroke" transform="rotate(${deg} 63 27)"><path d="M63 28 Q62 20 64 13"/><path class="mumu-leaf" d="M64 14 C56 16 49 12 47 5 C55 2 62 6 64 14Z"/><path class="mumu-leaf" d="M64 13 C70 14 77 10 79 3 C72 1 65 5 64 13Z"/></g>`;
 // the paw: one small rounded stub, 11 by 16. Raised, it leaves the right of the body (its
-// base is hidden behind the outline) with two short motion lines beside it.
+// base is hidden behind the outline). Round 6d drops the two motion lines that stood beside it.
 const PAW_UP =
-  '<g class="mm-wave"><rect class="mm-paw mm-stroke" x="101.5" y="31" width="11" height="19" rx="5.5" transform="rotate(28 107 50)"/></g>' +
-  '<g class="mm-wave-lines mm-stroke"><path d="M122 29 q2.6 3.6 1.6 8"/><path d="M112.5 21.5 q4.6 0.6 7.2 4"/></g>';
+  '<g class="mm-wave"><rect class="mm-paw mm-stroke" x="101.5" y="31" width="11" height="19" rx="5.5" transform="rotate(28 107 50)"/></g>';
+// where Mumu sits on a hill: a small, uneven patch of shade under the body, so it rests on the
+// ground instead of floating over it
+const SHADOW = '<path class="mm-shadow" d="M24 85.6 C27 82.6 45 82.2 63 82.4 C80 82.6 97 83 101 85.4 C102.5 87.4 88 88.6 64 88.8 C42 89 23 88.2 24 85.6Z"/>';
 // holding: the same paw seen end-on, a circle 8 across
 const pawHold = (x, y) => `<circle class="mm-paw mm-stroke" cx="${x}" cy="${y}" r="4"/>`;
 const NOTE =
@@ -141,6 +146,7 @@ const POSES = {
     sprout: 8,
     look: [0, -1],
     behind: PAW_UP,
+    under: SHADOW,
     prop: '<path class="mm-prop mm-hill" d="M-6 92 V79 Q60 71 130 79 V92 Z"/>',
   },
   // looking across at the two windows: the eyes and the sprout go that way, the body does not move
@@ -166,6 +172,7 @@ const POSES = {
 export function mascotGroup(state = 'idle', { prop = true } = {}) {
   const p = POSES[state] || POSES.idle;
   return `<g class="mumu-pose">
+  ${p.under || ''}
   <g class="mumu-body-g">
     ${sproutPart(p.sprout || 0)}
     ${p.behind || ''}
@@ -179,7 +186,7 @@ export function mascotGroup(state = 'idle', { prop = true } = {}) {
 }
 
 // the model sheet's numbers, for the documentation and the tests
-export const MODEL = { bodyWidth: 104, bodyHeight: 58, eye: EYE_R * 2, eyeSeparation: EYE_SEP, cheek: CHEEK_R * 2, line: 2.5 };
+export const MODEL = { bodyWidth: 104, bodyHeight: 58, eye: EYE_R * 2, eyeSeparation: EYE_SEP, cheek: CHEEK_R * 2, line: 1.8 };
 
 function lineSvg(s, opts) {
   return `<svg class="mumu-svg" viewBox="0 -12 124 104" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">${mascotGroup(s, opts)}</svg>`;

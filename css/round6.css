@@ -111,14 +111,7 @@
 .world--today .w-stars-part svg { display: block; width: 100%; height: 100%; }
 .world--today .w-specks { fill: #f2dfa8; }
 /* the parts that stand on a hill are drawn over the hills (the layers behind the first are z 2) */
-.world--today .w-sprout-part, .world--today .w-lantern-part { z-index: 2; }
-.world--today .w-sprout-part { width: calc(27.5 * var(--u)); height: calc(20 * var(--u)); margin: calc(-18.75 * var(--u)) 0 0 calc(-13.75 * var(--u)); }
-.sky-dawn .world--today .w-on-far path { fill: #5f8376; }
-.sky-dawn .world--today .w-on-far .w-stem { stroke: #5f8376; }
-.sky-dusk .world--today .w-on-far path { fill: #8a9a73; }
-.sky-dusk .world--today .w-on-far .w-stem { stroke: #8a9a73; }
-:is(.hero-block, .r6-stage-sky).sky-night .world--today .w-on-far path { fill: #3a7562; }
-:is(.hero-block, .r6-stage-sky).sky-night .world--today .w-on-far .w-stem { stroke: #3a7562; }
+.world--today .w-lantern-part { z-index: 2; }
 /* at night a lantern stands beside Mumu: the one warm light on the hill, with two flat steps of
    glow, see-through like the thin wash behind the sun and the moon */
 .world--today .w-lantern-part { width: calc(56 * var(--u)); height: calc(56 * var(--u)); margin: calc(-51.3 * var(--u)) 0 0 calc(-28 * var(--u)); }
@@ -157,7 +150,7 @@
 
 /* Mumu sits on the near hill's crest (y 234 of 300), its middle at 30% of the band */
 .view.today > .composer-hero > .hero-block > .mumu {
-  --mumu-size: clamp(104px, 31vw, 128px) !important;
+  --mumu-size: clamp(92px, 27.5vw, 113px) !important;
   left: calc(30% - var(--mumu-size) / 2);
   bottom: calc(var(--r6-hero-h) * 0.22 - var(--mumu-size) * 0.175);
 }
@@ -338,11 +331,10 @@
   .r6-stage-sky { position: relative; flex: 1 1 auto; min-height: 300px; margin: 0; container-type: size; }
   .r6-stage-sky .world--today .w-sun-part { --sun: clamp(48px, 4.6vw, 72px); }
   .r6-stage-sky .world--today .w-cloud-part { width: clamp(64px, 6vw, 92px); }
-  .r6-stage-sky .world--today .w-sprout-part { width: 40px; height: 29px; margin: -27px 0 0 -20px; }
   .r6-stage-sky > .mumu {
     position: absolute;
     z-index: 3;
-    --mumu-size: clamp(132px, 12vw, 184px) !important;
+    --mumu-size: clamp(118px, 10.6vw, 162px) !important;
     left: calc(30% - var(--mumu-size) / 2);
     bottom: calc(22cqh - var(--mumu-size) * 0.175);
   }
@@ -453,3 +445,21 @@ html body .paths-chapters li:nth-child(even) .paths-chapter-mark { border-radius
 /* playing together */
 html body :is(.modes-door, .modes-pick, .modes-row) { border-radius: var(--r-m); }
 html body .modes-help.ll-help { border-radius: var(--r-m); }
+
+/* ---------- Round 6d: Mumu, softer ----------
+   The outline is a green-grey ink, thinner than before, so Mumu reads as drawn into the scene and
+   not as a sticker on top of it. The face keeps its darker ink. The stem keeps its own colour,
+   since in the dark theme it stands on the dark ground and must stay light there. */
+:root { --mumu-outline: #414d44; --mumu-cheek: #d98f7d; }
+:root.night-mode { --mumu-cheek: #d98f7d; }
+.mumu-v-line .mumu-body-g .mm-body.mm-stroke,
+.mumu-v-line .mumu-body-g .mumu-leaf,
+.mumu-v-line .mumu-body-g .mm-paw { stroke: var(--mumu-outline); stroke-width: 1.8; }
+.mumu-v-line .mumu-body-g .mumu-sprout path:first-child { stroke-width: 1.8; }
+/* the shade under a sitting Mumu: the ground's own colour, a little darker */
+.mumu-v-line .mm-shadow { fill: #0e1411; opacity: 0.2; }
+.sky-night .mumu-v-line .mm-shadow { opacity: 0.32; }
+/* in the landscape the body is warm ivory */
+@media (prefers-color-scheme: light) {
+  :is(.hero-block, .r6-stage-sky) > .mumu { --mumu-fill: #fffaef; }
+}

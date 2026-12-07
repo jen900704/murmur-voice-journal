@@ -2,13 +2,13 @@
 // (靜圓方, 2026-11-29): a scene has two to four shapes and at most three colours, and the
 // colours come from the page's tokens (css/style.css, "world"), so dark mode follows.
 //
-//   today   little hills and one sprout: two hills, one sun (a crescent at night), Mumu sitting in front
+//   today   layered hills, one sun (a crescent at night), Mumu sitting in front
 //   lens    two arched windows on one little landscape: two ways of looking at one thing
 //   step    the same two windows, small, behind Mumu on a question's header
 //   night, nightcard   the bedtime hill, which keeps its own night colours
 //
 // world(kind) returns the decorative element placed inside a .cblock. A scene is one or more
-// drawn layers plus small parts (the sun, a sprout) placed by percentage; Mumu is added by
+// drawn layers plus small parts (the sun, a lantern) placed by percentage; Mumu is added by
 // the page after it, so Mumu is in front of the whole scene. worldFront(kind) returns a
 // scene's front layer when it has one (none does since round 4). Nothing in a scene may
 // sit under the header: the blocks start below it.
@@ -101,14 +101,11 @@ export const SKY = { dawn: 'sun', day: 'jade', dusk: 'pink', night: 'night' };
 // (shapes are coloured from CSS, css/style.css "round 2": w-hill-far, w-hill, w-sun and w-sprout on
 // Today; w-win-a, w-win-b, w-land-* on 換角度)
 
-// a sprout: a stem and two leaves, the same mark as the one on Mumu's head
-const sprout = (x, y, s, cls) =>
-  `<g class="w-sprout ${cls}" transform="translate(${x} ${y}) scale(${s})"><path class="w-stem" d="M0 0V-7"/><path d="M0 -6C-5 -5 -9 -8 -10 -13C-5 -14 -1 -11 0 -6z"/><path d="M0 -7C4 -6 8 -9 9 -13C4 -14 1 -11 0 -7z"/></g>`;
 
 // Today (round 6 preview, "paper landscape"): a tall band of four hills, stacked like a
 // woodblock print, under a sky whose colours follow the hour (css/round6.css). The drawing is
 // 375 by 300 and stretches with the band (preserveAspectRatio none: a hill stays a hill); the
-// round things (the sun, a cloud, the sprout, the lantern, Mumu) are parts placed by percentage,
+// round things (the sun, a cloud, the lantern, Mumu) are parts placed by percentage,
 // so they keep their own shape. Each hill is its own layer, so on scroll the far ones stay
 // behind a little (depth), and on the first visit of a session they rise one after another. The
 // page's sheet rises over the bottom of the band, so nothing that matters sits below y 262.
@@ -292,7 +289,8 @@ function today(tod) {
     // one small cloud drifting very slowly (CSS, and only with motion allowed)
     under.push({ cls: 'w-cloud-part', x: tod === 'day' ? '58%' : '50%', y: tod === 'day' ? '27%' : '22%', body: `<svg viewBox="0 0 62 30" focusable="false"><path class="w-cloud-g" fill="currentColor" d="${CLOUD}"/></svg>` });
   }
-  const over = [{ cls: 'w-sprout-part', x: pct(300, 375), y: pct(196, 300), body: `<svg viewBox="-11 -15 22 16" focusable="false">${sprout(0, 0, 1, 'w-on-far')}</svg>` }];
+  // round 6d: the lone sprout on the far hill is gone, so Mumu's own sprout is the only one
+  const over = [];
   // at night a small lantern stands beside Mumu on the near hill: the one warm light on the hill
   if (tod === 'night') {
     over.push({
