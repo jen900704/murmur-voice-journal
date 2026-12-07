@@ -87,7 +87,9 @@
   }
   :is(.hero-block, .r6-stage-sky).sky-night { --r6-sky: #151c33; }
 }
-.world--today .w-layer { inset: 0; } /* the hills run 16 past each end of the drawing, so a nudged hill never shows its end */
+/* the far hills move up to 3px sideways with the pointer (js/world.js), so their boxes stay 4px inside the
+   band; the hills themselves run 16 past each end of the drawing, so no hill ever shows its end */
+.world--today .w-layer { inset: 0 4px; }
 .world--today .w-hill-1 { fill: var(--r6-h1); }
 .world--today .w-hill-2 { fill: var(--r6-h2); }
 .world--today .w-hill-3 { fill: var(--r6-h3); }
