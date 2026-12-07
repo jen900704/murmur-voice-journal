@@ -89,9 +89,6 @@ function lights(a, c, b, count, wire, colours, lit) {
 
 // ---------- the hours of Today ----------
 export function timeOfDay(date = new Date()) {
-  // preview only (round 6): ?tod=dawn|day|dusk|night shows another hour's sky; drop before merging
-  const ask = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('tod') : null;
-  if (ask && ['dawn', 'day', 'dusk', 'night'].includes(ask)) return ask;
   const hr = date.getHours();
   if (hr >= 5 && hr < 10) return 'dawn';
   if (hr >= 10 && hr < 17) return 'day';
