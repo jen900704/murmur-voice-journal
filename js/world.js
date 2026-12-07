@@ -108,50 +108,204 @@ export const SKY = { dawn: 'sun', day: 'jade', dusk: 'pink', night: 'night' };
 const sprout = (x, y, s, cls) =>
   `<g class="w-sprout ${cls}" transform="translate(${x} ${y}) scale(${s})"><path class="w-stem" d="M0 0V-7"/><path d="M0 -6C-5 -5 -9 -8 -10 -13C-5 -14 -1 -11 0 -6z"/><path d="M0 -7C4 -6 8 -9 9 -13C4 -14 1 -11 0 -7z"/></g>`;
 
-// Today (round 6 preview, "paper landscape"): a tall band of four flat hills, stacked like a
-// woodblock print, under a sky whose tint follows the hour (butter at dawn, 玉 soft by day,
-// 粉 soft at dusk, the bedtime navy at night; css/round6.css). The drawing is 375 by 300 and
-// stretches with the band (preserveAspectRatio none: a hill stays a hill); the round things
-// (the sun, a cloud, the sprout, Mumu) are parts placed by percentage, so they keep their own
-// shape. Each hill is its own layer, so on scroll the far ones stay behind a little (depth),
-// and on the first visit of a session they rise one after another (css/round6.css). The page's
-// sheet rises over the bottom of the band, so nothing that matters sits below y 262.
-const SUN_AT = { dawn: [262, 128], day: [298, 62], dusk: [318, 118], night: [292, 60] };
-const HILLS = [
-  // far to near; each is one closed shape from the left edge to the right edge
-  'M0 300V170C38 154 92 130 150 128C204 126 226 146 262 146C302 146 334 124 375 116V300z',
-  'M0 300V198C56 190 112 168 170 168C228 168 268 192 318 190C344 189 362 182 375 178V300z',
-  'M0 300V236C66 228 128 214 196 206C252 199 302 194 342 202C356 205 367 209 375 212V300z',
-  'M0 300V248C40 238 84 232 128 234C204 238 282 254 375 266V300z',
+// Today (round 6 preview, "paper landscape"): a tall band of four hills, stacked like a
+// woodblock print, under a sky whose colours follow the hour (css/round6.css). The drawing is
+// 375 by 300 and stretches with the band (preserveAspectRatio none: a hill stays a hill); the
+// round things (the sun, a cloud, the sprout, the lantern, Mumu) are parts placed by percentage,
+// so they keep their own shape. Each hill is its own layer, so on scroll the far ones stay
+// behind a little (depth), and on the first visit of a session they rise one after another. The
+// page's sheet rises over the bottom of the band, so nothing that matters sits below y 262.
+//
+// Round 6b, "a hand, not a machine": the hills are drawn the way a brush would draw them. Each
+// crest wavers a little, at two scales, and where the brush ran dry a few thin strokes of the
+// same paint sit just past the edge, and a few thin gaps let the hill behind show through. The
+// sun and the moon are not true circles, the stars are uneven specks in two loose clusters, and
+// the one cloud is a single stroke. The wobble is seeded, so every visit draws the same hand,
+// and it is worked out once, when the module loads.
+const SUN_AT = { dawn: [256, 146], day: [298, 62], dusk: [330, 136], night: [292, 60] };
+// each crest, far to near: a start point, then cubic curves (control, control, end), left to right
+const CRESTS = [
+  [[0, 170], [38, 154], [92, 130], [150, 128], [204, 126], [226, 146], [262, 146], [302, 146], [334, 124], [375, 116]],
+  [[0, 198], [56, 190], [112, 168], [170, 168], [228, 168], [268, 192], [318, 190], [344, 189], [362, 182], [375, 178]],
+  [[0, 236], [66, 228], [128, 214], [196, 206], [252, 199], [302, 194], [342, 202], [356, 205], [367, 209], [375, 212]],
+  [[0, 248], [40, 238], [84, 232], [128, 234], [204, 238], [282, 254], [375, 266]],
 ];
+function seeded(seed) {
+  let s = seed >>> 0;
+  return () => {
+    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+}
+const bez = (a, b, c, d, t) => (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t * t * c + t ** 3 * d;
+// the height of a crest at x; past either end it carries on along its last slope
+function crestY(c, x) {
+  const last = c.length - 1;
+  if (x <= c[0][0]) return c[0][1] + ((x - c[0][0]) * (c[1][1] - c[0][1])) / (c[1][0] - c[0][0]);
+  if (x >= c[last][0]) return c[last][1] + ((x - c[last][0]) * (c[last][1] - c[last - 1][1])) / (c[last][0] - c[last - 1][0]);
+  for (let i = 0; i + 3 <= last; i += 3) {
+    const [a, b, cc, d] = [c[i], c[i + 1], c[i + 2], c[i + 3]];
+    if (x > d[0]) continue;
+    let lo = 0;
+    let hi = 1;
+    for (let k = 0; k < 22; k++) {
+      const t = (lo + hi) / 2;
+      if (bez(a[0], b[0], cc[0], d[0], t) < x) lo = t;
+      else hi = t;
+    }
+    return bez(a[1], b[1], cc[1], d[1], (lo + hi) / 2);
+  }
+  return c[last][1];
+}
+// a smooth line through points (Catmull-Rom, written as cubic curves); closed joins the ends
+function through(pts, closed = false) {
+  const len = pts.length;
+  const at = (i) => (closed ? pts[(i + len) % len] : pts[Math.max(0, Math.min(len - 1, i))]);
+  let d = '';
+  for (let i = 0; i < (closed ? len : len - 1); i++) {
+    const [p0, p1, p2, p3] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+    d += `C${n(p1[0] + (p2[0] - p0[0]) / 6)} ${n(p1[1] + (p2[1] - p0[1]) / 6)} ${n(p2[0] - (p3[0] - p1[0]) / 6)} ${n(p2[1] - (p3[1] - p1[1]) / 6)} ${n(p2[0])} ${n(p2[1])}`;
+  }
+  return d;
+}
+// the crest as the brush drew it: a long slow waver, a shorter one, and a little unevenness
+function brushCrest(c, seed, amp) {
+  const r = seeded(seed);
+  const [p1, p2, f1, f2] = [r() * 6.28, r() * 6.28, 0.035 + r() * 0.02, 0.12 + r() * 0.05];
+  const pts = [];
+  for (let x = -16; x <= 392; x += 6) {
+    const xx = x > -16 && x < 391 ? x + (r() - 0.5) * 2.4 : Math.min(x, 391);
+    pts.push([xx, crestY(c, xx) + amp * (0.9 * Math.sin(xx * f1 + p1) + 0.45 * Math.sin(xx * f2 + p2) + (r() - 0.5) * 0.5)]);
+  }
+  return pts;
+}
+const along = (pts, x) => {
+  for (let i = 1; i < pts.length; i++) {
+    if (pts[i][0] >= x) {
+      const [a, b] = [pts[i - 1], pts[i]];
+      return a[1] + ((x - a[0]) * (b[1] - a[1])) / Math.max(0.01, b[0] - a[0]);
+    }
+  }
+  return pts[pts.length - 1][1];
+};
+// a thin stroke that follows the crest from x0 for len, off: how far above it (negative: below),
+// w: how thick it gets in the middle
+function streak(pts, x0, len, off, w) {
+  const top = [];
+  const bottom = [];
+  for (let i = 0; i <= 8; i++) {
+    const x = x0 + (len * i) / 8;
+    const swell = w * Math.sin((Math.PI * i) / 8) ** 0.7;
+    const y = along(pts, x) - off;
+    top.push([x, y - swell / 2]);
+    bottom.unshift([x, y + swell / 2]);
+  }
+  const all = top.concat(bottom);
+  return `<path d="M${n(all[0][0])} ${n(all[0][1])}${through(all.slice(1).concat([all[0]]))}z"/>`;
+}
+// each hill: its crest, then the dry-brush strokes past it (its own paint) and the gaps in it
+// (the colour behind). The seeds were picked by eye.
+const HILLS = CRESTS.map((c, i) => {
+  const pts = brushCrest(c, [11, 23, 37, 41][i], [1.5, 1.7, 1.9, 2.1][i]);
+  const r = seeded([5, 8, 13, 21][i]);
+  let past = '';
+  let gaps = '';
+  for (let k = 0; k < 3; k++) past += streak(pts, 20 + k * 118 + r() * 60, 18 + r() * 26, 2.2 + r() * 1.6, 1 + r() * 1.3);
+  for (let k = 0; k < 2; k++) gaps += streak(pts, 60 + k * 150 + r() * 80, 14 + r() * 22, -(2.6 + r() * 2), 0.8 + r() * 0.9);
+  return { d: `M-16 300V${n(pts[0][1])}${through(pts)}V300z`, past, gaps };
+});
 const pct = (v, of) => `${n((v / of) * 100)}%`;
-const SKY_DOTS = [[40, 112, 1.6], [96, 150, 1.4], [176, 96, 2], [214, 40, 4], [252, 112, 1.6], [338, 140, 1.8], [150, 30, 1.6]];
+// a shape that is nearly round: k is how far off true it may be
+function blob(cx, cy, rx, ry, seed, k = 0.035, count = 11) {
+  const r = seeded(seed);
+  const pts = [];
+  for (let i = 0; i < count; i++) {
+    const a = (i / count) * Math.PI * 2 + (r() - 0.5) * 0.18;
+    const f = 1 + (r() - 0.5) * 2 * k;
+    pts.push([cx + Math.cos(a) * rx * f, cy + Math.sin(a) * ry * f]);
+  }
+  return `M${n(pts[0][0])} ${n(pts[0][1])}${through(pts, true)}z`;
+}
+// the moon: a disc with a second disc taken out of its upper right, both a little off true
+function crescent() {
+  const [ox, oy, R] = [20, 20, 18];
+  const [ix, iy, Ri] = [27.5, 14.5, 15.5];
+  const d = Math.hypot(ix - ox, iy - oy);
+  const phi = Math.atan2(iy - oy, ix - ox);
+  const al = Math.acos((d * d + R * R - Ri * Ri) / (2 * d * R));
+  const be = Math.acos((d * d + Ri * Ri - R * R) / (2 * d * Ri));
+  const r = seeded(29);
+  const pts = [];
+  for (let i = 0; i <= 12; i++) {
+    const a = phi + al + ((2 * Math.PI - 2 * al) * i) / 12;
+    const f = i && i < 12 ? 1 + (r() - 0.5) * 0.05 : 1;
+    pts.push([ox + Math.cos(a) * R * f, oy + Math.sin(a) * R * f]);
+  }
+  const psi = phi + Math.PI;
+  for (let i = 1; i < 8; i++) {
+    const a = psi - be + ((2 * be) * i) / 8;
+    pts.push([ix + Math.cos(a) * Ri, iy + Math.sin(a) * Ri]);
+  }
+  // the inner edge runs back from the lower tip to the upper one
+  const inner = pts.splice(13);
+  const first = inner[0];
+  const tip = pts[pts.length - 1];
+  if (Math.hypot(first[0] - tip[0], first[1] - tip[1]) > Math.hypot(inner[inner.length - 1][0] - tip[0], inner[inner.length - 1][1] - tip[1])) inner.reverse();
+  const all = pts.concat(inner);
+  return `M${n(all[0][0])} ${n(all[0][1])}${through(all.slice(1).concat([all[0]]))}z`;
+}
+// a star: a small uneven dab, four or five corners
+function speck(x, y, r, seed, i) {
+  const rr = seeded(seed);
+  const count = 4 + Math.round(rr());
+  let d = '';
+  for (let k = 0; k < count; k++) {
+    const a = (k / count) * Math.PI * 2 + rr() * 0.9;
+    const f = r * (0.65 + rr() * 0.55);
+    d += `${k ? 'L' : 'M'}${n(x + Math.cos(a) * f)} ${n(y + Math.sin(a) * f)}`;
+  }
+  return `<path class="w-tw" style="--dl:${n((i * 1.37) % 4)}s" d="${d}z"/>`;
+}
+// two loose clusters, to the right of the date and under it, and a few on their own
+const SKY_SPECKS = [[186, 34, 1.7], [204, 22, 1.2], [214, 46, 2.4], [231, 30, 1.3], [242, 58, 1.5], [118, 112, 1.6], [134, 124, 2.2], [151, 108, 1.2], [96, 134, 1.3], [338, 146, 1.6], [360, 92, 1.2], [26, 128, 1.4], [252, 104, 1.1]];
+// the one cloud: a single stroke of paint, heavier on its left, with a thin tail
+const CLOUD = 'M4 21C2 16 7 12 13 13C14 7 20 4 27 7C31 2 41 2 45 8C51 7 57 10 58 15C61 17 61 21 57 22C49 24 40 22 31 24C22 26 12 26 4 21zM33 27.4C40 26.5 48 27 55 26.4C49 28.3 40 28.6 33 27.4z';
 function today(tod) {
   const at = SUN_AT[tod] || SUN_AT.day;
-  const orb =
-    tod === 'night'
-      ? '<path class="w-sun" d="M20.3 0a20 20 0 1 0 14 34a16 16 0 0 1 -14 -34z"/>'
-      : '<circle class="w-sun" cx="20" cy="20" r="20"/>';
-  const under = [{ cls: 'w-sun-part', x: pct(at[0], 375), y: pct(at[1], 300), body: `<svg viewBox="0 0 40 40" focusable="false">${orb}</svg>` }];
+  // the light and two steps of its glow, flat, behind it (css/round6.css colours them by the hour)
+  const halo = `<path class="w-halo w-halo-1" d="${blob(20, 20, 35, 34, 3, 0.03, 13)}"/><path class="w-halo w-halo-2" d="${blob(20, 20, 27, 26.4, 4, 0.03, 12)}"/>`;
+  const orb = tod === 'night' ? `<path class="w-sun" d="${crescent()}"/>` : `<path class="w-sun" d="${blob(20, 20, 20.4, 19.6, 7)}"/>`;
+  const under = [{ cls: 'w-sun-part', x: pct(at[0], 375), y: pct(at[1], 300), body: `<svg viewBox="0 0 40 40" focusable="false">${halo}${orb}</svg>` }];
   if (tod === 'night') {
-    under.push({ cls: 'w-stars-part', x: '0%', y: '0%', body: `<svg viewBox="0 0 375 160" preserveAspectRatio="none" focusable="false">${stars(SKY_DOTS, '#DFB552')}</svg>` });
+    under.push({ cls: 'w-stars-part', x: '0%', y: '0%', body: `<svg viewBox="0 0 375 160" preserveAspectRatio="none" focusable="false"><g class="w-specks">${SKY_SPECKS.map(([x, y, r], i) => speck(x, y, r, 50 + i, i)).join('')}</g></svg>` });
   } else {
-    // one small cloud, a cousin of Mumu, drifting very slowly (CSS, and only with motion allowed)
-    under.push({ cls: 'w-cloud-part', x: tod === 'day' ? '58%' : '50%', y: tod === 'day' ? '27%' : '22%', body: `<svg viewBox="0 0 62 30" focusable="false"><g class="w-cloud-g">${cloud(0, 0, 1, 'currentColor')}</g></svg>` });
+    // one small cloud drifting very slowly (CSS, and only with motion allowed)
+    under.push({ cls: 'w-cloud-part', x: tod === 'day' ? '58%' : '50%', y: tod === 'day' ? '27%' : '22%', body: `<svg viewBox="0 0 62 30" focusable="false"><path class="w-cloud-g" fill="currentColor" d="${CLOUD}"/></svg>` });
+  }
+  const over = [{ cls: 'w-sprout-part', x: pct(300, 375), y: pct(196, 300), body: `<svg viewBox="-11 -15 22 16" focusable="false">${sprout(0, 0, 1, 'w-on-far')}</svg>` }];
+  // at night a small lantern stands beside Mumu on the near hill: the one warm light on the hill
+  if (tod === 'night') {
+    over.push({
+      cls: 'w-lantern-part',
+      x: pct(198, 375),
+      y: pct(238.5, 300),
+      body:
+        `<svg viewBox="-24 -44 48 48" focusable="false">` +
+        `<path class="w-glow w-glow-1" d="${blob(0, -23, 22, 21, 61, 0.04, 12)}"/><path class="w-glow w-glow-2" d="${blob(0, -23, 13.5, 13, 62, 0.04, 11)}"/>` +
+        `<path class="w-post" d="M-1.3 1.5L-0.9 -14.6L0.9 -14.6L1.4 1.5z"/>` +
+        `<path class="w-post" d="M-5.4 -14.4C-3.4 -15.6 3.4 -15.6 5.6 -14.2L5 -12.6C2.6 -13.5 -2.6 -13.5 -5 -12.7z"/>` +
+        `<path class="w-flame" d="M-4.2 -31C-3.6 -33 3.8 -33.2 4.4 -30.8L4.8 -16.2C2.4 -15.4 -2.6 -15.4 -4.8 -16.4z"/>` +
+        `<path class="w-post" d="M-6.2 -31.4C-4.4 -35.6 4.6 -35.8 6.4 -31.2C2.4 -32.2 -2.4 -32.2 -6.2 -31.4zM-0.8 -35L0.2 -38.6L1 -35z"/>` +
+        `</svg>`,
+    });
   }
   return {
     w: 375,
     h: 300,
     fit: 'none',
     under,
-    layers: [
-      [0.14, `<path class="w-hill-1" d="${HILLS[0]}"/>`],
-      [0.09, `<path class="w-hill-2" d="${HILLS[1]}"/>`],
-      [0.04, `<path class="w-hill-3" d="${HILLS[2]}"/>`],
-      [0, `<path class="w-hill w-hill-4" d="${HILLS[3]}"/>`],
-    ],
-    // one sprout on the third hill, near its crest
-    over: [{ cls: 'w-sprout-part', x: pct(300, 375), y: pct(196, 300), body: `<svg viewBox="-11 -15 22 16" focusable="false">${sprout(0, 0, 1, 'w-on-far')}</svg>` }],
+    layers: HILLS.map((hl, i) => [[0.14, 0.09, 0.04, 0][i], `<path class="${i === 3 ? 'w-hill ' : ''}w-hill-${i + 1}" d="${hl.d}"/><g class="w-hill-${i + 1}">${hl.past}</g><g class="w-gap-${i + 1}">${hl.gaps}</g>`]),
+    over,
   };
 }
 
