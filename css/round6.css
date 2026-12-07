@@ -413,3 +413,34 @@
   .r6-stage-sky.is-rising .world--today .w-sun-part svg { animation: r6-sun 1400ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
   .r6-stage-sky.is-rising > .sky-date { animation: r6-fade 900ms ease-out 200ms both; }
 }
+
+/* ---------- Round 6c: the corners the first pass missed ----------
+   Help, Mirror, the paths and the games still had square boxes next to the rounded ones. Blocks
+   that run from edge to edge (Today's band, the night scene) stay square, as before. */
+.view .cblock:not(.night-mumu) { border-radius: var(--r6-r); }
+.view.lens .lens-hero > .hero-block { overflow: hidden; }
+/* help */
+.res-crisis { border-radius: var(--r6-r); }
+.res .res-crisis--compact .res-crisis-row a.btn.call, .res-crisis--compact .res-crisis-row a.btn.call.text-route { border-radius: 16px; }
+.res-door, .res-unsafe-row, .res-calm-row, .res-place, .res-crisis .btn.call.res-web, .res .res-crisis--compact .res-crisis-row a.btn.call.res-web { border-radius: var(--r-m); }
+.res-cat, .res-card { border-radius: var(--r6-r); }
+/* Mirror: the box you type in and the words it lights up are one rounded field */
+.ll-play { border-radius: var(--r6-r); }
+.ll-play .ll-lit { border-radius: 0 0 calc(var(--r6-r) - var(--outline)) calc(var(--r6-r) - var(--outline)); }
+/* the ring sits inside the field, so the rounded edge does not cut it */
+.view.language .ll-play .ll-text { border-radius: calc(var(--r6-r) - var(--outline)) calc(var(--r6-r) - var(--outline)) 0 0; }
+.view.language .ll-play .ll-text:focus-visible { outline-offset: -4px; }
+.ll-lit-tag { border-radius: 8px; }
+.ll-group-short:not([open]) { border-radius: 0; }
+/* the paths and the map; on Lens the two path doors are soft tiles like the ones above them */
+.view.lens .paths-doors .paths-door { border: 0; border-radius: var(--r6-r); background: var(--r6-tile); --ic-ground: var(--r6-tile); }
+.view.lens .paths-doors .paths-door:active { padding: 14px 16px; border: 0; background: var(--r6-tile-hover); --ic-ground: var(--r6-tile-hover); }
+.paths-door, .paths-row, .paths-want, .paths-own-item { border-radius: var(--r-m); }
+.paths-door-icon, .paths-door:nth-child(2) .paths-door-icon { border-radius: 12px; }
+.pcard-back, .pcard-face { border-radius: var(--r6-r); overflow: hidden; }
+.pcard-mini { border-radius: var(--r-m); overflow: hidden; }
+.smap-node { border-radius: 12px; }
+.paths-chapters li:nth-child(even) .paths-chapter-mark { border-radius: 8px; }
+/* playing together */
+.modes-door, .modes-pick, .modes-row { border-radius: var(--r-m); }
+.modes-help.ll-help { border-radius: var(--r-m); }
