@@ -117,13 +117,14 @@
 :is(.hero-block, .r6-stage-sky).sky-night .world--today .w-on-far .w-stem { stroke: #3a7562; }
 /* at night a lantern stands beside Mumu: the one warm light on the hill, with two flat steps of
    glow (the only see-through paint in the scene) */
-.world--today .w-lantern-part { width: calc(48 * var(--u)); height: calc(48 * var(--u)); margin: calc(-44 * var(--u)) 0 0 calc(-24 * var(--u)); }
+.world--today .w-lantern-part { width: calc(56 * var(--u)); height: calc(56 * var(--u)); margin: calc(-51.3 * var(--u)) 0 0 calc(-28 * var(--u)); }
 .world--today .w-lantern-part svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .world--today .w-glow { fill: #f2b84b; }
 .world--today .w-glow-1 { opacity: 0.1; }
 .world--today .w-glow-2 { opacity: 0.2; }
 .world--today .w-flame { fill: #f6c15a; }
 .world--today .w-post { fill: #080b16; }
+.world--today .w-rib { fill: none; stroke: #e2a23f; stroke-width: 0.7; }
 @media (prefers-reduced-motion: no-preference) {
   .world--today .w-flame { animation: r6-flicker 5.2s ease-in-out infinite; }
   .world--today .w-glow-2 { animation: r6-flicker-glow 5.2s ease-in-out infinite; }
@@ -396,7 +397,7 @@
     .r6-stage-feat--lens .r6-stage-feat-icon { grid-row: auto; margin-bottom: 4px; }
     .r6-stage-feat--words { border-top: 0; }
   }
-  .r6-stage-sky .world--today .w-lantern-part { width: 64px; height: 64px; margin: -59px 0 0 -32px; }
+  .r6-stage-sky .world--today .w-lantern-part { width: 76px; height: 76px; margin: -70px 0 0 -38px; }
 
   /* Today in the column: the landscape is in the panel, so the band is not drawn and the sheet is plain */
   .view.today > .composer-hero > .hero-block { display: none; }

@@ -275,7 +275,7 @@ function today(tod) {
   const at = SUN_AT[tod] || SUN_AT.day;
   // the light and two steps of its glow, flat, behind it (css/round6.css colours them by the hour)
   const halo = `<path class="w-halo w-halo-1" d="${blob(20, 20, 35, 34, 3, 0.03, 13)}"/><path class="w-halo w-halo-2" d="${blob(20, 20, 27, 26.4, 4, 0.03, 12)}"/>`;
-  const orb = tod === 'night' ? `<path class="w-sun" d="${crescent()}"/>` : `<path class="w-sun" d="${blob(20, 20, 20.4, 19.6, 7)}"/>`;
+  const orb = tod === 'night' ? `<path class="w-sun" d="${crescent()}"/>` : `<path class="w-sun" d="${blob(20, 20, 20.4, 19.6, 7, 0.028, 14)}"/>`;
   const under = [{ cls: 'w-sun-part', x: pct(at[0], 375), y: pct(at[1], 300), body: `<svg viewBox="0 0 40 40" focusable="false">${halo}${orb}</svg>` }];
   if (tod === 'night') {
     under.push({ cls: 'w-stars-part', x: '0%', y: '0%', body: `<svg viewBox="0 0 375 160" preserveAspectRatio="none" focusable="false"><g class="w-specks">${SKY_SPECKS.map(([x, y, r], i) => speck(x, y, r, 50 + i, i)).join('')}</g></svg>` });
@@ -288,15 +288,17 @@ function today(tod) {
   if (tod === 'night') {
     over.push({
       cls: 'w-lantern-part',
-      x: pct(198, 375),
-      y: pct(238.5, 300),
+      x: pct(194, 375),
+      y: pct(238, 300),
       body:
         `<svg viewBox="-24 -44 48 48" focusable="false">` +
-        `<path class="w-glow w-glow-1" d="${blob(0, -23, 22, 21, 61, 0.04, 12)}"/><path class="w-glow w-glow-2" d="${blob(0, -23, 13.5, 13, 62, 0.04, 11)}"/>` +
-        `<path class="w-post" d="M-1.3 1.5L-0.9 -14.6L0.9 -14.6L1.4 1.5z"/>` +
-        `<path class="w-post" d="M-5.4 -14.4C-3.4 -15.6 3.4 -15.6 5.6 -14.2L5 -12.6C2.6 -13.5 -2.6 -13.5 -5 -12.7z"/>` +
-        `<path class="w-flame" d="M-4.2 -31C-3.6 -33 3.8 -33.2 4.4 -30.8L4.8 -16.2C2.4 -15.4 -2.6 -15.4 -4.8 -16.4z"/>` +
-        `<path class="w-post" d="M-6.2 -31.4C-4.4 -35.6 4.6 -35.8 6.4 -31.2C2.4 -32.2 -2.4 -32.2 -6.2 -31.4zM-0.8 -35L0.2 -38.6L1 -35z"/>` +
+        `<path class="w-glow w-glow-1" d="${blob(6, -21, 21, 20, 61, 0.04, 12)}"/><path class="w-glow w-glow-2" d="${blob(6, -21, 12.5, 12, 62, 0.04, 11)}"/>` +
+        // a crooked pole with a paper lantern hanging from its hook
+        `<path class="w-post" d="M-2.8 2L-1.5 -32.6C-1.3 -37.2 4.2 -38.8 7 -36.2L6.3 -35.1C4 -36.9 0.6 -36.3 0.3 -32.6L-0.6 2z"/>` +
+        `<path class="w-post" d="M5.9 -35.4H6.6V-29H5.9z"/>` +
+        `<path class="w-flame" d="${blob(6.2, -21.4, 6.4, 7.6, 63, 0.03, 10)}"/>` +
+        `<path class="w-post" d="M2.4 -29.8C4.6 -30.6 7.8 -30.6 10 -29.8L9.6 -28.2C7.6 -28.8 4.8 -28.8 2.8 -28.2zM3.4 -14.6C5.2 -14 7.2 -14 9 -14.6L9.2 -13C7.2 -12.4 5.2 -12.4 3.2 -13z"/>` +
+        `<path class="w-rib" d="M6.2 -28.6C3.2 -25 3.2 -18 6.2 -14.2M6.2 -28.6C9.2 -25 9.2 -18 6.2 -14.2"/>` +
         `</svg>`,
     });
   }
