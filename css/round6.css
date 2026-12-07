@@ -37,7 +37,7 @@
 .view.today > .composer-hero > .hero-block {
   height: var(--r6-hero-h);
   aspect-ratio: auto;
-  margin: 0 calc(var(--gutter) * -1);
+  margin: 0; /* main has no side padding: each block brings its own gutter */
   border-radius: 0;
   --u: calc(var(--r6-hero-h) / 300); /* one unit of the 375 by 300 drawing, vertically */
 }
@@ -100,7 +100,7 @@
 .view.today > .composer-hero:not(.no-mumu) > .hero-ticket {
   position: relative;
   z-index: 5;
-  margin: calc(var(--r6-sheet-r) * -1) calc(var(--gutter) * -1) 0;
+  margin: calc(var(--r6-sheet-r) * -1) 0 0;
   padding: 26px var(--gutter) 0;
   background: var(--paper);
   border-radius: var(--r6-sheet-r) var(--r6-sheet-r) 0 0;
