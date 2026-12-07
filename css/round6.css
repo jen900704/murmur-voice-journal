@@ -181,10 +181,10 @@
    sky, and under it, on the paper, what Murmur is and the three ways of looking. Today's own
    band is not drawn here (one landscape, one Mumu per screen).
    ========================================================================== */
-.stage { display: none; }
+.r6-stage { display: none; }
 @media (min-width: 1024px) {
   :root { --r6-g: clamp(20px, 2vw, 32px); --r6-col: 540px; }
-  .stage {
+  .r6-stage {
     position: fixed;
     z-index: 1;
     top: var(--r6-g);
@@ -203,26 +203,26 @@
   .tabs, .night-mode .tabs { left: auto; right: var(--r6-g); transform: none; max-width: var(--r6-col); }
 
   /* the sky: as tall as the panel allows, at least 300px */
-  .stage-sky { position: relative; flex: 1 1 auto; min-height: 300px; margin: 0; container-type: size; }
-  .stage-sky .world--today .w-sun-part { --sun: clamp(48px, 4.6vw, 72px); }
-  .stage-sky .world--today .w-cloud-part { width: clamp(64px, 6vw, 92px); }
-  .stage-sky .world--today .w-sprout-part { width: 40px; height: 29px; margin: -27px 0 0 -20px; }
-  .stage-sky > .mumu {
+  .r6-stage-sky { position: relative; flex: 1 1 auto; min-height: 300px; margin: 0; container-type: size; }
+  .r6-stage-sky .world--today .w-sun-part { --sun: clamp(48px, 4.6vw, 72px); }
+  .r6-stage-sky .world--today .w-cloud-part { width: clamp(64px, 6vw, 92px); }
+  .r6-stage-sky .world--today .w-sprout-part { width: 40px; height: 29px; margin: -27px 0 0 -20px; }
+  .r6-stage-sky > .mumu {
     position: absolute;
     z-index: 3;
     --mumu-size: clamp(132px, 12vw, 184px) !important;
     left: calc(30% - var(--mumu-size) / 2);
     bottom: calc(22cqh - var(--mumu-size) * 0.175);
   }
-  .stage .sky-date { position: absolute; z-index: 4; left: clamp(28px, 3.4vw, 56px); top: clamp(24px, 3.4vw, 48px); display: flex; align-items: center; gap: 16px; margin: 0; padding: 0; border: 0; }
-  .stage .sky-date .ticket-num { font: 800 clamp(76px, 7.4vw, 120px)/0.88 var(--num); letter-spacing: -0.045em; color: var(--ink); }
-  .stage .sky-date .ticket-day { display: flex; flex-direction: column; gap: 4px; font: 400 clamp(16px, 1.3vw, 20px)/1.3 var(--body); color: var(--muted-tint); }
-  .stage .sky-date .ticket-day b { font: 700 clamp(13px, 1vw, 15px)/1.3 var(--display); letter-spacing: 0.1em; color: var(--ink); }
-  .stage .sky-night .sky-date .ticket-num, .stage .sky-night .sky-date .ticket-day b { color: var(--night-ink); }
-  .stage .sky-night .sky-date .ticket-day { color: #b4b8d4; }
+  .r6-stage .sky-date { position: absolute; z-index: 4; left: clamp(28px, 3.4vw, 56px); top: clamp(24px, 3.4vw, 48px); display: flex; align-items: center; gap: 16px; margin: 0; padding: 0; border: 0; }
+  .r6-stage .sky-date .ticket-num { font: 800 clamp(76px, 7.4vw, 120px)/0.88 var(--num); letter-spacing: -0.045em; color: var(--ink); }
+  .r6-stage .sky-date .ticket-day { display: flex; flex-direction: column; gap: 4px; font: 400 clamp(16px, 1.3vw, 20px)/1.3 var(--body); color: var(--muted-tint); }
+  .r6-stage .sky-date .ticket-day b { font: 700 clamp(13px, 1vw, 15px)/1.3 var(--display); letter-spacing: 0.1em; color: var(--ink); }
+  .r6-stage .sky-night .sky-date .ticket-num, .r6-stage .sky-night .sky-date .ticket-day b { color: var(--night-ink); }
+  .r6-stage .sky-night .sky-date .ticket-day { color: #b4b8d4; }
 
   /* the paper rises over the hills */
-  .stage-sheet {
+  .r6-stage-sheet {
     position: relative;
     z-index: 5;
     flex: none;
@@ -231,11 +231,11 @@
     border-radius: 32px 32px 0 0;
     background: var(--paper);
   }
-  .stage-head { max-width: 22em; margin: 0 0 8px; font: 700 clamp(22px, 2.1vw, 32px)/1.35 var(--display); letter-spacing: 0.01em; text-wrap: balance; }
-  :lang(en) .stage-head, :lang(es) .stage-head { letter-spacing: -0.005em; }
-  .stage-lede { margin: 0 0 clamp(16px, 1.8vw, 24px); font: 400 15px/1.6 var(--body); color: var(--muted); }
-  .stage-feats { display: grid; grid-template-columns: 1fr; gap: 10px; }
-  .stage-feat {
+  .r6-stage-head { max-width: 22em; margin: 0 0 8px; font: 700 clamp(22px, 2.1vw, 32px)/1.35 var(--display); letter-spacing: 0.01em; text-wrap: balance; }
+  :lang(en) .r6-stage-head, :lang(es) .r6-stage-head { letter-spacing: -0.005em; }
+  .r6-stage-lede { margin: 0 0 clamp(16px, 1.8vw, 24px); font: 400 15px/1.6 var(--body); color: var(--muted); }
+  .r6-stage-feats { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .r6-stage-feat {
     display: grid;
     grid-template-columns: auto 1fr;
     align-items: start;
@@ -247,22 +247,22 @@
     text-decoration: none;
     transition: transform var(--motion-quick, 160ms) ease, background-color var(--motion-quick, 160ms) ease;
   }
-  .stage-feat-icon { grid-row: 1 / span 2; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; background: var(--paper); color: var(--ink); }
-  .stage-feat-icon .ic-line { width: 24px; height: 24px; }
-  .stage-feat-name { font: 700 16px/1.35 var(--display); }
-  .stage-feat-body { font: 400 14px/1.5 var(--body); color: var(--muted-tint); }
+  .r6-stage-feat-icon { grid-row: 1 / span 2; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; background: var(--paper); color: var(--ink); }
+  .r6-stage-feat-icon .ic-line { width: 24px; height: 24px; }
+  .r6-stage-feat-name { font: 700 16px/1.35 var(--display); }
+  .r6-stage-feat-body { font: 400 14px/1.5 var(--body); color: var(--muted-tint); }
   /* each way of looking keeps its own colour: 換角度 粉, 語言鏡 赭, the voice 玉 */
-  .stage-feat--lens { background: var(--pink-soft); --ic-ground: var(--paper); }
-  .stage-feat--words { background: var(--ochre-soft); --ic-ground: var(--paper); }
-  .stage-feat--today { background: var(--jade-soft); --ic-ground: var(--paper); }
-  .stage-feat.on { outline: 2px solid var(--jade-line); outline-offset: -2px; }
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) { .stage-feat:hover { transform: translateY(-2px); } }
-  .stage-feat:focus-visible { outline: 2px solid var(--jade-line); outline-offset: 3px; }
+  .r6-stage-feat--lens { background: var(--pink-soft); --ic-ground: var(--paper); }
+  .r6-stage-feat--words { background: var(--ochre-soft); --ic-ground: var(--paper); }
+  .r6-stage-feat--today { background: var(--jade-soft); --ic-ground: var(--paper); }
+  .r6-stage-feat.on { outline: 2px solid var(--jade-line); outline-offset: -2px; }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) { .r6-stage-feat:hover { transform: translateY(-2px); } }
+  .r6-stage-feat:focus-visible { outline: 2px solid var(--jade-line); outline-offset: 3px; }
   /* three across when the panel is wide enough */
   @media (min-width: 1280px) {
-    .stage-feats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .stage-feat { grid-template-columns: 1fr; padding: 16px 18px 18px; row-gap: 6px; }
-    .stage-feat-icon { grid-row: auto; margin-bottom: 6px; }
+    .r6-stage-feats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .r6-stage-feat { grid-template-columns: 1fr; padding: 16px 18px 18px; row-gap: 6px; }
+    .r6-stage-feat-icon { grid-row: auto; margin-bottom: 6px; }
   }
 
   /* Today in the column: the landscape is in the panel, so the band is not drawn and the sheet is plain */
@@ -271,7 +271,7 @@
   .view.today > .composer-hero:not(.no-mumu) > .hero-ticket::before { content: none; }
 }
 @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
-  .stage-sky.is-rising .world--today .w-layer svg { animation: r6-rise 1200ms cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--li, 0) * 120ms); }
-  .stage-sky.is-rising .world--today .w-sun-part svg { animation: r6-sun 1400ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-  .stage-sky.is-rising > .sky-date { animation: r6-fade 900ms ease-out 200ms both; }
+  .r6-stage-sky.is-rising .world--today .w-layer svg { animation: r6-rise 1200ms cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--li, 0) * 120ms); }
+  .r6-stage-sky.is-rising .world--today .w-sun-part svg { animation: r6-sun 1400ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .r6-stage-sky.is-rising > .sky-date { animation: r6-fade 900ms ease-out 200ms both; }
 }

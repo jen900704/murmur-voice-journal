@@ -2216,7 +2216,7 @@ function refreshWithClock() {
 // sits on the hill only while Today is open, because Today's own band is not drawn there:
 // one Mumu per screen. It is rebuilt only when what it shows changes, so the hills rise once.
 function renderStage() {
-  const el = $('#stage');
+  const el = $('#r6-stage');
   if (!el) return;
   const now = new Date();
   const tod = timeOfDay(now);
@@ -2228,7 +2228,7 @@ function renderStage() {
   const S = STAGE[lkey(getLang())] || STAGE.en;
   el.setAttribute('aria-label', S.label);
   const feat = (tab, icn, name, body) =>
-    h('a', { href: `#${tab}`, class: `stage-feat stage-feat--${tab}` + (state.tab === tab ? ' on' : ''), 'aria-current': state.tab === tab ? 'page' : null }, h('span', { class: 'stage-feat-icon', 'aria-hidden': 'true' }, lineIcon(icn, { size: 24 })), h('b', { class: 'stage-feat-name' }, name), h('span', { class: 'stage-feat-body' }, body));
+    h('a', { href: `#${tab}`, class: `r6-stage-feat r6-stage-feat--${tab}` + (state.tab === tab ? ' on' : ''), 'aria-current': state.tab === tab ? 'page' : null }, h('span', { class: 'r6-stage-feat-icon', 'aria-hidden': 'true' }, lineIcon(icn, { size: 24 })), h('b', { class: 'r6-stage-feat-name' }, name), h('span', { class: 'r6-stage-feat-body' }, body));
   let m = null;
   if (onToday) {
     m = mascot('greet', { size: 168, prop: false });
@@ -2237,17 +2237,17 @@ function renderStage() {
   el.replaceChildren(
     h(
       'div',
-      { class: `stage-sky cblock cblock--${SKY[tod]} sky-${tod}` + (first ? ' is-rising' : '') },
+      { class: `r6-stage-sky cblock cblock--${SKY[tod]} sky-${tod}` + (first ? ' is-rising' : '') },
       world('today', { time: tod }),
-      h('p', { class: 'ticket-date sky-date stage-date' }, h('span', { class: 'ticket-num' }, fmtDate(now, { month: 'numeric', day: 'numeric' })), h('span', { class: 'ticket-day' }, h('b', {}, t('tabToday')), now.toLocaleDateString(intlTag(getLang()), { weekday: 'long' }))),
+      h('p', { class: 'ticket-date sky-date r6-stage-date' }, h('span', { class: 'ticket-num' }, fmtDate(now, { month: 'numeric', day: 'numeric' })), h('span', { class: 'ticket-day' }, h('b', {}, t('tabToday')), now.toLocaleDateString(intlTag(getLang()), { weekday: 'long' }))),
       m
     ),
     h(
       'div',
-      { class: 'stage-sheet' },
-      h('p', { class: 'stage-head' }, S.head),
-      h('p', { class: 'stage-lede' }, S.lede),
-      h('nav', { class: 'stage-feats', 'aria-label': S.label }, feat('lens', TAB_ICON.lens, t('tabLens'), S.lens), feat('words', TAB_ICON.words, t('tabWords'), S.words), feat('today', TAB_ICON.today, S.voiceName, S.voice))
+      { class: 'r6-stage-sheet' },
+      h('p', { class: 'r6-stage-head' }, S.head),
+      h('p', { class: 'r6-stage-lede' }, S.lede),
+      h('nav', { class: 'r6-stage-feats', 'aria-label': S.label }, feat('lens', TAB_ICON.lens, t('tabLens'), S.lens), feat('words', TAB_ICON.words, t('tabWords'), S.words), feat('today', TAB_ICON.today, S.voiceName, S.voice))
     )
   );
 }
