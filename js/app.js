@@ -637,22 +637,26 @@ function viewToday() {
   // at the lowest rating the note, with help first, stays on top even in the evening
   const lowest = latestRated();
   const helpFirst = lowest && lowest.mood <= 1;
-  if (evening && !helpFirst) add(wrap, nightView.card());
+  // In the evening the night scene stays on top as by day, with Mumu asleep in it; the bedtime
+  // card opens the sheet under the scene, and a low check-in follows it
+  const onSheet = [];
+  if (evening && !helpFirst) onSheet.push(nightView.card());
   // the low-mood card offers breathing, writing and (by day) the ritual itself; the tool row
   // then leaves those out, so each action appears once on the screen
   const lowCard = idle ? extras.lowMoodCard(lowest, { evening }) : null;
-  if (lowCard) add(wrap, lowCard);
-  if (evening && helpFirst) add(wrap, nightView.card());
+  if (lowCard && evening && !helpFirst) onSheet.push(lowCard);
+  else if (lowCard) add(wrap, lowCard);
+  if (evening && helpFirst) onSheet.push(nightView.card());
   if (idle) add(wrap, iosInstallNote());
   // One composer is the heart of Today: a line typed or spoken, then three ways of looking
-  // at it. One Mumu per screen: in the evening the bedtime card has the sleepy one.
-  add(wrap, composerHero(!evening, firstVisit));
+  // at it. One Mumu per screen: the one in the scene, asleep in the evening.
+  add(wrap, composerHero(true, firstVisit, onSheet));
   if (idle) add(wrap, toolRow(lowCard));
   return wrap;
 }
 
 // The hero: the hill scene, then the date and the composer (js/composer.js) on plain paper.
-function composerHero(withMumu, firstVisit = false) {
+function composerHero(withMumu, firstVisit = false, onSheet = []) {
   const idle = state.phase === 'idle' || state.phase === 'error';
   const now = new Date();
   const tod = timeOfDay(now);
@@ -695,7 +699,7 @@ function composerHero(withMumu, firstVisit = false) {
     'div',
     { class: 'lens-hero composer-hero' + (withMumu ? '' : ' no-mumu') },
     block,
-    h('div', { class: 'ticket hero-ticket' }, withMumu ? null : dateLine(), composer.view()),
+    h('div', { class: 'ticket hero-ticket' }, withMumu ? null : dateLine(), onSheet, composer.view()),
     idle ? h('p', { class: 'muted small composer-how' }, composer.how()) : null,
     firstVisit ? h('p', { class: 'small composer-first', 'data-key': 'first-note' }, t('welcomeNote')) : null,
     firstVisit && state.langAsk ? langFirstRun() : null,

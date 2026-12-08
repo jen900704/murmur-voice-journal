@@ -463,3 +463,25 @@ html body .modes-help.ll-help { border-radius: var(--r-m); }
 @media (prefers-color-scheme: light) {
   :is(.hero-block, .r6-stage-sky) > .mumu { --mumu-fill: #fffaef; }
 }
+
+/* ---------- Round 6e: the evening keeps the watercolour night ----------
+   From 20:00 the night scene (moon, lantern, Mumu asleep) stays on top as by day, and the
+   bedtime card opens the paper sheet under it: a rounded block of the same night, words only. */
+html body .view.today .hero-ticket > .night-card.evening {
+  display: block;
+  margin: 0 0 18px;
+  padding: 18px 20px 20px;
+  border: 0;
+  border-radius: var(--r6-r, 20px);
+  background: #1f2a47;
+  color: var(--night-ink);
+}
+html body .view.today .hero-ticket > .night-card.evening h2 { margin: 0 0 4px; color: var(--night-ink); }
+html body .view.today .hero-ticket > .night-card.evening p { margin: 0 0 14px; color: #c9cde0; }
+html body .view.today .hero-ticket > .night-card.evening .actions { margin: 0; }
+html body .view.today .hero-ticket > .night-card.evening .btn.primary { background: var(--moon); border-color: var(--moon); color: #252b28; border-radius: 999px; }
+html body .view.today .hero-ticket > .night-card.evening .btn.ghost { color: var(--night-ink); }
+html body .view.today .hero-ticket > .low-card { margin: 0 0 18px; }
+@media (prefers-color-scheme: dark) {
+  html body .view.today .hero-ticket > .night-card.evening { background: #232c48; }
+}

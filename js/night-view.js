@@ -138,6 +138,9 @@ const S = {
 };
 
 export function isEvening(d = new Date()) {
+  // the same ?tod= link as Today's sky (js/world.js): night is evening, the other three are not
+  const ask = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('tod') : null;
+  if (ask && ['dawn', 'day', 'dusk', 'night'].includes(ask)) return ask === 'night';
   const hr = d.getHours();
   return hr >= 20 || hr < 4;
 }
@@ -270,8 +273,8 @@ export function createNightView({ h, add, getLang, rerender, toast, db, onExit, 
     return h(
       'div',
       { class: 'night-card' + (isEvening() ? ' evening' : '') },
-      // Mumu, dozing: the bedtime card is where the companion sits in the evening
-      isEvening() ? h('div', { class: 'cblock cblock--night night-card-block' }, world('nightcard'), mascot('sleepy', { size: 96, variant: 'solid' })) : mascot('idle', { size: 64 }),
+      // in the evening Mumu is already asleep in Today's night scene just above, so the card is words only
+      isEvening() ? null : mascot('idle', { size: 64 }),
       h('div', {}, h('h2', {}, done ? L().cardDoneTitle : L().cardTitle), h('p', {}, done ? L().cardDoneBody : L().cardBody), h('div', { class: 'actions left wrap' }, h('button', { type: 'button', class: 'btn primary', 'data-key': 'night-start', onclick: () => begin() }, done ? L().cardAgain : L().cardStart), h('button', { type: 'button', class: 'btn ghost night-listen', 'data-key': 'night-listen', disabled: st.preparing, onclick: listenNow }, st.preparing ? L().preparing : L().cardListen)))
     );
   }
