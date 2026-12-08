@@ -89,6 +89,9 @@ function lights(a, c, b, count, wire, colours, lit) {
 
 // ---------- the hours of Today ----------
 export function timeOfDay(date = new Date()) {
+  // ?tod=dawn|day|dusk|night opens another hour's sky, so each of the four scenes has its own link
+  const ask = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('tod') : null;
+  if (ask && ['dawn', 'day', 'dusk', 'night'].includes(ask)) return ask;
   const hr = date.getHours();
   if (hr >= 5 && hr < 10) return 'dawn';
   if (hr >= 10 && hr < 17) return 'day';

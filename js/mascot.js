@@ -230,6 +230,9 @@ export function setMascot(el, state) {
 // Which state fits the hour: sleepy at night (the same hours as Today's crescent, js/world.js),
 // otherwise at rest.
 export function restingState(date = new Date()) {
+  // the same ?tod= link as Today's sky (js/world.js), so Mumu sleeps only under the night sky
+  const ask = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('tod') : null;
+  if (ask && ['dawn', 'day', 'dusk', 'night'].includes(ask)) return ask === 'night' ? 'sleepy' : 'idle';
   const h = date.getHours();
   return h >= 20 || h < 5 ? 'sleepy' : 'idle';
 }
