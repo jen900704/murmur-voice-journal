@@ -1,6 +1,6 @@
 {
- "note": "Wikipedia articles for the gentle works in data/recs.json, by edition (en, zh, ja, es). \"candidates\" are English titles to try; \"articles\" are filled in and checked by tools/check-links.mjs --resolve-recs, which asks each edition for the article behind the title. A work with no checked article in the person's language opens Wikipedia's search for its title instead.",
- "checked": null,
+ "note": "Wikipedia articles for the gentle works in data/recs.json, by edition (en, zh, ja, es). \"candidates\" are English titles to try; \"articles\" are filled in and checked by tools/check-links.mjs --resolve-recs, which asks each edition for the article behind the title. A work with no checked article in the person's language opens Wikipedia's search for its title instead. Checked from a GitHub Actions runner (the links workflow), which can reach Wikipedia.",
+ "checked": "2026-12-09",
  "candidates": {
   "totoro": "My Neighbor Totoro",
   "spirited-away": "Spirited Away",
@@ -20,7 +20,7 @@
   "daily-dose": "Daily Dose of Sunshine",
   "ted-lasso": "Ted Lasso",
   "someday": "Someday or One Day",
-  "world-between-us": "The World Between Us",
+  "world-between-us": "The World Between Us (TV series)",
   "courage-disliked": "The Courage to Be Disliked",
   "mans-search": "Man's Search for Meaning",
   "talk-to-someone": "Maybe You Should Talk to Someone",
@@ -44,5 +44,208 @@
   "hair-love": "Hair Love",
   "purl": "Purl (film)"
  },
- "articles": {}
+ "articles": {
+  "totoro": {
+   "en": "My Neighbor Totoro",
+   "es": "Mi vecino Totoro",
+   "ja": "となりのトトロ",
+   "zh": "龙猫"
+  },
+  "spirited-away": {
+   "en": "Spirited Away",
+   "es": "El viaje de Chihiro",
+   "ja": "千と千尋の神隠し",
+   "zh": "千与千寻"
+  },
+  "inside-out": {
+   "en": "Inside Out",
+   "es": "Inside Out (película de 2015)",
+   "ja": "インサイド・ヘッド",
+   "zh": "腦筋急轉彎 (電影)"
+  },
+  "soul": {
+   "en": "Soul (2020 film)",
+   "es": "Soul (película)",
+   "ja": "ソウルフル・ワールド",
+   "zh": "靈魂奇遇記"
+  },
+  "coco": {
+   "en": "Coco (2017 film)",
+   "es": "Coco (película)",
+   "ja": "リメンバー・ミー (2017年の映画)",
+   "zh": "寻梦环游记"
+  },
+  "good-will-hunting": {
+   "en": "Good Will Hunting",
+   "es": "Good Will Hunting",
+   "ja": "グッド・ウィル・ハンティング/旅立ち",
+   "zh": "心灵捕手"
+  },
+  "our-little-sister": {
+   "en": "Our Little Sister",
+   "es": "Umimachi Diary (película)",
+   "ja": "海街diary (映画)",
+   "zh": "海街日記 (電影)"
+  },
+  "little-forest": {
+   "en": "Little Forest",
+   "ja": "リトル・フォレスト",
+   "zh": "小森林"
+  },
+  "walter-mitty": {
+   "en": "The Secret Life of Walter Mitty (2013 film)",
+   "es": "The Secret Life of Walter Mitty (película de 2013)",
+   "ja": "LIFE!/ライフ",
+   "zh": "白日夢冒險王"
+  },
+  "paddington-2": {
+   "en": "Paddington 2",
+   "es": "Paddington 2",
+   "ja": "パディントン2",
+   "zh": "柏靈頓熊熊出任務"
+  },
+  "cinema-paradiso": {
+   "en": "Cinema Paradiso",
+   "es": "Cinema Paradiso",
+   "ja": "ニュー・シネマ・パラダイス",
+   "zh": "新天堂樂園"
+  },
+  "amelie": {
+   "en": "Amélie",
+   "es": "Amélie",
+   "ja": "アメリ",
+   "zh": "天使愛美麗"
+  },
+  "yi-yi": {
+   "en": "Yi Yi",
+   "es": "Yi Yi",
+   "ja": "ヤンヤン 夏の想い出",
+   "zh": "一一"
+  },
+  "reply-1988": {
+   "en": "Reply 1988",
+   "es": "Reply 1988",
+   "ja": "恋のスケッチ〜応答せよ1988〜",
+   "zh": "請回答1988"
+  },
+  "midnight-diner": {
+   "en": "Midnight Diner (Japanese TV series)",
+   "ja": "深夜食堂 (テレビドラマ)",
+   "zh": "深夜食堂 (日本版電視劇)"
+  },
+  "daily-dose": {
+   "en": "Daily Dose of Sunshine",
+   "es": "Una dosis diaria de sol",
+   "zh": "精神病房也會迎來清晨"
+  },
+  "ted-lasso": {
+   "en": "Ted Lasso",
+   "es": "Ted Lasso",
+   "ja": "テッド・ラッソ:破天荒コーチがゆく",
+   "zh": "泰德·拉索：錯棚教練趣事多"
+  },
+  "someday": {
+   "en": "Someday or One Day",
+   "ja": "時をかける愛",
+   "zh": "想見你 (電視劇)"
+  },
+  "mans-search": {
+   "en": "Man's Search for Meaning",
+   "es": "El hombre en busca de sentido",
+   "ja": "夜と霧 (文学)",
+   "zh": "活出意義來"
+  },
+  "talk-to-someone": {
+   "en": "Maybe You Should Talk to Someone"
+  },
+  "little-prince": {
+   "en": "The Little Prince",
+   "es": "El principito",
+   "ja": "星の王子さま",
+   "zh": "小王子"
+  },
+  "boy-mole": {
+   "en": "The Boy, the Mole, the Fox and the Horse",
+   "ja": "ぼく モグラ キツネ 馬"
+  },
+  "namiya": {
+   "en": "The Miracles of the Namiya General Store",
+   "ja": "ナミヤ雑貨店の奇蹟",
+   "zh": "解憂雜貨店"
+  },
+  "miracle-mindfulness": {
+   "en": "Thích Nhất Hạnh",
+   "es": "Thích Nhất Hạnh",
+   "ja": "ティク・ナット・ハン",
+   "zh": "釋一行"
+  },
+  "sound-of-music": {
+   "en": "The Sound of Music",
+   "es": "The Sound of Music (musical)",
+   "ja": "サウンド・オブ・ミュージック",
+   "zh": "音乐之声"
+  },
+  "les-mis": {
+   "en": "Les Misérables (musical)",
+   "es": "Los miserables (musical)",
+   "ja": "レ・ミゼラブル (ミュージカル)",
+   "zh": "悲慘世界 (音樂劇)"
+  },
+  "next-to-normal": {
+   "en": "Next to Normal",
+   "es": "Next to Normal",
+   "ja": "ネクスト・トゥ・ノーマル"
+  },
+  "dear-evan-hansen": {
+   "en": "Dear Evan Hansen",
+   "es": "Querido Evan Hansen",
+   "ja": "ディア・エヴァン・ハンセン",
+   "zh": "致埃文·漢森"
+  },
+  "mamma-mia": {
+   "en": "Mamma Mia! (musical)",
+   "es": "Mamma Mia!",
+   "ja": "マンマ・ミーア!",
+   "zh": "媽媽咪呀！"
+  },
+  "magic-flute": {
+   "en": "The Magic Flute",
+   "es": "La flauta mágica",
+   "ja": "魔笛",
+   "zh": "魔笛"
+  },
+  "elisir": {
+   "en": "L'elisir d'amore",
+   "es": "El elixir de amor",
+   "ja": "愛の妙薬",
+   "zh": "愛情靈藥"
+  },
+  "richter-sleep": {
+   "en": "Sleep (album)"
+  },
+  "una-mattina": {
+   "en": "Una Mattina",
+   "es": "Una mattina"
+  },
+  "piper": {
+   "en": "Piper (film)",
+   "es": "Piper (película de 2016)",
+   "ja": "ひな鳥の冒険",
+   "zh": "鹬 (电影)"
+  },
+  "bao": {
+   "en": "Bao (film)",
+   "ja": "Bao",
+   "zh": "包宝宝"
+  },
+  "hair-love": {
+   "en": "Hair Love",
+   "es": "Hair Love",
+   "ja": "ヘアー・ラブ"
+  },
+  "purl": {
+   "en": "Purl (film)",
+   "es": "Purl (película de 2019)"
+  }
+ }
 }

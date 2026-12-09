@@ -151,7 +151,7 @@ async function check() {
   let ok = 0;
   const one = async (url, where) => {
     // the model API takes no GET; an address behind a sign-in still proves the host is there
-    if (/^https:\/\/api\.anthropic\.com\//.test(url)) return;
+    if (/^https:\/\/api\.anthropic\.com(\/|$)/.test(url)) return;
     const res = await get(url);
     if (res.ok || [401, 403, 405, 429].includes(res.status)) {
       ok++;

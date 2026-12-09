@@ -26,7 +26,8 @@ Done in this round:
 
 Remaining, with reasons:
 
-- **Wikipedia articles for the gentle works.** The candidate titles are in `data/recs-links.json`; the `links` workflow (run by hand) resolves and checks them from a machine that can reach Wikipedia. Until it has run, a title opens the edition's search.
+- **Three addresses in the help and resource data did not answer the link check** (2026-12-09): a Medicaid help page answered 404, and two Taiwanese ministry pages did not answer a runner abroad. They are listed in `docs/data-sources.md`; the entries need a person to open them and re-read the source before anything is changed.
+- **Five gentle works have no checked Wikipedia article** (two books, a series, a piece of music and 情緒勒索); their titles open the edition's search instead.
 - **語言鏡 before there is data.** A short worked example (one sample sentence with its butter highlights filling in) would make the empty state plain. Not done: the empty state was redrawn in round 5 and is frozen, so it needs the owner's word first.
 - **一起玩 modes.** A two-card preview of each mode on its door. Not done in this round: three new visual pieces was the limit set for it.
 - **A voice preview on the track list** ("hear two lines") so a track can be sampled without starting it. Worth doing next; it needs its own stop control and a check on iOS.
