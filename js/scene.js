@@ -15,29 +15,31 @@
 import { loc, lkey } from './locale.js';
 import { holdsBack } from './safety.js';
 
-// word lists: [element, zh words, en words]
+// word lists: [element, Chinese and Japanese words, Latin-script words (English and Spanish)]
+// Japanese and Spanish were added on 2026-12-08: before that a kind thing written in either
+// language drew the same plain night card whatever it said.
 const OBJECTS = [
-  ['cat', ['貓', '猫', '喵'], ['cat', 'kitten']],
-  ['dog', ['狗'], ['dog', 'puppy']],
-  ['coffee', ['咖啡', '拿鐵'], ['coffee', 'latte', 'espresso']],
-  ['tea', ['茶', '奶茶', '珍奶'], ['tea', 'boba']],
-  ['book', ['書', '读书', '讀書', '考試', '考试', '論文', '论文', '作業', '作业', '期末', '期中', '上課', '學校', '学校'], ['book', 'exam', 'study', 'thesis', 'homework', 'class', 'school', 'paper']],
+  ['cat', ['貓', '猫', '喵', 'ねこ', 'ネコ'], ['cat', 'kitten', 'gato', 'gata', 'gatito']],
+  ['dog', ['狗', '犬', 'いぬ', 'イヌ'], ['dog', 'puppy', 'perro', 'perra', 'perrito']],
+  ['coffee', ['咖啡', '拿鐵', 'コーヒー'], ['coffee', 'latte', 'espresso', 'café']],
+  ['tea', ['茶', '奶茶', '珍奶', 'お茶', '紅茶'], ['tea', 'boba', 'té', 'infusión']],
+  ['book', ['書', '读书', '讀書', '考試', '考试', '論文', '论文', '作業', '作业', '期末', '期中', '上課', '學校', '学校', '読書', '絵本', '小説'], ['book', 'exam', 'study', 'thesis', 'homework', 'class', 'school', 'paper', 'libro', 'leer', 'lectura', 'novela']],
   ['laptop', ['電腦', '电脑', '工作', '上班', '報告', '报告', '會議', '会议', '老闆', '老板', '主管', '公司', '加班', '專案', '专案', '面試', '面试', 'email', '郵件'], ['laptop', 'computer', 'work', 'job', 'meeting', 'boss', 'manager', 'office', 'project', 'interview', 'email', 'deadline']],
   ['phone', ['手機', '手机', '訊息', '讯息', '已讀', '已读', '電話', '电话', 'line', 'ig', '貼文'], ['phone', 'text', 'message', 'call', 'instagram', 'post']],
   ['clock', ['時間', '时间', '來不及', '来不及', '遲到', '迟到', '截止', '期限', '趕', '赶'], ['time', 'late', 'hurry', 'rush', 'clock']],
-  ['house', ['家', '房間', '房间', '回家', '搬家', '租屋'], ['home', 'house', 'room', 'apartment', 'move']],
-  ['plant', ['花', '植物', '盆栽', '樹', '树', '公園', '公园'], ['flower', 'plant', 'tree', 'park', 'garden']],
-  ['letter', ['信', '卡片', '寫給'], ['letter', 'card', 'note']],
-  ['music', ['音樂', '音乐', '歌', '唱', '彈', '吉他', '鋼琴'], ['music', 'song', 'sing', 'guitar', 'piano']],
-  ['food', ['吃', '飯', '饭', '便當', '晚餐', '早餐', '午餐', '宵夜', '煮'], ['eat', 'food', 'dinner', 'lunch', 'breakfast', 'cook', 'meal']],
-  ['bed', ['睡', '床', '失眠', '熬夜', '晚上'], ['sleep', 'bed', 'insomnia', 'night', 'tired']],
-  ['bus', ['公車', '公车', '捷運', '捷运', '火車', '通勤', '開車', '开车', '高鐵'], ['bus', 'train', 'subway', 'commute', 'drive']],
-  ['sea', ['海', '沙灘', '河', '湖'], ['sea', 'ocean', 'beach', 'lake', 'river']],
-  ['mountain', ['山', '爬山', '登山'], ['mountain', 'hike', 'hill']],
+  ['house', ['家', '房間', '房间', '回家', '搬家', '租屋', '部屋'], ['home', 'house', 'room', 'apartment', 'move', 'casa', 'hogar', 'habitación']],
+  ['plant', ['花', '植物', '盆栽', '樹', '树', '公園', '公园'], ['flower', 'plant', 'tree', 'park', 'garden', 'flor', 'flores', 'planta', 'plantas', 'jardín', 'árbol', 'parque']],
+  ['letter', ['信', '卡片', '寫給', '手紙'], ['letter', 'card', 'note', 'carta']],
+  ['music', ['音樂', '音乐', '歌', '唱', '彈', '吉他', '鋼琴', '音楽', '歌う', 'ピアノ', 'ギター'], ['music', 'song', 'sing', 'guitar', 'piano', 'música', 'canción', 'cantar', 'guitarra']],
+  ['food', ['吃', '飯', '饭', '便當', '晚餐', '早餐', '午餐', '宵夜', '煮', 'ごはん', 'ご飯', '料理', '食べ'], ['eat', 'food', 'dinner', 'lunch', 'breakfast', 'cook', 'meal', 'comer', 'comida', 'cena', 'cenar', 'almuerzo', 'desayuno', 'cocinar']],
+  ['bed', ['睡', '床', '失眠', '熬夜', '晚上', '寝', '眠', '布団'], ['sleep', 'bed', 'insomnia', 'night', 'tired', 'dormir', 'cama', 'siesta', 'acostarme']],
+  ['bus', ['公車', '公车', '捷運', '捷运', '火車', '通勤', '開車', '开车', '高鐵', '電車', 'バス'], ['bus', 'train', 'subway', 'commute', 'drive', 'tren', 'autobús', 'metro']],
+  ['sea', ['海', '沙灘', '河', '湖', '川'], ['sea', 'ocean', 'beach', 'lake', 'river', 'mar', 'playa', 'lago', 'río']],
+  ['mountain', ['山', '爬山', '登山'], ['mountain', 'hike', 'hill', 'montaña', 'senderismo']],
   ['heart', ['喜歡', '喜欢', '愛', '爱', '想念', '暗戀', '在一起', '約會', '约会'], ['love', 'crush', 'miss', 'date', 'together']],
   ['gift', ['禮物', '礼物', '生日'], ['gift', 'present', 'birthday']],
-  ['bike', ['腳踏車', '單車', '騎車'], ['bike', 'bicycle', 'cycling']],
-  ['friends', ['朋友', '同學', '室友', '聚餐', '閨蜜'], ['friend', 'friends', 'roommate', 'classmate']],
+  ['bike', ['腳踏車', '單車', '騎車', '自転車'], ['bike', 'bicycle', 'cycling', 'bici', 'bicicleta']],
+  ['friends', ['朋友', '同學', '室友', '聚餐', '閨蜜', '友だち', '友達', '友人'], ['friend', 'friends', 'roommate', 'classmate', 'amigo', 'amiga', 'amigos', 'amigas']],
   ['money', ['錢', '钱', '薪水', '房租', '帳單', '存款', '預算'], ['money', 'rent', 'salary', 'bill', 'bills', 'budget']],
   ['game', ['遊戲', '游戏', '打電動', '手遊', 'switch'], ['game', 'games', 'gaming']],
   ['suitcase', ['旅行', '出國', '旅遊', '行李', '機場'], ['trip', 'travel', 'airport', 'vacation', 'luggage']],
@@ -80,7 +82,7 @@ const lower = (s) => String(s || '').toLowerCase();
 // Find a word in the text. Latin words must stand alone ("cat" not in "category").
 function findWord(text, word) {
   if (/[a-z]/i.test(word)) {
-    const m = new RegExp(`(^|[^a-z])(${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})(s|es|ed|ing)?(?=$|[^a-z])`, 'i').exec(text);
+    const m = new RegExp(`(^|[^a-z\u00c0-\u024f])(${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})(s|es|ed|ing)?(?=$|[^a-z\u00c0-\u024f])`, 'i').exec(text);
     return m ? m.index + m[1].length : -1;
   }
   return text.indexOf(word);

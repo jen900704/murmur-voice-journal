@@ -1,12 +1,13 @@
 // The bedtime ritual: set a worry down, note one kind thing, listen to a short wind-down
 // track, and get a postcard. Every step can be skipped. No streaks, no reminders of missed days.
 import { lkey, loc } from './locale.js';
-import { TRACKS, THEMES, THEME_TRACK, trackById, buildScript, BedtimePlayer, pickVoice, voicesFor, voicesReady, unlockSpeech } from './bedtime.js';
-import { cardSvg, postcardPng, sharePng } from './postcard.js';
+import { TRACKS, THEMES, THEME_TRACK, trackById, buildScript, BedtimePlayer, voiceForTrack, voiceStyle, voicesFor, voicesReady, unlockSpeech } from './bedtime.js';
+import { cardSvg, postcardSvg, postcardPng, sharePng } from './postcard.js';
 import { checkRisk, helpList } from './safety.js';
 import { createFlowHistory } from './flow-history.js';
 import { mascot } from './mascot.js';
 import { world } from './world.js';
+import { fan } from './showcase.js';
 
 // The suggested-track policy (js/policy.js) is optional and off by default; loaded on its own
 // so the ritual still works if that one file cannot be fetched.
@@ -17,6 +18,7 @@ const S = {
     cardTitle: '睡前儀式',
     cardDoneTitle: '今晚完成了，晚安',
     cardDoneBody: '明信片收在「紀錄」的「夜晚」裡。',
+    cardSee: '去看今晚的明信片',
     cardBody: '放下心事，聽一段睡前引導，收一張明信片。',
     cardStart: '開始',
     cardAgain: '再做一次',
@@ -34,6 +36,16 @@ const S = {
     keep: '存進夜晚的紀錄',
     kindTitle: '今天對自己好的一件事',
     kindHelp: '再小都算：好好吃一餐、早點睡、拒絕一件事。想不到也沒關係。',
+    kindHint: '你寫的這件事，會畫成今晚的明信片：寫茶就有茶，寫貓就有貓。',
+    showTitle: '每張明信片都由你的文字生成',
+    showLabel: '明信片的參考範例，不是你的內容',
+    showBadge: '參考範例',
+    showSeal: '範例',
+    showTabs: { kind: '暖心小事', lens: '換個角度', rest: '好好休息' },
+    showAlt: (line) => `範例明信片，上面寫著「${line}」`,
+    showKind: '泡了一杯熱茶，慢慢喝完',
+    showLens: '也許我今天已經做得夠多了',
+    showLensLabel: '換個角度之後',
     kindPlaceholder: '今天我……',
     kindIdeas: '以前你做過的：',
     toneTitle: '今晚想聽哪一種？',
@@ -78,6 +90,7 @@ const S = {
     cardTitle: 'Bedtime ritual',
     cardDoneTitle: 'Done for tonight. Good night',
     cardDoneBody: 'Your postcard is in Journal, under Nights.',
+    cardSee: 'See tonight\'s postcard',
     cardBody: 'Set a worry down, listen to a wind-down, get a postcard.',
     cardStart: 'Start',
     cardAgain: 'Do it again',
@@ -95,6 +108,16 @@ const S = {
     keep: 'Keep it in Journal, under Nights',
     kindTitle: 'One kind thing I did for myself today',
     kindHelp: 'Anything counts: a proper meal, going to bed early, saying no to something. If nothing comes to mind, that is fine.',
+    kindHint: 'What you write here is drawn into tonight\'s postcard: write tea and there is tea, write a cat and there is a cat.',
+    showTitle: 'Every postcard is made from your own words',
+    showLabel: 'Sample postcards, not your own words',
+    showBadge: 'Samples',
+    showSeal: 'e.g.',
+    showTabs: { kind: 'A kind thing', lens: 'Another angle', rest: 'A good rest' },
+    showAlt: (line) => `Sample postcard that reads: ${line}`,
+    showKind: 'Made a cup of tea and drank it slowly',
+    showLens: 'Maybe I have already done enough today',
+    showLensLabel: 'After another angle',
     kindPlaceholder: 'Today I…',
     kindIdeas: 'Things you have done before:',
     toneTitle: 'What would you like to hear tonight?',
@@ -145,7 +168,7 @@ export function isEvening(d = new Date()) {
   return hr >= 20 || hr < 4;
 }
 
-export function createNightView({ h, add, getLang, rerender, toast, db, onExit, latestMood, openGentle }) {
+export function createNightView({ h, add, getLang, rerender, toast, db, onExit, latestMood, openGentle, openNights = null }) {
   const st = { run: 0, preparing: false, stage: 'card', worry: '', themes: [], keep: true, kind: '', track: null, player: null, line: '', lineIndex: 0, paused: false, readAlong: false, postcard: null, jar: [], voiceName: null };
   const L = () => S[getLang()] || S.en;
   const lk = () => lkey(getLang());
@@ -275,7 +298,7 @@ export function createNightView({ h, add, getLang, rerender, toast, db, onExit, 
       { class: 'night-card' + (isEvening() ? ' evening' : '') },
       // in the evening Mumu is already asleep in Today's night scene just above, so the card is words only
       isEvening() ? null : mascot('idle', { size: 64 }),
-      h('div', {}, h('h2', {}, done ? L().cardDoneTitle : L().cardTitle), h('p', {}, done ? L().cardDoneBody : L().cardBody), h('div', { class: 'actions left wrap' }, h('button', { type: 'button', class: 'btn primary', 'data-key': 'night-start', onclick: () => begin() }, done ? L().cardAgain : L().cardStart), h('button', { type: 'button', class: 'btn ghost night-listen', 'data-key': 'night-listen', disabled: st.preparing, onclick: listenNow }, st.preparing ? L().preparing : L().cardListen)))
+      h('div', {}, h('h2', {}, done ? L().cardDoneTitle : L().cardTitle), h('p', {}, done ? L().cardDoneBody : L().cardBody), done && openNights ? h('button', { type: 'button', class: 'link night-see', 'data-key': 'night-see', onclick: () => openNights() }, L().cardSee) : null, h('div', { class: 'actions left wrap' }, h('button', { type: 'button', class: 'btn primary', 'data-key': 'night-start', onclick: () => begin() }, done ? L().cardAgain : L().cardStart), h('button', { type: 'button', class: 'btn ghost night-listen', 'data-key': 'night-listen', disabled: st.preparing, onclick: listenNow }, st.preparing ? L().preparing : L().cardListen)))
     );
   }
 
@@ -344,10 +367,41 @@ export function createNightView({ h, add, getLang, rerender, toast, db, onExit, 
       ...stepHead(2, L().kindTitle, L().kindHelp),
       input,
       ideas.length ? h('div', { class: 'jar-ideas' }, h('p', { class: 'muted small' }, L().kindIdeas), h('ul', { class: 'plain-list' }, ideas.map((k) => h('li', {}, k)))) : null,
+      h('p', { class: 'small night-dim', 'data-key': 'kind-hint' }, L().kindHint),
       nav(() => {
         if (guard(st.kind, toTone)) toTone();
       }, { back: () => go('worry'), nextLabel: st.kind.trim() ? L().next : L().skip }),
     ];
+  }
+
+  // Three sample postcards under tonight's own, drawn by the real renderers from fixed sample
+  // inputs: a kind thing (the picture follows the words), a card from 換角度, and a night with
+  // nothing written. Samples only: never the person's words, and each one carries a seal.
+  function postcardShow() {
+    const lang = getLang();
+    if (!st.show || st.showLang !== lang) {
+      const T = L();
+      const draw = (svg) => {
+        // not .postcard: that class is tonight's own card
+        const el = h('div', { class: 'pc-sample' });
+        el.innerHTML = svg;
+        // the card around it is the labelled image; the drawing inside is not announced twice
+        const pic = el.querySelector('svg');
+        if (pic) {
+          pic.removeAttribute('role');
+          pic.setAttribute('aria-hidden', 'true');
+        }
+        return el;
+      };
+      const samples = [
+        { id: 'kind', tab: T.showTabs.kind, alt: T.showAlt(T.showKind), node: draw(cardSvg({ seed: 'sample-kind', line: T.showKind, label: T.kindLabel, date: T.showBadge, texts: [T.showKind] })) },
+        { id: 'lens', tab: T.showTabs.lens, alt: T.showAlt(T.showLens), node: draw(cardSvg({ seed: 'sample-lens', line: T.showLens, label: T.showLensLabel, date: T.showBadge, texts: ['sea friends'], topics: ['relationship'], lensId: 'narrative', shift: -3 })) },
+        { id: 'rest', tab: T.showTabs.rest, alt: T.showAlt(T.nightLine), node: draw(postcardSvg({ seed: 'sample-rest', line: T.nightLine, label: T.nightLabel, date: T.showBadge })) },
+      ];
+      st.showLang = lang;
+      st.show = fan(h, { samples, label: T.showLabel, title: T.showTitle, badge: T.showBadge, seal: T.showSeal });
+    }
+    return st.show;
   }
 
   // the usual order: the track suited to tonight's kind of worry, then the others as listed.
@@ -496,7 +550,8 @@ export function createNightView({ h, add, getLang, rerender, toast, db, onExit, 
     const script = buildScript(trackId, st.themes, lang);
     await voicesReady();
     if (run !== st.run) return; // the person left while voices were loading
-    const voice = pickVoice(lkey(lang), st.voiceName);
+    // each track has its own pace and pitch, and its own voice where the device has several
+    const voice = voiceForTrack(lkey(lang), trackId, st.voiceName);
     st.readAlong = !voice;
     st.paused = false;
     st.line = '';
@@ -505,6 +560,7 @@ export function createNightView({ h, add, getLang, rerender, toast, db, onExit, 
       script,
       lang,
       voice,
+      style: voiceStyle(trackId),
       onLine: (i, text) => {
         st.lineIndex = i;
         st.line = text;
@@ -697,6 +753,7 @@ export function createNightView({ h, add, getLang, rerender, toast, db, onExit, 
           L().savePng
         )
       ),
+      postcardShow(),
       trackQuestion(),
       sendCard(),
       openGentle ? h('button', { type: 'button', class: 'link', onclick: () => openGentle() }, L().gentle) : null,
