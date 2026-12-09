@@ -1,0 +1,257 @@
+# Themes for the three-word ideas (js/inspire). One block per theme:
+#   @id | zh | en | ja | es      the label shown in "because of your word"
+#   wn: pos:lemma:sense:depth    WordNet 3.0 synsets whose words (and hyponyms to that depth) belong here
+#   en/zh/ja/es:                 hand-written everyday words (zh in Traditional; folded at run time)
+# Hand-written words win over WordNet ones. Rebuild with: python3 tools/ideas/build.py
+@water | 水 | water | 水 | el agua
+wn: n:water:1:1 n:river:1:1 n:lake:1:1 n:stream:1:1 n:pond:1:0 n:waterfall:1:0 n:bath:1:1 n:spring:3:0 n:fountain:1:0 n:well:1:0 n:drop:1:0 n:puddle:1:0 n:swimming:1:1 n:boat:1:1 n:bridge:1:0
+en: water river lake stream pond waterfall bath shower swim swimming wet drop drip splash flow pool creek brook fountain puddle boat canoe kayak float rinse wash faucet tap bubble
+zh: 水 河 湖 溪 池塘 瀑布 洗澡 泡澡 游泳 水滴 流 河邊 溪水 噴泉 水窪 船 划船 泉水 溫泉 淋浴 濕 泡泡 水龍頭 河流 小溪 漂 泳池 橋
+ja: 水 川 湖 池 滝 風呂 お風呂 泳ぐ 水泳 しずく 流れ 噴水 水たまり 舟 ボート 温泉 シャワー 泡 小川 橋 プール
+es: agua río lago arroyo estanque cascada baño ducha nadar gota fuente charco barco bote puente piscina mojado burbuja manantial fluir
+@sea | 海 | the sea | 海 | el mar
+wn: n:sea:1:0 n:ocean:1:0 n:beach:1:0 n:shore:1:1 n:wave:1:1 n:island:1:0 n:tide:1:1 n:seashell:1:0 n:lighthouse:1:0 n:whale:2:1 n:dolphin:2:0 n:fish:1:1 n:coral:3:0 n:sand:1:0 n:harbor:1:0 n:sailor:1:0 n:seaweed:1:0 n:crab:1:0 n:jellyfish:2:0 n:octopus:2:0 n:ship:1:0 n:gull:2:0 n:salt:2:0
+en: sea ocean beach shore wave waves island tide shell seashell lighthouse whale dolphin fish coral sand harbor harbour sailor seaweed crab jellyfish octopus ship sail salt surf coast bay seagull gull anchor mermaid pier port starfish turtle shark seal
+zh: 海 海邊 海洋 沙灘 海浪 浪 島 小島 潮 潮汐 貝殼 燈塔 鯨魚 海豚 魚 珊瑚 沙 港口 海風 海草 螃蟹 水母 章魚 船 帆 鹽 海岸 海鷗 錨 人魚 碼頭 海星 海龜 鯊魚 海豹 漁港 浪花 大海 海水
+ja: 海 海辺 砂浜 波 島 潮 貝 貝殻 灯台 クジラ 鯨 イルカ 魚 サンゴ 砂 港 船 塩 海岸 カモメ 錨 人魚 桟橋 ヒトデ ウミガメ カニ クラゲ タコ 海風
+es: mar océano playa orilla ola olas isla marea concha faro ballena delfín pez peces coral arena puerto marinero alga cangrejo medusa pulpo barco vela sal costa bahía gaviota ancla sirena muelle tortuga tiburón foca
+@rain | 雨天 | rain | 雨 | la lluvia
+wn: n:rain:1:1 n:precipitation:3:1 n:umbrella:1:0 n:storm:1:1 n:thunder:1:0 n:lightning:2:0 n:fog:2:0 n:mist:1:0 n:rainbow:1:0 n:raincoat:1:0 n:cloud:2:1 n:dew:1:0
+en: rain rainy raining drizzle shower umbrella storm thunder lightning fog foggy mist misty rainbow raincoat cloud cloudy grey gray damp downpour typhoon monsoon puddles dew boots
+zh: 雨 下雨 雨天 毛毛雨 雨傘 傘 暴風雨 打雷 雷 閃電 霧 起霧 薄霧 彩虹 雨衣 雲 陰天 灰 潮濕 大雨 颱風 梅雨 雨聲 露水 雨鞋 陣雨 細雨 雨滴 烏雲 濕答答
+ja: 雨 雨の日 小雨 傘 嵐 雷 稲妻 霧 虹 レインコート 雲 曇り 灰色 梅雨 台風 雨音 露 長靴 にわか雨 雨粒 しとしと
+es: lluvia lloviendo llover llovizna paraguas tormenta trueno relámpago niebla neblina arcoíris impermeable nube nublado gris húmedo aguacero tifón rocío botas chubasco
+@sky | 天空與風 | sky and wind | 空と風 | el cielo y el viento
+wn: n:sky:1:0 n:wind:1:1 n:air:1:0 n:kite:3:0 n:balloon:1:1 n:airplane:1:0 n:horizon:1:0 n:breeze:1:1 n:feather:1:0 n:wing:1:0 n:flag:1:0 n:atmosphere:5:0
+en: sky wind windy breeze air kite balloon airplane plane fly flying horizon feather wing wings flag blue high open wide float cloudless breath gust
+zh: 天空 天 風 微風 空氣 風箏 氣球 飛機 飛 飛翔 地平線 羽毛 翅膀 旗 藍 藍天 高 開闊 遼闊 起風 吹 晴空 風鈴 風車 紙飛機 天邊
+ja: 空 風 そよ風 空気 凧 風船 飛行機 飛ぶ 地平線 羽 翼 旗 青 青空 高い 広い 風鈴 風車 紙飛行機
+es: cielo viento brisa aire cometa globo avión volar horizonte pluma ala alas bandera azul alto abierto amplio ráfaga
+@night | 夜晚與星星 | night and stars | 夜と星 | la noche y las estrellas
+wn: n:night:1:1 n:star:1:0 n:star:3:1 n:moon:1:0 n:dream:1:0 n:darkness:1:0 n:lamp:1:0 n:candle:1:0 n:lantern:1:0 n:midnight:1:0 n:evening:1:0 n:owl:1:0 n:bat:1:0 n:firefly:1:0 n:constellation:2:0 n:shadow:1:0 n:moonlight:1:0 n:dusk:1:0
+en: night star stars moon dream dreams dark darkness lamp candle lantern midnight evening owl bat firefly fireflies constellation shadow moonlight dusk twilight late sleepless nightfall glow stargazing bedtime pajamas
+zh: 夜 夜晚 晚上 星 星星 月 月亮 夢 作夢 黑 黑暗 燈 檯燈 蠟燭 燈籠 半夜 深夜 傍晚 貓頭鷹 蝙蝠 螢火蟲 星座 影子 月光 黃昏 失眠 睡前 夜空 星空 流星 夜市 晚風 熬夜 睡衣 路燈 滿月 新月
+ja: 夜 星 月 夢 暗い 闇 ランプ ろうそく 提灯 真夜中 夕方 フクロウ コウモリ 蛍 星座 影 月光 夕暮れ 夜空 星空 流れ星 満月 三日月 眠れない 街灯 パジャマ
+es: noche estrella estrellas luna sueño sueños oscuro oscuridad lámpara vela farol medianoche tarde búho murciélago luciérnaga constelación sombra anochecer crepúsculo insomnio pijama
+@light | 光與太陽 | light and sun | 光と太陽 | la luz y el sol
+wn: n:sun:1:0 n:sunlight:1:1 n:morning:1:0 n:dawn:1:0 n:sunset:1:0 n:sunrise:1:0 n:light:1:0 n:noon:1:0 n:gold:1:0 n:mirror:1:0 n:glass:1:0 n:window:1:0 n:day:4:0
+en: sun sunny sunlight sunshine morning dawn sunset sunrise light bright noon gold golden mirror glass window day daylight shine ray rays yellow glitter sparkle clear dazzle awake early
+zh: 太陽 陽光 晴天 晴 早晨 早上 清晨 日出 日落 夕陽 光 亮 明亮 中午 金 金色 鏡子 玻璃 窗 窗戶 白天 閃 閃亮 黃 發光 曬太陽 光線 晨光 早起 天亮 曙光 透明
+ja: 太陽 日光 晴れ 朝 夜明け 日の出 夕日 日没 光 明るい 昼 金色 鏡 ガラス 窓 昼間 輝く 黄色 きらきら 日なた 早起き 透明 ひだまり
+es: sol soleado luz mañana amanecer atardecer brillante mediodía oro dorado espejo vidrio ventana día brillar rayo amarillo destello claro temprano
+@plants | 花草 | flowers and plants | 花と草 | flores y plantas
+wn: n:flower:1:1 n:flower:2:1 n:herb:2:1 n:garden:1:1 n:grass:1:1 n:leaf:1:1 n:seed:1:0 n:moss:1:0 n:fern:1:0 n:cactus:1:0 n:vine:1:0 n:bud:1:0 n:petal:1:0 n:root:1:0 n:sprout:1:0 n:spring:1:0 n:bouquet:1:0 n:soil:2:0 n:mushroom:2:0 n:houseplant:1:0 n:succulent:1:0 n:lawn:1:0
+en: flower flowers plant plants herb garden grass leaf leaves seed seeds moss fern cactus vine bud petal root sprout spring bouquet soil mushroom bloom blossom green rose tulip daisy lily sunflower lavender mint basil ivy bamboo clover weed pot watering succulent orchid jasmine cherry
+zh: 花 花草 植物 草 香草 花園 院子 草地 葉子 葉 種子 苔 苔蘚 蕨 仙人掌 藤 花苞 花瓣 根 芽 發芽 春天 花束 土 泥土 蘑菇 香菇 開花 綠 綠色 玫瑰 鬱金香 雛菊 百合 向日葵 薰衣草 薄荷 九層塔 竹 竹子 幸運草 盆栽 澆水 多肉 蘭花 茉莉 櫻花 桂花 菊花 蓮花 荷花 草原 野花 花香 春
+ja: 花 植物 草 ハーブ 庭 芝生 葉 葉っぱ 種 苔 シダ サボテン つる つぼみ 花びら 根 芽 春 花束 土 きのこ 咲く 緑 バラ チューリップ ひまわり ラベンダー ミント 竹 クローバー 鉢植え 水やり 多肉 蘭 桜 菊 蓮 野花 たんぽぽ 紫陽花
+es: flor flores planta plantas hierba jardín césped hoja hojas semilla musgo helecho cactus enredadera capullo pétalo raíz brote primavera ramo tierra seta hongo florecer verde rosa tulipán margarita lirio girasol lavanda menta albahaca bambú trébol maceta regar orquídea jazmín cerezo
+@trees | 樹與森林 | trees and woods | 木と森 | árboles y bosques
+wn: n:tree:1:1 n:forest:1:0 n:forest:2:1 n:wood:1:0 n:branch:2:0 n:trunk:1:0 n:bark:1:0 n:acorn:1:0 n:pine:1:0 n:oak:2:0 n:maple:2:0 n:autumn:1:0 n:log:1:0 n:squirrel:1:0 n:deer:1:0 n:trail:2:0 n:cone:3:0 n:nut:1:0
+en: tree trees forest woods wood branch trunk bark acorn pine oak maple autumn fall log squirrel deer trail path cedar willow birch banyan shade grove jungle timber hike hiking camp camping cabin stump twig pinecone
+zh: 樹 樹木 森林 樹林 木頭 木 樹枝 樹幹 樹皮 橡實 松 松樹 橡樹 楓 楓葉 秋天 秋 落葉 松鼠 鹿 步道 小徑 榕樹 柳樹 樹蔭 叢林 露營 木屋 爬山 健行 松果 樹葉 銀杏 檜木 林間 林道 老樹
+ja: 木 樹 森 林 木材 枝 幹 樹皮 どんぐり 松 楓 紅葉 もみじ 秋 落ち葉 リス 鹿 小道 柳 木陰 ジャングル キャンプ 山小屋 ハイキング 松ぼっくり 銀杏 杉 ひのき
+es: árbol árboles bosque madera rama tronco corteza bellota pino roble arce otoño hojarasca ardilla ciervo sendero sauce sombra selva acampar cabaña senderismo piña cedro abedul
+@mountain | 山與石頭 | mountains and stones | 山と石 | montañas y piedras
+wn: n:mountain:1:0 n:hill:1:0 n:valley:1:0 n:rock:1:0 n:stone:1:0 n:cave:1:0 n:cliff:1:0 n:peak:5:0 n:volcano:2:0 n:pebble:1:0 n:canyon:1:0 n:desert:1:0 n:crystal:1:0 n:gem:2:1 n:fossil:2:0 n:mineral:1:0
+en: mountain mountains hill hills valley rock rocks stone stones cave cliff peak summit volcano pebble canyon desert crystal gem fossil mineral climb climbing ridge slope boulder jade quartz highland plateau
+zh: 山 高山 山丘 小山 山谷 岩石 石頭 石 洞穴 山洞 懸崖 山頂 山峰 火山 小石頭 鵝卵石 峽谷 沙漠 水晶 寶石 化石 礦石 登山 攀岩 山坡 稜線 玉 高原 山路 山上 山腳 山嵐
+ja: 山 丘 谷 岩 石 洞窟 崖 頂上 山頂 火山 小石 峡谷 砂漠 水晶 宝石 化石 鉱物 登山 尾根 坂 高原 山道
+es: montaña montañas colina valle roca piedra piedras cueva acantilado cima cumbre volcán guijarro cañón desierto cristal gema fósil mineral escalar ladera jade meseta
+@animals | 動物 | animals | 動物 | los animales
+wn: n:animal:1:0 n:mammal:1:1 n:rabbit:1:0 n:bear:1:1 n:fox:1:0 n:elephant:1:0 n:horse:1:0 n:sheep:1:0 n:cow:1:0 n:pig:1:0 n:monkey:1:0 n:panda:1:0 n:giraffe:1:0 n:lion:1:0 n:tiger:2:0 n:wolf:1:0 n:hedgehog:2:0 n:otter:2:0 n:koala:1:0 n:kangaroo:1:0 n:zebra:1:0 n:camel:1:0 n:goat:1:0 n:zoo:1:0 n:turtle:2:0 n:frog:1:0 n:lizard:1:0 n:penguin:1:0 n:mouse:1:0 n:capybara:1:0 n:sloth:2:0 n:raccoon:2:0 n:donkey:2:0 n:farm:1:0 n:tail:1:0 n:paw:1:0 n:fur:3:0
+en: animal animals rabbit bunny bear fox elephant horse pony sheep lamb cow pig monkey panda giraffe lion tiger wolf hedgehog otter koala kangaroo zebra camel goat zoo turtle frog lizard penguin mouse capybara sloth raccoon donkey farm tail paw fur wild creature alpaca llama hippo rhino seal beaver mole badger deer dinosaur dragon unicorn
+zh: 動物 兔子 兔 熊 狐狸 大象 象 馬 小馬 羊 綿羊 牛 豬 猴子 熊貓 長頸鹿 獅子 老虎 狼 刺蝟 水獺 無尾熊 袋鼠 斑馬 駱駝 山羊 動物園 烏龜 青蛙 蜥蜴 企鵝 老鼠 水豚 樹懶 浣熊 驢 農場 牧場 尾巴 爪 毛 毛茸茸 野生 羊駝 河馬 犀牛 恐龍 龍 獨角獸 小鹿 石虎 黑熊 柴犬
+ja: 動物 うさぎ 兎 熊 くま 狐 きつね 象 馬 羊 牛 豚 猿 パンダ キリン ライオン 虎 狼 ハリネズミ カワウソ コアラ カンガルー シマウマ ラクダ ヤギ 動物園 亀 カエル トカゲ ペンギン ネズミ カピバラ ナマケモノ アライグマ ロバ 牧場 しっぽ 毛 もふもふ アルパカ カバ サイ 恐竜 竜 たぬき
+es: animal animales conejo oso zorro elefante caballo oveja cordero vaca cerdo mono panda jirafa león tigre lobo erizo nutria koala canguro cebra camello cabra zoológico tortuga rana lagarto pingüino ratón capibara perezoso mapache burro granja cola pata pelaje salvaje alpaca llama hipopótamo dinosaurio dragón unicornio
+@pets | 貓貓狗狗 | cats and dogs | 猫と犬 | gatos y perros
+wn: n:cat:1:1 n:dog:1:1 n:pet:1:0 n:kitten:1:0 n:puppy:1:0 n:hamster:1:0 n:goldfish:1:0 n:parrot:1:0 n:guinea_pig:2:0 n:leash:1:0 n:whisker:1:0
+en: cat cats dog dogs pet pets kitten kitty puppy hamster goldfish parrot guinea leash whisker whiskers purr meow bark woof fetch cuddle collar tabby corgi poodle shiba retriever beagle terrier stray
+zh: 貓 貓咪 喵 狗 狗狗 小狗 汪 寵物 小貓 倉鼠 金魚 鸚鵡 天竺鼠 牽繩 鬍鬚 呼嚕 撒嬌 項圈 橘貓 柯基 貴賓 柴犬 黃金獵犬 米克斯 流浪貓 浪貓 毛孩 肉球 貓掌 逗貓棒 罐罐 抱抱 摸摸 遛狗
+ja: 猫 ねこ ネコ 犬 いぬ イヌ ペット 子猫 子犬 ハムスター 金魚 インコ モルモット リード ひげ ゴロゴロ にゃー ワン 首輪 柴犬 コーギー プードル 野良猫 肉球 猫じゃらし なでる 散歩
+es: gato gata gatos perro perra perros mascota gatito cachorro hámster ronroneo maullar ladrar correa bigotes collar acariciar callejero periquito loro
+@birds | 鳥 | birds | 鳥 | los pájaros
+wn: n:bird:1:1 n:nest:1:0 n:egg:1:0 n:sparrow:1:0 n:swallow:3:0 n:crow:1:0 n:pigeon:1:0 n:duck:1:0 n:swan:1:0 n:crane:3:0 n:eagle:1:0 n:robin:1:0 n:hummingbird:1:0 n:heron:2:0 n:goose:1:0 n:chicken:2:0 n:peacock:2:0 n:flamingo:1:0 n:kingfisher:1:0 n:birdsong:1:0 n:beak:2:0 n:flock:2:0
+en: bird birds nest egg eggs sparrow swallow crow pigeon dove duck swan crane eagle robin hummingbird heron goose chicken rooster hen peacock flamingo kingfisher birdsong beak flock chirp tweet songbird magpie egret finch canary
+zh: 鳥 小鳥 鳥巢 巢 蛋 麻雀 燕子 烏鴉 鴿子 鴨 鴨子 天鵝 鶴 老鷹 鷹 蜂鳥 白鷺 鷺鷥 鵝 雞 公雞 母雞 孔雀 紅鶴 翠鳥 鳥叫 鳥鳴 鳥喙 啾 啾啾 喜鵲 白頭翁 綠繡眼 黑冠麻鷺 賞鳥 候鳥 藍鵲 八哥
+ja: 鳥 小鳥 巣 卵 スズメ 雀 ツバメ 燕 カラス 鳩 ハト アヒル 鴨 白鳥 鶴 ワシ 鷹 ハチドリ サギ ガチョウ 鶏 ニワトリ クジャク フラミンゴ カワセミ さえずり くちばし 群れ 渡り鳥 メジロ ウグイス
+es: pájaro pájaros ave aves nido huevo gorrión golondrina cuervo paloma pato cisne grulla águila colibrí garza ganso gallina gallo pavo flamenco canto pico bandada trino canario
+@bugs | 小生物 | small creatures | 小さな生きもの | bichitos
+wn: n:insect:1:1 n:butterfly:1:0 n:bee:1:0 n:ant:1:0 n:snail:1:0 n:spider:1:0 n:dragonfly:1:0 n:ladybug:1:0 n:cricket:1:0 n:cicada:1:0 n:caterpillar:1:0 n:moth:1:0 n:worm:1:0 n:beetle:1:0 n:grasshopper:1:0 n:honey:1:0 n:web:2:0 n:cocoon:1:0
+en: insect insects bug bugs butterfly bee bees ant ants snail spider dragonfly ladybug cricket cicada caterpillar moth worm beetle grasshopper honey web cocoon tiny small little hive buzz mantis tadpole
+zh: 昆蟲 蟲 蝴蝶 蜜蜂 螞蟻 蝸牛 蜘蛛 蜻蜓 瓢蟲 蟋蟀 蟬 毛毛蟲 蛾 蚯蚓 甲蟲 蚱蜢 蜂蜜 蜘蛛網 繭 小小 小 迷你 蜂巢 嗡嗡 螳螂 蝌蚪 獨角仙 鍬形蟲 蟬聲 小蟲
+ja: 虫 昆虫 蝶 ちょうちょ 蜂 ミツバチ 蟻 アリ カタツムリ 蜘蛛 クモ トンボ てんとう虫 コオロギ セミ 蝉 毛虫 蛾 ミミズ カブトムシ クワガタ バッタ はちみつ 繭 小さい ちいさい カマキリ おたまじゃくし
+es: insecto insectos bicho mariposa abeja abejas hormiga caracol araña libélula mariquita grillo cigarra oruga polilla lombriz escarabajo saltamontes miel telaraña capullo pequeño diminuto colmena zumbido renacuajo
+@food | 食物 | food | 食べもの | la comida
+wn: n:meal:1:1 n:dish:2:1 n:fruit:1:1 n:vegetable:1:1 n:rice:1:0 n:soup:1:1 n:pasta:1:1 n:noodle:1:0 n:cheese:1:0 n:egg:2:0 n:sandwich:1:0 n:dumpling:2:0 n:salad:1:0 n:breakfast:1:0 n:lunch:1:0 n:dinner:1:0 n:picnic:2:0 n:snack:1:0 n:tofu:1:0 n:pizza:1:0 n:curry:1:0 n:potato:1:0 n:tomato:1:0
+en: food eat eating meal dish fruit vegetable rice soup pasta noodle noodles cheese egg sandwich dumpling dumplings salad breakfast lunch dinner picnic snack tofu pizza curry potato tomato apple orange banana peach pear grape mango strawberry lemon melon corn carrot onion pumpkin bean beans hungry tasty delicious supper ramen sushi taco bento
+zh: 食物 吃 吃飯 飯 一餐 菜 水果 蔬菜 米 白飯 湯 麵 義大利麵 麵條 起司 蛋 雞蛋 三明治 餃子 水餃 沙拉 早餐 午餐 晚餐 野餐 點心 零食 豆腐 披薩 咖哩 馬鈴薯 番茄 蘋果 橘子 柳丁 香蕉 桃子 梨 葡萄 芒果 草莓 檸檬 西瓜 玉米 紅蘿蔔 洋蔥 南瓜 豆 餓 好吃 美味 拉麵 壽司 便當 滷肉飯 火鍋 小吃 宵夜 粥 飯糰 包子 饅頭 地瓜 芭樂 鳳梨 荔枝 柿子
+ja: 食べ物 食べる ごはん ご飯 食事 料理 果物 野菜 米 スープ 味噌汁 パスタ 麺 うどん そば ラーメン チーズ 卵 たまご サンドイッチ 餃子 サラダ 朝ごはん 昼ごはん 晩ごはん ピクニック おやつ 豆腐 ピザ カレー じゃがいも トマト りんご みかん バナナ 桃 梨 ぶどう いちご レモン スイカ とうもろこし にんじん 玉ねぎ かぼちゃ 豆 おいしい 寿司 弁当 おにぎり 鍋 柿
+es: comida comer plato fruta verdura arroz sopa pasta fideos queso huevo bocadillo sándwich empanada ensalada desayuno almuerzo cena merienda picnic tofu pizza curry patata papa tomate manzana naranja plátano melocotón durazno pera uva mango fresa limón sandía maíz zanahoria cebolla calabaza frijoles hambre rico delicioso taco tortilla paella
+@sweet | 甜點與麵包 | sweets and bread | 甘いものとパン | dulces y pan
+wn: n:dessert:1:1 n:cake:3:1 n:candy:1:1 n:bread:1:1 n:cookie:1:0 n:chocolate:2:0 n:ice_cream:1:0 n:pie:1:0 n:pastry:2:1 n:sugar:1:0 n:jam:1:0 n:pudding:2:0 n:pancake:1:0 n:waffle:1:0 n:doughnut:2:0 n:bakery:1:0 n:cream:2:0 n:butter:1:0 n:caramel:1:0 n:muffin:1:0 n:biscuit:1:0 n:syrup:1:0
+en: sweet sweets dessert cake candy bread cookie cookies chocolate icecream pie pastry sugar jam pudding pancake pancakes waffle doughnut donut bakery cream butter caramel muffin biscuit syrup bake baking toast croissant bun vanilla cinnamon mochi jelly cupcake brownie tart scone marshmallow
+zh: 甜 甜點 甜食 蛋糕 糖 糖果 麵包 餅乾 巧克力 冰淇淋 派 酥皮 果醬 布丁 鬆餅 甜甜圈 麵包店 奶油 焦糖 馬芬 糖漿 烤 烘焙 吐司 可頌 肉桂 麻糬 果凍 杯子蛋糕 布朗尼 塔 司康 棉花糖 豆花 紅豆 綠豆 湯圓 月餅 鳳梨酥 蛋塔 菠蘿麵包 雞蛋糕 車輪餅 剉冰 仙草 芋圓 珍珠 饅頭
+ja: 甘い お菓子 スイーツ デザート ケーキ 飴 パン クッキー チョコ チョコレート アイス アイスクリーム パイ 砂糖 ジャム プリン ホットケーキ パンケーキ ワッフル ドーナツ パン屋 クリーム バター キャラメル マフィン シロップ 焼く トースト クロワッサン バニラ シナモン 餅 ゼリー タルト スコーン マシュマロ あんこ 団子 大福 たい焼き どら焼き 羊羹 かき氷
+es: dulce dulces postre pastel tarta caramelo pan galleta galletas chocolate helado azúcar mermelada flan tortita gofre rosquilla panadería crema mantequilla magdalena bizcocho jarabe hornear tostada cruasán vainilla canela gelatina churro turrón bollo
+@drink | 茶與咖啡 | tea and coffee | お茶とコーヒー | té y café
+wn: n:tea:1:1 n:coffee:1:1 n:milk:1:0 n:juice:1:0 n:cup:1:0 n:teapot:1:0 n:mug:4:0 n:cocoa:1:0 n:lemonade:1:0 n:kettle:1:0 n:cafe:1:0 n:smoothie:2:0 n:straw:4:0 n:thermos:1:0
+en: tea coffee milk juice cup teapot mug cocoa lemonade kettle cafe café smoothie straw thermos drink sip latte espresso matcha oolong chai boba brew thirsty teacup teabag steam soda cappuccino
+zh: 茶 咖啡 牛奶 果汁 杯子 杯 茶壺 馬克杯 可可 檸檬水 熱水壺 咖啡廳 咖啡店 果昔 吸管 保溫瓶 喝 拿鐵 濃縮 抹茶 烏龍 紅茶 綠茶 奶茶 珍奶 手搖 泡茶 口渴 茶杯 茶包 蒸氣 豆漿 熱可可 麥茶 花茶 茶葉 手沖 熱茶 冬瓜茶 汽水 氣泡水
+ja: お茶 茶 コーヒー 牛乳 ミルク ジュース カップ コップ 急須 マグ マグカップ ココア レモネード やかん カフェ 喫茶店 ストロー 水筒 飲む ラテ 抹茶 紅茶 緑茶 ほうじ茶 麦茶 湯気 豆乳 湯のみ ティーバッグ 炭酸
+es: té café leche zumo jugo taza tetera cacao limonada hervidor cafetería batido pajita termo beber sorbo mate infusión manzanilla vapor sed refresco
+@cook | 廚房 | the kitchen | 台所 | la cocina
+wn: n:kitchen:1:0 n:spice:2:1 n:pan:1:0 n:pot:1:0 n:oven:1:0 n:recipe:1:0 n:spoon:1:0 n:fork:1:0 n:chopstick:1:0 n:bowl:1:0 n:plate:4:0 n:apron:1:0 n:flour:1:0 n:dough:1:0 n:stove:1:0 n:cook:1:0 n:ginger:3:0 n:garlic:2:0 n:pepper:3:0 n:sauce:1:0 n:refrigerator:1:0 n:chef:1:0
+en: kitchen cook cooking spice pan pot oven recipe spoon fork chopsticks bowl plate apron flour dough stove ginger garlic pepper sauce fridge chef boil fry stir simmer chop knead steam grill roast salt oil soy vinegar ladle whisk
+zh: 廚房 煮 煮飯 做菜 下廚 香料 鍋 鍋子 平底鍋 烤箱 食譜 湯匙 叉子 筷子 碗 盤子 圍裙 麵粉 麵團 爐子 瓦斯爐 薑 蒜 大蒜 胡椒 醬 醬油 冰箱 廚師 燉 炒 煎 蒸 切 揉 炸 鹽 油 醋 電鍋 砧板 菜刀 滷 熬 燙 蔥 辣椒 料理
+ja: 台所 キッチン 料理 作る 香辛料 スパイス 鍋 フライパン オーブン レシピ スプーン フォーク 箸 茶碗 皿 エプロン 小麦粉 生地 コンロ 生姜 にんにく 胡椒 ソース 醤油 冷蔵庫 シェフ 煮る 炒める 焼く 蒸す 切る こねる 揚げる 油 酢 炊飯器 まな板 包丁 ねぎ 味噌 だし
+es: cocina cocinar especia sartén olla horno receta cuchara tenedor palillos cuenco tazón plato delantal harina masa estufa fogón jengibre ajo pimienta salsa nevera cocinero hervir freír remover picar amasar asar aceite vinagre cucharón guisar
+@home | 家 | home | 家 | la casa
+wn: n:home:1:0 n:house:1:0 n:room:1:0 n:bed:1:0 n:blanket:1:0 n:pillow:1:0 n:sofa:1:0 n:chair:1:0 n:table:2:0 n:door:1:0 n:curtain:1:0 n:carpet:1:0 n:balcony:1:0 n:bedroom:1:0 n:roof:1:0 n:shelf:1:0 n:slipper:1:0 n:cushion:3:0 n:attic:1:0 n:stair:1:0 n:key:1:0 n:quilt:1:0 n:rug:1:0 n:corner:4:0
+en: home house room bed blanket pillow sofa couch chair table door curtain carpet balcony bedroom roof shelf slippers cushion attic stairs key quilt rug corner cozy cosy indoors apartment living nest floor wall desk drawer closet porch doorstep hallway
+zh: 家 房子 房間 床 棉被 被子 毯子 枕頭 沙發 椅子 桌子 門 窗簾 地毯 陽台 臥室 屋頂 架子 拖鞋 抱枕 閣樓 樓梯 鑰匙 角落 舒服 窩 在家 宅 公寓 客廳 地板 牆 書桌 抽屜 衣櫃 玄關 回家 租屋 套房 宿舍 被窩 小窩 老家 門口 走廊
+ja: 家 うち 部屋 ベッド 布団 毛布 枕 ソファ 椅子 机 テーブル ドア 扉 カーテン じゅうたん ベランダ 寝室 屋根 棚 スリッパ クッション 屋根裏 階段 鍵 隅 居心地 巣 アパート 居間 リビング 床 壁 引き出し 押し入れ 玄関 帰る こたつ 畳 実家
+es: casa hogar habitación cuarto cama manta almohada sofá silla mesa puerta cortina alfombra balcón dormitorio techo estante zapatillas cojín ático escalera llave rincón acogedor piso sala suelo pared escritorio cajón armario pasillo
+@city | 城市與街道 | city streets | 街 | la ciudad
+wn: n:city:1:0 n:street:1:0 n:shop:1:0 n:market:1:0 n:cafe:1:0 n:park:2:0 n:alley:1:0 n:library:1:0 n:bookshop:1:0 n:square:2:0 n:tower:1:0 n:subway:1:0 n:traffic_light:1:0 n:sidewalk:1:0 n:town:1:0 n:village:2:0 n:neighborhood:1:0 n:restaurant:1:0 n:cinema:2:0 n:mall:3:0 n:corner:2:0 n:bench:1:0 n:crowd:1:0 n:supermarket:1:0
+en: city street streets shop store market park alley library bookshop bookstore square tower subway metro sidewalk town village neighborhood neighbourhood restaurant cinema mall bench crowd supermarket downtown urban lane avenue building rooftop neon sign billboard taxi crosswalk plaza stall vending laundromat
+zh: 城市 都市 街 街道 馬路 店 商店 市場 菜市場 公園 巷子 小巷 圖書館 書店 廣場 塔 捷運 地鐵 人行道 小鎮 鎮 村 村子 鄰居 附近 餐廳 電影院 百貨 長椅 人群 超市 市區 巷弄 大樓 屋頂 霓虹 招牌 計程車 斑馬線 攤販 路邊攤 便利商店 超商 騎樓 夜市 自助洗衣 販賣機 紅綠燈 老街 天橋 台北 東京
+ja: 街 町 都市 通り 道 店 お店 市場 公園 路地 図書館 本屋 広場 塔 タワー 地下鉄 歩道 村 近所 レストラン 映画館 デパート ベンチ 人混み スーパー 繁華街 ビル 屋上 ネオン 看板 タクシー 横断歩道 屋台 コンビニ 商店街 自動販売機 信号 コインランドリー 銭湯 東京
+es: ciudad calle calles tienda mercado parque callejón biblioteca librería plaza torre metro acera pueblo aldea barrio vecindario restaurante cine banco multitud supermercado centro urbano avenida edificio azotea neón letrero taxi puesto quiosco esquina semáforo
+@travel | 旅行與路 | journeys | 旅 | los viajes
+wn: n:journey:1:1 n:train:1:0 n:bus:1:0 n:bicycle:1:0 n:road:1:0 n:map:1:0 n:station:1:0 n:airport:1:0 n:suitcase:1:0 n:ticket:1:0 n:passport:2:0 n:tourist:1:0 n:compass:1:0 n:hotel:1:0 n:tent:1:0 n:backpack:1:0 n:postcard:1:0 n:souvenir:1:0 n:vacation:1:0 n:car:1:0 n:tram:2:0 n:ferry:1:0 n:railway:1:0 n:motorcycle:1:0 n:adventure:1:0 n:destination:1:0
+en: travel trip journey train bus bicycle bike road map station airport suitcase ticket passport tourist compass hotel tent backpack postcard souvenir vacation holiday car tram ferry railway motorcycle scooter adventure destination explore wander far abroad commute ride route detour window seat luggage platform highway
+zh: 旅行 旅遊 旅程 出遊 火車 公車 腳踏車 單車 路 地圖 車站 機場 行李 行李箱 車票 票 護照 觀光 指南針 飯店 旅館 民宿 帳篷 背包 明信片 紀念品 假期 放假 車 開車 電車 渡輪 鐵路 機車 冒險 目的地 探險 走走 遠方 出國 通勤 路線 繞路 月台 公路 高鐵 區間車 環島 兜風 流浪 出發 遠足 散步 迷路 小旅行 鐵道
+ja: 旅 旅行 電車 列車 バス 自転車 道 地図 駅 空港 スーツケース 切符 パスポート 観光 コンパス ホテル 旅館 テント リュック 絵葉書 お土産 休暇 休み 車 路面電車 フェリー 鉄道 バイク 冒険 目的地 探検 遠く 海外 通勤 寄り道 ホーム 新幹線 散歩 迷子 出発 遠足
+es: viaje viajar tren autobús bicicleta bici camino carretera mapa estación aeropuerto maleta billete boleto pasaporte turista brújula hotel tienda mochila postal recuerdo vacaciones coche tranvía ferri ferrocarril moto aventura destino explorar lejos extranjero ruta desvío andén pasear paseo
+@music | 音樂 | music | 音楽 | la música
+wn: n:music:1:0 n:song:1:1 n:musical_instrument:1:2 n:melody:1:0 n:rhythm:1:0 n:concert:1:0 n:singer:1:0 n:choir:1:0 n:band:2:0 n:lullaby:1:0 n:jazz:2:0 n:opera:1:0 n:orchestra:1:0 n:record:5:0 n:headphone:1:0 n:lyric:1:0 n:harmony:1:0 n:dance:1:0 n:dance:3:1
+en: music song songs sing singing melody rhythm concert singer choir band lullaby jazz opera orchestra record vinyl headphones lyric lyrics harmony dance dancing piano guitar violin cello flute drum drums ukulele harp trumpet saxophone playlist tune hum humming whistle karaoke beat chord note notes blues rock pop folk classical radio album
+zh: 音樂 歌 歌曲 唱歌 唱 旋律 節奏 演唱會 音樂會 歌手 合唱 樂團 搖籃曲 爵士 歌劇 管弦樂 唱片 黑膠 耳機 歌詞 和聲 跳舞 舞 鋼琴 吉他 小提琴 大提琴 笛子 長笛 鼓 烏克麗麗 豎琴 小號 薩克斯風 歌單 哼 哼歌 口哨 卡拉OK KTV 節拍 和弦 音符 藍調 搖滾 流行 民謠 古典 廣播 專輯 二胡 古箏 口琴 老歌 情歌 樂器
+ja: 音楽 歌 曲 歌う メロディー リズム コンサート ライブ 歌手 合唱 バンド 子守唄 ジャズ オペラ オーケストラ レコード イヤホン ヘッドホン 歌詞 ハーモニー 踊る ダンス ピアノ ギター バイオリン チェロ フルート 太鼓 ドラム ウクレレ ハープ トランペット サックス プレイリスト 鼻歌 口笛 カラオケ 和音 音符 ブルース ロック ポップ 民謡 クラシック ラジオ アルバム 三味線 琴 ハーモニカ 楽器
+es: música canción canciones cantar melodía ritmo concierto cantante coro banda nana jazz ópera orquesta disco vinilo auriculares letra armonía baile bailar piano guitarra violín violonchelo flauta tambor batería ukelele arpa trompeta saxofón tararear silbar karaoke acorde nota blues rock pop folk clásica radio álbum instrumento
+@words | 文字與書 | words and books | 言葉と本 | palabras y libros
+wn: n:book:1:1 n:letter:1:0 n:poem:1:1 n:story:2:1 n:word:1:0 n:library:1:0 n:diary:1:0 n:pen:1:0 n:pencil:1:0 n:paper:1:0 n:novel:1:0 n:page:1:0 n:dictionary:1:0 n:alphabet:1:0 n:ink:1:0 n:notebook:1:0 n:writer:1:0 n:poet:1:0 n:sentence:1:0 n:fairy_tale:1:0 n:newspaper:1:0 n:magazine:1:0 n:bookmark:1:0 n:envelope:1:0 n:stamp:5:0 n:typewriter:1:0 n:comic_book:1:0 n:language:1:0
+en: book books letter letters poem poems poetry story stories word words library diary journal pen pencil paper novel page pages dictionary alphabet ink notebook writer poet sentence fairytale newspaper magazine bookmark envelope stamp typewriter comic comics manga language read reading write writing haiku essay quote chapter text note tale myth legend handwriting
+zh: 書 書本 信 寫信 詩 故事 字 文字 詞 圖書館 日記 筆 鉛筆 紙 小說 頁 字典 字母 墨水 墨 筆記本 作家 詩人 句子 童話 報紙 雜誌 書籤 信封 郵票 打字機 漫畫 語言 讀 讀書 看書 閱讀 寫 寫字 俳句 散文 名言 章 筆記 傳說 神話 手寫 書法 繪本 鋼筆 便條 詞彙 成語 唐詩 書架 二手書 手帳 寓言
+ja: 本 手紙 詩 物語 話 言葉 文字 図書館 日記 ペン 鉛筆 紙 小説 ページ 辞書 インク ノート 作家 詩人 文 童話 新聞 雑誌 しおり 封筒 切手 タイプライター 漫画 マンガ 言語 読む 読書 書く 俳句 短歌 随筆 エッセイ 名言 章 メモ 伝説 神話 手書き 書道 絵本 万年筆 手帳 昔話
+es: libro libros carta cartas poema poesía cuento cuentos historia palabra palabras biblioteca diario pluma bolígrafo lápiz papel novela página diccionario alfabeto tinta cuaderno escritor poeta frase periódico revista marcapáginas sobre sello cómic idioma leer lectura escribir haiku ensayo cita capítulo nota leyenda mito caligrafía
+@art | 顏色與畫 | colour and pictures | 色と絵 | colores y dibujos
+wn: n:color:1:0 n:chromatic_color:1:2 n:painting:1:1 n:drawing:2:0 n:picture:1:0 n:photograph:1:0 n:brush:2:0 n:crayon:1:0 n:canvas:2:0 n:sketch:1:0 n:paint:1:0 n:watercolor:1:0 n:artist:1:0 n:gallery:4:0 n:sculpture:1:0 n:pattern:5:0 n:camera:1:0 n:portrait:2:0 n:palette:2:0 n:mosaic:1:0 n:line:4:0 n:shape:2:0 n:circle:1:0
+en: color colour colors colours painting paint draw drawing picture photo photograph brush crayon canvas sketch watercolor watercolour artist gallery sculpture pattern camera portrait palette mosaic line shape circle red orange pink purple violet indigo white black brown turquoise teal beige crimson doodle art design poster film movie cinema animation collage print illustration
+zh: 顏色 色彩 畫 畫畫 繪畫 圖 照片 拍照 攝影 畫筆 蠟筆 畫布 素描 水彩 顏料 畫家 藝術 美術館 畫廊 雕塑 圖案 花紋 相機 肖像 調色盤 馬賽克 線 線條 形狀 圓 紅 紅色 橘 橘色 粉紅 粉色 紫 紫色 靛 白 白色 黑色 棕 咖啡色 土耳其藍 米色 塗鴉 設計 海報 電影 動畫 拼貼 版畫 插畫 底片 色鉛筆 展覽 彩色 油畫 國畫 配色 光影 畫冊
+ja: 色 絵 絵を描く 描く 写真 撮る 筆 クレヨン キャンバス スケッチ 水彩 絵の具 画家 芸術 アート 美術館 ギャラリー 彫刻 模様 柄 カメラ 肖像 パレット モザイク 線 形 丸 赤 オレンジ ピンク 紫 藍 白 黒 茶色 ベージュ 落書き デザイン ポスター 映画 アニメ コラージュ 版画 イラスト フィルム 色鉛筆 展覧会 油絵
+es: color colores pintura pintar dibujo dibujar imagen foto fotografía pincel crayón lienzo boceto acuarela artista arte galería escultura patrón cámara retrato paleta mosaico línea forma círculo rojo naranja rosa morado violeta añil blanco negro marrón turquesa beige garabato diseño cartel película cine animación collage grabado ilustración
+@making | 手作 | making by hand | 手づくり | hacer a mano
+wn: n:craft:1:1 n:needle:1:0 n:thread:1:0 n:yarn:2:0 n:scissors:1:0 n:glue:1:0 n:clay:1:0 n:pottery:1:0 n:knitting:1:0 n:embroidery:1:0 n:origami:1:0 n:button:1:0 n:cloth:1:0 n:wool:1:0 n:cotton:2:0 n:silk:1:0 n:ribbon:1:0 n:bead:1:0 n:hammer:2:0 n:nail:2:0 n:workshop:1:0 n:string:1:0 n:knot:2:0 n:basket:1:0 n:tape:1:0 n:box:1:0 n:toolbox:1:0 n:hand:1:0 n:finger:1:0 n:carpentry:1:0 n:weaving:1:0 n:sewing:1:0 n:loom:1:0
+en: craft crafts needle thread yarn scissors glue clay pottery knit knitting embroidery origami button cloth fabric wool cotton silk ribbon bead beads hammer nail workshop string knot basket tape box toolbox hand hands finger fingers carpentry weave weaving sew sewing loom make making build fix repair mend fold cut stitch crochet handmade diy lego model stamp carve sticker cardboard
+zh: 手作 手工 針 線 毛線 剪刀 膠水 黏土 陶 陶藝 編織 刺繡 摺紙 鈕扣 布 布料 羊毛 棉 絲 緞帶 珠子 串珠 鎚子 釘子 工作室 繩子 結 籃子 膠帶 盒子 箱子 工具 工具箱 手 手指 木工 縫 縫紉 織 做 動手 修 修理 補 摺 剪 鉤針 樂高 模型 印章 刻 貼紙 紙箱 紙膠帶 捏 手藝 勞作 拼布 羊毛氈 皮革 手織 打毛線 拼圖
+ja: 手作り 工作 針 糸 毛糸 はさみ のり 粘土 陶芸 編み物 編む 刺繍 折り紙 ボタン 布 羊毛 綿 絹 リボン ビーズ 金づち 釘 工房 ひも 結び目 かご テープ 箱 道具 手 指 木工 織る 縫う 裁縫 作る 直す 修理 繕う 折る 切る かぎ針 レゴ 模型 はんこ 彫る シール 段ボール マスキングテープ こねる 手芸 パッチワーク 革
+es: manualidad manualidades artesanía aguja hilo lana tijeras pegamento arcilla cerámica tejer tejido bordado origami botón tela algodón seda cinta cuenta cuentas martillo clavo taller cuerda nudo cesta caja herramienta mano manos dedo dedos carpintería coser costura telar hacer construir arreglar reparar remendar doblar cortar ganchillo lego maqueta tallar pegatina cartón
+@body | 身體動一動 | moving the body | 体を動かす | mover el cuerpo
+wn: n:exercise:1:1 n:sport:1:1 n:walk:1:0 n:run:7:0 n:yoga:2:0 n:stretch:2:0 n:ball:1:0 n:muscle:1:0 n:foot:1:0 n:leg:1:0 n:shoulder:1:0 n:arm:1:0 n:back:1:0 n:step:3:0 n:jump:6:0 n:gym:1:0 n:shoe:1:0 n:sweat:1:0 n:breath:1:0 n:heartbeat:1:0 n:tennis:1:0 n:basketball:1:0 n:soccer:1:0 n:baseball:1:0 n:badminton:1:0 n:skating:1:0 n:cycling:1:0 n:jogging:1:0 n:body:1:0 n:posture:1:0 n:balance:2:0 n:massage:1:0
+en: exercise sport sports walk walking run running yoga stretch stretching ball muscle foot feet leg legs shoulder shoulders arm arms back step steps jump gym shoe shoes sneakers sweat breath breathe heartbeat tennis basketball soccer football baseball badminton skating cycling jogging jog body posture balance massage move moving energy active stroll skip hop climb pilates volleyball pingpong frisbee skateboard hula
+zh: 運動 身體 走 走路 散步 跑 跑步 慢跑 瑜珈 伸展 拉筋 球 肌肉 腳 腿 肩膀 肩 手臂 背 腳步 跳 健身 健身房 鞋 鞋子 球鞋 流汗 汗 呼吸 心跳 網球 籃球 足球 棒球 羽球 溜冰 騎車 姿勢 平衡 按摩 動 動一動 活力 快走 跳繩 爬樓梯 皮拉提斯 排球 桌球 飛盤 滑板 呼拉圈 太極 體操 游泳 僵硬 痠 腰 脖子 操場 熱身
+ja: 運動 体 歩く 散歩 走る ジョギング ヨガ ストレッチ 伸ばす ボール 筋肉 足 脚 肩 腕 背中 一歩 跳ぶ ジム 靴 スニーカー 汗 呼吸 息 鼓動 テニス バスケ サッカー 野球 バドミントン スケート サイクリング 姿勢 バランス マッサージ 動く 元気 縄跳び 階段 ピラティス バレー 卓球 フリスビー スケボー 太極拳 体操 ラジオ体操 肩こり 腰 首
+es: ejercicio deporte caminar caminata correr yoga estirar estiramiento pelota balón músculo pie pies pierna piernas hombro hombros brazo espalda paso pasos saltar gimnasio zapato zapatos zapatillas sudor respirar respiración latido tenis baloncesto fútbol béisbol bádminton patinar ciclismo trotar cuerpo postura equilibrio masaje mover energía activo pasear comba pilates voleibol
+@play | 遊戲與好玩 | play and games | 遊び | juegos
+wn: n:game:1:0 n:game:3:1 n:toy:1:1 n:puzzle:2:0 n:card:1:0 n:chess:2:0 n:dice:1:0 n:joke:1:0 n:laugh:1:0 n:fun:1:0 n:doll:1:0 n:playground:1:0 n:swing:2:0 n:slide:5:0 n:magic:2:0 n:circus:1:0 n:clown:2:0 n:riddle:1:0 n:video_game:1:0 n:board_game:1:0 n:hide-and-seek:1:0 n:marble:2:0 n:yo-yo:1:0 n:carousel:2:0 n:mask:2:0 n:trick:5:0 n:party:2:0 n:prize:1:0 n:bubble:1:0
+en: game games toy toys puzzle card cards chess dice joke jokes laugh laughing laughter fun funny doll playground swing slide magic circus clown riddle videogame boardgame marble yoyo carousel mask trick party prize bubbles play playing playful silly giggle tag hopscotch sudoku crossword jigsaw trivia quiz arcade pinball mahjong go shogi tetris pokemon mario kite
+zh: 遊戲 玩 玩具 拼圖 牌 撲克牌 西洋棋 象棋 圍棋 骰子 笑話 笑 大笑 好玩 好笑 有趣 娃娃 公園 遊樂場 鞦韆 溜滑梯 魔術 馬戲團 小丑 謎語 猜謎 電動 電玩 桌遊 彈珠 溜溜球 旋轉木馬 面具 派對 獎品 泡泡 玩耍 調皮 傻 搞笑 鬼抓人 跳房子 數獨 填字 益智 問答 大富翁 麻將 俄羅斯方塊 寶可夢 瑪利歐 扭蛋 夾娃娃 抽獎 捉迷藏 躲貓貓 童玩 陀螺 遊樂園
+ja: 遊び 遊ぶ ゲーム おもちゃ パズル トランプ カード チェス 将棋 囲碁 さいころ 冗談 笑う 笑い 楽しい 面白い 人形 公園 ブランコ 滑り台 手品 魔法 サーカス ピエロ なぞなぞ テレビゲーム ボードゲーム ビー玉 ヨーヨー メリーゴーランド お面 パーティー 景品 シャボン玉 ふざける 鬼ごっこ けんけんぱ 数独 クロスワード クイズ 麻雀 テトリス ポケモン マリオ ガチャ かくれんぼ こま 遊園地 けん玉 あやとり
+es: juego juegos jugar juguete juguetes rompecabezas carta cartas naipes ajedrez dado dados chiste broma risa reír diversión divertido gracioso muñeca columpio tobogán magia circo payaso adivinanza videojuego canica yoyó carrusel máscara truco fiesta premio burbujas travieso tonto escondite rayuela sudoku crucigrama trivia dominó parchís
+@quiet | 安靜與休息 | quiet and rest | 静けさと休み | calma y descanso
+wn: n:rest:2:1 n:silence:2:0 n:sleep:1:0 n:nap:1:0 n:peace:3:0 n:calm:1:0 n:meditation:1:0 n:pause:1:0 n:relaxation:4:0 n:stillness:1:0 n:yawn:1:0 n:hammock:2:0 n:leisure:1:0 n:solitude:1:0 n:slowness:2:0 n:daydream:1:0 n:temple:1:0 n:emptiness:1:0
+en: rest quiet silence silent sleep sleepy nap peace peaceful calm meditation pause relax relaxing still stillness yawn hammock leisure solitude alone slow slowly daydream temple empty nothing tired exhausted weary lazy idle soft gentle hush breathe blank space lull snooze doze unwind
+zh: 休息 安靜 靜 寂靜 睡 睡覺 睏 想睡 午睡 小睡 和平 平靜 冥想 靜坐 暫停 放鬆 不動 打哈欠 吊床 悠閒 獨處 一個人 慢 慢慢 發呆 白日夢 寺 廟 空 空白 沒事 累 好累 疲倦 疲憊 懶 懶洋洋 柔 輕 輕輕 噓 留白 打盹 賴床 放空 耍廢 躺 躺平 喘口氣 歇 靜靜 沉默 慢活 無聊 停
+ja: 休む 休み 静か 静けさ 沈黙 眠る 寝る 眠い 昼寝 平和 穏やか 瞑想 一休み リラックス じっと あくび ハンモック のんびり 一人 ひとり ゆっくり ぼーっと 白昼夢 寺 空っぽ 何もしない 疲れた 疲れ だるい 怠け やわらか そっと 余白 うたた寝 ごろごろ 横になる 一息 暇 退屈
+es: descanso descansar tranquilo silencio dormir sueño siesta paz calma meditación pausa relajar quieto bostezo hamaca ocio soledad solo sola lento despacio ensueño templo vacío nada cansado cansada agotado perezoso suave callado blanco espacio dormitar tumbarse aburrido
+@company | 朋友與人 | friends and people | 友だちと人 | amigos y gente
+wn: n:friend:1:0 n:conversation:1:0 n:neighbor:1:0 n:companion:1:0 n:guest:1:0 n:hug:1:0 n:smile:1:0 n:greeting:1:0 n:classmate:1:0 n:colleague:1:0 n:team:1:0 n:club:2:0 n:stranger:1:0 n:invitation:1:0 n:handshake:1:0 n:chat:1:0 n:people:1:0 n:community:1:0 n:roommate:1:0 n:partner:1:0 n:meeting:2:0 n:reunion:1:0 n:company:5:0 n:friendship:1:0
+en: friend friends conversation talk talking neighbor neighbour companion guest hug smile greeting hello classmate colleague coworker team club stranger invitation handshake chat people community roommate partner meeting reunion company friendship together share sharing visit gather gathering buddy pal crowd we us group phone call text message lonely loneliness boyfriend girlfriend lover date
+zh: 朋友 好友 聊天 講話 說話 對話 鄰居 同伴 夥伴 客人 擁抱 抱 微笑 打招呼 你好 同學 同事 隊 社團 陌生人 邀請 握手 人 人們 社區 室友 伴侶 聚會 重逢 陪伴 陪 友情 一起 分享 拜訪 聚 聚餐 夥伴 我們 大家 群 電話 打電話 訊息 傳訊息 孤單 寂寞 男友 女友 男朋友 女朋友 情人 約會 閨蜜 網友 老朋友 見面 約 想念 同鄉 學長 學姊
+ja: 友だち 友達 友人 会話 話す おしゃべり 隣人 仲間 客 ハグ 抱きしめる 笑顔 挨拶 こんにちは 同級生 同僚 チーム クラブ サークル 知らない人 招待 握手 人 人々 地域 ルームメイト パートナー 集まり 再会 付き添い 友情 一緒 分かち合う 訪ねる 集まる 私たち みんな 電話 メッセージ 寂しい 孤独 彼氏 彼女 恋人 デート 親友 会う 会いたい 先輩
+es: amigo amiga amigos conversación hablar charla charlar vecino vecina compañero compañera invitado abrazo sonrisa saludo hola colega equipo club desconocido invitación gente comunidad pareja reunión reencuentro compañía amistad juntos compartir visitar grupo nosotros teléfono llamar mensaje soledad novio novia cita
+@family | 家人與回憶 | family and memories | 家族と思い出 | familia y recuerdos
+wn: n:family:2:0 n:mother:1:0 n:father:1:0 n:grandma:1:0 n:grandfather:1:0 n:child:1:0 n:baby:1:0 n:sister:1:0 n:brother:1:0 n:childhood:1:0 n:memory:1:0 n:hometown:1:0 n:parent:1:0 n:aunt:1:0 n:uncle:1:0 n:cousin:1:0 n:daughter:1:0 n:son:1:0 n:album:2:0 n:souvenir:2:0 n:nostalgia:1:0 n:birthday:1:0 n:wedding:1:0 n:generation:1:0 n:ancestor:1:0 n:kindergarten:1:0 n:youth:2:0
+en: family mother mom mum father dad grandma grandmother grandpa grandfather child children kid kids baby sister brother childhood memory memories hometown parent parents aunt uncle cousin daughter son album nostalgia birthday wedding generation ancestor kindergarten youth old past remember remembering yesterday long ago younger schoolyard elementary heirloom keepsake reminisce roots
+zh: 家人 家庭 媽媽 母親 媽 爸爸 父親 爸 阿嬤 奶奶 外婆 阿公 爺爺 外公 孩子 小孩 寶寶 嬰兒 姊姊 妹妹 哥哥 弟弟 童年 小時候 回憶 記憶 記得 故鄉 家鄉 老家 父母 阿姨 姑姑 叔叔 舅舅 表哥 堂妹 女兒 兒子 相簿 懷念 懷舊 生日 婚禮 祖先 幼稚園 青春 以前 過去 昨天 從前 很久以前 國小 傳家 念舊 根 想家 鄉愁 團圓 過年 年夜飯 舊照片 往事 小學
+ja: 家族 母 お母さん 父 お父さん おばあちゃん 祖母 おじいちゃん 祖父 子ども 子供 赤ちゃん 姉 妹 兄 弟 子どもの頃 思い出 記憶 覚えている 故郷 ふるさと 実家 両親 親 おば おじ いとこ 娘 息子 アルバム 懐かしい 誕生日 結婚式 先祖 幼稚園 青春 昔 過去 昨日 小学校 形見 ルーツ 里帰り 正月
+es: familia madre mamá padre papá abuela abuelo niño niña niños bebé hermana hermano infancia recuerdo recuerdos memoria pueblo padres tía tío primo prima hija hijo álbum nostalgia cumpleaños boda generación antepasado juventud viejo pasado recordar ayer antes raíces
+@care | 照顧與心意 | care and kindness | 思いやり | el cuidado
+wn: n:care:1:0 n:kindness:1:0 n:gift:1:0 n:help:1:0 n:love:1:0 n:heart:1:0 n:gratitude:1:0 n:volunteer:1:0 n:nurse:1:0 n:comfort:1:0 n:tenderness:3:0 n:charity:5:0 n:forgiveness:1:0 n:blessing:1:0 n:wish:1:0 n:prayer:1:0 n:compassion:1:0 n:promise:1:0 n:trust:3:0 n:hope:1:0 n:donation:1:0 n:present:2:0 n:medicine:2:0 n:healing:1:0
+en: care caring kindness kind gift help helping love heart gratitude grateful thanks thank volunteer nurse comfort tender tenderness charity forgive forgiveness blessing wish prayer pray compassion promise trust hope donate donation present medicine heal healing giving give gentle warmhearted protect support listen cherish nurture
+zh: 照顧 關心 善良 好意 心意 禮物 幫忙 幫助 愛 心 感謝 謝謝 感恩 志工 護理師 安慰 溫柔 慈善 原諒 祝福 願望 許願 祈禱 慈悲 承諾 約定 信任 希望 捐 捐款 送禮 藥 療癒 治癒 給 付出 保護 支持 傾聽 珍惜 呵護 體貼 貼心 守護 陪伴 善意 愛心 祝 心疼 疼 寬容 包容 善待
+ja: 世話 思いやり 優しさ 優しい 親切 贈り物 プレゼント 手伝い 助ける 愛 心 感謝 ありがとう ボランティア 看護師 慰め やさしさ 許す 祝福 願い 祈り 祈る 約束 信頼 希望 寄付 薬 癒し 癒す あげる 守る 支える 聞く 大切 いたわる
+es: cuidado cuidar amabilidad amable regalo ayuda ayudar amor corazón gratitud gracias voluntario enfermera consuelo ternura caridad perdón perdonar bendición deseo oración compasión promesa confianza esperanza donar medicina sanar dar proteger apoyo escuchar apreciar
+@learn | 好奇與學習 | curiosity | 好奇心 | la curiosidad
+wn: n:science:1:0 n:question:1:0 n:school:1:0 n:history:2:0 n:mathematics:1:0 n:number:2:0 n:lesson:1:0 n:knowledge:1:0 n:experiment:1:0 n:teacher:1:0 n:student:1:0 n:curiosity:1:0 n:idea:1:0 n:discovery:1:0 n:mystery:1:0 n:microscope:1:0 n:encyclopedia:1:0 n:geography:1:0 n:biology:1:0 n:chemistry:1:0 n:physics:1:0 n:philosophy:1:0 n:exam:1:0 n:homework:1:0 n:university:3:0 n:classroom:1:0 n:secret:1:0 n:invention:1:0 n:logic:1:0
+en: science question questions school history math mathematics number numbers lesson knowledge experiment teacher student curiosity curious idea ideas discovery mystery microscope encyclopedia geography biology chemistry physics philosophy exam homework university classroom secret invention logic learn learning study studying why how wonder wondering think thinking research fact facts explain puzzle brain mind class course degree thesis paper test
+zh: 科學 問題 疑問 學校 歷史 數學 數字 課 知識 實驗 老師 學生 好奇 點子 想法 發現 謎 神祕 顯微鏡 百科 地理 生物 化學 物理 哲學 考試 作業 功課 大學 教室 秘密 發明 邏輯 學 學習 讀書 念書 為什麼 怎麼 想知道 思考 想 研究 事實 解釋 腦 腦袋 課程 學位 論文 報告 測驗 上課 研究所 博士 期末 期中 自學 語言學 冷知識 道理
+ja: 科学 質問 疑問 学校 歴史 数学 数字 授業 知識 実験 先生 学生 好奇心 アイデア 考え 発見 謎 不思議 顕微鏡 百科事典 地理 生物 化学 物理 哲学 試験 宿題 大学 教室 秘密 発明 論理 学ぶ 勉強 なぜ どうして 知りたい 考える 研究 事実 説明 脳 頭 講座 論文 レポート テスト 豆知識
+es: ciencia pregunta preguntas escuela historia matemáticas número números lección conocimiento experimento maestro profesor estudiante curiosidad curioso idea ideas descubrimiento misterio microscopio enciclopedia geografía biología química física filosofía examen deberes tarea universidad aula secreto invento lógica aprender estudiar porqué cómo pensar investigación hecho explicar cerebro mente clase curso tesis prueba
+@space | 宇宙 | outer space | 宇宙 | el espacio
+wn: n:planet:1:1 n:universe:1:0 n:galaxy:3:0 n:rocket:1:0 n:astronaut:1:0 n:comet:1:0 n:telescope:1:0 n:satellite:1:0 n:meteor:1:0 n:orbit:1:0 n:eclipse:1:0 n:alien:2:0 n:spaceship:1:0 n:gravity:1:0 n:nebula:3:0 n:black_hole:1:0 n:aurora:1:0 n:astronomy:1:0 n:asteroid:1:0 n:solar_system:1:0
+en: planet planets universe galaxy rocket astronaut comet telescope satellite meteor orbit eclipse alien spaceship gravity nebula aurora astronomy asteroid space cosmos mars venus jupiter saturn mercury neptune earth infinite infinity void ufo lightyear cosmic milkyway
+zh: 行星 宇宙 銀河 火箭 太空人 彗星 望遠鏡 衛星 流星 軌道 日食 月食 外星人 太空船 重力 星雲 黑洞 極光 天文 小行星 太陽系 太空 火星 金星 木星 土星 水星 海王星 地球 無限 無盡 虛空 幽浮 光年 星球 銀河系 星際 天文館 隕石
+ja: 惑星 宇宙 銀河 ロケット 宇宙飛行士 彗星 望遠鏡 衛星 流星 軌道 日食 月食 宇宙人 宇宙船 重力 星雲 ブラックホール オーロラ 天文 小惑星 太陽系 火星 金星 木星 土星 水星 海王星 地球 無限 光年 天の川 プラネタリウム 隕石
+es: planeta planetas universo galaxia cohete astronauta cometa telescopio satélite meteoro órbita eclipse extraterrestre nave gravedad nebulosa aurora astronomía asteroide espacio cosmos marte venus júpiter saturno mercurio neptuno tierra infinito vacío ovni
+@tidy | 整理與清爽 | tidying up | 片づけ | ordenar
+wn: n:cleaning:1:0 n:broom:1:0 n:laundry:2:0 n:soap:1:0 n:drawer:1:0 n:closet:3:0 n:towel:1:0 n:dust:1:0 n:sponge:1:0 n:bucket:1:0 n:order:3:0 n:list:1:0 n:hanger:2:0 n:trash:1:0 n:vacuum:4:0 n:mop:1:0 n:dishwashing:1:0 n:folder:2:0 n:label:1:0 n:calendar:1:0 n:schedule:1:0 n:clothing:1:0 n:shirt:1:0 n:sock:1:0 n:washing_machine:1:0 n:toothbrush:1:0
+en: clean cleaning broom laundry soap drawer closet towel dust sponge bucket order list lists hanger trash vacuum mop dishes folder label calendar schedule clothes shirt sock socks tidy organize organise sort sorting declutter wash wipe sweep fold neat fresh messy mess clutter plan planner todo chores recycle polish scrub
+zh: 打掃 清潔 掃 掃把 洗衣 洗衣服 肥皂 抽屜 衣櫃 毛巾 灰塵 海綿 水桶 秩序 清單 衣架 垃圾 吸塵器 拖把 洗碗 資料夾 標籤 行事曆 行程 衣服 襯衫 襪子 整理 收納 分類 斷捨離 洗 擦 摺衣服 整齊 清爽 亂 髒 雜物 計畫 待辦 家事 回收 刷 乾淨 收拾 丟 換季 曬衣服 曬棉被 洗澡 刷牙 規劃 歸位
+ja: 掃除 片づけ 片付け ほうき 洗濯 石けん 引き出し クローゼット タオル ほこり スポンジ バケツ 秩序 リスト ハンガー ごみ 掃除機 モップ 皿洗い フォルダ ラベル カレンダー 予定 服 シャツ 靴下 整理 収納 分類 断捨離 洗う 拭く 掃く 畳む きれい さっぱり 散らかる 汚い 計画 やること 家事 リサイクル 磨く 捨てる 衣替え 歯磨き
+es: limpiar limpieza escoba colada jabón cajón armario toalla polvo esponja cubo orden lista percha basura aspiradora fregona platos carpeta etiqueta calendario horario ropa camisa calcetín calcetines ordenar organizar clasificar lavar barrer doblar limpio fresco desorden plan tareas reciclar pulir fregar tirar
+@warm | 溫暖 | warmth | あたたかさ | el calor
+wn: n:fire:3:0 n:fireplace:1:0 n:summer:1:0 n:sweater:1:0 n:scarf:1:0 n:heat:1:0 n:warmth:1:0 n:stove:2:0 n:glove:2:0 n:sock:1:0 n:campfire:1:0 n:ember:1:0 n:sauna:1:0 n:hot_spring:1:0 n:coat:1:0 n:steam:1:0 n:toast:1:0 n:wool:1:0 n:heater:1:0
+en: fire fireplace summer sweater scarf heat warm warmth glove gloves mittens campfire ember sauna hotspring coat steam hot heater cozy cosy snug bonfire tropical flame toasty fuzzy fleece hoodie july august sunbathe
+zh: 火 壁爐 夏天 夏 毛衣 圍巾 熱 溫暖 暖 暖和 手套 營火 餘燼 三溫暖 溫泉 外套 蒸氣 暖氣 暖爐 熱呼呼 暖暖包 烤火 熱帶 火焰 暖洋洋 刷毛 帽T 七月 八月 日光浴 熱水袋 電熱毯 暖心 熱湯 薑茶 泡腳 炎熱 酷暑 熱情
+ja: 火 暖炉 夏 セーター マフラー 熱 暖かい あたたかい 温かい ぬくもり 手袋 焚き火 サウナ 温泉 コート 湯気 暑い ヒーター ストーブ ぽかぽか カイロ 熱帯 炎 フリース パーカー 七月 八月 日光浴 湯たんぽ こたつ 足湯
+es: fuego chimenea verano jersey suéter bufanda calor cálido tibio guante guantes fogata brasa sauna termas abrigo vapor caliente calefacción hoguera tropical llama julio agosto estufa
+@cold | 冬天與雪 | winter and snow | 冬と雪 | invierno y nieve
+wn: n:snow:1:1 n:snow:2:0 n:ice:1:0 n:winter:1:0 n:frost:1:0 n:snowman:1:0 n:snowflake:1:0 n:glacier:1:0 n:iceberg:1:0 n:sled:1:0 n:ski:1:0 n:cold:3:0 n:icicle:1:0 n:polar_bear:1:0 n:igloo:1:0 n:north:3:0 n:blizzard:1:0 n:christmas:2:0
+en: snow ice winter frost snowman snowflake glacier iceberg sled ski skiing cold icicle igloo north blizzard christmas freezing frozen chilly cool chill arctic polar december january february white shiver hail sleet reindeer
+zh: 雪 下雪 冰 冬天 冬 霜 雪人 雪花 冰河 冰山 雪橇 滑雪 冷 好冷 冰柱 北極熊 冰屋 北方 暴風雪 聖誕 聖誕節 結冰 冷凍 涼 涼爽 涼涼 冰涼 北極 極地 十二月 一月 二月 發抖 冰雹 馴鹿 寒流 寒冷 冷氣 冰塊 雪景 冰雪 耶誕
+ja: 雪 氷 冬 霜 雪だるま 雪の結晶 氷河 氷山 そり スキー 寒い 冷たい つらら 白くま 北極熊 かまくら 北 吹雪 クリスマス 凍る 涼しい ひんやり 北極 十二月 一月 二月 震える ひょう トナカイ 寒波 氷点下
+es: nieve hielo invierno escarcha muñeco copo glaciar témpano trineo esquí esquiar frío carámbano iglú norte ventisca navidad helado congelado fresco ártico polar diciembre enero febrero temblar granizo reno
+@scent | 氣味 | scents | 香り | los aromas
+wn: n:smell:1:1 n:perfume:1:0 n:incense:1:0 n:fragrance:1:0 n:aroma:2:0 n:nose:1:0 n:lavender:1:0 n:vanilla:2:0 n:cinnamon:3:0 n:sandalwood:1:0 n:scent:1:0
+en: smell scent perfume incense fragrance aroma nose sniff fragrant lavender vanilla cinnamon sandalwood soap shampoo eucalyptus citrus petrichor cedar essential
+zh: 氣味 味道 香 香味 香水 線香 薰香 香氣 鼻子 聞 好香 薰衣草 香草 肉桂 檀香 肥皂 洗髮精 尤加利 柑橘 雨後的味道 精油 香氛 香皂 花香 木質 茶香 咖啡香 曬過的棉被 草味 香包 艾草 樟腦
+ja: におい 匂い 香り 香水 お香 線香 鼻 嗅ぐ いい匂い ラベンダー バニラ シナモン 白檀 石けん シャンプー ユーカリ 柑橘 雨上がり 精油 アロマ 金木犀 ヒノキ
+es: olor aroma perfume incienso fragancia nariz oler fragante lavanda vainilla canela sándalo jabón champú eucalipto cítrico esencia
+@sound | 聲音 | sounds | 音 | los sonidos
+wn: n:sound:1:0 n:sound:2:0 n:voice:1:0 n:bell:1:0 n:echo:1:0 n:radio:1:0 n:whisper:1:0 n:noise:1:0 n:ear:1:0 n:murmur:1:0 n:hum:1:0 n:chime:1:0 n:tick:1:0 n:podcast:1:0 n:clap:1:0 n:footstep:1:0 n:rustle:1:0 n:ring:5:0
+en: sound sounds voice voices bell echo radio whisper noise ear ears murmur hum chime tick ticking podcast clap footsteps rustle ring listen listening hear hearing loud volume white-noise asmr tone speak accent recording microphone speaker
+zh: 聲音 聲 嗓音 鈴 鈴聲 回音 收音機 悄悄話 低語 噪音 耳朵 呢喃 嗡 風鈴 滴答 podcast 拍手 掌聲 腳步聲 沙沙 響 聽 聆聽 聽見 大聲 音量 白噪音 語調 說 口音 錄音 麥克風 喇叭 鐘聲 蟲鳴 雨聲 安靜的聲音 廣播 耳語 吵
+ja: 音 声 鈴 ベル こだま ラジオ ささやき 雑音 耳 つぶやき ハミング 風鈴 チクタク ポッドキャスト 拍手 足音 ざわざわ 鳴る 聞く 聴く 大きい音 音量 ホワイトノイズ 話す 訛り 録音 マイク スピーカー 鐘 虫の声 うるさい
+es: sonido sonidos voz voces campana eco radio susurro ruido oído oreja murmullo zumbido tictac pódcast aplauso pasos crujido sonar escuchar oír fuerte volumen tono hablar acento grabación micrófono altavoz
+@old | 舊時光與傳統 | old things and traditions | 古いものと伝統 | lo antiguo y las tradiciones
+wn: n:museum:1:0 n:antique:2:0 n:castle:2:0 n:tradition:2:0 n:festival:1:0 n:ruin:2:0 n:shrine:1:0 n:temple:1:0 n:legend:1:0 n:folklore:1:0 n:ritual:1:0 n:ancestor:1:0 n:heritage:2:0 n:century:1:0 n:clock:1:0 n:statue:1:0 n:palace:1:0 n:church:2:0 n:monument:1:0 n:holiday:2:0 n:kimono:1:0 n:lantern:1:0 n:calligraphy:1:0 n:era:1:0 n:coin:1:0 n:archive:1:0
+en: museum antique castle tradition traditional festival ruin ruins shrine temple legend folklore ritual heritage century clock statue palace church monument holiday kimono calligraphy era coin archive ancient vintage retro old-fashioned classic history historic dynasty folk custom ceremony relic pagoda cathedral medieval
+zh: 博物館 古董 城堡 傳統 節日 慶典 祭典 遺跡 神社 寺廟 廟 傳說 民俗 儀式 祖先 遺產 世紀 時鐘 鐘 雕像 宮殿 教堂 紀念碑 假日 和服 燈籠 書法 時代 硬幣 檔案 古老 古 復古 老派 經典 歷史 朝代 習俗 典禮 文物 塔 中世紀 古蹟 老屋 老街 廟會 中秋 端午 元宵 春節 過節 古早 古早味 懷舊 眷村 三合院 故宮 漢服 旗袍
+ja: 博物館 骨董 城 伝統 祭り お祭り 遺跡 神社 寺 お寺 伝説 民俗 儀式 先祖 遺産 世紀 時計 像 宮殿 教会 記念碑 祝日 着物 提灯 書道 時代 硬貨 古い 昔ながら レトロ 古典 歴史 風習 式 文化財 塔 中世 古民家 盆踊り 正月 七夕 浴衣 昭和
+es: museo antigüedad castillo tradición tradicional festival fiesta ruina ruinas santuario templo leyenda folclore ritual herencia siglo reloj estatua palacio iglesia monumento kimono caligrafía época moneda archivo antiguo retro clásico historia costumbre ceremonia reliquia catedral medieval
+@tech | 機器與螢幕 | machines and screens | 機械と画面 | máquinas y pantallas
+wn: n:machine:1:0 n:computer:1:0 n:robot:1:0 n:telephone:1:0 n:clock:1:0 n:television:2:0 n:internet:1:0 n:keyboard:1:0 n:screen:3:0 n:battery:2:0 n:engine:1:0 n:gear:1:0 n:wire:1:0 n:electricity:1:0 n:code:3:0 n:software:1:0 n:button:2:0 n:switch:1:0 n:laptop:1:0 n:cellphone:1:0 n:website:1:0 n:email:1:0 n:video:1:0 n:program:7:0 n:gadget:1:0
+en: machine machines computer robot telephone phone television tv internet keyboard screen battery engine gear wire electricity code coding software button switch laptop cellphone smartphone website email video program gadget app apps digital pixel online data ai algorithm tablet console circuit chip tech technology electric wifi notification scroll scrolling
+zh: 機器 電腦 機器人 電話 手機 電視 網路 鍵盤 螢幕 電池 引擎 齒輪 電線 電 程式 寫程式 軟體 按鈕 開關 筆電 網站 電子郵件 信箱 影片 小工具 數位 像素 上網 資料 演算法 平板 主機 電路 晶片 科技 電動 通知 滑手機 追劇 YouTube 遊戲機 耳機 充電 工程師 AI 人工智慧 代碼 當機 訊號
+ja: 機械 コンピューター パソコン ロボット 電話 スマホ 携帯 テレビ インターネット ネット キーボード 画面 電池 エンジン 歯車 電線 電気 コード プログラム ソフト ボタン スイッチ ノートパソコン サイト メール 動画 ガジェット アプリ デジタル ピクセル オンライン データ アルゴリズム タブレット ゲーム機 回路 チップ 技術 通知 充電 エンジニア
+es: máquina máquinas ordenador computadora robot teléfono móvil celular televisión internet teclado pantalla batería motor engranaje cable electricidad código programa botón interruptor portátil sitio correo vídeo aparato aplicación digital píxel datos algoritmo tableta consola circuito tecnología eléctrico notificación
+@work | 工作與忙 | work and busy days | 仕事と忙しさ | el trabajo
+wn: n:work:1:0 n:job:1:0 n:office:1:0 n:deadline:1:0 n:money:1:0 n:boss:1:0 n:salary:1:0 n:career:1:0 n:task:1:0 n:project:1:0 n:business:1:0 n:desk:1:0 n:overtime:1:0 n:interview:1:0 n:company:1:0 n:effort:2:0 n:responsibility:1:0 n:duty:1:0 n:pressure:2:0 n:hurry:1:0 n:rush:1:0 n:burden:1:0
+en: work working job office deadline money boss salary career task tasks project business desk overtime interview company effort responsibility duty pressure hurry rush burden busy stress stressed tired overwork commute report presentation client application resume shift monday goal productivity grind hustle
+zh: 工作 上班 職場 辦公室 期限 截止 錢 老闆 主管 薪水 職涯 任務 專案 生意 辦公桌 加班 面試 公司 努力 責任 義務 壓力 趕 急 匆忙 負擔 忙 忙碌 好忙 過勞 通勤 報告 簡報 客戶 申請 履歷 輪班 星期一 目標 效率 拚 打工 下班 會議 開會 交件 死線 進度 實習 求職 轉職 績效 業績 加油
+ja: 仕事 働く 職場 オフィス 締め切り お金 上司 給料 キャリア 課題 プロジェクト ビジネス 机 残業 面接 会社 努力 責任 義務 プレッシャー 急ぐ 負担 忙しい ストレス 働きすぎ 通勤 報告 プレゼン 客 申請 履歴書 シフト 月曜日 目標 効率 バイト 退勤 会議 進捗 就活 転職
+es: trabajo trabajar empleo oficina plazo dinero jefe jefa sueldo salario carrera tarea proyecto negocio escritorio entrevista empresa esfuerzo responsabilidad deber presión prisa carga ocupado ocupada estrés informe presentación cliente solicitud currículum turno lunes meta reunión
+@comfort | 心裡重重的時候 | when things feel heavy | 心が重いとき | cuando todo pesa
+wn: n:sadness:1:1 n:fear:1:0 n:anxiety:2:0 n:anger:1:0 n:worry:2:0 n:tear:1:0 n:loneliness:1:0 n:fatigue:1:0 n:sigh:1:0 n:regret:1:0 n:shame:1:0 n:confusion:2:0 n:doubt:1:0 n:disappointment:1:0 n:frustration:1:0 n:boredom:1:0 n:ache:1:0 n:homesickness:1:0 n:jealousy:1:0 n:grief:1:0 n:nervousness:1:0 n:irritation:1:0 n:embarrassment:1:0
+en: sad sadness fear afraid scared anxiety anxious anger angry worry worried tear tears cry crying lonely loneliness fatigue sigh regret shame confusion confused doubt disappointed disappointment frustration frustrated bored boredom ache homesick jealous grief nervous irritated embarrassed heavy lost stuck numb blue down gloomy upset hurt overwhelmed tense uneasy awkward messy pain weary restless panic melancholy
+zh: 難過 傷心 悲傷 害怕 怕 恐懼 焦慮 不安 生氣 憤怒 擔心 煩 煩惱 眼淚 哭 想哭 孤單 寂寞 疲勞 嘆氣 後悔 丟臉 羞愧 困惑 迷惘 懷疑 失望 挫折 無聊 痛 想家 嫉妒 緊張 煩躁 尷尬 沉重 迷失 卡住 麻木 憂鬱 低落 鬱悶 委屈 受傷 崩潰 心累 心痛 心酸 空虛 厭世 無力 不開心 悶 慌 糾結 混亂 茫然 自責 內耗 厭倦 喪 苦 苦悶 心煩 好煩 壓抑 脆弱 沮喪 無助 害羞 怕生
+ja: 悲しい 悲しみ 怖い 恐れ 不安 怒り 怒る 心配 悩み 涙 泣く 泣きたい 寂しい 孤独 疲労 ため息 後悔 恥ずかしい 混乱 迷い 疑い がっかり 失望 挫折 退屈 痛み ホームシック 嫉妬 緊張 イライラ 気まずい 重い 行き詰まり 憂うつ 落ち込む もやもや つらい 傷つく 限界 しんどい むなしい 無力 焦り 苦しい 弱い
+es: triste tristeza miedo asustado ansiedad ansioso enojo enfado enfadado preocupación preocupado lágrima lágrimas llorar solo soledad fatiga suspiro arrepentimiento vergüenza confusión confundido duda decepción frustración aburrimiento dolor morriña celos nervioso irritado pesado perdido atascado melancolía desanimado herido agobiado tenso inquieto angustia pena
+@joy | 開心與期待 | gladness and looking forward | うれしさと楽しみ | alegría e ilusión
+wn: n:joy:1:1 n:happiness:1:0 n:smile:1:0 n:celebration:1:0 n:excitement:1:0 n:delight:1:0 n:luck:1:0 n:surprise:1:0 n:pride:1:0 n:wonder:1:0 n:courage:1:0 n:freedom:1:0 n:success:1:0 n:dream:3:0 n:energy:2:0 n:enthusiasm:1:0 n:satisfaction:1:0 n:relief:1:0 n:fireworks:1:0 n:confetti:1:0 n:cheer:1:0 n:optimism:1:0
+en: joy happy happiness smile celebrate celebration excited excitement delight delighted luck lucky surprise proud pride wonder wonderful courage brave freedom free success dream energy enthusiasm satisfied relief relieved fireworks confetti cheer cheerful optimism glad bright lively thrilled eager hopeful content grateful good great awesome amazing yay win new begin beginning start fresh sparkle
+zh: 開心 快樂 高興 幸福 笑容 慶祝 興奮 喜悅 幸運 好運 驚喜 驕傲 奇妙 美好 勇氣 勇敢 自由 成功 夢想 活力 熱情 滿足 鬆一口氣 煙火 彩帶 歡呼 樂觀 愉快 雀躍 期待 希望 知足 感動 好棒 很棒 太好了 耶 贏 新 開始 新的開始 出發 閃亮 喜歡 心動 爽 舒服 自在 輕鬆 暢快 小確幸 嗨 療癒 可愛 萌 圓滿 順利 光明
+ja: 喜び 嬉しい うれしい 幸せ 笑顔 祝う お祝い わくわく ワクワク 楽しみ 幸運 ラッキー 驚き 誇り 不思議 素敵 勇気 自由 成功 夢 元気 情熱 満足 ほっとする 花火 紙吹雪 応援 楽観 明るい 期待 希望 感動 最高 やった 勝つ 新しい 始まり きらきら 好き ときめき 気持ちいい 気楽 かわいい 順調
+es: alegría feliz felicidad sonrisa celebrar celebración emocionado emoción deleite suerte afortunado sorpresa orgullo maravilla maravilloso valor valiente libertad libre éxito energía entusiasmo satisfecho alivio fuegos confeti ánimo optimismo contento animado ilusión esperanza genial increíble ganar nuevo comienzo empezar chispa gustar lindo

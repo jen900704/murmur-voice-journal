@@ -9,6 +9,7 @@ import { glyph, ringPath, lineChart } from './viz.js';
 import * as db from './db.js';
 import { createNightView, isEvening } from './night-view.js';
 import { createExtras } from './extras.js';
+import { createIdeas } from './inspire/ideas-view.js';
 import { checkRisk, softOnly, softLine, helpList } from './safety.js';
 import { MODELS as AI_MODELS } from './ai-models.js';
 import { DAILY, promptOfDay } from './prompts.js';
@@ -1938,7 +1939,7 @@ function viewAbout() {
       'details',
       { class: 'about-more' },
       h('summary', {}, h('h2', { class: 'inline' }, t('testedTitle'))),
-      h('ul', { class: 'plain-list' }, t('testedItems').map(([text, path]) => h('li', {}, h('a', { href: `https://github.com/jen900704/murmur-voice-journal/blob/main/${path}`, rel: 'noopener' }, text))))
+      h('ul', { class: 'plain-list' }, t('testedItems').map(([text, path]) => h('li', {}, h('a', { href: `https://github.com/jen900704/murmur-voice-journal/blob/main/${path}`, rel: 'noopener noreferrer' }, text))))
     ),
     h(
       'details',
@@ -1946,7 +1947,7 @@ function viewAbout() {
       h('summary', {}, h('h2', { class: 'inline' }, t('installTitle'))),
       h('p', { class: 'small' }, t('installHint'))
     ),
-    h('p', { class: 'muted small' }, h('a', { href: 'https://github.com/jen900704/murmur-voice-journal', rel: 'noopener' }, t('sourceCode')), marks(getLang()).stop, t('methodsNote'))
+    h('p', { class: 'muted small' }, h('a', { href: 'https://github.com/jen900704/murmur-voice-journal', rel: 'noopener noreferrer' }, t('sourceCode')), marks(getLang()).stop, t('methodsNote'))
   );
   return wrap;
 }
@@ -1990,7 +1991,7 @@ let lensView = null;
 function loadLens() {
   if (!loadLens.p) {
     loadLens.p = import('./lens-view.js').then(({ createLensView }) => {
-      lensView = createLensView({ h, add, getLang, rerender: render, toast, db, openGentle: () => extras.openGentle(), openCalm, openWriting, openResources, openHelp });
+      lensView = createLensView({ h, add, getLang, rerender: render, toast, db, openGentle: () => extras.openGentle(), openCalm, openWriting, openResources, openHelp, ideasEntry: () => ideas.entryCard() });
       if (state.tab === 'lens') render();
       return lensView;
     });
@@ -2037,6 +2038,8 @@ const extras = createExtras({
   openBreathe: () => openCalm(),
   openWriting: () => openWriting(),
 });
+// three words to a few small ideas (js/inspire/): its own sheet, opened from 換角度
+const ideas = createIdeas({ h, getLang, db, openSheet, closeSheet, toast, openGentle: () => extras.openGentle() });
 // whether the browser's own model is ready (asked once; Chrome's Prompt API, guarded)
 function deviceModelReady() {
   if (deviceModelReady.v === undefined) {
@@ -2161,6 +2164,12 @@ const nightView = createNightView({
   },
   latestMood,
   openGentle: () => extras.openGentle(),
+  // the finished card says where the postcard is kept; this goes there
+  openNights: () => {
+    state.journalMode = 'nights';
+    if (location.hash === '#journal') render();
+    else location.hash = '#journal';
+  },
 });
 
 // The language switch: the locale file is read first (ja, es and zh-CN have one), then every

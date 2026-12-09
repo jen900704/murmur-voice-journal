@@ -1,0 +1,550 @@
+# Ideas for the word recommender. A group line starts with #G:
+#   #G id | category | setting (in/out/any) | energy 1-3 | link 1/0 | base themes | en frame | zh frame | ja frame | es frame
+# then one idea per line:  en ; zh ; ja ; es ; extra themes
+# In a group with link 1 each term is a plain name that can be looked up (Wikipedia search in the
+# person's language); a leading article is dropped from the query. Nothing here costs much, and
+# nothing involves alcohol, betting, dieting or hard exercise.
+#G listen | music | in | 1 | 1 | music sound | Listen to {x} | 聽一點{x} | {x}を聴いてみる | Escucha {x}
+bossa nova ; 巴薩諾瓦 ; ボサノヴァ ; bossa nova ; warm sea
+city pop ; City Pop ; シティ・ポップ ; city pop ; city night old
+gamelan ; 甘美朗 ; ガムラン ; gamelán ; old water
+fado ; 法朵 ; ファド ; fado ; sea comfort
+ambient music ; 氛圍音樂 ; アンビエント ; música ambiental ; quiet space
+lo-fi music ; Lo-fi 音樂 ; ローファイ ; música lo-fi ; work tech
+Baroque music ; 巴洛克音樂 ; バロック音楽 ; música barroca ; old learn
+cool jazz ; 酷派爵士 ; クール・ジャズ ; cool jazz ; night city
+film music ; 電影配樂 ; 映画音楽 ; música de cine ; art family
+a cappella ; 阿卡貝拉 ; ア・カペラ ; música a capela ; company
+folk music ; 民謠 ; 民謡 ; música folclórica ; old family travel
+flamenco ; 佛朗明哥 ; フラメンコ ; flamenco ; warm body
+reggae ; 雷鬼音樂 ; レゲエ ; reggae ; warm sea joy
+swing music ; 搖擺樂 ; スウィング・ジャズ ; swing ; joy body old
+minimal music ; 極簡音樂 ; ミニマル・ミュージック ; música minimalista ; tech tidy space
+choral music ; 合唱 ; 合唱 ; música coral ; company sky
+video game music ; 電玩音樂 ; ゲーム音楽 ; música de videojuegos ; play tech
+Gregorian chant ; 葛利果聖歌 ; グレゴリオ聖歌 ; canto gregoriano ; old quiet
+tango ; 探戈 ; タンゴ ; tango ; city night body
+waltz ; 華爾滋 ; ワルツ ; vals ; joy old body
+blues ; 藍調 ; ブルース ; blues ; comfort night rain
+bluegrass ; 藍草音樂 ; ブルーグラス ; bluegrass ; mountain company trees
+chamber music ; 室內樂 ; 室内楽 ; música de cámara ; home quiet
+a string quartet ; 弦樂四重奏 ; 弦楽四重奏 ; un cuarteto de cuerda ; company trees
+soul music ; 靈魂樂 ; ソウルミュージック ; soul ; care warm
+#G instrument | music | in | 1 | 1 | music sound | Find out what {x} sounds like | 找找看{x}是什麼聲音 | {x}の音を探して聴く | Busca cómo suena {x}
+the harp ; 豎琴 ; ハープ ; el arpa ; sky quiet
+the cello ; 大提琴 ; チェロ ; el violonchelo ; comfort trees
+the guzheng ; 古箏 ; 古筝 ; el guzheng ; old water
+the shakuhachi ; 尺八 ; 尺八 ; el shakuhachi ; sky old trees
+the kalimba ; 卡林巴琴 ; カリンバ ; la kalimba ; play making
+the erhu ; 二胡 ; 二胡 ; el erhu ; old family
+a music box ; 音樂盒 ; オルゴール ; una caja de música ; family night play
+the handpan ; 手碟 ; ハンドパン ; el handpan ; space quiet
+the ukulele ; 烏克麗麗 ; ウクレレ ; el ukelele ; play warm sea
+taiko drums ; 太鼓 ; 和太鼓 ; el taiko ; body joy old
+the ocarina ; 陶笛 ; オカリナ ; la ocarina ; birds making mountain
+the accordion ; 手風琴 ; アコーディオン ; el acordeón ; city travel old
+the marimba ; 馬林巴琴 ; マリンバ ; la marimba ; trees play warm
+the theremin ; 特雷門琴 ; テルミン ; el theremín ; tech space
+a rainstick ; 雨聲棒 ; レインスティック ; un palo de lluvia ; rain making
+the oboe ; 雙簧管 ; オーボエ ; el oboe ; birds trees
+the celesta ; 鋼片琴 ; チェレスタ ; la celesta ; night cold play
+a singing bowl ; 頌缽 ; シンギングボウル ; un cuenco tibetano ; quiet scent old
+the banjo ; 斑鳩琴 ; バンジョー ; el banjo ; travel joy
+the glockenspiel ; 鐘琴 ; グロッケンシュピール ; el glockenspiel ; light cold play
+wind chimes ; 風鈴 ; 風鈴 ; un carillón de viento ; sky warm home
+the harmonica ; 口琴 ; ハーモニカ ; la armónica ; travel family
+the pipa ; 琵琶 ; 琵琶 ; la pipa ; old words
+the sitar ; 西塔琴 ; シタール ; el sitar ; travel scent
+#G craft | craft | in | 1 | 1 | making | Try {x} | 試試{x} | {x}をやってみる | Prueba {x}
+origami ; 摺紙 ; 折り紙 ; el origami ; play birds
+watercolour painting ; 水彩畫 ; 水彩画 ; la acuarela ; art water
+knitting ; 編織 ; 編み物 ; el tejido de punto ; warm home cold
+embroidery ; 刺繡 ; 刺繍 ; el bordado ; plants art
+calligraphy ; 書法 ; 書道 ; la caligrafía ; words old quiet
+collage ; 拼貼 ; コラージュ ; el collage ; art words tidy
+linocut printing ; 橡膠版畫 ; リノカット ; el linograbado ; art
+pressed flowers ; 押花 ; 押し花 ; las flores prensadas ; plants words
+kirigami ; 剪紙 ; 切り紙 ; el kirigami ; cold art old
+macramé ; 繩結編織 ; マクラメ ; el macramé ; home plants
+sashiko stitching ; 刺子繡 ; 刺し子 ; el sashiko ; tidy old care
+bookbinding ; 手工書裝幀 ; 製本 ; la encuadernación ; words
+paper marbling ; 浮水染 ; マーブリング ; el papel marmoleado ; water art
+crochet ; 鉤針編織 ; かぎ針編み ; el ganchillo ; warm play
+needle felting ; 羊毛氈 ; 羊毛フェルト ; el fieltro con aguja ; animals pets
+kintsugi ; 金繼 ; 金継ぎ ; el kintsugi ; care old comfort light
+quilling ; 捲紙 ; ペーパークイリング ; la filigrana de papel ; plants art
+decoupage ; 蝶古巴特 ; デコパージュ ; el decoupage ; home old
+weaving ; 手織 ; 手織り ; el tejido en telar ; old home
+wood carving ; 木雕 ; 木彫り ; la talla de madera ; trees animals
+a mobile ; 吊飾 ; モビール ; un móvil colgante ; sky home birds
+a pinwheel ; 風車 ; かざぐるま ; un molinillo de viento ; sky play
+rubber stamp carving ; 橡皮章 ; 消しゴムはんこ ; los sellos de goma ; words play
+a zine ; 小誌 ; ジン ; un fanzine ; words art company
+friendship bracelets ; 幸運手環 ; ミサンガ ; las pulseras de hilo ; company care
+papier-mâché ; 紙漿雕塑 ; 張り子 ; el papel maché ; play animals
+beadwork ; 串珠 ; ビーズ細工 ; la bisutería de cuentas ; light art
+cyanotype ; 藍曬 ; サイアノタイプ ; la cianotipia ; light plants art
+suminagashi ; 墨流し ; 墨流し ; el suminagashi ; water quiet
+a terrarium ; 生態瓶 ; テラリウム ; un terrario ; plants bugs home
+pottery ; 陶藝 ; 陶芸 ; la cerámica ; cook home mountain
+tie-dye ; 紮染 ; 絞り染め ; el teñido anudado ; art water joy
+#G cook | cook | in | 2 | 1 | cook food | Make {x} | 做{x} | {x}を作る | Prepara {x}
+onigiri ; 飯糰 ; おにぎり ; unos onigiri ; travel home
+miso soup ; 味噌湯 ; 味噌汁 ; una sopa de miso ; warm comfort
+congee ; 粥 ; お粥 ; un congee ; comfort family warm
+pancakes ; 鬆餅 ; パンケーキ ; unas tortitas ; sweet light joy
+tamagoyaki ; 玉子燒 ; 卵焼き ; un tamagoyaki ; birds family
+French toast ; 法式吐司 ; フレンチトースト ; unas torrijas ; sweet light
+hot chocolate ; 熱可可 ; ホットチョコレート ; un chocolate caliente ; drink warm cold sweet
+ginger tea ; 薑茶 ; 生姜湯 ; una infusión de jengibre ; drink warm rain
+lemonade ; 檸檬水 ; レモネード ; una limonada ; drink light warm
+fruit salad ; 水果沙拉 ; フルーツサラダ ; una macedonia ; art joy
+ochazuke ; 茶泡飯 ; お茶漬け ; un ochazuke ; drink night quiet
+tomato soup ; 番茄湯 ; トマトスープ ; una sopa de tomate ; warm art rain
+banana bread ; 香蕉蛋糕 ; バナナブレッド ; un pan de plátano ; sweet home scent
+scallion pancakes ; 蔥油餅 ; 葱油餅 ; unas tortitas de cebolleta ; family old city
+guacamole ; 酪梨醬 ; ワカモレ ; un guacamole ; company joy plants
+hummus ; 鷹嘴豆泥 ; フムス ; un hummus ; company travel
+an omelette ; 歐姆蛋 ; オムレツ ; una tortilla francesa ; birds light
+rice pudding ; 米布丁 ; ライスプディング ; un arroz con leche ; sweet family comfort
+popcorn ; 爆米花 ; ポップコーン ; unas palomitas ; play art sound
+oatmeal ; 燕麥粥 ; オートミール ; unas gachas de avena ; light warm quiet
+tangyuan ; 湯圓 ; 湯円 ; unos tangyuan ; sweet family cold old
+dumplings ; 水餃 ; 水餃子 ; unas empanadillas chinas ; family company making
+a sandwich ; 三明治 ; サンドイッチ ; un sándwich ; travel work
+gazpacho ; 西班牙冷湯 ; ガスパチョ ; un gazpacho ; warm light plants
+masala chai ; 印度奶茶 ; マサラチャイ ; un chai ; drink scent travel
+dango ; 糰子 ; 団子 ; unos dango ; sweet old night
+baked sweet potato ; 烤地瓜 ; 焼き芋 ; un boniato asado ; warm cold family sweet
+egg drop soup ; 蛋花湯 ; かきたま汁 ; una sopa de huevo ; warm birds comfort
+shaved ice ; 剉冰 ; かき氷 ; un granizado ; cold sweet warm
+barley tea ; 麥茶 ; 麦茶 ; un té de cebada ; drink warm family
+cinnamon toast ; 肉桂吐司 ; シナモントースト ; una tostada con canela ; sweet scent light
+pickled vegetables ; 醃漬小菜 ; 浅漬け ; unos encurtidos ; old plants tidy
+#G lookup | learn | in | 1 | 1 | learn | Read about {x} for ten minutes | 花十分鐘讀讀{x}的事 | {x}について10分だけ調べる | Lee diez minutos sobre {x}
+tides ; 潮汐 ; 潮汐 ; las mareas ; sea night
+the aurora ; 極光 ; オーロラ ; la aurora polar ; space cold sky light
+bioluminescence ; 生物發光 ; 生物発光 ; la bioluminiscencia ; sea night bugs light
+constellations ; 星座 ; 星座 ; las constelaciones ; night space old
+tardigrades ; 水熊蟲 ; クマムシ ; los tardígrados ; bugs space water
+octopuses ; 章魚 ; タコ ; los pulpos ; sea animals
+bird migration ; 鳥類遷徙 ; 渡り鳥 ; la migración de las aves ; birds travel sky
+moss ; 苔蘚 ; コケ植物 ; el musgo ; plants rain trees quiet
+lichen ; 地衣 ; 地衣類 ; los líquenes ; mountain trees plants
+cloud types ; 雲的種類 ; 雲形 ; los tipos de nubes ; sky rain
+rainbows ; 彩虹 ; 虹 ; el arcoíris ; rain light art joy
+snowflakes ; 雪花 ; 雪の結晶 ; los copos de nieve ; cold art
+lighthouses ; 燈塔 ; 灯台 ; los faros ; sea night light travel
+the tea ceremony ; 茶道 ; 茶道 ; la ceremonia del té ; drink old quiet
+hot springs ; 溫泉 ; 温泉 ; las aguas termales ; water warm mountain
+bonsai ; 盆景 ; 盆栽 ; el bonsái ; trees home old care
+the Milky Way ; 銀河 ; 天の川 ; la Vía Láctea ; space night
+fireflies ; 螢火蟲 ; ホタル ; las luciérnagas ; bugs night light
+honeybees ; 蜜蜂 ; ミツバチ ; las abejas ; bugs plants sweet company
+mycelium ; 菌絲體 ; 菌糸体 ; el micelio ; trees plants company
+petrichor ; 潮土油 ; ペトリコール ; el petricor ; rain scent
+sea glass ; 海玻璃 ; シーグラス ; el vidrio marino ; sea light mountain art
+capybaras ; 水豚 ; カピバラ ; los capibaras ; animals water quiet company
+sea otters ; 海獺 ; ラッコ ; las nutrias marinas ; sea animals care
+red pandas ; 小貓熊 ; レッサーパンダ ; los pandas rojos ; animals trees
+axolotls ; 墨西哥鈍口螈 ; ウーパールーパー ; los ajolotes ; water animals joy
+murmuration ; 椋鳥群飛 ; ムクドリの群れ ; las bandadas de estorninos ; birds sky company
+the blue hour ; 藍調時刻 ; ブルーアワー ; la hora azul ; night light art sky
+tree rings ; 年輪 ; 年輪 ; los anillos de los árboles ; trees old family
+dew ; 露水 ; 露 ; el rocío ; light plants water rain
+the Moon's phases ; 月相 ; 月相 ; las fases de la Luna ; night space
+sand ; 沙子 ; 砂 ; la arena ; sea mountain tidy
+whale song ; 鯨歌 ; クジラの歌 ; el canto de las ballenas ; sea sound music
+the origin of paper ; 造紙術 ; 製紙 ; la historia del papel ; words old making
+sundials ; 日晷 ; 日時計 ; los relojes de sol ; light old tech
+kites ; 風箏 ; 凧 ; las cometas ; sky play old
+semaphore flags ; 旗語 ; 手旗信号 ; el semáforo de banderas ; sea words sky
+cat communication ; 貓的溝通方式 ; 猫のコミュニケーション ; la comunicación felina ; pets sound
+dog breeds ; 犬種 ; 犬種 ; las razas de perros ; pets family
+the history of bread ; 麵包的歷史 ; パンの歴史 ; la historia del pan ; sweet old cook
+natural dyes ; 天然染料 ; 草木染め ; los tintes naturales ; art plants making
+the colour indigo ; 靛藍 ; 藍色 ; el color añil ; art old sea
+hedgehogs ; 刺蝟 ; ハリネズミ ; los erizos ; animals night plants
+snow monkeys ; 日本獼猴 ; ニホンザル ; los macacos japoneses ; animals cold warm water
+tea plants ; 茶樹 ; チャノキ ; la planta del té ; drink plants mountain
+coffee beans ; 咖啡豆 ; コーヒー豆 ; los granos de café ; drink travel scent
+morse code ; 摩斯電碼 ; モールス符号 ; el código morse ; tech sound words
+trains ; 火車 ; 鉄道 ; los trenes ; travel tech old
+subway maps ; 地鐵路線圖 ; 路線図 ; los mapas del metro ; city travel art
+vending machines ; 自動販賣機 ; 自動販売機 ; las máquinas expendedoras ; city tech drink
+pixel art ; 像素藝術 ; ドット絵 ; el pixel art ; tech art play
+robots ; 機器人 ; ロボット ; los robots ; tech play
+board game history ; 桌上遊戲的歷史 ; ボードゲームの歴史 ; la historia de los juegos de mesa ; play old company
+#G outing | outing | out | 2 | 1 | travel | Go to {x} and stay a while | 去{x}待一下 | {x}に行って、少しすごす | Ve a {x} y quédate un rato
+a public library ; 圖書館 ; 図書館 ; una biblioteca ; words quiet city learn
+a botanical garden ; 植物園 ; 植物園 ; un jardín botánico ; plants trees light
+a bakery ; 麵包店 ; パン屋 ; una panadería ; sweet scent city
+a morning market ; 早市 ; 朝市 ; un mercado matutino ; food city light company
+a riverside path ; 河濱步道 ; 河川敷 ; un paseo fluvial ; water body sky
+a neighbourhood park ; 附近的公園 ; 近所の公園 ; un parque de barrio ; trees play birds
+a museum ; 博物館 ; 博物館 ; un museo ; old learn art
+an aquarium ; 水族館 ; 水族館 ; un acuario ; sea water animals quiet
+a second-hand bookshop ; 二手書店 ; 古本屋 ; una librería de segunda mano ; words old city
+a temple or shrine ; 寺廟 ; 神社やお寺 ; un templo ; old quiet scent
+a lookout point ; 觀景台 ; 展望台 ; un mirador ; mountain sky city night
+a beach ; 海邊 ; 海辺 ; una playa ; sea sky light
+a night market ; 夜市 ; 夜市 ; un mercado nocturno ; night food city company
+a tea house ; 茶館 ; 茶房 ; una casa de té ; drink quiet old
+a pet shelter open day ; 動物之家的開放日 ; 動物保護施設の見学日 ; un refugio de animales en jornada abierta ; pets care animals
+a flower market ; 花市 ; 花市場 ; un mercado de flores ; plants art scent
+a planetarium ; 天文館 ; プラネタリウム ; un planetario ; space night learn
+a train station platform ; 火車站的月台 ; 駅のホーム ; el andén de una estación ; travel sound city
+a community garden ; 社區菜園 ; 市民農園 ; un huerto comunitario ; plants company care food
+an art gallery ; 美術館 ; 美術館 ; una galería de arte ; art quiet
+a pond with ducks ; 有鴨子的池塘 ; カモのいる池 ; un estanque con patos ; birds water
+a greenhouse ; 溫室 ; 温室 ; un invernadero ; plants warm rain
+a ferry ; 渡輪 ; フェリー ; un ferri ; sea travel sky
+a stationery shop ; 文具店 ; 文房具屋 ; una papelería ; words making art tidy
+a record shop ; 唱片行 ; レコード店 ; una tienda de discos ; music old city
+a hill near you ; 附近的小山 ; 近くの丘 ; una colina cercana ; mountain body trees
+a zoo ; 動物園 ; 動物園 ; un zoológico ; animals family birds
+a farmers' market ; 農夫市集 ; ファーマーズマーケット ; un mercado de agricultores ; food plants company
+a harbour ; 港口 ; 港 ; un puerto ; sea travel birds
+a covered arcade of shops ; 有騎樓的老街 ; 商店街 ; una calle de tiendas antiguas ; city old rain
+a public bath or sauna ; 澡堂或三溫暖 ; 銭湯 ; unos baños públicos ; water warm quiet body
+a bird hide ; 賞鳥亭 ; 野鳥観察小屋 ; un observatorio de aves ; birds quiet trees
+an old bridge ; 一座老橋 ; 古い橋 ; un puente antiguo ; water old city
+a cat café ; 貓咪咖啡廳 ; 猫カフェ ; un café de gatos ; pets drink quiet
+a science museum ; 科學博物館 ; 科学館 ; un museo de ciencias ; learn tech space
+a campus you do not know ; 一間沒去過的校園 ; 知らないキャンパス ; un campus que no conoces ; learn trees work
+#G move | move | any | 2 | 1 | body | Try ten minutes of {x} | {x}，十分鐘就好 | {x}を10分だけ | Prueba diez minutos de {x}
+tai chi ; 太極拳 ; 太極拳 ; taichí ; quiet old sky
+yoga ; 瑜珈 ; ヨガ ; yoga ; quiet home
+radio calisthenics ; 收音機體操 ; ラジオ体操 ; gimnasia de radio ; light family old sound
+qigong ; 氣功 ; 気功 ; qigong ; sky quiet old
+Pilates ; 皮拉提斯 ; ピラティス ; pilates ; home tidy
+hula hooping ; 呼拉圈 ; フラフープ ; hula hoop ; play joy
+jump rope ; 跳繩 ; 縄跳び ; saltar a la comba ; play family joy
+Nordic walking ; 北歐式健走 ; ノルディックウォーキング ; marcha nórdica ; trees cold mountain
+slacklining ; 走繩 ; スラックライン ; slackline ; trees play
+juggling ; 拋接雜耍 ; ジャグリング ; malabares ; play learn joy
+hacky sack ; 踢沙包 ; フットバッグ ; footbag ; play company
+badminton ; 羽球 ; バドミントン ; bádminton ; company sky birds
+table tennis ; 桌球 ; 卓球 ; tenis de mesa ; company play
+frisbee ; 飛盤 ; フリスビー ; frisbee ; sky company pets
+line dancing ; 排舞 ; ラインダンス ; baile en línea ; music company joy
+hula dance ; 夏威夷草裙舞 ; フラ ; hula ; sea warm music
+ballet barre exercises ; 芭蕾把杆 ; バレエのバーレッスン ; ejercicios de barra de ballet ; music art
+shadow boxing ; 空拳 ; シャドーボクシング ; boxeo de sombra ; work comfort joy
+stair climbing ; 爬樓梯 ; 階段昇降 ; subir escaleras ; city work mountain
+plogging ; 邊慢跑邊撿垃圾 ; プロギング ; plogging ; care tidy city
+forest bathing ; 森林浴 ; 森林浴 ; baños de bosque ; trees quiet scent
+bouldering ; 抱石 ; ボルダリング ; búlder ; mountain play learn
+kite flying ; 放風箏 ; 凧揚げ ; volar una cometa ; sky play family
+skateboarding ; 滑板 ; スケートボード ; monopatín ; city play tech
+swimming ; 游泳 ; 水泳 ; natación ; water sea
+cycling ; 騎腳踏車 ; サイクリング ; ciclismo ; travel sky city
+stone skipping ; 打水漂 ; 水切り ; hacer cabrillas ; water mountain play
+geocaching ; 地理藏寶 ; ジオキャッシング ; geocaching ; travel play tech learn
+orienteering ; 定向越野 ; オリエンテーリング ; orientación ; travel trees learn
+#G game | play | in | 1 | 1 | play | Spend a little while on {x} | 玩一下{x} | {x}でしばらく遊ぶ | Pasa un rato con {x}
+sudoku ; 數獨 ; 数独 ; sudoku ; learn tidy quiet
+a jigsaw puzzle ; 拼圖 ; ジグソーパズル ; un rompecabezas ; art home quiet
+tangram ; 七巧板 ; タングラム ; tangram ; art old learn
+solitaire ; 接龍 ; ソリティア ; solitario ; quiet tech
+Go ; 圍棋 ; 囲碁 ; go ; old learn company
+shogi ; 將棋 ; 将棋 ; shogi ; old learn company
+chess ; 西洋棋 ; チェス ; ajedrez ; learn old company
+mahjong solitaire ; 麻將連連看 ; 上海 ; solitario mahjong ; old tidy family
+cat's cradle ; 翻花繩 ; あやとり ; el juego de la cuna ; making family company
+a crossword ; 填字遊戲 ; クロスワードパズル ; un crucigrama ; words learn
+dominoes ; 骨牌 ; ドミノ ; dominó ; company family
+Uno ; UNO ; UNO ; UNO ; company joy art
+Scrabble ; 拼字遊戲 ; スクラブル ; Scrabble ; words company
+charades ; 比手畫腳 ; ジェスチャーゲーム ; charadas ; company body joy
+hangman ; 吊小人猜字 ; ハングマン ; el ahorcado ; words company
+tic-tac-toe ; 井字遊戲 ; 三目並べ ; tres en raya ; family tidy
+nonograms ; 數織 ; お絵かきロジック ; nonogramas ; art tech learn
+Tetris ; 俄羅斯方塊 ; テトリス ; Tetris ; tech tidy music
+Minesweeper ; 踩地雷 ; マインスイーパ ; Buscaminas ; tech learn old
+kendama ; 劍玉 ; けん玉 ; kendama ; body old learn
+marbles ; 彈珠 ; ビー玉遊び ; canicas ; family light old
+spinning tops ; 陀螺 ; こま ; peonzas ; family old body
+pick-up sticks ; 挑竹籤 ; ミカドゲーム ; palillos chinos ; quiet family making
+karuta ; 歌留多 ; かるた ; karuta ; words old company
+shiritori ; 文字接龍 ; しりとり ; palabras encadenadas ; words company travel
+rock paper scissors ; 剪刀石頭布 ; じゃんけん ; piedra, papel o tijera ; company joy making
+hopscotch ; 跳房子 ; けんけんぱ ; rayuela ; body family city
+Chinese checkers ; 跳棋 ; ダイヤモンドゲーム ; damas chinas ; family old space
+a word search ; 單字搜尋 ; ワードサーチ ; una sopa de letras ; words quiet
+I spy ; 我看到了 ; アイスパイ ; veo veo ; art travel family
+#G book | read | in | 1 | 1 | words | Read a few pages of {x} | 讀幾頁{x} | {x}を数ページ読む | Lee unas páginas de {x}
+haiku ; 俳句 ; 俳句 ; haiku ; quiet old plants
+a picture book ; 繪本 ; 絵本 ; un libro ilustrado ; art family play
+travel writing ; 旅行文學 ; 紀行文 ; un libro de viajes ; travel learn
+nature writing ; 自然書寫 ; ネイチャーライティング ; un libro de naturaleza ; trees birds mountain
+folk tales ; 民間故事 ; 民話 ; cuentos populares ; old family animals
+a cookbook ; 食譜書 ; 料理本 ; un libro de cocina ; cook food sweet
+manga ; 漫畫 ; 漫画 ; manga ; art play joy
+an atlas ; 地圖集 ; 地図帳 ; un atlas ; travel learn sea
+fables ; 寓言 ; 寓話 ; fábulas ; animals learn old
+Tang poetry ; 唐詩 ; 唐詩 ; poesía de la dinastía Tang ; old mountain night
+a fairy tale ; 童話 ; 童話 ; un cuento de hadas ; family night play
+science fiction ; 科幻小說 ; SF小説 ; una novela de ciencia ficción ; space tech learn
+an essay collection ; 散文集 ; 随筆 ; una colección de ensayos ; quiet home work
+a field guide ; 圖鑑 ; 図鑑 ; una guía de campo ; birds bugs plants learn
+mythology ; 神話 ; 神話 ; un libro de mitología ; old space sea
+writers' letters ; 作家的書信 ; 書簡集 ; un epistolario ; company care old
+a detective story ; 推理小說 ; 推理小説 ; una novela policíaca ; city night learn
+a children's novel ; 兒童文學 ; 児童文学 ; una novela infantil ; family play comfort
+nonsense verse ; 打油詩 ; ナンセンス詩 ; poesía disparatada ; play joy
+tanka ; 短歌 ; 短歌 ; tanka ; old care night
+a graphic novel ; 圖像小說 ; グラフィックノベル ; una novela gráfica ; art city
+proverbs ; 諺語 ; ことわざ ; refranes ; old family learn
+an old diary ; 以前的人的日記 ; 昔の人の日記 ; un diario antiguo ; old family quiet
+a sea story ; 海洋文學 ; 海洋文学 ; una novela del mar ; sea travel
+a book about cats ; 貓的書 ; 猫の本 ; un libro sobre gatos ; pets home
+short stories ; 短篇小說 ; 短編小説 ; relatos cortos ; work night
+#G watch | watch | in | 1 | 1 | art | Watch something about {x} | 找一部關於{x}的影片來看 | {x}の映像を一本見る | Mira algo sobre {x}
+the deep sea ; 深海 ; 深海 ; las profundidades marinas ; sea night space
+coral reefs ; 珊瑚礁 ; サンゴ礁 ; los arrecifes de coral ; sea art warm
+rainforests ; 雨林 ; 熱帯雨林 ; las selvas tropicales ; trees rain animals
+volcanoes ; 火山 ; 火山 ; los volcanes ; mountain warm learn
+glaciers ; 冰河 ; 氷河 ; los glaciares ; cold mountain water
+the International Space Station ; 國際太空站 ; 国際宇宙ステーション ; la Estación Espacial Internacional ; space tech sky
+penguins ; 企鵝 ; ペンギン ; los pingüinos ; birds cold company sea
+bread making ; 做麵包 ; パン作り ; la panificación ; sweet making cook
+glassblowing ; 吹玻璃 ; 吹きガラス ; el vidrio soplado ; light making warm
+stop motion animation ; 定格動畫 ; ストップモーション ; el stop motion ; play making art
+silent films ; 默片 ; サイレント映画 ; el cine mudo ; old quiet joy
+sheepdogs ; 牧羊犬 ; 牧羊犬 ; los perros pastores ; pets animals work
+sumi-e ink painting ; 水墨畫 ; 水墨画 ; la pintura sumi-e ; art old mountain water
+tea picking ; 採茶 ; 茶摘み ; la cosecha del té ; drink mountain plants work
+train cab views ; 火車前面展望 ; 前面展望 ; los viajes en cabina de tren ; travel quiet tech
+the savanna ; 稀樹草原 ; サバンナ ; la sabana ; animals light warm
+beavers ; 河狸 ; ビーバー ; los castores ; animals water making trees
+owls ; 貓頭鷹 ; フクロウ ; los búhos ; birds night trees
+wild horses ; 野馬 ; 野生馬 ; los caballos salvajes ; animals sky travel
+kelp forests ; 海藻森林 ; ジャイアントケルプ ; los bosques de algas ; sea trees
+hummingbirds ; 蜂鳥 ; ハチドリ ; los colibríes ; birds plants joy
+the northern lights ; 北極光 ; オーロラ ; las auroras boreales ; cold space night light
+clockmaking ; 鐘錶製作 ; 時計製作 ; la relojería ; tech old making tidy
+indigo dyeing ; 藍染 ; 藍染め ; el teñido con añil ; art making water old
+puppet theatre ; 偶戲 ; 人形劇 ; el teatro de títeres ; play old family
+Studio Ghibli ; 吉卜力工作室 ; スタジオジブリ ; Studio Ghibli ; art family trees sky
+tide pools ; 潮池 ; 潮だまり ; las pozas de marea ; sea bugs water
+pandas ; 大貓熊 ; ジャイアントパンダ ; los pandas gigantes ; animals joy plants
+lighthouse keepers ; 燈塔看守人 ; 灯台守 ; los fareros ; sea work night quiet
+street food ; 街頭小吃 ; 屋台料理 ; la comida callejera ; food city travel night
+#G notice | nature | out | 1 | 0 | quiet
+Watch the clouds for five minutes and name one shape ; 看五分鐘的雲，幫一朵取名字 ; 5分だけ雲を眺めて、ひとつ名前をつける ; Mira las nubes cinco minutos y ponle nombre a una ; sky rain play
+Find the moon tonight, or note that it is hidden ; 今晚找找月亮在哪裡，找不到也記一下 ; 今夜、月を探す。見えなければ、それもメモする ; Busca la luna esta noche, o anota que se esconde ; night space
+Listen for three different birds ; 聽聽看，能不能分出三種鳥叫 ; 鳥の声を三種類、聞き分けてみる ; Escucha hasta distinguir tres pájaros ; birds sound trees
+Stand under a tree and look straight up ; 站在一棵樹下，抬頭往上看 ; 木の下に立って、真上を見上げる ; Ponte bajo un árbol y mira hacia arriba ; trees sky light
+Touch three kinds of bark or leaves ; 摸摸三種不同的樹皮或葉子 ; 三種類の樹皮や葉にさわる ; Toca tres cortezas u hojas distintas ; trees plants making
+Listen to the rain from a doorway for two minutes ; 在門口聽兩分鐘的雨聲 ; 軒先で2分、雨音を聞く ; Escucha la lluvia dos minutos desde un portal ; rain sound home
+Smell the air after rain ; 雨停之後，出去聞聞空氣 ; 雨上がりの空気をかいでみる ; Huele el aire después de la lluvia ; rain scent plants
+Follow one ant or snail for a minute ; 跟著一隻螞蟻或蝸牛看一分鐘 ; アリかカタツムリを1分だけ目で追う ; Sigue con la mirada a una hormiga o un caracol ; bugs play quiet
+Watch the water move in a river, a canal or a fountain ; 找一條河、水溝或噴泉，看水怎麼流 ; 川や水路や噴水で、水の動きを眺める ; Mira cómo se mueve el agua de un río, un canal o una fuente ; water quiet city
+Pick up one pebble and keep it in your pocket today ; 撿一顆小石頭，今天放在口袋裡 ; 小石をひとつ拾って、今日はポケットに入れておく ; Recoge una piedrecita y llévala hoy en el bolsillo ; mountain care sea
+Watch the sunset from wherever you are ; 在你所在的地方看一次日落 ; いまいる場所から夕日を見る ; Mira el atardecer desde donde estés ; light sky night
+Count how many greens you can see from one spot ; 站在一個地方，數數看得到幾種綠色 ; ひとところから、緑が何色見えるか数える ; Cuenta cuántos verdes ves desde un solo sitio ; plants art trees
+Feel the wind on your face and guess where it comes from ; 感覺風吹在臉上，猜猜它從哪裡來 ; 顔に風を受けて、どこから吹いているか当てる ; Siente el viento en la cara y adivina de dónde viene ; sky sea cold
+Look for the first star and wait for the second ; 找到第一顆星星，再等第二顆出現 ; 一番星を見つけて、二つ目を待つ ; Busca la primera estrella y espera la segunda ; night space quiet
+Sit by a window and watch who walks past ; 坐在窗邊，看看有誰經過 ; 窓辺に座って、通る人を眺める ; Siéntate junto a una ventana y mira quién pasa ; city home company light
+Walk barefoot on grass or sand for a minute ; 赤腳在草地或沙子上走一分鐘 ; 芝生か砂の上を1分、はだしで歩く ; Camina descalzo un minuto por la hierba o la arena ; body plants sea warm
+Find a puddle and look at what it reflects ; 找一個水窪，看看裡面映著什麼 ; 水たまりを見つけて、何が映っているか見る ; Busca un charco y mira lo que refleja ; rain water light art
+Look for one thing that is growing where it should not ; 找一株長在奇怪地方的植物 ; へんな場所に生えている草をひとつ探す ; Busca una planta que crece donde no debería ; plants city joy
+Notice the shadows at noon and again at dusk ; 中午和傍晚各看一次影子 ; 昼と夕方、影を見くらべる ; Mira las sombras al mediodía y otra vez al anochecer ; light night art
+Stand in the sun for two minutes with your eyes closed ; 閉上眼睛，曬兩分鐘太陽 ; 目を閉じて、2分ひなたに立つ ; Quédate dos minutos al sol con los ojos cerrados ; light warm quiet
+Watch a spider's web or a bee at work ; 看蜘蛛網，或看一隻蜜蜂忙 ; クモの巣か、働くハチを眺める ; Mira una telaraña o una abeja trabajando ; bugs making work
+Look at frost, dew or raindrops up close ; 靠近看霜、露水或雨滴 ; 霜や露や雨つぶを近くで見る ; Mira de cerca la escarcha, el rocío o las gotas ; cold rain water light
+Listen for the farthest sound you can hear ; 聽聽看，你能聽到最遠的聲音是什麼 ; いちばん遠くの音を探して聞く ; Busca el sonido más lejano que puedas oír ; sound quiet travel
+Say hello to a cat or dog you meet, from a polite distance ; 遇到貓或狗，保持距離跟牠打個招呼 ; 出会った猫や犬に、少し離れてあいさつする ; Saluda de lejos a un gato o un perro que te cruces ; pets city joy
+#G write | write | in | 1 | 0 | words
+Write a three-line poem about the last thing you ate ; 為你剛吃的東西寫三行詩 ; さっき食べたものの三行詩を書く ; Escribe un poema de tres versos sobre lo último que comiste ; food play sweet
+List ten small things you like, however small ; 列出十件你喜歡的小事，再小都算 ; 好きな小さなことを十個書く ; Haz una lista de diez cosas pequeñas que te gustan ; joy care tidy
+Copy out a poem or lyric by hand, slowly ; 慢慢抄一首詩或一段歌詞 ; 詩か歌詞を、ゆっくり書き写す ; Copia a mano, despacio, un poema o una letra ; music quiet old
+Write a postcard to someone, even if you never send it ; 寫一張明信片給一個人，不寄也沒關係 ; だれかにはがきを書く。出さなくてもいい ; Escribe una postal a alguien, aunque no la envíes ; company travel care
+Write a letter to yourself one year from now ; 寫一封信給一年後的自己 ; 一年後の自分に手紙を書く ; Escríbete una carta para dentro de un año ; care joy family
+Describe the weather today as if it were a person ; 把今天的天氣寫成一個人 ; 今日の天気を、人にたとえて書く ; Describe el tiempo de hoy como si fuera una persona ; rain sky play
+Write down a memory of a smell ; 寫下一個跟氣味有關的回憶 ; においの思い出をひとつ書く ; Escribe un recuerdo de un olor ; scent family old
+Make a list of words you like the sound of ; 列出你覺得好聽的字詞 ; 響きが好きな言葉を書き出す ; Haz una lista de palabras que te suenan bien ; sound play learn
+Write six words about today ; 用六個詞寫今天 ; 今日のことを六つの言葉で書く ; Escribe seis palabras sobre hoy ; work tidy quiet
+Invent a name for a colour you can see right now ; 幫你現在看到的一個顏色取名字 ; いま見える色に、名前をつける ; Invéntale un nombre a un color que veas ahora ; art play light
+Write what your pet, or an animal you like, did today ; 寫下寵物或你喜歡的動物今天做了什麼 ; ペットや好きな動物が今日したことを書く ; Escribe lo que hizo hoy tu mascota o un animal que te guste ; pets animals joy
+Write a recipe from memory, the way someone told it to you ; 憑記憶寫一道菜，用當初別人教你的方式 ; 教わったとおりに、記憶でレシピを書く ; Escribe de memoria una receta, tal como te la contaron ; cook family old
+Write a note of thanks to an object you use every day ; 寫一張謝謝的小紙條，給你每天用的一樣東西 ; 毎日使う物に、お礼のメモを書く ; Escribe una nota de gracias a un objeto que usas cada día ; care home play tech
+Describe a place you loved as a child, in five sentences ; 用五句話寫一個小時候喜歡的地方 ; 子どもの頃に好きだった場所を、五つの文で書く ; Describe en cinco frases un lugar que querías de niño ; family old travel
+Write the first line of a story about the sea ; 寫一個關於海的故事的第一句 ; 海の物語の、最初の一行を書く ; Escribe la primera frase de un cuento sobre el mar ; sea play travel
+Write down a question you would ask the moon ; 寫下你想問月亮的一個問題 ; 月に聞いてみたいことをひとつ書く ; Escribe una pregunta que le harías a la luna ; night space learn
+Make a tiny dictionary of words only your family uses ; 做一本小字典，收你們家才懂的話 ; 家族だけに通じる言葉の、小さな辞書を作る ; Haz un pequeño diccionario de palabras que solo usa tu familia ; family company joy
+Write what you would pack for a trip that lasts one afternoon ; 寫下只去一個下午的旅行要帶什麼 ; 半日だけの旅に持っていくものを書く ; Escribe qué llevarías a un viaje de una sola tarde ; travel tidy play
+Write a haiku about something on your desk ; 為桌上的一樣東西寫一首俳句 ; 机の上の物で一句よむ ; Escribe un haiku sobre algo de tu escritorio ; work home quiet
+Put today's worry on paper and fold it into a boat ; 把今天的煩惱寫在紙上，摺成一艘船 ; 今日の心配を紙に書いて、舟に折る ; Pon en un papel la preocupación de hoy y dóblalo en un barco ; comfort making water
+Write three things that were fine today ; 寫下今天還可以的三件事 ; 今日まあまあだったことを三つ書く ; Escribe tres cosas que hoy estuvieron bien ; comfort joy work
+Write down a dream you remember, even one line ; 寫下一個還記得的夢，一句也好 ; 覚えている夢を、一行でも書く ; Escribe un sueño que recuerdes, aunque sea una línea ; night quiet space
+#G social | social | any | 1 | 0 | company
+Send one person a photo of something that made you think of them ; 傳一張讓你想到某個人的照片給他 ; その人を思い出した写真を、一枚送る ; Envía a alguien una foto de algo que te recordó a esa persona ; care art tech
+Ask someone what they ate today and really listen ; 問一個人今天吃了什麼，認真聽 ; だれかに今日食べたものを聞いて、ちゃんと聞く ; Pregunta a alguien qué comió hoy y escucha de verdad ; food care sound
+Call someone for five minutes, and say so at the start ; 打五分鐘的電話給一個人，一開始就說只講五分鐘 ; 「5分だけ」と言って、だれかに電話する ; Llama cinco minutos a alguien y dilo al empezar ; sound family comfort
+Share a snack with a neighbour or a colleague ; 分一點零食給鄰居或同事 ; おやつを隣の人や同僚に分ける ; Comparte algo de picar con un vecino o un colega ; sweet food work care
+Ask an older relative about a dish from their childhood ; 問長輩一道他們小時候吃的菜 ; 年上の家族に、子どもの頃の料理を聞く ; Pregunta a un familiar mayor por un plato de su infancia ; family old cook
+Invite someone for a walk, with no plan beyond the walk ; 約一個人散步，除了走路什麼都不安排 ; だれかを散歩に誘う。歩くだけでいい ; Invita a alguien a pasear, sin más plan que caminar ; body trees city
+Send a voice message instead of a text ; 傳一段語音，不打字 ; 文字のかわりに、ボイスメッセージを送る ; Manda un mensaje de voz en vez de texto ; sound tech care
+Play a board game or a card game with someone tonight ; 今晚找個人玩一場桌遊或撲克牌 ; 今夜、だれかとボードゲームかトランプをする ; Juega esta noche con alguien a un juego de mesa o de cartas ; play night family
+Tell someone a small thing you noticed today ; 跟一個人說今天注意到的一件小事 ; 今日気づいた小さなことを、だれかに話す ; Cuéntale a alguien una cosa pequeña que hayas notado hoy ; joy quiet light
+Thank someone for a thing they did long ago ; 為很久以前的一件事，謝謝一個人 ; ずっと前のことで、だれかにお礼を言う ; Da las gracias a alguien por algo de hace mucho ; care old family
+Cook with someone, each doing one part ; 跟一個人一起煮，一人負責一部分 ; だれかと料理する。それぞれ一品ずつ ; Cocina con alguien, cada uno una parte ; cook food home
+Swap a song with a friend, one each ; 跟朋友交換一首歌，一人一首 ; 友だちと一曲ずつ、歌を交換する ; Intercambia una canción con un amigo, una cada uno ; music joy tech
+Sit in a café and stay among people for a while ; 去咖啡廳坐一下，待在有人的地方 ; カフェに座って、人のいる場所にしばらくいる ; Siéntate en un café y quédate un rato entre gente ; drink city comfort
+Say good morning to someone you usually walk past ; 跟平常擦肩而過的人說聲早安 ; いつもすれ違う人に、おはようと言う ; Da los buenos días a alguien con quien sueles cruzarte ; light city joy
+Ask a friend for a book, film or song they love ; 請朋友說一本書、一部電影或一首他們愛的歌 ; 友だちに、好きな本か映画か歌をひとつ聞く ; Pide a un amigo un libro, una película o una canción que adore ; words art music
+Look at old photos with someone who was there ; 找一個當時在場的人，一起看舊照片 ; その場にいた人と、古い写真を見る ; Mira fotos antiguas con alguien que estuvo allí ; family old art
+Write a short thank-you note and leave it where it will be found ; 寫一張短短的謝謝，放在會被看到的地方 ; 短いお礼を書いて、見つかる場所に置く ; Escribe una nota breve de gracias y déjala donde la encuentren ; care words home
+Join a free class, a club or a meet-up once, only to look ; 去看一次免費的課、社團或聚會，只是看看 ; 無料の講座や集まりを、一度のぞいてみる ; Asómate una vez a una clase gratuita, un club o un encuentro ; learn city joy
+Walk a friend's dog with them ; 陪朋友一起遛狗 ; 友だちの犬の散歩に付き合う ; Acompaña a un amigo a pasear a su perro ; pets body care
+Eat one meal today without a screen, with someone or by a window ; 今天有一餐不看螢幕，跟人一起或坐在窗邊吃 ; 今日の一食は画面なしで。だれかと、または窓辺で ; Haz hoy una comida sin pantallas, con alguien o junto a una ventana ; food tech light
+Trade a recipe with someone ; 跟一個人交換一道食譜 ; だれかとレシピを交換する ; Intercambia una receta con alguien ; cook family sweet
+Ask someone to teach you a word from their language or dialect ; 請一個人教你一句他的語言或方言 ; だれかに、その人の言葉や方言をひとつ教わる ; Pide a alguien que te enseñe una palabra de su idioma o dialecto ; learn words family
+#G care | care | any | 1 | 0 | care
+Water a plant, yours or a thirsty one outside ; 幫一株植物澆水，自己的或外面渴了的 ; 植物に水をやる。自分のでも、外の乾いたのでも ; Riega una planta, tuya o una sedienta de la calle ; plants water home
+Pick up five pieces of litter on your street ; 在你家那條路撿五個垃圾 ; 近所の道で、ごみを五つ拾う ; Recoge cinco residuos de tu calle ; city tidy sea
+Give away one book you have finished ; 把一本看完的書送出去 ; 読み終えた本を一冊ゆずる ; Regala un libro que ya hayas leído ; words tidy company
+Leave a kind review for a small shop you like ; 幫一家喜歡的小店寫一則好評 ; 好きな小さな店に、やさしいレビューを書く ; Deja una reseña amable a una tienda pequeña que te guste ; city tech work
+Put a bowl of water out for birds on a hot day ; 天氣熱的時候，放一碗水給鳥喝 ; 暑い日に、鳥のための水を置く ; Deja un cuenco de agua para los pájaros en un día de calor ; birds warm water
+Look up one place near you that takes volunteers ; 查一個你附近收志工的地方 ; 近くでボランティアを募集している場所をひとつ調べる ; Busca un sitio cercano que acepte voluntarios ; learn company city
+Mend one small thing: a button, a hem, a loose screw ; 修一樣小東西：鈕扣、褲腳、鬆掉的螺絲 ; 小さなものをひとつ直す。ボタン、すそ、ゆるんだねじ ; Arregla una cosa pequeña: un botón, un dobladillo, un tornillo flojo ; making tidy home
+Make your bed as if for a guest you like ; 把床鋪好，像要給喜歡的客人睡 ; 好きなお客さんを迎えるように、ベッドを整える ; Haz la cama como para un invitado querido ; home night tidy
+Put lotion on your hands, one finger at a time ; 擦護手霜，一根手指一根手指慢慢擦 ; ハンドクリームを、指一本ずつぬる ; Ponte crema en las manos, dedo por dedo ; scent body comfort
+Drink a glass of water slowly, all of it ; 慢慢喝完一整杯水 ; コップ一杯の水を、ゆっくり飲みきる ; Bébete despacio un vaso entero de agua ; water drink body
+Set out tomorrow's clothes tonight ; 今晚先把明天要穿的衣服放好 ; 明日の服を、今夜のうちに出しておく ; Deja preparada esta noche la ropa de mañana ; tidy night work
+Donate things you no longer use to a charity shop ; 把用不到的東西捐給二手義賣店 ; 使わない物をリサイクルショップや寄付に出す ; Dona lo que ya no usas a una tienda solidaria ; tidy company old
+Brush or play with a pet for ten minutes, theirs to lead ; 幫寵物梳毛或陪牠玩十分鐘，讓牠帶頭 ; ペットを10分ブラッシングするか遊ぶ。主役は相手 ; Cepilla o juega diez minutos con una mascota, a su ritmo ; pets play quiet
+Leave a coin, a note or a flower where someone will find it ; 留一枚硬幣、一張紙條或一朵花，讓某個人撿到 ; 硬貨かメモか花を、だれかが見つける場所に置く ; Deja una moneda, una nota o una flor donde alguien la encuentre ; joy city plants
+Give your plants a wipe: dust on leaves blocks their light ; 幫植物擦擦葉子，灰塵會擋住它的光 ; 植物の葉をふく。ほこりは光をさえぎる ; Limpia las hojas de tus plantas: el polvo les quita luz ; plants light tidy
+Tell yourself one thing you would tell a tired friend ; 跟自己說一句你會對累了的朋友說的話 ; 疲れた友だちに言うことを、自分にひとつ言う ; Dite una cosa que le dirías a un amigo cansado ; comfort company quiet
+Prepare a small snack for your later self ; 幫晚一點的自己準備一份小點心 ; あとの自分のために、小さなおやつを用意する ; Prepara una merienda pequeña para tu yo de más tarde ; sweet food work
+Feed the sourdough, the fish, the birds: whoever is yours to feed ; 餵一餵該你餵的：魚、鳥、或一罐酵母 ; えさをやる。魚でも鳥でも、パン種でも ; Da de comer a quien te toque: los peces, los pájaros, la masa madre ; animals birds cook
+Hold a warm cup in both hands until it cools a little ; 雙手捧著一杯熱的，捧到它稍微涼一點 ; 温かいカップを両手で持つ。少し冷めるまで ; Sostén una taza caliente con las dos manos hasta que se temple ; drink warm comfort cold
+Open a window and let the room change its air ; 打開窗戶，讓房間換換空氣 ; 窓を開けて、部屋の空気を入れかえる ; Abre una ventana y deja que el cuarto cambie de aire ; sky home scent
+#G home | home | in | 1 | 0 | home tidy
+Tidy one drawer, only one ; 整理一個抽屜，一個就好 ; 引き出しをひとつだけ片づける ; Ordena un cajón, solo uno ; work making
+Change your pillowcase ; 換一個枕頭套 ; 枕カバーを替える ; Cambia la funda de la almohada ; night scent comfort
+Arrange one shelf by colour ; 把一層書架照顏色排 ; 棚を一段、色の順に並べる ; Ordena un estante por colores ; art words play
+Wash the cup you like best and use it ; 把最喜歡的杯子洗乾淨，拿來用 ; いちばん好きなカップを洗って使う ; Lava tu taza preferida y úsala ; drink water care
+Clean one window and look through it ; 擦一面窗戶，再從那裡看出去 ; 窓を一枚ふいて、そこから外を見る ; Limpia una ventana y mira a través de ella ; light sky city
+Fold the laundry while listening to one album ; 邊聽一張專輯邊摺衣服 ; アルバムを一枚聴きながら、洗濯物をたたむ ; Dobla la ropa mientras escuchas un álbum ; music warm sound
+Clear the table and put one nice thing on it ; 把桌子清空，放一樣好看的東西 ; 机を片づけて、好きなものをひとつ置く ; Despeja la mesa y pon en ella una sola cosa bonita ; work art plants
+Sort the photos on your phone from one single day ; 整理手機裡某一天的照片 ; スマホの写真を、一日分だけ整理する ; Ordena las fotos del móvil de un solo día ; tech art family
+Build a blanket nest and read in it ; 用毯子做一個窩，在裡面看書 ; 毛布で巣を作って、その中で読む ; Hazte un nido de mantas y lee dentro ; warm words cold comfort
+Move one piece of furniture to see the room anew ; 移動一件家具，換個角度看房間 ; 家具をひとつ動かして、部屋を新しく見る ; Mueve un mueble para ver el cuarto de otra manera ; body joy play
+Light the room with one lamp only this evening ; 今晚只開一盞燈 ; 今夜は明かりをひとつだけにする ; Ilumina esta noche el cuarto con una sola lámpara ; night light quiet
+Repot or turn a houseplant towards the light ; 幫盆栽換盆，或把它轉向有光的那一邊 ; 鉢を植えかえるか、光のほうへ向ける ; Trasplanta una planta o gírala hacia la luz ; plants light care
+Empty your bag and put back only what you need ; 把包包倒出來，只放回需要的 ; かばんを空にして、要るものだけ戻す ; Vacía el bolso y vuelve a meter solo lo necesario ; travel work
+Wipe your screen and your keyboard ; 擦一擦螢幕和鍵盤 ; 画面とキーボードをふく ; Limpia la pantalla y el teclado ; tech work light
+Make a corner for tea: a cup, a tin, a spoon ; 弄一個喝茶的角落：一個杯子、一個茶罐、一支湯匙 ; お茶の一角を作る。カップ、缶、スプーン ; Monta un rincón del té: una taza, una lata, una cuchara ; drink quiet cook
+Hang one picture or postcard where you see it on waking ; 把一張圖或明信片掛在一醒來就看得到的地方 ; 絵かはがきを一枚、起きてすぐ見える場所に貼る ; Cuelga una imagen o una postal donde la veas al despertar ; art light travel
+Air your bedding in the sun ; 把棉被拿去曬太陽 ; 布団を日に干す ; Airea la ropa de cama al sol ; light warm scent night
+Put on socks you like ; 穿上一雙喜歡的襪子 ; 好きな靴下をはく ; Ponte unos calcetines que te gusten ; warm cold joy comfort
+Sort your pens and keep only the ones that write ; 整理筆，只留寫得出來的 ; ペンを整理して、書けるものだけ残す ; Ordena los bolígrafos y quédate con los que escriben ; words work making
+Sweep the doorstep or the balcony ; 掃一掃門口或陽台 ; 玄関かベランダを掃く ; Barre el portal o el balcón ; sky plants body
+Choose tomorrow's breakfast and set the bowl out ; 選好明天的早餐，先把碗擺出來 ; 明日の朝ごはんを決めて、器を出しておく ; Elige el desayuno de mañana y deja el cuenco fuera ; food light night
+Unsubscribe from three emails you never read ; 退訂三封你從來不看的電子報 ; 読まないメールを三つ、配信停止にする ; Date de baja de tres correos que nunca lees ; tech work quiet
+#G sense | sense | in | 1 | 0 | quiet comfort
+Take a warm shower and stay one minute longer ; 沖個熱水澡，多待一分鐘 ; 温かいシャワーを浴びて、1分長くいる ; Date una ducha caliente y quédate un minuto más ; water warm body
+Soak your feet in warm water ; 用溫水泡腳 ; ぬるめのお湯で足湯をする ; Pon los pies en remojo en agua tibia ; water warm body cold
+Lie on the floor for five minutes and feel what touches the ground ; 躺在地板上五分鐘，感覺哪裡碰到地 ; 床に5分寝ころんで、どこが床にふれているか感じる ; Túmbate cinco minutos en el suelo y nota qué partes lo tocan ; body home space
+Hold something cold, then something warm ; 握一樣冰的東西，再握一樣溫的 ; 冷たいものを持って、次に温かいものを持つ ; Sostén algo frío y luego algo tibio ; cold warm making
+Listen to one song with your eyes closed ; 閉上眼睛聽一首歌 ; 目を閉じて一曲聴く ; Escucha una canción con los ojos cerrados ; music night sound
+Smell three things in your kitchen ; 聞聞廚房裡的三樣東西 ; 台所のものを三つ、かいでみる ; Huele tres cosas de tu cocina ; scent cook food
+Wrap yourself in a blanket and do nothing for five minutes ; 裹著毯子，五分鐘什麼都不做 ; 毛布にくるまって、5分なにもしない ; Envuélvete en una manta y no hagas nada cinco minutos ; warm home cold
+Breathe out slowly, as if fogging a window, five times ; 慢慢吐氣五次，像在玻璃上呵氣 ; 窓をくもらせるように、ゆっくり五回息をはく ; Suelta el aire despacio cinco veces, como empañando un cristal ; body sky rain
+Put your phone in another room for twenty minutes ; 把手機放到另一個房間二十分鐘 ; スマホを20分、別の部屋に置く ; Deja el móvil veinte minutos en otra habitación ; tech work space
+Stretch your neck and shoulders, slowly, three ways ; 慢慢伸展脖子和肩膀，三個方向 ; 首と肩を、ゆっくり三方向にのばす ; Estira despacio el cuello y los hombros, en tres direcciones ; body work
+Rest your eyes on the farthest thing you can see ; 讓眼睛休息，看你看得到最遠的東西 ; いちばん遠くのものを見て、目を休める ; Descansa la vista en lo más lejano que alcances a ver ; sky mountain tech
+Hum one note and feel where it buzzes ; 哼一個音，感覺哪裡在震動 ; ひとつの音をハミングして、どこが響くか感じる ; Tararea una nota y nota dónde vibra ; sound music body
+Eat one piece of fruit as slowly as you can ; 用最慢的速度吃一塊水果 ; 果物をひと切れ、できるだけゆっくり食べる ; Cómete un trozo de fruta lo más despacio que puedas ; food sweet plants
+Sit in the dark for two minutes before turning on the light ; 開燈之前，先在暗的地方坐兩分鐘 ; 明かりをつける前に、2分だけ暗がりに座る ; Siéntate dos minutos a oscuras antes de encender la luz ; night space
+Let yourself nap for twenty minutes with an alarm set ; 設好鬧鐘，讓自己睡二十分鐘 ; アラームをかけて、20分だけ昼寝する ; Permítete una siesta de veinte minutos con alarma ; night home work
+Wash your face with cool water ; 用涼水洗把臉 ; 冷たい水で顔を洗う ; Lávate la cara con agua fresca ; water cold light
+Put a hand on your chest and count ten breaths ; 把手放在胸口，數十次呼吸 ; 胸に手を当てて、呼吸を十まで数える ; Ponte una mano en el pecho y cuenta diez respiraciones ; body care night
+Look at one object for a full minute, as if drawing it ; 盯著一樣東西看一分鐘，像要把它畫下來 ; ひとつの物を1分見つめる。描くつもりで ; Mira un objeto un minuto entero, como si fueras a dibujarlo ; art light learn
+Warm your hands around a bowl of soup ; 捧著一碗湯暖暖手 ; スープの器で手を温める ; Caliéntate las manos con un cuenco de sopa ; food warm cold rain
+Sit where the light falls and move with it once ; 坐在有光的地方，光移動了就跟著移一次 ; 光の当たる場所に座って、一度だけ光についていく ; Siéntate donde cae la luz y muévete con ella una vez ; light home pets
+#G look | look | any | 1 | 0 | art
+Take five photos of one colour on a short walk ; 散步的時候，拍五張同一個顏色的照片 ; 短い散歩で、同じ色の写真を五枚撮る ; Haz cinco fotos de un mismo color en un paseo corto ; city body play
+Draw your cup without looking at the paper ; 不看紙，畫你的杯子 ; 紙を見ずに、自分のカップを描く ; Dibuja tu taza sin mirar el papel ; drink play making
+Sketch the view from your window in two minutes ; 用兩分鐘畫窗外的風景 ; 窓からの景色を2分でスケッチする ; Dibuja en dos minutos la vista desde tu ventana ; home city sky
+Trace the shadow of a plant or a cup on paper ; 把植物或杯子的影子描在紙上 ; 植物やカップの影を、紙になぞる ; Calca en un papel la sombra de una planta o una taza ; light plants making
+Draw the weather as a small face ; 把今天的天氣畫成一張小臉 ; 今日の天気を、小さな顔に描く ; Dibuja el tiempo de hoy como una carita ; rain sky play
+Make a palette of five colours from the room you are in ; 從你所在的房間找出五個顏色，排成一組 ; いまいる部屋から五色えらんで、並べる ; Saca una paleta de cinco colores del cuarto en que estás ; home tidy light
+Photograph the same tree, corner or sky every day this week ; 這個星期每天拍同一棵樹、同一個角落或同一片天空 ; 今週は毎日、同じ木か角か空を撮る ; Fotografía cada día de esta semana el mismo árbol, rincón o cielo ; trees sky old
+Draw a map of your neighbourhood from memory ; 憑記憶畫一張你家附近的地圖 ; 近所の地図を、記憶で描く ; Dibuja de memoria un mapa de tu barrio ; city travel learn
+Doodle while listening to one whole song ; 聽完一整首歌，邊聽邊亂畫 ; 一曲のあいだ、落書きをする ; Garabatea mientras suena una canción entera ; music play sound
+Draw an animal using only circles ; 只用圓形畫一隻動物 ; 丸だけで動物を描く ; Dibuja un animal usando solo círculos ; animals play pets
+Look for faces in things: sockets, cars, clouds ; 找找看東西裡的臉：插座、車子、雲 ; 物の中に顔を探す。コンセント、車、雲 ; Busca caras en las cosas: enchufes, coches, nubes ; play city sky joy
+Draw what you ate today as small icons ; 把今天吃的東西畫成小圖示 ; 今日食べたものを、小さな絵にする ; Dibuja en iconos pequeños lo que comiste hoy ; food sweet tidy
+Colour in a page, a pattern or a margin ; 幫一頁、一個圖案或頁邊上色 ; ページや模様や余白に色をぬる ; Colorea una página, un dibujo o un margen ; quiet play words
+Find three textures and make rubbings with a pencil ; 找三種紋路，用鉛筆拓下來 ; 三つの手ざわりを、鉛筆でこすり出す ; Busca tres texturas y cálcalas frotando con un lápiz ; trees making mountain
+Look at one painting for five whole minutes ; 看一幅畫，整整五分鐘 ; 一枚の絵を、5分まるごと見る ; Mira un cuadro durante cinco minutos enteros ; quiet old learn
+Photograph something small from very close ; 靠得很近，拍一樣小小的東西 ; 小さなものを、うんと近くで撮る ; Fotografía de muy cerca algo pequeño ; bugs plants light
+Draw a constellation of your own and give it a name ; 畫一個自己的星座，幫它取名字 ; 自分だけの星座を描いて、名前をつける ; Dibuja una constelación propia y ponle nombre ; night space play
+Paint or draw with water on a wall or pavement and watch it dry ; 用水在牆上或地上畫畫，看它慢慢乾 ; 壁や地面に水で絵を描いて、乾くのを見る ; Pinta con agua en una pared o en el suelo y mira cómo se seca ; water warm play
+Draw a self-portrait as a vegetable or a fruit ; 把自己畫成一種蔬菜或水果 ; 自分を野菜か果物にして描く ; Hazte un autorretrato como verdura o fruta ; food joy play
+Draw the sea from memory, in three lines ; 憑記憶畫海，三條線就好 ; 記憶の海を、三本の線で描く ; Dibuja el mar de memoria, con tres líneas ; sea quiet
+Cut shapes from an old magazine and arrange them ; 從舊雜誌剪下形狀，排一排 ; 古い雑誌から形を切りぬいて、並べる ; Recorta formas de una revista vieja y ordénalas ; making words old
+#G learn | learn | in | 1 | 0 | learn
+Learn to say hello and thank you in a language you do not know ; 學一種陌生語言的「你好」和「謝謝」 ; 知らない言語の「こんにちは」と「ありがとう」を覚える ; Aprende a decir hola y gracias en un idioma que no conozcas ; words travel company
+Learn the names of three stars or constellations ; 學三顆星星或三個星座的名字 ; 星か星座の名前を三つ覚える ; Aprende el nombre de tres estrellas o constelaciones ; night space
+Learn one knot and tie it five times ; 學一種繩結，打五次 ; 結び方をひとつ覚えて、五回結ぶ ; Aprende un nudo y hazlo cinco veces ; making sea travel
+Learn to fold one paper animal ; 學摺一種紙動物 ; 紙の動物をひとつ折れるようになる ; Aprende a doblar un animal de papel ; making animals birds play
+Learn the name of one tree on your street ; 認識你家那條路上的一種樹 ; 近所の木の名前をひとつ覚える ; Aprende el nombre de un árbol de tu calle ; trees city plants
+Learn to whistle one tune ; 學會用口哨吹一段旋律 ; 口笛で一節ふけるようになる ; Aprende a silbar una melodía ; music sound birds
+Learn your name in sign language ; 學用手語比自己的名字 ; 手話で自分の名前を表す ; Aprende tu nombre en lengua de signos ; company body words
+Learn how to tell a crow from a raven, or two birds near you ; 學會分辨兩種你附近常見的鳥 ; 近くにいる鳥を二種類、見分けられるようになる ; Aprende a distinguir dos pájaros de tu zona ; birds city learn
+Learn where your tap water comes from ; 查查你家的自來水從哪裡來 ; 家の水道水がどこから来るか調べる ; Averigua de dónde viene el agua de tu grifo ; water city mountain
+Learn the story behind the name of your street or town ; 查查你住的路名或地名的由來 ; 住んでいる通りや町の名前の由来を調べる ; Averigua la historia del nombre de tu calle o tu pueblo ; old city family
+Learn to draw a perfect-ish circle freehand ; 練習徒手畫一個差不多圓的圓 ; フリーハンドで、だいたい丸い丸を描く練習をする ; Practica dibujar a pulso un círculo casi perfecto ; art play tidy
+Learn one constellation story from another culture ; 讀一個別的文化的星座故事 ; ほかの文化の星座の物語をひとつ読む ; Lee la historia de una constelación de otra cultura ; night old travel
+Learn the phase of the moon tonight ; 查查今晚是什麼月相 ; 今夜の月の満ち欠けを調べる ; Averigua en qué fase está la luna esta noche ; night space sea
+Learn to count to ten in a new language ; 學用一種新語言從一數到十 ; 新しい言語で十まで数える ; Aprende a contar hasta diez en un idioma nuevo ; words play travel
+Learn what one cloud outside is called ; 查查外面那朵雲叫什麼 ; いま外にある雲の名前を調べる ; Averigua cómo se llama una nube que veas fuera ; sky rain
+Learn how one thing on your desk is made ; 查查桌上一樣東西是怎麼做出來的 ; 机の上の物がどう作られるか、ひとつ調べる ; Averigua cómo se fabrica una cosa de tu escritorio ; tech making work
+Learn a tongue twister and say it slowly ; 學一個繞口令，慢慢說 ; 早口言葉をひとつ覚えて、ゆっくり言う ; Aprende un trabalenguas y dilo despacio ; words play sound joy
+Learn the plant on your balcony or the weed by your door by name ; 認識陽台上的植物，或門口那株野草的名字 ; ベランダの植物か、玄関先の草の名前を調べる ; Aprende el nombre de la planta de tu balcón o la hierba de tu puerta ; plants home
+Learn to shuffle cards or spin a pen ; 學洗牌，或學轉筆 ; トランプの切り方か、ペン回しを覚える ; Aprende a barajar cartas o a girar un bolígrafo ; play making work
+Learn how tea, coffee or cocoa gets from plant to cup ; 查查茶、咖啡或可可是怎麼從植物變成一杯的 ; お茶やコーヒーやココアが、植物から一杯になるまでを調べる ; Averigua cómo el té, el café o el cacao pasan de la planta a la taza ; drink plants travel
+Learn why the sea is salty ; 查查海水為什麼是鹹的 ; 海がなぜしょっぱいか調べる ; Averigua por qué el mar es salado ; sea water
+Learn why cats purr ; 查查貓為什麼會呼嚕 ; 猫がなぜゴロゴロいうか調べる ; Averigua por qué ronronean los gatos ; pets sound comfort
+Learn why leaves change colour ; 查查葉子為什麼會變色 ; 葉の色がなぜ変わるか調べる ; Averigua por qué las hojas cambian de color ; trees art cold
+Learn how snow, hail and sleet differ ; 查查雪、冰雹和霰有什麼不同 ; 雪とひょうとみぞれの違いを調べる ; Averigua en qué se diferencian la nieve, el granizo y el aguanieve ; cold rain sky
+#G tech | tech | in | 1 | 0 | tech
+Make a playlist of five songs for one mood ; 為一種心情做一個五首歌的歌單 ; ひとつの気分のために、五曲のプレイリストを作る ; Haz una lista de cinco canciones para un solo estado de ánimo ; music joy comfort
+Record one minute of the sounds where you are ; 錄下你所在地方一分鐘的聲音 ; いまいる場所の音を1分録る ; Graba un minuto de los sonidos del lugar donde estás ; sound city quiet
+Change your wallpaper to a photo you took ; 把桌布換成一張你自己拍的照片 ; 壁紙を、自分で撮った写真に替える ; Cambia tu fondo de pantalla por una foto tuya ; art joy light
+Make a tiny pixel drawing on squared paper or a screen ; 在方格紙或螢幕上畫一小張像素畫 ; 方眼紙か画面に、小さなドット絵を描く ; Haz un dibujo de píxeles pequeño en papel cuadriculado o en pantalla ; art play making
+Look at a live camera of a place far away ; 看一個遠方的即時影像 ; 遠い場所のライブカメラを見る ; Mira una cámara en directo de un lugar lejano ; travel sea animals
+Look at your street on a map from above ; 從空中的地圖看你家那條路 ; 自分の通りを、上からの地図で見る ; Mira tu calle en un mapa desde el aire ; city sky travel
+Find the oldest photo on your phone ; 找出手機裡最舊的一張照片 ; スマホでいちばん古い写真を探す ; Busca la foto más antigua de tu móvil ; old family art
+Turn your screen to greyscale for one hour ; 把螢幕調成灰階一個小時 ; 画面を1時間、白黒にする ; Pon la pantalla en escala de grises durante una hora ; quiet rain work
+Set a gentle alarm sound you would not mind hearing ; 換一個聽了不討厭的鬧鐘聲 ; 聞いてもいやじゃないアラーム音に替える ; Pon en el despertador un tono suave que te guste ; sound light night
+Listen to a radio station from another country ; 聽一個別的國家的電台 ; ほかの国のラジオ局を聴く ; Escucha una emisora de radio de otro país ; travel sound music words
+Listen to one podcast episode on a walk ; 散步的時候聽一集 podcast ; 散歩しながら、ポッドキャストを一話聴く ; Escucha un episodio de un pódcast mientras paseas ; sound body learn
+Type a letter and print it, or write it out by hand ; 打一封信印出來，或用手寫一遍 ; 手紙を打って印刷するか、手で書き写す ; Escribe una carta a máquina e imprímela, o cópiala a mano ; words company old
+Put your five most used apps in one folder for today ; 把最常用的五個 App 收進一個資料夾，就今天 ; よく使うアプリ五つを、今日だけひとつのフォルダに入れる ; Guarda hoy tus cinco aplicaciones más usadas en una carpeta ; tidy work quiet
+Watch the sky through a live telescope or satellite view ; 透過即時望遠鏡或衛星畫面看天空 ; 望遠鏡や衛星のライブ映像で空を見る ; Mira el cielo por un telescopio o un satélite en directo ; space sky night
+Build something small from bricks, blocks or cardboard ; 用積木或紙箱蓋一個小東西 ; ブロックや段ボールで、小さなものを作る ; Construye algo pequeño con bloques o cartón ; making play home
+Take apart a broken pen and put it back together ; 把一支壞掉的筆拆開，再裝回去 ; 壊れたペンを分解して、組み立てなおす ; Desmonta un bolígrafo roto y vuelve a montarlo ; making learn work
+#G animal | animal | any | 1 | 0 | animals
+Watch a live nest camera or an animal camera for five minutes ; 看五分鐘的鳥巢或動物即時影像 ; 巣や動物のライブカメラを5分見る ; Mira cinco minutos una cámara en directo de un nido o de animales ; birds tech quiet
+Sit with a pet and match your breathing to theirs ; 坐在寵物旁邊，跟著牠的呼吸一起呼吸 ; ペットのそばに座って、呼吸を合わせてみる ; Siéntate con una mascota y acompasa tu respiración a la suya ; pets quiet body
+Count the pigeons, sparrows or mynas on one wire ; 數數一條電線上有幾隻鳥 ; 一本の電線にとまる鳥を数える ; Cuenta los pájaros posados en un cable ; birds city play
+Look for a lizard, a frog or a snail after rain ; 雨後找找看有沒有壁虎、青蛙或蝸牛 ; 雨上がりに、ヤモリかカエルかカタツムリを探す ; Busca una lagartija, una rana o un caracol después de la lluvia ; rain bugs night
+Make a toy for a cat from paper or string ; 用紙或繩子做一個貓玩具 ; 紙かひもで、猫のおもちゃを作る ; Haz un juguete para gatos con papel o cuerda ; pets making play
+Find out which animals are awake in your city at night ; 查查你住的城市晚上有哪些動物醒著 ; 自分の町で、夜に起きている動物を調べる ; Averigua qué animales están despiertos de noche en tu ciudad ; night city learn
+Draw the animal you would be today ; 畫出今天的你會是哪種動物 ; 今日の自分を動物にたとえて描く ; Dibuja el animal que serías hoy ; art play comfort
+Watch fish swim, in a tank, a pond or a video ; 看魚游來游去，魚缸、池塘或影片都可以 ; 魚が泳ぐのを眺める。水槽でも池でも動画でも ; Mira nadar a los peces, en un acuario, un estanque o un vídeo ; water sea quiet
+Look for butterflies or bees on flowers near you ; 在附近的花上找蝴蝶或蜜蜂 ; 近くの花で、チョウやハチを探す ; Busca mariposas o abejas en las flores de tu zona ; bugs plants light
+Learn the call of one frog, cicada or cricket ; 認識一種青蛙、蟬或蟋蟀的叫聲 ; カエルかセミかコオロギの声を、ひとつ覚える ; Aprende el canto de una rana, una cigarra o un grillo ; bugs sound night warm
+Give a pet a new box to explore ; 給寵物一個新紙箱探險 ; ペットに、新しい箱をひとつあげる ; Dale a una mascota una caja nueva para explorar ; pets play home
+Watch squirrels, ducks or crows go about their day ; 看松鼠、鴨子或烏鴉忙牠們的事 ; リスやカモやカラスの一日を眺める ; Mira a las ardillas, los patos o los cuervos en sus cosas ; trees birds water
+Read about an animal that sleeps in a funny way ; 找一種睡姿很好笑的動物來讀 ; おもしろい寝方をする動物について読む ; Lee sobre un animal que duerme de forma curiosa ; night joy learn
+Find the animal on a coin, a stamp or a logo near you ; 在硬幣、郵票或商標上找一隻動物 ; 硬貨や切手やロゴの中に、動物を探す ; Busca el animal de una moneda, un sello o un logotipo cercano ; old city play
+Make a small bug hotel from twigs and a tin ; 用樹枝和罐子做一個小小的昆蟲旅館 ; 小枝と缶で、小さな虫のホテルを作る ; Haz un pequeño hotel de insectos con ramitas y una lata ; bugs making trees care
+Name the animals you can see from where you sit, even tiny ones ; 說出你坐的地方看得到的動物，再小也算 ; 座ったまま見える生きものを、小さなものまで挙げる ; Nombra los animales que ves desde tu asiento, hasta los diminutos ; bugs birds quiet

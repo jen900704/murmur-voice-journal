@@ -1,5 +1,6 @@
 // Theory lens: a self-guided exercise that looks at one worry through a counseling theory.
 // Offline: nothing typed here leaves the device, and nothing is saved unless asked.
+import { outLink, outLabel, wikiSearchUrl } from './links.js';
 import { lkey, loc, pick as pickText, marks, isWide, mirrorOk } from './locale.js';
 import { icon, lineIcon } from './icons.js';
 import { world } from './world.js';
@@ -105,6 +106,7 @@ const S = {
     reading: (ch) => `想多了解：Corey《Theory and Practice of Counseling and Psychotherapy》原文第 10 版第 ${ch} 章（中譯本章節可能不同）`,
     people: '代表人物',
     talk: '這個練習可以幫你換個角度，但它取代不了和一個人好好談談。如果這件事已經讓你辛苦了一段時間，學校的諮商中心、公司的員工協助方案，或各縣市的社區心理衛生中心，都是很好的起點，很多是免費或低價的。',
+    talkFind: '找可以談的地方',
     rateQ: '這個角度對你有幫助嗎？',
     rateLabels: ['沒什麼幫助', '有一點', '普通', '有幫助', '很有幫助'],
     anotherLens: '換一個角度看同一件事',
@@ -250,6 +252,7 @@ const S = {
     reading: (ch) => `To read more: Corey, Theory and Practice of Counseling and Psychotherapy (10th ed.), chapter ${ch}`,
     people: 'Associated with',
     talk: 'This can help you see things differently, but it does not replace talking with a person. If this keeps weighing on you, campus counseling, an employee assistance program, or a community mental health center is a good place to start; many are free or low cost.',
+    talkFind: 'Find a place to talk',
     rateQ: 'Was this lens helpful?',
     rateLabels: ['Not at all', 'A little', 'Somewhat', 'Helpful', 'Very helpful'],
     anotherLens: 'Look at the same worry through another lens',
@@ -396,7 +399,9 @@ const RATE_FACES = ['face1', 'face2', 'face3', 'face4', 'face5'];
 // how heavy, as weather: clear when light, rain when heavy
 const weather = (v) => (v === null || v === undefined ? 'partly' : v <= 1 ? 'sun' : v <= 3 ? 'partly' : v <= 5 ? 'cloud' : v <= 7 ? 'rain' : 'storm');
 
-export function createLensView({ h, add, getLang, rerender, toast, db, openGentle, openCalm, openWriting, openResources, openHelp }) {
+export function createLensView({ h, add, getLang, rerender, toast, db, openGentle, openCalm, openWriting, openResources, openHelp, ideasEntry = null }) {
+  // the textbook is named as plain text; its author can be looked up (English Wikipedia)
+  const readingLink = () => outLink(h, { href: wikiSearchUrl('Gerald Corey', 'en'), label: outLabel(getLang()).wiki('Gerald Corey'), text: outLabel(getLang()).short, key: 'reading-link' });
   const st = {
     stage: 'home',
     concern: '',
@@ -711,6 +716,8 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
         tile(lineIcon('play', { size: 28 }), DOOR_TEXT[lk()], null, () => (location.hash = DOOR_HASH), 'lens-tile-play'),
         openGentle ? tile(lineIcon('gentle', { size: 28 }), L().gentle, null, openGentle, 'lens-tile-gentle') : null
       ),
+      // three words to a few small ideas (js/inspire/): a wider card of its own under the tiles
+      ideasEntry ? ideasEntry() : null,
       pathsEntry ? pathsEntry.homeRow({ h, lang: getLang(), onPaths: () => openExt('paths', 'home'), onMap: () => openExt('map', 'home') }) : null,
       h(
         'details',
@@ -1951,6 +1958,8 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
       ),
       // what this exercise is not, right under the buttons rather than between the summary and them
       h('p', { class: 'lens-talk' }, L().talk),
+      // the line names places to turn to, so the way to find one sits right under it
+      openResources ? h('button', { type: 'button', class: 'link lens-talk-find', 'data-key': 'lens-talk-find', onclick: () => openResources('listen') }, L().talkFind) : null,
       // "想往下一步走？": the next-step tools, after the exercise's own buttons
       pathsEntry && !loading ? pathsEntry.afterSummary({ h, lang: getLang(), onPaths: () => openExt('paths', 'summary') }) : null,
       st.sheet ? moreSheet(lens, parts) : null,
@@ -2040,7 +2049,7 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
           h('h3', {}, L().concepts),
           h('p', { class: 'tags' }, c.concepts.map((k) => h('span', { class: 'tag' }, k))),
           h('p', { class: 'muted small' }, L().people, marks(getLang()).colon, peopleOf(lens, getLang())),
-          h('p', { class: 'muted small' }, L().reading(lens.chapter))
+          h('p', { class: 'muted small' }, L().reading(lens.chapter), ' ', readingLink())
         ),
         h('button', { type: 'button', class: 'btn ghost lens-finish', 'data-key': 'lens-finish', onclick: leave(finish) }, L().finish)
       )
@@ -2129,7 +2138,7 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
         h('h3', {}, L().misses),
         h('p', {}, c.misses),
         h('p', { class: 'muted small' }, L().people, marks(getLang()).colon, peopleOf(l, getLang())),
-        h('p', { class: 'muted small' }, L().reading(l.chapter))
+        h('p', { class: 'muted small' }, L().reading(l.chapter), ' ', readingLink())
       ),
       h(
         'div',

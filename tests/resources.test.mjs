@@ -380,8 +380,9 @@ test('import graph: journal, lens and voice text never reaches the resource modu
   for (const m of view.matchAll(/from: '([a-z]+)'/g)) assert.ok(Object.prototype.hasOwnProperty.call(FROM, m[1]), `js/resources/view.js: from '${m[1]}'`);
   const lens = read('js/lens-view.js');
   const calls = [...lens.matchAll(/openResources\(([^)]*)\)/g)].map((m) => m[1].trim());
-  // the lens passes on a kind of help from the map (a fixed id) or opens the help sheet
-  assert.deepEqual(calls, ['kind']);
+  // the lens passes on a kind of help from the map (a fixed id) or opens the help sheet; the
+  // line under a finished exercise ("find a place to talk") opens the finder at talking, also a fixed id
+  assert.deepEqual(calls, ['kind', "'listen'"]);
   assert.ok(/if \(typeof kind === 'string' && openResources\) return openResources\(kind\);/.test(lens));
   assert.ok(/onclick: \(\) => ctx\.toHelp\(k\.id\)/.test(read('js/support-map-view.js')));
   for (const f of readdirSync(new URL('../js/paths/', import.meta.url))) for (const m of read(`js/paths/${f}`).matchAll(/ctx\.toHelp\(([^)]*)\)/g)) assert.equal(m[1].trim(), '', `js/paths/${f} passes something to the finder`);

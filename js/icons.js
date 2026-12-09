@@ -90,6 +90,18 @@ const T = {
   fit: '<circle class="ln" cx="12" cy="12" r="8.5"/><path class="ln a ap" d="M15.6 8.4l-2.1 5.1-5.1 2.1 2.1-5.1z"/>',
   saved: '<path class="ln" d="M7 4h10v16.5l-5-3.8-5 3.8z"/><circle class="a am" cx="12" cy="9.5" r="1.7"/>',
   play: '<rect class="ln" x="4" y="4" width="16" height="16" rx="3.5"/><circle class="dot" cx="8.5" cy="8.5" r="1.2"/><circle class="dot" cx="15.5" cy="15.5" r="1.2"/><circle class="a am" cx="12" cy="12" r="1.6"/>',
+  // links that leave the app (js/links.js): a box with an arrow going out of its corner
+  out: '<path class="ln" d="M10.5 5.5h-4a1.5 1.5 0 0 0-1.5 1.5v10.5A1.5 1.5 0 0 0 6.5 19H17a1.5 1.5 0 0 0 1.5-1.5v-4M14 5h5v5M19 5l-8 8"/>',
+  // three words to ideas (js/inspire): three paper slips, and the marks for each kind of idea
+  slips: '<rect class="ln" x="3.5" y="6.5" width="5" height="13" rx="1.2"/><rect class="lg" x="9.5" y="4" width="5" height="15.5" rx="1.2"/><rect class="ln" x="15.5" y="6.5" width="5" height="13" rx="1.2"/><circle class="a am" cx="12" cy="7.3" r="1.1"/>',
+  note: '<path class="ln" d="M9.5 17.5V6l9-2v11.5"/><circle class="ln" cx="7.25" cy="17.5" r="2.25"/><circle class="ln a am" cx="16.25" cy="15.5" r="2.25"/>',
+  cup: '<path class="ln" d="M5.5 9.5h10V15a4 4 0 0 1-4 4h-2a4 4 0 0 1-4-4zM15.5 11h1.75a2.25 2.25 0 0 1 0 4.5H15.5M8.5 6.5V4.5M12 6.5V4"/><circle class="a am" cx="10.5" cy="13.5" r="1.4"/>',
+  trail: '<path class="ln" d="M6 20c0-4.5 6-3.5 6-8s6-3.5 6-8"/><circle class="dot" cx="6" cy="20" r="1.3"/><circle class="a am" cx="18" cy="4" r="1.6"/>',
+  scissors: '<circle class="ln" cx="7" cy="17.5" r="2.5"/><circle class="ln" cx="17" cy="17.5" r="2.5"/><path class="ln" d="M8.4 15.4L16 4M15.6 15.4L8 4"/><circle class="a ap" cx="12" cy="10" r="1.2"/>',
+  heart: '<path class="ln" d="M12 19.5s-7-4.2-7-9.3A3.8 3.8 0 0 1 12 8a3.8 3.8 0 0 1 7 2.2c0 5.1-7 9.3-7 9.3z"/><circle class="a ab" cx="9.2" cy="10.6" r="1.3"/>',
+  house: '<path class="ln" d="M4.5 11.5L12 5l7.5 6.5M6.5 10v9.5h11V10"/><rect class="ln a am" x="10.3" y="14" width="3.4" height="5.5" rx="0.6"/>',
+  eye: '<path class="ln" d="M3.5 12s3.2-5.5 8.5-5.5 8.5 5.5 8.5 5.5-3.2 5.5-8.5 5.5S3.5 12 3.5 12z"/><circle class="a am" cx="12" cy="12" r="2.3"/>',
+  paw: '<path class="ln" d="M12 12.5c-2.6 0-4.5 2-4.5 4 0 1.6 1.4 2.3 2.6 2 1.3-.4 2.5-.4 3.8 0 1.2.3 2.6-.4 2.6-2 0-2-1.9-4-4.5-4z"/><circle class="dot" cx="6.5" cy="10.5" r="1.4"/><circle class="dot" cx="10" cy="7" r="1.4"/><circle class="a ap" cx="14" cy="7" r="1.4"/><circle class="dot" cx="17.5" cy="10.5" r="1.4"/>',
   gentle: '<path class="ln" d="M12 6.5c-2-1.5-5-1.8-8-1.2v12.2c3-.6 6-.3 8 1.2 2-1.5 5-1.8 8-1.2V5.3c-3-.6-6-.3-8 1.2zM12 6.5v12.2"/><path class="ln a ab" d="M14.8 5.6v5l1.3-1 1.3 1V5.2"/>',
   // the header's quiet way to support (round 3): a speech bubble with a small heart in it
   help: `<path class="ln" d="${BUBBLE}"/><path class="dot" d="M12 14.1s-3.5-2.1-3.5-4.6a1.95 1.95 0 0 1 3.5-1.2 1.95 1.95 0 0 1 3.5 1.2c0 2.5-3.5 4.6-3.5 4.6z"/>`,

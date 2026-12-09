@@ -795,7 +795,7 @@ export function helpList(h, lang, kinds) {
     if (r.number) return h('a', { class: 'btn call', href: `tel:${r.number}` }, r.display || r.number);
     if (!r.href) return null;
     if (/^sms:/.test(r.href)) return h('a', { class: 'btn call text-route', href: r.href }, r.display || r.href);
-    return h('a', { class: 'btn call' + (r.text ? ' text-route' : ''), href: r.href, target: '_blank', rel: 'noopener' }, r.display || r.href);
+    return h('a', { class: 'btn call' + (r.text ? ' text-route' : ''), href: r.href, target: '_blank', rel: 'noopener noreferrer' }, r.display || r.href);
   };
   const fill = (region) => {
     ul.replaceChildren(...resourcesFor(lang, region, kinds).map((r) => h('li', r.text ? { class: 'text-route-row' } : {}, h('span', {}, r.label), link(r))));
