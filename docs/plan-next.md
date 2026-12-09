@@ -24,9 +24,13 @@ Done in this round:
 4. **Sample postcards** on the postcard step: three cards drawn by the real renderers, with tabs, one entrance and no timer.
 5. **Choices that silently gave the same result.** A kind thing written in Spanish or Japanese always drew the same plain night card, because the scene reader only knew Chinese and English words. It now knows the everyday Spanish and Japanese ones.
 
+6. **Five words, one card 「五詞心籤」** (`js/oracle/`, 2026-12-09). Five free-association words draw one illustrated 5:7 card with a short reading and one small step, like a paper slip, without telling a fortune. Word 1 sets the time of day, word 2 the ground, word 3 the motif, word 4 a companion (or a tiny Mumu), word 5 the frame and the number. 22 motifs, 4 skies, 5 grounds, 4 frames; a bank of 64 names, 64 lines, 64 readings and 80 steps in each of zh-TW, en, ja and es (zh-CN through the character map), every sentence read by `tests/oracle.test.mjs` for prediction, diagnosis and empty cheer. Saving keeps the words on the device (`oracleCards`); the picture to share never carries them. Doors: 換角度 (beside the three-word ideas), one quiet line on Today, and a row in 紀錄 once a card is saved. The next-step cards (下一步卡) are drawn by the same art system, so the app has one card style.
+7. **The Medicaid address** now points at the page's current address and was read again on 2026-12-09.
+
 Remaining, with reasons:
 
-- **Three addresses in the help and resource data did not answer the link check** (2026-12-09): a Medicaid help page answered 404, and two Taiwanese ministry pages did not answer a runner abroad. They are listed in `docs/data-sources.md`; the entries need a person to open them and re-read the source before anything is changed.
+- **Five-word card, not done:** saved cards are not part of the backup file (they are a setting, like the saved ideas); a card saved in one language is shown in the language the app is in now; the Japanese and Simplified title fonts carry the card names, but a few Japanese kanji of the readings fall back to the system face in Murmur Round JA (5 are not in the source font).
+- **Two addresses in the help and resource data did not answer the link check** (2026-12-09): two Taiwanese ministry pages did not answer a runner abroad. They are listed in `docs/data-sources.md`; the entries need a person to open them from Taiwan and re-read the source before anything is changed.
 - **Five gentle works have no checked Wikipedia article** (two books, a series, a piece of music and 情緒勒索); their titles open the edition's search instead.
 - **語言鏡 before there is data.** A short worked example (one sample sentence with its butter highlights filling in) would make the empty state plain. Not done: the empty state was redrawn in round 5 and is frozen, so it needs the owner's word first.
 - **一起玩 modes.** A two-card preview of each mode on its door. Not done in this round: three new visual pieces was the limit set for it.

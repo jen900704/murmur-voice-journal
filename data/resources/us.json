@@ -565,7 +565,7 @@
     "zh": "申請 Medicaid、查資格、查進度，都要找你所在州的 Medicaid 機關。Medicaid.gov 有每一州的連結。",
     "en": "To apply, check eligibility or check on an application you must contact your state Medicaid agency. Medicaid.gov links to each state."
    },
-   "url": "https://medicaid.gov/about-us/where-can-people-get-help-medicaid-chip/index.html",
+   "url": "https://www.medicaid.gov/about-us/where-can-people-get-help-medicaid-chip",
    "urlLabel": {
     "zh": "打開 Medicaid.gov 各州列表",
     "en": "Open the Medicaid.gov state list"
@@ -573,9 +573,9 @@
    "free": true,
    "source": {
     "name": "Medicaid.gov",
-    "url": "https://medicaid.gov/about-us/where-can-people-get-help-medicaid-chip/index.html"
+    "url": "https://www.medicaid.gov/about-us/where-can-people-get-help-medicaid-chip"
    },
-   "checked": "2026-11-29",
+   "checked": "2026-12-09",
    "verified": true,
    "basis": "official"
   },
@@ -697,12 +697,12 @@
  },
  "local": {
   "id": "us-state",
-  "checked": "2026-11-29",
+  "checked": "2026-12-09",
   "verified": true,
   "basis": "official",
   "source": {
    "name": "Medicaid.gov; CDC",
-   "url": "https://medicaid.gov/about-us/where-can-people-get-help-medicaid-chip/index.html"
+   "url": "https://www.medicaid.gov/about-us/where-can-people-get-help-medicaid-chip"
   },
   "note": {
    "zh": "每一州自己的社會服務機關網址這次沒有逐一查證，所以連到 Medicaid.gov 的各州列表和 211。",

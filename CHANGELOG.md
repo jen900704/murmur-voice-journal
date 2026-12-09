@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-09: five words, one card
+
+- New: 五詞心籤 / Five-word card (`js/oracle/`). Five free-association words draw one illustrated 5:7 card: the first word sets the time of day, the second the ground, the third the motif, the fourth a companion (a tiny Mumu when the word is about company or rest) and the fifth the frame and the number. Under it, a reading slip with a short reading and one small step for today. It is hopeful and it tells no fortune: no prediction, no ranks, no diagnosis, and the screen says "this is an idea, not a prediction".
+- 22 motifs, four skies, five grounds and four frames; 64 names, 64 lines, 64 readings and 80 steps in each of Traditional Chinese, English, Japanese and Spanish (Simplified through the character map). A unit test reads every sentence in every language.
+- Save a card (kept on the device), draw another for the same words, or save a picture (1080 by 1920 or 1080 by 1440) that carries the card and its reading and never the words. A few ideas for the same five words follow under the card.
+- The five words go through the safety check first; a match shows help lines and no card.
+- Doors: 換角度 beside the three-word ideas, one quiet line under Today's writing area, and a row in 紀錄 once a card is saved.
+- 下一步卡 (next-step cards) are drawn by the same art system: the same printed card, with the word as its name and the question as its line. Their content and rules are unchanged.
+- The reveal (words gather, the slip is pressed, the card turns, the hanko lands, the reading unfolds) takes about 1.3 seconds once per card; with reduced motion it is a 150ms fade. The card's frame, its turn and its hanko are the owner's exceptions to the frozen design, written down in `docs/design-system.md`.
+- Fixed: the Medicaid "where to get help" address answered 404; it now points at the page's current address, read again on 2026-12-09.
+
 ## 2026-12-08: links, tracks that differ, sample postcards, three words
 
 - Bedtime: every track opened with the same seven lines in one voice, so they sounded alike for the first minute. Each track now opens with its own line and has its own pace, pitch and silence; with several voices on the device, tracks use different ones. A chosen voice is kept.

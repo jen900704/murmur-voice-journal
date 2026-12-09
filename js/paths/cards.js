@@ -4,28 +4,33 @@
 // know either (docs/design-modes.md, section 2). Drawing again is unlimited, and all cards can
 // be turned face up and chosen, so no draw is fated. Pure data and functions; runs in Node.
 
-// Pictures: circles, half circles and square blocks only, in the four spot colours, on a
-// 100 x 100 field. Classes are coloured in css/paths.css (j 玉, r 朱, s 黃, p 粉, i 墨, w 紙).
+// Pictures: since 2026-12-08 the deck is drawn by the five-word card's art system
+// (js/oracle/art.js), so the app has one card style: the same 5:7 printed card, the same
+// motifs, skies and frames. Each card has a fixed picture (a motif, a time of day, a ground
+// and a frame); the card's number is its place in the deck. The content of the deck (the
+// word, the question, the small step and where it leads) is unchanged.
 import { loc } from '../locale.js';
+import { artSvg, faceSvg, backSvg } from '../oracle/art.js';
+// art name -> [motif, time of day, ground, frame]
 const ART = {
-  door: '<rect class="i" x="30" y="18" width="40" height="64"/><path class="s" d="M36 82V44a14 14 0 0 1 28 0v38z"/><circle class="r" cx="58" cy="60" r="4"/>',
-  bridge: '<path class="j" d="M10 66a40 40 0 0 1 80 0z"/><path class="w" d="M30 66a20 20 0 0 1 40 0z"/><rect class="i" x="10" y="66" width="80" height="10"/><circle class="r" cx="50" cy="20" r="6"/>',
-  seed: '<rect class="i" x="16" y="62" width="68" height="20"/><path class="j" d="M50 62a20 20 0 0 1 20-20v20z"/><path class="j" d="M50 62a20 20 0 0 0-20-20v20z"/><circle class="s" cx="50" cy="26" r="8"/>',
-  umbrella: '<path class="p" d="M14 52a36 36 0 0 1 72 0z"/><rect class="i" x="47" y="52" width="6" height="28"/><path class="i" d="M53 80a9 9 0 0 1-18 0h6a3 3 0 0 0 6 0z"/><circle class="r" cx="50" cy="14" r="4"/>',
-  lamp: '<circle class="s" cx="50" cy="42" r="24"/><rect class="i" x="40" y="62" width="20" height="12"/><rect class="i" x="28" y="78" width="44" height="8"/><circle class="r" cx="50" cy="42" r="6"/>',
-  window: '<rect class="i" x="20" y="16" width="60" height="68"/><rect class="j" x="26" y="22" width="22" height="26"/><rect class="p" x="52" y="22" width="22" height="26"/><rect class="p" x="26" y="52" width="22" height="26"/><rect class="j" x="52" y="52" width="22" height="26"/><circle class="s" cx="63" cy="35" r="7"/>',
-  cup: '<rect class="i" x="24" y="40" width="44" height="40"/><path class="i" d="M68 46a13 13 0 0 1 0 26v-7a6 6 0 0 0 0-12z"/><path class="w" d="M30 40a16 16 0 0 0 32 0z"/><circle class="r" cx="46" cy="22" r="5"/><rect class="j" x="16" y="80" width="60" height="6"/>',
-  stone: '<path class="i" d="M14 78a36 36 0 0 1 72 0z"/><path class="j" d="M34 78a16 16 0 0 1 32 0z"/><circle class="s" cx="72" cy="26" r="9"/>',
-  leaf: '<path class="j" d="M24 76a52 52 0 0 1 52-52v52z"/><path class="p" d="M24 76a26 26 0 0 1 26-26v26z"/><circle class="r" cx="30" cy="30" r="5"/>',
-  key: '<circle class="s" cx="34" cy="40" r="20"/><circle class="w" cx="34" cy="40" r="7"/><rect class="i" x="50" y="36" width="38" height="8"/><rect class="i" x="72" y="44" width="8" height="14"/><rect class="i" x="60" y="44" width="6" height="9"/><circle class="r" cx="24" cy="74" r="5"/>',
-  boat: '<path class="i" d="M16 58h68a34 34 0 0 1-68 0z"/><rect class="i" x="47" y="18" width="6" height="40"/><path class="r" d="M53 22a26 26 0 0 1 26 26H53z"/><rect class="j" x="10" y="84" width="80" height="6"/>',
-  compass: '<circle class="i" cx="50" cy="50" r="34"/><circle class="w" cx="50" cy="50" r="24"/><path class="r" d="M50 50a16 16 0 0 1 16-16v16z"/><path class="j" d="M50 50a16 16 0 0 1-16 16V50z"/><circle class="s" cx="50" cy="50" r="5"/>',
-  chair: '<rect class="i" x="28" y="16" width="10" height="68"/><rect class="p" x="28" y="48" width="44" height="12"/><rect class="i" x="62" y="60" width="10" height="24"/><circle class="s" cx="60" cy="32" r="9"/>',
-  steps: '<rect class="i" x="14" y="68" width="72" height="16"/><rect class="j" x="38" y="52" width="48" height="16"/><rect class="p" x="62" y="36" width="24" height="16"/><circle class="s" cx="74" cy="22" r="8"/>',
-  kite: '<rect class="r" x="46" y="16" width="26" height="26"/><rect class="s" x="46" y="16" width="13" height="13"/><rect class="s" x="59" y="29" width="13" height="13"/><circle class="i" cx="40" cy="52" r="4"/><circle class="i" cx="32" cy="64" r="4"/><circle class="i" cx="26" cy="78" r="4"/>',
-  moon: '<rect class="i" x="14" y="14" width="72" height="72"/><circle class="s" cx="50" cy="50" r="22"/><circle class="i" cx="60" cy="42" r="18"/><circle class="p" cx="28" cy="28" r="4"/>',
-  shoes: '<path class="i" d="M16 60h34a14 14 0 0 1 14 14H16z"/><path class="j" d="M40 34h30a14 14 0 0 1 14 14H40z"/><rect class="p" x="16" y="78" width="68" height="6"/><circle class="r" cx="26" cy="48" r="5"/>',
-  mirror: '<circle class="p" cx="50" cy="40" r="26"/><path class="w" d="M50 14a26 26 0 0 1 0 52z"/><rect class="i" x="46" y="66" width="8" height="12"/><rect class="i" x="32" y="78" width="36" height="8"/><circle class="r" cx="60" cy="32" r="5"/>',
+  door: ['door', 'dusk', 'hill', 'brackets'],
+  bridge: ['bridge', 'day', 'water', 'hairline'],
+  seed: ['sprout', 'dawn', 'hill', 'scallop'],
+  umbrella: ['umbrella', 'night', 'water', 'marks'],
+  lamp: ['lantern', 'night', 'peaks', 'brackets'],
+  window: ['window', 'day', 'terrace', 'scallop'],
+  cup: ['teacup', 'dusk', 'terrace', 'hairline'],
+  stone: ['stone', 'day', 'peaks', 'marks'],
+  leaf: ['leaf', 'dawn', 'water', 'brackets'],
+  key: ['key', 'day', 'arch', 'marks'],
+  boat: ['boat', 'dawn', 'water', 'hairline'],
+  compass: ['compass', 'dusk', 'peaks', 'scallop'],
+  chair: ['chair', 'day', 'arch', 'brackets'],
+  steps: ['stairs', 'dawn', 'peaks', 'hairline'],
+  kite: ['kite', 'day', 'hill', 'marks'],
+  moon: ['moon', 'night', 'hill', 'scallop'],
+  shoes: ['shoes', 'dusk', 'hill', 'hairline'],
+  mirror: ['mirror', 'dawn', 'arch', 'scallop'],
 };
 
 // [id, art, 字, word, 問題, question, 小步驟, small step, where the step leads, sensory]
@@ -52,7 +57,7 @@ const ROWS = [
   ['mirror', 'mirror', '鏡子', 'Mirror', '同一件事，換一個人來看，會先注意到什麼？', 'If someone else looked at this same thing, what would they notice first?', '用一個角度再看一次。', 'Look at it once more through one angle.', 'lens', false],
 ];
 
-export const CARDS = ROWS.map(([id, art, zh, en, qZh, qEn, stepZh, stepEn, to, sensory]) => ({ id, art, word: { zh, en }, q: { zh: qZh, en: qEn }, step: { zh: stepZh, en: stepEn }, to, sensory }));
+export const CARDS = ROWS.map(([id, art, zh, en, qZh, qEn, stepZh, stepEn, to, sensory], i) => ({ id, art, no: i + 1, word: { zh, en }, q: { zh: qZh, en: qEn }, step: { zh: stepZh, en: stepEn }, to, sensory }));
 export const cardById = (id) => CARDS.find((c) => c.id === id) || null;
 
 // The cards that can come up: all of them, or only the sensory ones in quiet mode.
@@ -85,14 +90,24 @@ export const STATEMENT = /你是|你就是|你一定|你總是|你會(?!想|先|
 // Words that would make the draw read as fortune telling, praise or a verdict.
 export const BANNED = /塔羅|算命|占卜|運勢|預言|吉|凶|宇宙|能量|靈性指引|tarot|oracle|fortune|horoscope|predict|the universe|the card says|牌說|牌告訴|你好棒|很棒|真棒|勇敢|堅強|proud of you|well done|good job|amazing|brave|診斷|症狀|憂鬱症|焦慮症|diagnos|symptom|disorder|[—–]/i;
 
+// The picture a card carries, as the art system's layers.
+export function cardSpec(card) {
+  const [hero, time, horizon, frame] = ART[card && card.art] || ART.seed;
+  return { hero, time, horizon, frame, comp: null, no: (card && card.no) || 1, sunSide: ((card && card.no) || 0) % 2, low: true, dots: [0, 1, 2, 3, 4].map((k) => (k + ((card && card.no) || 0)) % 6) };
+}
+// The picture alone, with no words in it (the grid of face-up cards).
 export function cardSvg(card, { size = 120 } = {}) {
-  const art = ART[card && card.art] || '';
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${size}" height="${size}" class="pcard-art" aria-hidden="true" focusable="false">${art}</svg>`;
+  return artSvg(cardSpec(card), { size }).replace('class="oc-art"', 'class="oc-art pcard-art"');
+}
+// The whole card: the picture, the word as its name and the question as its line.
+// The words are fixed copy from this file, set by the caller in its language.
+export function cardFaceSvg(card, { name, line, seal = '', width = 310 } = {}) {
+  return faceSvg(cardSpec(card), { name, line, seal }, { width });
 }
 
 // The back: the same for every card, so nothing can be read from it.
 export function cardBackSvg({ size = 120 } = {}) {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${size}" height="${size}" class="pcard-art pcard-back-art" aria-hidden="true" focusable="false"><circle class="s" cx="50" cy="50" r="26"/><rect class="p" x="14" y="14" width="14" height="14"/><rect class="p" x="72" y="72" width="14" height="14"/><circle class="r" cx="50" cy="50" r="6"/></svg>`;
+  return backSvg({ width: size }).replace('class="oc-back-svg"', 'class="oc-back-svg pcard-art pcard-back-art"');
 }
 
 export const CARD_TEXT = {

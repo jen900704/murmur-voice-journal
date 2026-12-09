@@ -14,7 +14,8 @@ const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const j = (f) => JSON.parse(read(`data/resources/${f}`));
 const data = { manifest: j('manifest.json'), tw: j('tw.json'), us: j('us.json'), counties: j('tw-counties.json') };
 const gaz = { tw: j('tw-places.json'), us: j('us-places.json') };
-const BUILT = new Date('2026-11-29T00:00:00Z');
+// the day the newest entry was read (the Medicaid entry, 2026-12-09)
+const BUILT = new Date('2026-12-09T00:00:00Z');
 let passed = 0;
 const test = (name, fn) => {
   fn();
@@ -242,7 +243,7 @@ test('the local entry point: one per county or state, unverified offices without
     const p = plan({ region: 'US', category: 'money', place: matchUS(s.id, gaz.us), today: BUILT, data });
     assert.equal(p.local.length, 1);
     assert.equal(p.local[0].state, s.id);
-    assert.match(p.local[0].source.url, /^https:\/\/medicaid\.gov\//);
+    assert.match(p.local[0].source.url, /^https:\/\/(www\.)?medicaid\.gov\//);
   }
   // a place in the other country gives no local row for this one
   assert.deepEqual(plan({ region: 'TW', category: 'money', place: matchUS('TN', gaz.us), today: BUILT, data }).local, []);

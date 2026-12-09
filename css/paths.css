@@ -378,3 +378,22 @@
 .smap-prompt-q { font: 700 17px/1.5 var(--display); }
 .paths-door-icon, .paths-door:nth-child(2) .paths-door-icon { border: var(--hair) solid var(--line); border-radius: 0; background: var(--surface); color: var(--ink); --ic-ground: var(--surface); --ic-dot: currentColor; }
 .paths-door strong { font: 700 16px/1.4 var(--display); }
+
+/* 下一步卡, drawn by the five-word card's art system (2026-12-08): the face is the printed
+   card itself and the small step is its slip, so there is one card style in the app. */
+html body .pcard-face { display: block; width: min(100%, 310px); padding: 0; background: none; outline: 0; border-radius: 0; overflow: visible; text-align: start; perspective: 1000px; }
+.pcard-face .pcard-pic.pcard-whole { display: block; width: 100%; padding: 0; background: none; line-height: 0; }
+.pcard-face .pcard-whole svg { display: block; width: 100%; height: auto; }
+.pcard-face .pcard-step.oc-slip { width: 100%; margin: 14px 0 0; padding: 14px 18px; background: var(--surface); font-size: 14px; line-height: 1.75; }
+.pcard-face .pcard-step-label { display: block; font: 700 13px/1.5 var(--display); color: var(--jade-line); }
+html body .pcard-back { width: min(100%, 220px); min-height: 0; padding: 0 0 12px; border: 0; background: none; border-radius: 0; overflow: visible; }
+.pcard-back .pcard-pic { width: 100%; line-height: 0; }
+.pcard-back .pcard-pic svg, .pcard-mini .pcard-pic svg { display: block; width: 100%; height: auto; }
+.pcard-mini .pcard-pic { width: 100%; background: none; line-height: 0; }
+html body .pcard-mini { padding: 6px 6px 4px; }
+/* the flat flip is replaced by the card's own turn (css/style.css, oc-turn) */
+.pcard-flip { animation: none; }
+.oc-pcard-inner { position: relative; transform-style: preserve-3d; }
+.oc-pcard-inner .pcard-whole { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.pcard-turn-back { position: absolute; inset: 0; line-height: 0; transform: rotateY(180deg); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.pcard-turn-back svg { display: block; width: 100%; height: 100%; }

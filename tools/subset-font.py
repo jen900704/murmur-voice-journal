@@ -72,6 +72,9 @@ if LOCALE == 'ja':
     chars |= set(chr(c) for c in range(0x3041, 0x3097)) | set(chr(c) for c in range(0x30A0, 0x3100))
     chars |= set('、。，．・：；？！「」『』（）［］【】〜ー…々〆〇￥＃＋％＆＠') | set(chr(c) for c in range(0xFF10, 0xFF1A))
     chars |= set(locale_text('ja'))
+    # the five-word card's Japanese words live in their own lazy file, not in locales/ja.json
+    with open('js/oracle/bank-ja.js', encoding='utf8') as f:
+        chars |= set(f.read()) | set('心札')
     # what the code itself writes in Japanese: the language's own name and the help lines
     import re
     with open('js/locale.js', encoding='utf8') as f:

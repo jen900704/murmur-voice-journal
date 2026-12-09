@@ -33,4 +33,10 @@ for (const region of REGIONS) {
   add(toSimplified(regionLabel(region, 'zh-CN')));
   for (const r of resourcesFor('zh-CN', region)) add(toSimplified(`${r.label}${r.display || ''}`));
 }
+// the five-word card's names are set in the title face, read from the zh bank through the map
+{
+  const bank = (await load('js/oracle/bank-zh.js')).default;
+  for (const m of Object.values(bank.motifs)) for (const n of m.n) add(toSimplified(n));
+  add('心签');
+}
 process.stdout.write([...chars].filter((ch) => ch >= '　').sort().join(''));

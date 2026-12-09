@@ -1,7 +1,7 @@
 // Offline support. The cache name is set by tools/bump-cache.mjs (npm run prepare-release).
 // Every release installs its files into one versioned cache, and pages
 // are served from that cache, so a page never runs files from two different releases.
-const CACHE = 'murmur-1def868e17';
+const CACHE = 'murmur-348373e704';
 const SHELL = [
   './',
   './index.html',
@@ -30,6 +30,14 @@ const SHELL = [
   './js/inspire/recommend.js',
   './js/inspire/word-input.js',
   './js/inspire/ideas-view.js',
+  './js/oracle/entry.js',
+  './js/oracle/oracle-view.js',
+  './js/oracle/card.js',
+  './js/oracle/art.js',
+  './js/oracle/bank-zh.js',
+  './js/oracle/bank-en.js',
+  './js/oracle/bank-ja.js',
+  './js/oracle/bank-es.js',
   './js/scene.js',
   './js/lens-insight.js',
   './js/lens-llm.js',

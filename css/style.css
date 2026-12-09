@@ -7421,3 +7421,129 @@ h2 { font-size: 20px; }
 .rec-slip .slip-save { font-family: inherit; }
 :root.night-mode .pc-sample svg { filter: brightness(0.88) saturate(0.9); }
 @media (prefers-color-scheme: dark) { .pc-sample svg { filter: brightness(0.88) saturate(0.9); } }
+
+/* ---------- 五詞心籤 / the five-word card (js/oracle/, 2026-12-08) ----------
+   The one ornate thing in the app, by the owner's decision (docs/design-system.md, "Five-word
+   card exceptions"): a 5:7 printed card with a frame ornament and a hanko, turned over once.
+   The card is paper: its colours are written into the drawing and stay the same in the dark
+   theme. Everything around it follows the usual rules. Motion: the words gather, the slip is
+   pressed, the card turns, the hanko lands and the reading unfolds, about 1.3s in all, once
+   per card, moving only transform and opacity; with reduced motion a 150ms fade. */
+.oc-entry-art svg { display: block; }
+.oc-today {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r6-r, var(--r-m));
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: start;
+  cursor: pointer;
+}
+.oc-today > span:nth-child(2) { flex: 1 1 auto; min-width: 0; }
+.oc-today .oc-go { flex: none; color: var(--jade-line); font-size: 20px; line-height: 1; }
+.oc-today:active { background: var(--feat-soft, var(--jade-soft)); }
+.oc-today:focus-visible { outline: 2px solid var(--jade-line); outline-offset: 3px; }
+.oc-journal { margin: 12px 0; }
+.word-slots.oc-slots { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px 13px; }
+.oc-slots .word-slot { grid-column: span 2; height: 80px; }
+.oc-slots .word-slot:nth-child(4) { grid-column: 2 / span 2; }
+.oc-input-actions .btn { flex: 1 1 0; }
+.oracle .oc-go-btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 54px; }
+.oc-not { margin: 14px 0 6px; text-align: center; color: var(--ink); }
+.oc-link { display: inline-flex; align-items: center; min-height: 44px; }
+.oc-result { margin: 4px 0 0; }
+.oc-stage { position: relative; width: 310px; max-width: 100%; margin: 0 auto; perspective: 1000px; }
+.oc-card-inner { position: relative; width: 100%; aspect-ratio: 310 / 434; transform-style: preserve-3d; }
+.oc-face, .oc-back { position: absolute; inset: 0; line-height: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.oc-face svg, .oc-back svg, .oc-thumb-face svg, .pcard-face .oc-face-svg { display: block; width: 100%; height: auto; }
+.oc-back { transform: rotateY(180deg); }
+.oc-face-svg .oc-name, .oc-face-svg .oc-hanko text { font-family: var(--display); }
+.oc-face-svg .oc-line { font-family: var(--body); }
+.oc-slip p { text-wrap: pretty; }
+@media (prefers-color-scheme: dark) { .oc-face svg, .oc-back svg, .oc-thumb-face svg, .pcard .oc-face-svg, .pcard .oc-art, .pcard .oc-back-svg, .oc-entry-art svg { filter: brightness(0.9) saturate(0.92); } }
+:root.night-mode .oc-face svg, :root.night-mode .oc-thumb-face svg { filter: brightness(0.9) saturate(0.92); }
+.oc-slip {
+  width: 310px;
+  max-width: 100%;
+  margin: 16px auto 0;
+  padding: 18px 20px;
+  border: 1px solid var(--hill-light);
+  border-top: 2px dashed var(--jade-line);
+  background: var(--surface);
+  color: var(--ink);
+}
+.oc-slip p { margin: 0; font-size: 14px; line-height: 1.75; }
+.oc-slip .oc-echo { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--jade-soft); font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.oc-slip h3 { display: flex; align-items: center; gap: 6px; margin: 0 0 4px; font: 700 13px/1.5 var(--display); color: var(--jade-line); }
+.oc-step { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--jade-soft); }
+.oc-actions { display: flex; gap: 10px; width: 310px; max-width: 100%; margin: 12px auto 0; }
+.oc-actions .btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+.oc-save { flex: 1 1 auto; }
+.oc-redraw { flex: 0 0 auto; min-width: 108px; }
+.oc-share { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; width: 310px; max-width: 100%; margin: 14px auto 0; }
+.oc-share-title { flex: 1 0 100%; font-size: 14px; color: var(--muted); }
+.oc-share .btn { flex: 1 1 0; min-height: 44px; padding-inline: 10px; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; }
+.oc-share-note { width: 310px; max-width: 100%; margin: 6px auto 0; }
+.oc-ideas-title { margin: 24px 0 2px; font: 700 20px/1.4 var(--display); }
+.rec-slip .slip-top h4 { flex: 1 1 auto; margin: 0; min-width: 0; font: 700 15px/1.5 var(--own); }
+.oc-how { margin-top: 16px; }
+.oc-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 14px; margin: 14px 0; padding: 0; list-style: none; }
+.oc-gallery li { display: grid; gap: 2px; justify-items: start; min-width: 0; }
+.oc-thumb { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; line-height: 0; }
+.oc-thumb:focus-visible { outline: 2px solid var(--jade-line); outline-offset: 3px; }
+.oc-thumb-remove { display: inline-flex; align-items: center; min-height: 44px; }
+/* the words gathering: five chips and the one slip they go behind (decoration only) */
+.oc-gather { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; }
+.oc-gchip, .oc-gslip { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.oc-gchip { max-width: 120px; padding: 2px 10px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; background: #dfe9e0; color: #252b28; font: 700 14px/1.6 var(--own, inherit); --dx: -96px; --dy: -150px; }
+.oc-gchip[data-word='1'] { background: #f3e1e2; --dx: 96px; --dy: -150px; }
+.oc-gchip[data-word='2'] { background: #f3e8ca; --dx: -110px; --dy: 0px; }
+.oc-gchip[data-word='3'] { background: #fffcf7; --dx: 110px; --dy: 0px; }
+.oc-gchip[data-word='4'] { background: #a6bfa8; --dx: 0px; --dy: 150px; }
+.oc-gslip { width: 132px; height: 46px; border: 1.5px solid #356b59; background: #fffcf7; }
+@media (prefers-reduced-motion: no-preference) {
+  .is-revealing .oc-gather { animation: oc-gone 140ms linear 460ms both; }
+  .is-revealing .oc-gchip { animation: oc-gather 320ms cubic-bezier(0.4, 0, 0.2, 1) both; }
+  .is-revealing .oc-gslip { animation: oc-press 460ms cubic-bezier(0.4, 0, 0.2, 1) both; }
+  .is-revealing .oc-card-inner { animation: oc-turn 460ms cubic-bezier(0.22, 1, 0.36, 1) 460ms both; }
+  .is-revealing .oc-hanko { transform-box: fill-box; transform-origin: center; animation: oc-hanko 140ms cubic-bezier(0.22, 1, 0.36, 1) 920ms both; }
+  .is-revealing .oc-slip { animation: oc-slip 280ms cubic-bezier(0.22, 1, 0.36, 1) 1020ms both; }
+  .pcard-flip .oc-pcard-inner { animation: oc-turn 460ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .oc-result.is-fading .oc-card-inner, .oc-result.is-fading .oc-slip { animation: oc-fade 150ms linear both !important; }
+}
+@keyframes oc-gather {
+  from { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))); }
+  to { transform: translate(-50%, -50%); }
+}
+@keyframes oc-press {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(1); }
+  45% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  70% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  85% { opacity: 1; transform: translate(-50%, -50%) scale(0.96); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+@keyframes oc-gone { from { opacity: 1; } to { opacity: 0; } }
+@keyframes oc-turn {
+  0% { transform: rotateY(180deg) scale(0.95); }
+  100% { transform: rotateY(0deg) scale(1); }
+}
+@keyframes oc-hanko {
+  0% { opacity: 0; transform: scale(1.35); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes oc-slip {
+  0% { opacity: 0; transform: translateY(-16px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes oc-fade { from { opacity: 0; } to { opacity: 1; } }

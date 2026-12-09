@@ -635,9 +635,29 @@ function fontCss() {
   return fontCssPromise;
 }
 
+// Murmur Bold, for a picture whose titles are set in it (the five-word card); read only then.
+let boldCssPromise = null;
+function boldCss() {
+  if (!boldCssPromise) {
+    boldCssPromise = fetch(new URL('../../fonts/murmur-bold.woff2', import.meta.url))
+      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error('font'))))
+      .then((buf) => {
+        const bytes = new Uint8Array(buf);
+        let s = '';
+        for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+        return `@font-face{font-family:'Murmur Bold';font-weight:700;src:url(data:font/woff2;base64,${btoa(s)}) format('woff2')}`;
+      })
+      .catch(() => {
+        boldCssPromise = null;
+        return '';
+      });
+  }
+  return boldCssPromise;
+}
+
 // SVG string -> PNG blob at the SVG's own size (the same canvas route as postcardPng).
-export async function svgToPng(svg, width, height) {
-  const css = await fontCss();
+export async function svgToPng(svg, width, height, { bold = false } = {}) {
+  const css = (await fontCss()) + (bold ? await boldCss() : '');
   const withFonts = css ? svg.replace(/^(<svg[^>]*>)/, `$1<style>${css}</style>`) : svg;
   const url = URL.createObjectURL(new Blob([withFonts], { type: 'image/svg+xml' }));
   try {

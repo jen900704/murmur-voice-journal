@@ -10,6 +10,7 @@ import * as db from './db.js';
 import { createNightView, isEvening } from './night-view.js';
 import { createExtras } from './extras.js';
 import { createIdeas } from './inspire/ideas-view.js';
+import { createOracle } from './oracle/entry.js';
 import { checkRisk, softOnly, softLine, helpList } from './safety.js';
 import { MODELS as AI_MODELS } from './ai-models.js';
 import { DAILY, promptOfDay } from './prompts.js';
@@ -653,6 +654,8 @@ function viewToday() {
   // at it. One Mumu per screen: the one in the scene, asleep in the evening.
   add(wrap, composerHero(true, firstVisit, onSheet));
   if (idle) add(wrap, toolRow(lowCard));
+  // a quiet way to the five-word card, under the writing area; not on a first visit or beside the low-mood card
+  if (idle && !firstVisit && !lowCard) add(wrap, oracle.todayLink());
   return wrap;
 }
 
@@ -942,7 +945,7 @@ function viewJournal() {
   const searchInput = wrap.querySelector('#journal-search-input');
   const searchLabel = wrap.querySelector('label[for="journal-search-input"]');
   if (searchInput && searchLabel) searchInput.placeholder = searchLabel.textContent;
-  add(wrap, backupNote(), extras.weekCard());
+  add(wrap, backupNote(), extras.weekCard(), oracle.journalRow());
   add(wrap, extras.modeChips(state.journalMode, (m) => {
     state.journalMode = m;
     render();
@@ -1991,7 +1994,7 @@ let lensView = null;
 function loadLens() {
   if (!loadLens.p) {
     loadLens.p = import('./lens-view.js').then(({ createLensView }) => {
-      lensView = createLensView({ h, add, getLang, rerender: render, toast, db, openGentle: () => extras.openGentle(), openCalm, openWriting, openResources, openHelp, ideasEntry: () => ideas.entryCard() });
+      lensView = createLensView({ h, add, getLang, rerender: render, toast, db, openGentle: () => extras.openGentle(), openCalm, openWriting, openResources, openHelp, ideasEntry: () => [oracle.entryCard(), ideas.entryCard()] });
       if (state.tab === 'lens') render();
       return lensView;
     });
@@ -2040,6 +2043,11 @@ const extras = createExtras({
 });
 // three words to a few small ideas (js/inspire/): its own sheet, opened from 換角度
 const ideas = createIdeas({ h, getLang, db, openSheet, closeSheet, toast, openGentle: () => extras.openGentle() });
+// 五詞心籤 (js/oracle/): five words to one illustrated card; its screen loads when first opened
+const oracle = createOracle({ h, getLang, db, openSheet, closeSheet, toast, lineIcon });
+oracle.init(() => {
+  if (state.tab === 'journal' && !state.sheetFn) render();
+});
 // whether the browser's own model is ready (asked once; Chrome's Prompt API, guarded)
 function deviceModelReady() {
   if (deviceModelReady.v === undefined) {

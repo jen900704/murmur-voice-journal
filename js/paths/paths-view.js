@@ -10,7 +10,7 @@ import { mascot } from '../mascot.js';
 import { play } from '../motion.js';
 import { PATHS, pathById, nextOf, freeText, NEXT_LABELS } from './index.js';
 import { DESTS, destById, WANTS, ACT_KINDS, QUIZ_TEXT, HELD_TEXT, suggest, wantOrder, lookBackHeld, lastLowMoodAt } from './quiz.js';
-import { CARDS, CARD_TEXT, cardSvg, cardBackSvg, drawCard, deckFor } from './cards.js';
+import { CARDS, CARD_TEXT, cardSvg, cardFaceSvg, cardBackSvg, drawCard, deckFor } from './cards.js';
 import { VALUE_CARDS, valueById, PILES, FITS } from './values.js';
 import { listPaths, savePath, deletePath } from './store.js';
 import { ensureCss } from './entry.js';
@@ -355,15 +355,19 @@ export function createPathsView(ctx) {
     return box;
   };
 
+  // the hanko's two characters; languages without such a pair get the sprout mark
+  const SEAL = { zh: '小步', 'zh-CN': '小步', ja: '一歩' };
   function cardFace(card) {
     const d = destById(card.to);
+    // the card itself is one drawing (js/oracle/art.js): the word is its name, the question
+    // its line. The same words follow as text for screen readers, and the step is the slip.
     const face = h(
       'article',
       { class: 'pcard pcard-face', 'data-key': 'card-face', 'data-card': card.id, 'aria-live': 'polite' },
-      svgBox('pcard-pic', cardSvg(card, { size: 132 })),
-      h('h3', { class: 'pcard-word' }, tx(card.word)),
-      h('p', { class: 'pcard-q' }, tx(card.q)),
-      h('p', { class: 'pcard-step' }, h('span', { class: 'pcard-step-label' }, CT().step), ' ', tx(card.step))
+      h('div', { class: 'oc-pcard-inner' }, svgBox('pcard-pic pcard-whole', cardFaceSvg(card, { name: tx(card.word), line: tx(card.q), seal: SEAL[lkey(getLang())] || '' })), svgBox('pcard-turn-back', cardBackSvg({ size: 310 }))),
+      h('h3', { class: 'pcard-word sr-only' }, tx(card.word)),
+      h('p', { class: 'pcard-q sr-only' }, tx(card.q)),
+      h('p', { class: 'pcard-step oc-slip' }, h('span', { class: 'pcard-step-label' }, CT().step), ' ', tx(card.step))
     );
     if (ps.fresh && !quiet()) {
       // one flat flip, the first time this card is shown; nothing moves with reduced motion

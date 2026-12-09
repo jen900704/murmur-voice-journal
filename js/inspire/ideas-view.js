@@ -97,9 +97,23 @@ const S = {
 loc('ideas', S);
 
 // how each language quotes a word (punctuation only, so it is not a string for translators)
-const QUOTES = { zh: ['「', '」'], 'zh-CN': ['“', '”'], ja: ['「', '」'], en: ['“', '”'], es: ['«', '»'] };
+export const QUOTES = { zh: ['「', '」'], 'zh-CN': ['“', '”'], ja: ['「', '」'], en: ['“', '”'], es: ['«', '»'] };
+const quoteWords = (words, lang) => fmtList(words.map((w) => { const [a, b] = QUOTES[lkey(lang)] || QUOTES.en; return a + w + b; }), lang);
+// Why an idea was picked, in words: which of the person's words, through which theme. Shared
+// with the five-word card (js/oracle/), which lists a few ideas under its reading.
+export function ideaReason(pick, lang) {
+  const T = S[lang] || S.en;
+  const b = pick.because;
+  const first = b[0];
+  if (b.length > 1) return T.becauseMany(quoteWords(b.map((x) => x.word), lang));
+  if (first.how === 'new') return T.becauseNew(first.word, themeLabel(first.theme, lang));
+  // the theme is named unless it would only repeat the word ("sea" to "the sea")
+  const label = first.theme ? themeLabel(first.theme, lang) : '';
+  if (!label || label.toLowerCase().includes(first.word)) return first.direct ? T.becauseName(first.word) : T.becauseOne(first.word, label);
+  return T.becauseOne(first.word, label);
+}
 // the mark for each kind of idea, from the line-icon family
-const CAT_ICON = { music: 'note', craft: 'scissors', cook: 'cup', learn: 'fit', outing: 'trail', move: 'trail', play: 'play', read: 'gentle', watch: 'eye', nature: 'self', write: 'gentle', social: 'heart', care: 'heart', home: 'house', sense: 'house', look: 'eye', tech: 'small', animal: 'paw' };
+export const CAT_ICON = { music: 'note', craft: 'scissors', cook: 'cup', learn: 'fit', outing: 'trail', move: 'trail', play: 'play', read: 'gentle', watch: 'eye', nature: 'self', write: 'gentle', social: 'heart', care: 'heart', home: 'house', sense: 'house', look: 'eye', tech: 'small', animal: 'paw' };
 
 // Three paper slips for the entry card: flat, jade outlines, one marigold sparkle. No Mumu
 // here: 換角度's own scene already has one.
@@ -225,18 +239,9 @@ export function createIdeas({ h, getLang, db, openSheet, closeSheet, toast, open
     rerender();
   }
 
-  const quoteList = (words) => fmtList(words.map((w) => { const [a, b] = QUOTES[lkey(lang())] || QUOTES.en; return a + w + b; }), lang());
+  const quoteList = (words) => quoteWords(words, lang());
 
-  function reason(pick) {
-    const b = pick.because;
-    const first = b[0];
-    if (b.length > 1) return L().becauseMany(quoteList(b.map((x) => x.word)));
-    if (first.how === 'new') return L().becauseNew(first.word, themeLabel(first.theme, lang()));
-    // the theme is named unless it would only repeat the word ("sea" to "the sea")
-    const label = first.theme ? themeLabel(first.theme, lang()) : '';
-    if (!label || label.toLowerCase().includes(first.word)) return first.direct ? L().becauseName(first.word) : L().becauseOne(first.word, label);
-    return L().becauseOne(first.word, label);
-  }
+  const reason = (pick) => ideaReason(pick, lang());
 
   function lookUp(item) {
     const term = ideaTerm(item, lang());

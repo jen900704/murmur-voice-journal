@@ -181,6 +181,16 @@ Each track opens with its own line and is read at its own pace and pitch (`TRACK
 
 The recommendation list ("Something gentle") is not part of the bandit. `js/extras.js` orders it with fixed rules from the time of day and the latest check-in.
 
+### Five-word card (`js/oracle/`)
+
+五詞心籤: five free-association words become one illustrated card with a reading and a small step. Only `entry.js` is loaded up front; the rest arrives when a door is opened.
+
+- `js/oracle/entry.js`: the doors (換角度, one line on Today, a row in 紀錄) and the count of saved cards.
+- `js/oracle/card.js`: the rule from five words to a card, written at the top of the file. It reads each word through `themesFor` (`js/inspire/words.js`) and falls back to the characters alone when the word lists are not loaded. The same words in the same order give the same card; `seed` gives another.
+- `js/oracle/art.js`: the drawing, as SVG strings with every colour written in: 22 motifs, four skies, five grounds, four frame ornaments, the whole card (`faceSvg`), its back, and the pictures to share (1080 by 1920 and 1080 by 1440). Pure functions; `js/paths/cards.js` draws the next-step cards with it.
+- `js/oracle/bank-{zh,en,ja,es}.js`: the words, one file per language, loaded for the language in use. Simplified Chinese reads the zh file through `js/zh-t2s.js`. `tests/oracle.test.mjs` reads every sentence for prediction, diagnosis, ranks and empty cheer, and every step for anything unsafe.
+- `js/oracle/oracle-view.js`: the sheet. The words go through `checkRisk` first; a match shows help lines and no card. A card is stored only when the person saves it (the `oracleCards` setting: the words, the seed and the date, at most 60) and is redrawn from its words. The picture to share never carries the person's words.
+
 ### Word ideas (`js/inspire/`) and outside links (`js/links.js`)
 
 Three to five free-association words become a short list of things to do. Four small modules, each usable alone:

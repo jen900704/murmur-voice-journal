@@ -17,6 +17,19 @@ The art direction was settled in round 5 (2026-11-29) and is frozen. A change th
 9. **Accessibility is part of the visual system.** Contrast, 44px targets, visible focus, text that scales, and a cue besides colour for whatever is selected.
 10. **Protect personal space.** Journal content and psychological interpretations never appear in sharing, notifications or summaries unless the person has explicitly chosen that.
 
+### Five-word card exceptions
+
+The five-word card 「五詞心籤」 (`js/oracle/`, 2026-12-08) is, by the owner's decision, the one ornate thing in the app. These exceptions apply to that card, and to the next-step cards drawn with the same art system, and to nothing else:
+
+- **A 5:7 printed card** (310 by 434) with a 6px corner, an 8px mat and a 1.75px ink edge: a decorative frame, which the rest of the app does not use.
+- **Frame ornaments** on the art plate: a second hairline, corner brackets, registration marks or a scalloped canopy, chosen by the fifth word.
+- **One card turn in depth** (`rotateY`, perspective 1000px, no tilt before or after) as part of the reveal: the words gather, the slip is pressed, the card turns, the hanko lands and the reading unfolds, about 1.3s, once per card. With reduced motion there is a 150ms fade and nothing else.
+- **A hanko**: a 20px persimmon square with two upright characters (a sprout where the language has no such pair).
+- **A night sky in ink** inside the art plate. It is a small picture on a printed card, not a surface of the interface; "no large ink field" still holds for every bar, button, tile and sheet.
+- **Its own paper.** Like the postcards, the card keeps its daylight colours in the dark theme (turned down a little); every colour in it is one of the twelve of the frozen palette, written into the drawing.
+
+Everything else holds for the card and around it: flat fills, one 1.75px line, no gradients, shadows or texture, 44px targets, AA contrast for the numeral and the words on every sky, and no ranks, scores, streaks, cooldowns or locked cards. The card says on the screen that it is an idea and not a prediction.
+
 The frozen palette (light theme; the dark and bedtime values are in the token table below):
 
 | Name | Hex | Token |

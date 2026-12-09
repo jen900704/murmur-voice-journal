@@ -10210,6 +10210,239 @@
   "zh": "把今天的心事放下來",
   "en": "Set down what is on your mind"
  },
+ "oracle.again": {
+  "zh": "改詞",
+  "en": "Change the words"
+ },
+ "oracle.back": {
+  "zh": "回到五個詞",
+  "en": "Back to the five words"
+ },
+ "oracle.backCard": {
+  "zh": "回到卡片",
+  "en": "Back to the card"
+ },
+ "oracle.cardLabel": {
+  "zh": "第 {no} 號卡片：{name}。{line}",
+  "en": "Card number {no}: {name}. {line}",
+  "params": [
+   "no",
+   "name",
+   "line"
+  ]
+ },
+ "oracle.clear": {
+  "zh": "清除",
+  "en": "Clear"
+ },
+ "oracle.failed": {
+  "zh": "卡片沒有載入成功，請連上網路後再試一次。",
+  "en": "The card did not load. Please try again when you are online."
+ },
+ "oracle.fileName": {
+  "zh": "murmur-five-word-card",
+  "en": "murmur-five-word-card",
+  "same": true
+ },
+ "oracle.gallery": {
+  "zh": "我的卡片（{n}）",
+  "en": "My cards ({n})",
+  "params": [
+   "n"
+  ]
+ },
+ "oracle.galleryEmpty": {
+  "zh": "還沒有存下的卡片。",
+  "en": "No saved cards yet."
+ },
+ "oracle.galleryLead": {
+  "zh": "存下的卡片只在這台裝置上。",
+  "en": "Saved cards are kept on this device only."
+ },
+ "oracle.galleryTitle": {
+  "zh": "我的卡片",
+  "en": "My cards"
+ },
+ "oracle.go": {
+  "zh": "抽一張",
+  "en": "Draw the card"
+ },
+ "oracle.group": {
+  "zh": "五個聯想到的詞",
+  "en": "Five words that come to mind"
+ },
+ "oracle.help": {
+  "zh": "想到什麼就寫什麼。五個詞各畫一層：天色、地平線、主角、同伴和邊框。",
+  "en": "Whatever comes up. Each word draws one layer: the sky, the horizon, the main figure, its companion and the frame."
+ },
+ "oracle.how": {
+  "zh": "這張怎麼來的",
+  "en": "How this card was made"
+ },
+ "oracle.howBody": {
+  "zh": "第一個詞決定天色，第二個詞決定地平線，第三個詞是主角，第四個詞是旁邊的同伴，第五個詞是邊框和編號。同樣的五個詞永遠是同一張，「再抽一張」才會換。卡片不知道任何關於你的事，也不知道以後的事。",
+  "en": "The first word sets the sky, the second the horizon, the third is the main figure, the fourth its companion, and the fifth the frame and the number. The same five words always give the same card; only “Draw another” changes it. The card knows nothing about you, and nothing about what comes next."
+ },
+ "oracle.ideasLead": {
+  "zh": "同樣這五個詞，也可以變成幾件小事。挑一個有感覺的就好，都不做也可以。",
+  "en": "The same five words also turn into a few small things. Pick one that pulls at you, or none."
+ },
+ "oracle.ideasTitle": {
+  "zh": "想做點什麼？",
+  "en": "Feel like doing something?"
+ },
+ "oracle.need": {
+  "zh": "還差 {n} 個詞。",
+  "en": "{n} more to go.",
+  "params": [
+   "n"
+  ]
+ },
+ "oracle.notFortune": {
+  "zh": "這是靈感，不是預言。",
+  "en": "This is an idea, not a prediction."
+ },
+ "oracle.openCard": {
+  "zh": "打開「{name}」",
+  "en": "Open “{name}”",
+  "params": [
+   "name"
+  ]
+ },
+ "oracle.pauseBack": {
+  "zh": "回去改詞",
+  "en": "Change the words"
+ },
+ "oracle.pauseBody": {
+  "zh": "你寫的詞裡，有些可能代表你現在很辛苦。這裡先不抽卡片。如果想找人說話，這些地方隨時都在。",
+  "en": "Some of these words may mean things are very hard right now. No card here for the moment. If you want to talk to someone, these places are there at any hour."
+ },
+ "oracle.pauseTitle": {
+  "zh": "先停一下",
+  "en": "A pause first"
+ },
+ "oracle.placeholders.0": {
+  "zh": "月亮",
+  "en": "moon"
+ },
+ "oracle.placeholders.1": {
+  "zh": "海",
+  "en": "sea"
+ },
+ "oracle.placeholders.2": {
+  "zh": "貓",
+  "en": "cat"
+ },
+ "oracle.placeholders.3": {
+  "zh": "茶",
+  "en": "tea"
+ },
+ "oracle.placeholders.4": {
+  "zh": "風",
+  "en": "wind"
+ },
+ "oracle.prompt": {
+  "zh": "現在腦海裡浮現哪五個詞？",
+  "en": "Which five words come to mind right now?"
+ },
+ "oracle.reading": {
+  "zh": "解籤",
+  "en": "Reading"
+ },
+ "oracle.redraw": {
+  "zh": "再抽一張",
+  "en": "Draw another"
+ },
+ "oracle.remove": {
+  "zh": "移除這張",
+  "en": "Remove this card"
+ },
+ "oracle.save": {
+  "zh": "儲存卡片",
+  "en": "Save card"
+ },
+ "oracle.saved": {
+  "zh": "已儲存",
+  "en": "Saved"
+ },
+ "oracle.shareFailed": {
+  "zh": "圖片沒有做成功，請再試一次。",
+  "en": "The picture could not be made. Please try again."
+ },
+ "oracle.shareNote": {
+  "zh": "圖片上只有卡片和解籤，不會有你寫的詞。",
+  "en": "The picture holds the card and its reading, never the words you wrote."
+ },
+ "oracle.sharePost": {
+  "zh": "貼文 3:4",
+  "en": "Post 3:4"
+ },
+ "oracle.shareSaved": {
+  "zh": "圖片存好了。",
+  "en": "The picture is saved."
+ },
+ "oracle.shareTall": {
+  "zh": "直式 9:16",
+  "en": "Tall 9:16"
+ },
+ "oracle.shareTitle": {
+  "zh": "存成圖片",
+  "en": "Save as a picture"
+ },
+ "oracle.shuffle": {
+  "zh": "隨機五個詞",
+  "en": "Five random words"
+ },
+ "oracle.slot": {
+  "zh": "第 {n} 個詞",
+  "en": "Word {n}",
+  "params": [
+   "n"
+  ]
+ },
+ "oracle.stays": {
+  "zh": "這五個詞只留在這台裝置上，按下儲存才會記住。",
+  "en": "The five words stay on this device, and are kept only if you save the card."
+ },
+ "oracle.step": {
+  "zh": "今日小步",
+  "en": "A small step today"
+ },
+ "oracle.title": {
+  "zh": "五詞心籤",
+  "en": "Five-word card"
+ },
+ "oracle.working": {
+  "zh": "正在做圖片……",
+  "en": "Making the picture…"
+ },
+ "oracle.yourWords": {
+  "zh": "你的五個詞",
+  "en": "Your five words"
+ },
+ "oracleEntry.entrySub": {
+  "zh": "寫下五個詞，抽一張由它們畫成的卡片",
+  "en": "Write five words and draw the card they make"
+ },
+ "oracleEntry.failed": {
+  "zh": "卡片沒有載入成功，請連上網路後再試一次。",
+  "en": "The card did not load. Please try again when you are online."
+ },
+ "oracleEntry.journal": {
+  "zh": "我的心籤卡片（{n}）",
+  "en": "My five-word cards ({n})",
+  "params": [
+   "n"
+  ]
+ },
+ "oracleEntry.title": {
+  "zh": "五詞心籤",
+  "en": "Five-word card"
+ },
+ "oracleEntry.today": {
+  "zh": "五詞心籤：寫五個詞，抽一張卡片",
+  "en": "Five-word card: write five words, draw a card"
+ },
  "paths.cards.cards.boat.q": {
   "zh": "如果船上只放得下三樣在乎的事，要帶哪三樣？",
   "en": "If the boat holds only three things you care about, which three go in?"
