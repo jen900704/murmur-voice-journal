@@ -147,6 +147,7 @@ export const TRACKS = [
     zh: {
       name: '溫柔地陪自己',
       style: '個人中心取向風格',
+      lead: '這一段叫「溫柔地陪自己」。今晚不用解決什麼，只是陪著。',
       core: [
         ['不管你今天感覺到什麼，都可以先讓它在這裡。', 5],
         ['不用告訴自己，不可以有這種感覺。', 5],
@@ -161,6 +162,7 @@ export const TRACKS = [
     en: {
       name: 'Keeping yourself company',
       style: 'in the spirit of the person-centered approach',
+      lead: 'This one is called Keeping yourself company. Nothing to solve tonight, only company.',
       core: [
         ['Whatever you felt today can stay here for now.', 5],
         ['You do not have to talk yourself out of feeling this way.', 5],
@@ -179,6 +181,7 @@ export const TRACKS = [
     zh: {
       name: '看著想法漂走',
       style: '正念與接納取向風格',
+      lead: '這一段叫「看著想法漂走」。想法來了，就看著它走。',
       core: [
         ['想像你坐在一條小溪旁邊，水慢慢地流。', 5],
         ['水面上，漂著幾片葉子。', 5],
@@ -194,6 +197,7 @@ export const TRACKS = [
     en: {
       name: 'Letting thoughts float by',
       style: 'in the spirit of mindfulness and acceptance',
+      lead: 'This one is called Letting thoughts float by. When a thought comes, we watch it go.',
       core: [
         ['Imagine sitting beside a small stream, the water moving slowly.', 5],
         ['A few leaves are floating on the surface.', 5],
@@ -213,6 +217,7 @@ export const TRACKS = [
     zh: {
       name: '今天的一個小時刻',
       style: '存在主義取向風格',
+      lead: '這一段叫「今天的一個小時刻」。我們只找今天的一個小地方。',
       core: [
         ['今天，你做了一些選擇。', 3],
         ['有些是你想要的，有些只是當下能做的。', 5],
@@ -227,6 +232,7 @@ export const TRACKS = [
     en: {
       name: 'A small moment from today',
       style: 'in the spirit of the existential approach',
+      lead: 'This one is called A small moment from today. We look for one small place in the day.',
       core: [
         ['Today you made some choices.', 3],
         ['Some were what you wanted. Some were simply what you could manage.', 5],
@@ -245,6 +251,7 @@ export const TRACKS = [
     zh: {
       name: '讓煩惱先放在門外',
       style: '敘事取向風格',
+      lead: '這一段叫「讓煩惱先放在門外」。煩惱是煩惱，你是你。',
       many: { 0: '想像今晚心上的這幾件事，都裝在一個包包裡。你今天一路都帶著它。' },
       core: [
         ['想像那件讓你在意的事，是一個包包。你今天一路都帶著它。', 5],
@@ -260,6 +267,7 @@ export const TRACKS = [
     en: {
       name: 'Setting the worry outside the door',
       style: 'in the spirit of the narrative approach',
+      lead: 'This one is called Setting the worry outside the door. The worry is the worry, and you are you.',
       many: { 0: 'Imagine the things on your mind packed into one bag you have carried around all day.' },
       core: [
         ['Imagine the thing on your mind as a bag you have carried around all day.', 5],
@@ -279,6 +287,7 @@ export const TRACKS = [
     zh: {
       name: '今天還可以的事',
       style: '焦點解決取向風格',
+      lead: '這一段叫「今天還可以的事」。我們數一數今天沒有那麼糟的地方。',
       core: [
         ['回想一下今天。有沒有一件小事，還算順利？', 7],
         ['想不到，也沒關係。', 4],
@@ -292,6 +301,7 @@ export const TRACKS = [
     en: {
       name: 'What went okay today',
       style: 'in the spirit of the solution-focused approach',
+      lead: 'This one is called What went okay today. We count the parts of today that were not so bad.',
       core: [
         ['Think back over today. Was there one thing, however small, that went okay?', 7],
         ['If nothing comes to mind, that is fine.', 4],
@@ -310,6 +320,7 @@ export const TRACKS = [
     zh: {
       name: '讓畫面自己浮現',
       style: '精神分析取向風格',
+      lead: '這一段叫「讓畫面自己浮現」。很慢，什麼都不用解釋。',
       note: '會讓畫面自己浮上來。今晚心情很重的話，選別段比較好。',
       core: [
         ['先說一件事。如果浮上來的畫面讓你不舒服，就睜開眼睛。', 4],
@@ -331,6 +342,7 @@ export const TRACKS = [
     en: {
       name: 'Letting images drift up',
       style: 'in the spirit of the psychoanalytic approach',
+      lead: 'This one is called Letting images drift up. It is slow, and nothing needs explaining.',
       note: 'Lets pictures surface on their own. On a heavy night, another track is a better pick.',
       core: [
         ['First, a way out. If a picture that comes up is upsetting, open your eyes.', 4],
@@ -357,6 +369,7 @@ export const TRACKS = [
     zh: {
       name: '今晚先放下別人的擔子',
       style: '家族系統取向風格',
+      lead: '這一段叫「今晚先放下別人的擔子」。別人的事，今晚先還給他們。',
       core: [
         ['今天，你可能替別人擔心了不少。', 6],
         ['身邊的人有情緒的時候，那些情緒有時會像天氣一樣，飄到你身上。', 7],
@@ -374,6 +387,7 @@ export const TRACKS = [
     en: {
       name: "Setting down other people's worries for tonight",
       style: 'in the spirit of the family systems approach',
+      lead: "This one is called Setting down other people's worries for tonight. What belongs to others goes back to them for the night.",
       core: [
         ['Today you may have worried quite a lot on behalf of other people.', 6],
         ["Other people's feelings can drift onto you, like weather.", 7],
@@ -395,6 +409,7 @@ export const TRACKS = [
     zh: {
       name: '放鬆身體',
       style: '行為取向的漸進式放鬆',
+      lead: '這一段叫「放鬆身體」。從腳到頭，一個地方一個地方放鬆。',
       core: [
         ['如果身體有受傷或疼痛的地方，那裡就不用出力，讓它休息就好。', 4],
         ['我們從腳開始。輕輕把腳趾往下彎。', 3],
@@ -415,6 +430,7 @@ export const TRACKS = [
     en: {
       name: 'Relaxing the body',
       style: 'progressive relaxation from the behavioral approach',
+      lead: 'This one is called Relaxing the body. From the feet to the head, one place at a time.',
       core: [
         ['If any part of your body is injured or sore, skip the tensing there and just let it rest.', 4],
         ['Start with your feet. Gently curl your toes.', 3],
@@ -439,6 +455,7 @@ export const TRACKS = [
     zh: {
       name: '一點鼓勵',
       style: '阿德勒學派風格',
+      lead: '這一段叫「一點鼓勵」。給今天的自己幾句打氣的話。',
       core: [
         ['今天你做的某些事，可能讓別人好過了一點點，即使你沒有看到。', 7],
         ['也許只是一句謝謝，或是好好聽一個人把話說完。', 6],
@@ -452,6 +469,7 @@ export const TRACKS = [
     en: {
       name: 'A little encouragement',
       style: 'in the spirit of the Adlerian approach',
+      lead: 'This one is called A little encouragement. A few heartening words for the you of today.',
       core: [
         ["Something you did today may have made someone's day a little easier, even if you did not see it.", 7],
         ['Maybe just a thank you, or listening to someone all the way through.', 6],
@@ -478,8 +496,30 @@ export function buildScript(trackId, themes, lang) {
   const n = namedThemes(themes).length;
   const setDown = n ? [[themeLine(themes, l), 3], ...(n > 1 ? SET_DOWN_MANY : SET_DOWN)[l]] : SET_DOWN_GENERIC[l];
   const core = n > 1 && t.many ? t.core.map(([s, p], i) => [t.many[i] || s, p]) : t.core;
-  return [...OPEN[l], ...setDown, ...core, ...CLOSE[l]];
+  // the track's own line comes first, so two tracks never start with the same words
+  const lead = t.lead ? [[t.lead, 3]] : [];
+  return [...lead, ...OPEN[l], ...setDown, ...core, ...CLOSE[l]];
 }
+
+// How each track is read aloud. Until 2026-12-08 every track used one rate, one pitch and one
+// voice, and opened with the same seven lines, so they all sounded alike for the first minute.
+// Each one now has its own pace, pitch and length of silence, inside calm limits (rate 0.8 to
+// 0.95, pitch 0.9 to 1.08), and a voice slot: on a device with more than one good voice for the
+// language, slots 1 and 2 are read by the second and third voice. A voice the person chose
+// themselves is always kept; only the pace and pitch change then.
+export const TRACK_VOICE = {
+  'person-centered': { rate: 0.84, pitch: 1.0, pause: 1, slot: 0 },
+  acceptance: { rate: 0.8, pitch: 0.95, pause: 1.1, slot: 1 },
+  existential: { rate: 0.86, pitch: 0.92, pause: 1, slot: 2 },
+  narrative: { rate: 0.9, pitch: 1.02, pause: 0.95, slot: 1 },
+  'solution-focused': { rate: 0.93, pitch: 1.05, pause: 0.9, slot: 0 },
+  drift: { rate: 0.8, pitch: 0.9, pause: 1.2, slot: 2 },
+  'family-systems': { rate: 0.87, pitch: 0.96, pause: 1, slot: 1 },
+  relaxation: { rate: 0.82, pitch: 0.93, pause: 1.15, slot: 0 },
+  adlerian: { rate: 0.95, pitch: 1.08, pause: 0.9, slot: 2 },
+};
+const PLAIN_VOICE = { rate: 0.82, pitch: 0.95, pause: 1, slot: 0 };
+export const voiceStyle = (trackId) => TRACK_VOICE[trackId] || PLAIN_VOICE;
 
 export function scriptSeconds(script, charsPerSecond) {
   return script.reduce((sum, [s, p]) => sum + s.length / charsPerSecond + p, 0);
@@ -513,6 +553,32 @@ function spanishRegion() {
   }
   return '';
 }
+// Novelty voices that ship with Apple devices (bells, whispers, a robot): never used for a track.
+const NOVELTY = /^(albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|deranged|hysterical|pipe organ)\b/i;
+
+// The voices a track may be read in when the person has not chosen one: the usual best voice
+// first, then up to two more good ones of the same kind. One voice on the device means one here.
+export function voicePool(lang) {
+  const first = pickVoice(lang, null);
+  if (!first) return [];
+  const { want } = voiceRes(lang);
+  const rest = voicesFor(lang).filter((v) => v !== first && v.name !== first.name && want.test(v.lang) && !NOVELTY.test(v.name));
+  // enhanced voices lead, the rest keep the device's own order
+  rest.sort((a, b) => Number(/premium|enhanced/i.test(b.name)) - Number(/premium|enhanced/i.test(a.name)));
+  return [first, ...rest.slice(0, 2)];
+}
+
+// The voice for one track: the person's own choice if there is one, else the track's slot.
+export function voiceForTrack(lang, trackId, preferredName) {
+  if (typeof speechSynthesis === 'undefined') return null;
+  if (preferredName) {
+    const own = pickVoice(lang, preferredName);
+    if (own && own.name === preferredName) return own;
+  }
+  const pool = voicePool(lang);
+  return pool.length ? pool[voiceStyle(trackId).slot % pool.length] : null;
+}
+
 export function pickVoice(lang, preferredName) {
   if (typeof speechSynthesis === 'undefined') return null;
   const voices = speechSynthesis.getVoices().filter((v) => v.localService !== false); // on-device only
@@ -525,7 +591,9 @@ export function pickVoice(lang, preferredName) {
   const ok = (v) => !/yue|HK|MO/i.test(v.lang);
   return (
     voices.find((v) => want.test(v.lang) && ok(v) && /premium|enhanced/i.test(v.name)) ||
+    voices.find((v) => want.test(v.lang) && ok(v) && !NOVELTY.test(v.name)) ||
     voices.find((v) => want.test(v.lang) && ok(v)) ||
+    voices.find((v) => fallback.test(v.lang) && ok(v) && !NOVELTY.test(v.name)) ||
     voices.find((v) => fallback.test(v.lang) && ok(v)) ||
     null
   );
@@ -571,8 +639,10 @@ export function voicesReady(timeoutMs = 1500) {
 const speed = () => (typeof globalThis !== 'undefined' && globalThis.__MURMUR_SPEED) || 1;
 
 export class BedtimePlayer {
-  constructor({ script, lang, voice, speak = true, onLine, onEnd }) {
+  constructor({ script, lang, voice, style = null, speak = true, onLine, onEnd }) {
     this.script = script;
+    // pace, pitch and length of silence for this track (voiceStyle); the plain one by default
+    this.style = { ...PLAIN_VOICE, ...(style || {}) };
     this.lang = lang;
     this.voice = voice;
     this.speak = speak && !!voice && typeof speechSynthesis !== 'undefined' && speed() === 1;
@@ -639,14 +709,14 @@ export class BedtimePlayer {
       fired = true;
       clearTimeout(this.watchdog);
       this.i++;
-      this.timer = setTimeout(() => this.next(), (pause * 1000) / speed());
+      this.timer = setTimeout(() => this.next(), (pause * this.style.pause * 1000) / speed());
     };
     if (this.speak) {
       const u = new SpeechSynthesisUtterance(text);
       u.voice = this.voice;
       u.lang = this.voice.lang;
-      u.rate = 0.82;
-      u.pitch = 0.95;
+      u.rate = this.style.rate;
+      u.pitch = this.style.pitch;
       u.onend = after;
       u.onerror = (ev) => {
         if (ev && (ev.error === 'interrupted' || ev.error === 'canceled')) return after();
