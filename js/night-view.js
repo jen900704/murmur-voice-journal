@@ -286,8 +286,6 @@ export function createNightView({ h, add, getLang, rerender, toast, db, onExit, 
     } });
     ta.value = st.worry;
     return [
-      // round 6f: the ritual opens on Today's own night, the brushed hills, the moon and the lantern, with Mumu asleep in her line drawing
-      h('div', { class: 'night-mumu night-sky cblock cblock--night sky-night' }, world('today', { time: 'night' }), mascot('sleepy', { size: 113, prop: false })),
       ...stepHead(1, L().worryTitle, L().worryHelp),
       ta,
       h('p', { class: 'lens-label', id: 'night-theme' }, L().themeLabel),
@@ -833,6 +831,9 @@ export function createNightView({ h, add, getLang, rerender, toast, db, onExit, 
   function view() {
     const stages = { worry, kind, tone, play: playView, postcard, crisis };
     const wrap = h('section', { class: 'view night' + (st.stage === 'play' ? ' playing' : '') });
+    // round 6f: the ritual opens on Today's own night, the brushed hills, the moon and the lantern,
+    // with Mumu asleep in her line drawing; the way out sits under it, on the step's line
+    if (st.stage === 'worry') add(wrap, h('div', { class: 'night-mumu night-sky cblock cblock--night sky-night' }, world('today', { time: 'night' }), mascot('sleepy', { size: 113, prop: false })));
     if (st.stage !== 'postcard')
       add(
         wrap,

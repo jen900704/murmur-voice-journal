@@ -488,20 +488,11 @@ html body .view.today .hero-ticket > .low-card { margin: 0 0 18px; }
 
 /* ---------- Round 6f: the bedtime ritual in the same watercolour ----------
    The ritual's first step opens on Today's own night (the brushed hills, the moon, the specks and
-   the lantern, Mumu asleep in her line drawing), as a band right under the header like Today's,
-   with the way out set in its sky. The track plays under the same night hills, and its breathing
+   the lantern, Mumu asleep in her line drawing), as a band right under the header like Today's;
+   the way out stays on the step's line under it, as on the other steps. The track plays under the same night hills, and its breathing
    light is a hand-painted round with one flat step of glow. The postcard's picture is that night
    too (js/postcard.js). The track list and the step bar take the rounded corners of round 6. */
 .night-sky > .mumu { --mumu-fill: #fffaef; }
-html body .view.night:has(> .night-sky) { position: relative; }
-html body .view.night:not(.playing) > .night-leave:has(+ .night-sky) {
-  position: absolute;
-  z-index: 5;
-  top: 10px;
-  right: 0;
-  float: none;
-  color: var(--night-ink, #f7f4ed);
-}
 html body .view.night > .night-mumu.night-sky {
   display: block;
   height: var(--r6-hero-h);
