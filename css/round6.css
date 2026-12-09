@@ -517,8 +517,8 @@ html body .view.night.playing > .night-play-hills {
   right: 0;
   bottom: 0;
   z-index: 0;
-  height: min(46vh, 380px);
-  --u: calc(min(46vh, 380px) / 300);
+  height: min(38vh, 320px);
+  --u: calc(min(38vh, 320px) / 300);
   margin: 0;
   overflow: hidden;
   pointer-events: none;
@@ -528,6 +528,7 @@ html body .view.night.playing > .night-play-hills::after { background: none; }
 html body .view.night.playing > :not(.night-play-hills) { position: relative; z-index: 1; }
 /* the breathing light: a round that is not quite true, with one flat step of glow */
 html body .view.night.playing .breath::before {
+  display: block;
   background: #2b365c;
   transform: scale(1.36);
   border-radius: 48% 52% 50% 50% / 53% 48% 52% 47%;

@@ -124,6 +124,7 @@ export function fitText(text) {
 
 // Mumu in her line drawing with the colours written in, as she looks on Today's night hill: a
 // warm ivory body, a green-grey outline, the face in ink. No "z" marks: she is asleep in a picture.
+const PAPER = '#F6F1E6';
 const STILL = { fill: '#fffaef', line: '#414d44', ink: '#252b28', cheek: '#d98f7d' };
 export function stillMumu(state = 'sleepy') {
   const c = STILL;
@@ -151,13 +152,15 @@ export function postcardSvg({ seed, line: text, label, date, brand = 'Murmur' })
   const night = nightPrint(r);
   const m = night.mumu;
   const art = night.art + `<g transform="translate(${m.x} ${m.y}) scale(${m.scale})">${stillMumu('sleepy')}</g>`;
-  return printCard({ ground: NIGHT_PRINT.sky }, {
+  const card = printCard({ ground: NIGHT_PRINT.sky }, {
     uid,
     art,
     // the postcard sits beside its own text in the app, so it is not announced as a picture
     img: false,
     words: words({}, { line: text, label, date, brand, fitText }),
   });
+  // the words sit on warm paper, not white, beside the watercolour night
+  return card.replace(/<rect width="600" height="400" fill="#FFFFFF"\/>/, `<rect width="600" height="400" fill="${PAPER}"/>`);
 }
 
 // Render the SVG to a PNG blob (2x for sharp sharing).
