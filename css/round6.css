@@ -542,3 +542,5 @@ html body .view.night.playing .night-bar div { background: #f3dfa6; }
 /* rounded like the rest of round 6 */
 html body .view.night .track { border-radius: var(--r-m); }
 html body .view.night .night-step[data-step]::after { border-radius: 999px; }
+/* the ritual forces the night palette, so the side panel's tiles follow it instead of staying cream under light text */
+:root.night-mode { --r6-tile: var(--surface); --r6-tile-hover: #262e5e; }
