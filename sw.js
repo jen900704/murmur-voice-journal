@@ -1,7 +1,7 @@
 // Offline support. The cache name is set by tools/bump-cache.mjs (npm run prepare-release).
 // Every release installs its files into one versioned cache, and pages
 // are served from that cache, so a page never runs files from two different releases.
-const CACHE = 'murmur-f96a71595b';
+const CACHE = 'murmur-c78e1a928e';
 const SHELL = [
   './',
   './index.html',
@@ -24,6 +24,12 @@ const SHELL = [
   './js/safety.js',
   './js/bedtime.js',
   './js/postcard.js',
+  './js/showcase.js',
+  './js/links.js',
+  './js/inspire/words.js',
+  './js/inspire/recommend.js',
+  './js/inspire/word-input.js',
+  './js/inspire/ideas-view.js',
   './js/scene.js',
   './js/lens-insight.js',
   './js/lens-llm.js',
@@ -107,6 +113,14 @@ const SHELL = [
   './data/resources/tw-places.json',
   './data/resources/us-places.json',
   './data/recs.json',
+  './data/recs-links.json',
+  './data/ideas/themes.json',
+  './data/ideas/items.json',
+  './data/ideas/lex-zh.json',
+  './data/ideas/lex-en.json',
+  './data/ideas/lex-ja.json',
+  './data/ideas/lex-es.json',
+  './data/ideas/NOTICE.txt',
   './fonts/bricolage-grotesque-latin-wght-normal.woff2',
   './fonts/murmur-round.woff2',
   './fonts/murmur-black.woff2',

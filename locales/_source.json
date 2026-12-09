@@ -322,6 +322,10 @@
   "zh": "葉子會一直來，水也會一直流。",
   "en": "The leaves keep coming, and the water keeps moving."
  },
+ "bedtime.tracks.acceptance.lead": {
+  "zh": "這一段叫「看著想法漂走」。想法來了，就看著它走。",
+  "en": "This one is called Letting thoughts float by. When a thought comes, we watch it go."
+ },
  "bedtime.tracks.acceptance.name": {
   "zh": "看著想法漂走",
   "en": "Letting thoughts float by"
@@ -357,6 +361,10 @@
  "bedtime.tracks.adlerian.core.6.0": {
   "zh": "現在，讓今天先結束。",
   "en": "For now, let today end."
+ },
+ "bedtime.tracks.adlerian.lead": {
+  "zh": "這一段叫「一點鼓勵」。給今天的自己幾句打氣的話。",
+  "en": "This one is called A little encouragement. A few heartening words for the you of today."
  },
  "bedtime.tracks.adlerian.name": {
   "zh": "一點鼓勵",
@@ -422,6 +430,10 @@
   "zh": "今晚，兩個都可以先放著。",
   "en": "Tonight, both can wait."
  },
+ "bedtime.tracks.drift.lead": {
+  "zh": "這一段叫「讓畫面自己浮現」。很慢，什麼都不用解釋。",
+  "en": "This one is called Letting images drift up. It is slow, and nothing needs explaining."
+ },
  "bedtime.tracks.drift.name": {
   "zh": "讓畫面自己浮現",
   "en": "Letting images drift up"
@@ -465,6 +477,10 @@
  "bedtime.tracks.existential.core.7.0": {
   "zh": "明天，可以再選一次。今晚，只需要休息。",
   "en": "Tomorrow you can choose again. Tonight, you only need to rest."
+ },
+ "bedtime.tracks.existential.lead": {
+  "zh": "這一段叫「今天的一個小時刻」。我們只找今天的一個小地方。",
+  "en": "This one is called A small moment from today. We look for one small place in the day."
  },
  "bedtime.tracks.existential.name": {
   "zh": "今天的一個小時刻",
@@ -518,6 +534,10 @@
   "zh": "你可以關心他們，同時也照顧自己。兩件事可以一起在。",
   "en": "You can care about them and look after yourself at the same time."
  },
+ "bedtime.tracks.family-systems.lead": {
+  "zh": "這一段叫「今晚先放下別人的擔子」。別人的事，今晚先還給他們。",
+  "en": "This one is called Setting down other people's worries for tonight. What belongs to others goes back to them for the night."
+ },
  "bedtime.tracks.family-systems.name": {
   "zh": "今晚先放下別人的擔子",
   "en": "Setting down other people's worries for tonight"
@@ -557,6 +577,10 @@
  "bedtime.tracks.narrative.core.7.0": {
   "zh": "今晚，讓這些陪著你。",
   "en": "Let those keep you company tonight."
+ },
+ "bedtime.tracks.narrative.lead": {
+  "zh": "這一段叫「讓煩惱先放在門外」。煩惱是煩惱，你是你。",
+  "en": "This one is called Setting the worry outside the door. The worry is the worry, and you are you."
  },
  "bedtime.tracks.narrative.many.0": {
   "zh": "想像今晚心上的這幾件事，都裝在一個包包裡。你今天一路都帶著它。",
@@ -601,6 +625,10 @@
  "bedtime.tracks.person-centered.core.7.0": {
   "zh": "這一刻，你不用變成別的樣子。",
   "en": "Right now, you do not need to be anything other than this."
+ },
+ "bedtime.tracks.person-centered.lead": {
+  "zh": "這一段叫「溫柔地陪自己」。今晚不用解決什麼，只是陪著。",
+  "en": "This one is called Keeping yourself company. Nothing to solve tonight, only company."
  },
  "bedtime.tracks.person-centered.name": {
   "zh": "溫柔地陪自己",
@@ -666,6 +694,10 @@
   "zh": "然後鬆開。",
   "en": "Then soften."
  },
+ "bedtime.tracks.relaxation.lead": {
+  "zh": "這一段叫「放鬆身體」。從腳到頭，一個地方一個地方放鬆。",
+  "en": "This one is called Relaxing the body. From the feet to the head, one place at a time."
+ },
  "bedtime.tracks.relaxation.name": {
   "zh": "放鬆身體",
   "en": "Relaxing the body"
@@ -701,6 +733,10 @@
  "bedtime.tracks.solution-focused.core.6.0": {
   "zh": "今晚，讓身體休息，把力氣留給明天。",
   "en": "Tonight, let your body rest, and save your strength for tomorrow."
+ },
+ "bedtime.tracks.solution-focused.lead": {
+  "zh": "這一段叫「今天還可以的事」。我們數一數今天沒有那麼糟的地方。",
+  "en": "This one is called What went okay today. We count the parts of today that were not so bad."
  },
  "bedtime.tracks.solution-focused.name": {
   "zh": "今天還可以的事",
@@ -3137,6 +3173,10 @@
   "zh": "對自己好的一件事",
   "en": "One kind thing for yourself"
  },
+ "extras.text.linkNote": {
+  "zh": "點作品名稱會開維基百科的頁面。",
+  "en": "A title opens its Wikipedia page."
+ },
  "extras.text.lowBody": {
   "zh": "你之前寫下的、對自己好的事：",
   "en": "Kind things you wrote down before:"
@@ -4480,6 +4520,192 @@
  "i18n.yourVoiceToday": {
   "zh": "今天的聲音",
   "en": "Your voice today"
+ },
+ "ideas.add": {
+  "zh": "再加一個詞",
+  "en": "Add one more word"
+ },
+ "ideas.again": {
+  "zh": "重新抽詞",
+  "en": "Change the words"
+ },
+ "ideas.back": {
+  "zh": "回到三個詞",
+  "en": "Back to the three words"
+ },
+ "ideas.becauseMany": {
+  "zh": "把{words}連在一起",
+  "en": "Joins {words}",
+  "params": [
+   "words"
+  ]
+ },
+ "ideas.becauseName": {
+  "zh": "因為「{word}」：名字裡就有它",
+  "en": "Because of “{word}”: it is in the name",
+  "params": [
+   "word"
+  ]
+ },
+ "ideas.becauseNew": {
+  "zh": "「{word}」是我不認識的詞，先隨機指向{theme}",
+  "en": "“{word}” is new to me, so I pointed it at {theme}",
+  "params": [
+   "word",
+   "theme"
+  ]
+ },
+ "ideas.becauseOne": {
+  "zh": "因為「{word}」：想到{theme}",
+  "en": "Because of “{word}”: {theme}",
+  "params": [
+   "word",
+   "theme"
+  ]
+ },
+ "ideas.entrySub": {
+  "zh": "輸入或隨機搖出三個詞，看看今天適合做什麼",
+  "en": "Type or shuffle three words and see what might suit today"
+ },
+ "ideas.entryTitle": {
+  "zh": "三個詞，抽一張小靈感",
+  "en": "Three words, one small idea"
+ },
+ "ideas.failed": {
+  "zh": "靈感清單沒有載入成功，請連上網路後再試一次。",
+  "en": "The ideas did not load. Please try again when you are online."
+ },
+ "ideas.gentle": {
+  "zh": "也可以看看溫柔的作品推薦",
+  "en": "Or look at the gentle recommendations"
+ },
+ "ideas.go": {
+  "zh": "看看靈感",
+  "en": "See ideas"
+ },
+ "ideas.group": {
+  "zh": "三到五個聯想到的詞",
+  "en": "Three to five words that come to mind"
+ },
+ "ideas.help": {
+  "zh": "想到什麼就寫什麼，名詞、心情、顏色都可以。",
+  "en": "Whatever comes up: a thing, a mood, a colour."
+ },
+ "ideas.linkNote": {
+  "zh": "有連結記號的項目會開維基百科，只帶那個項目的名稱。",
+  "en": "An idea with an arrow opens Wikipedia, with only that idea's name."
+ },
+ "ideas.loading": {
+  "zh": "正在翻紙條……",
+  "en": "Turning over the slips…"
+ },
+ "ideas.more": {
+  "zh": "再推薦一次",
+  "en": "More ideas"
+ },
+ "ideas.need": {
+  "zh": "再給我 {n} 個詞就可以了。",
+  "en": "{n} more will do.",
+  "params": [
+   "n"
+  ]
+ },
+ "ideas.newNote": {
+  "zh": "{words}我還不認識，所以先各給一個隨機的方向。換個說法會更準。",
+  "en": "{words} is new to me, so it got a direction at random. Another word for it would be closer.",
+  "params": [
+   "words"
+  ]
+ },
+ "ideas.note": {
+  "zh": "這是靈感，不是處方。挑一個有感覺的就好，都不做也可以。",
+  "en": "These are ideas, not a prescription. Pick one that pulls at you, or none."
+ },
+ "ideas.pauseBack": {
+  "zh": "回去改詞",
+  "en": "Change the words"
+ },
+ "ideas.pauseBody": {
+  "zh": "你寫的詞裡，有些可能代表你現在很辛苦。這裡先不抽靈感。如果想找人說話，這些地方隨時都在。",
+  "en": "Some of these words may mean things are very hard right now. No ideas here for the moment. If you want to talk to someone, these places are there at any hour."
+ },
+ "ideas.pauseTitle": {
+  "zh": "先停一下",
+  "en": "A pause first"
+ },
+ "ideas.placeholders.0": {
+  "zh": "海",
+  "en": "sea"
+ },
+ "ideas.placeholders.1": {
+  "zh": "貓",
+  "en": "cat"
+ },
+ "ideas.placeholders.2": {
+  "zh": "雨",
+  "en": "rain"
+ },
+ "ideas.placeholders.3": {
+  "zh": "麵包",
+  "en": "bread"
+ },
+ "ideas.placeholders.4": {
+  "zh": "火車",
+  "en": "train"
+ },
+ "ideas.prompt": {
+  "zh": "腦海裡浮現哪三個詞？",
+  "en": "Which three words come to mind?"
+ },
+ "ideas.remove": {
+  "zh": "移除",
+  "en": "Remove"
+ },
+ "ideas.save": {
+  "zh": "存起來",
+  "en": "Save"
+ },
+ "ideas.saved": {
+  "zh": "已存下",
+  "en": "Saved"
+ },
+ "ideas.savedEmpty": {
+  "zh": "還沒有存下的靈感。",
+  "en": "No saved ideas yet."
+ },
+ "ideas.savedOpen": {
+  "zh": "存下的靈感（{n}）",
+  "en": "Saved ideas ({n})",
+  "params": [
+   "n"
+  ]
+ },
+ "ideas.savedTitle": {
+  "zh": "存下的靈感",
+  "en": "Saved ideas"
+ },
+ "ideas.shuffle": {
+  "zh": "隨機三個詞",
+  "en": "Three random words"
+ },
+ "ideas.slot": {
+  "zh": "第 {n} 個詞",
+  "en": "Word {n}",
+  "params": [
+   "n"
+  ]
+ },
+ "ideas.stays": {
+  "zh": "這些詞只留在這台裝置上，不會存下來，也不會放進任何連結。",
+  "en": "These words stay on this device. They are not saved and never go into a link."
+ },
+ "ideas.title": {
+  "zh": "三個詞，抽一張小靈感",
+  "en": "Three words, one small idea"
+ },
+ "ideas.yourWords": {
+  "zh": "你的詞",
+  "en": "Your words"
  },
  "langMeta.groupLabels.core": {
   "zh": "代名詞與否定",
@@ -7419,6 +7645,10 @@
   "zh": "這個練習可以幫你換個角度，但它取代不了和一個人好好談談。如果這件事已經讓你辛苦了一段時間，學校的諮商中心、公司的員工協助方案，或各縣市的社區心理衛生中心，都是很好的起點，很多是免費或低價的。",
   "en": "This can help you see things differently, but it does not replace talking with a person. If this keeps weighing on you, campus counseling, an employee assistance program, or a community mental health center is a good place to start; many are free or low cost."
  },
+ "lensView.text.talkFind": {
+  "zh": "找可以談的地方",
+  "en": "Find a place to talk"
+ },
  "lensView.text.times": {
   "zh": "用過 {n} 次",
   "en": "Used {n} times",
@@ -9693,6 +9923,10 @@
   "zh": "只想聽一段",
   "en": "Just listen"
  },
+ "night.cardSee": {
+  "zh": "去看今晚的明信片",
+  "en": "See tonight's postcard"
+ },
  "night.cardStart": {
   "zh": "開始",
   "en": "Start"
@@ -9748,6 +9982,10 @@
  "night.kindHelp": {
   "zh": "再小都算：好好吃一餐、早點睡、拒絕一件事。想不到也沒關係。",
   "en": "Anything counts: a proper meal, going to bed early, saying no to something. If nothing comes to mind, that is fine."
+ },
+ "night.kindHint": {
+  "zh": "你寫的這件事，會畫成今晚的明信片：寫茶就有茶，寫貓就有貓。",
+  "en": "What you write here is drawn into tonight's postcard: write tea and there is tea, write a cat and there is a cat."
  },
  "night.kindIdeas": {
   "zh": "以前你做過的：",
@@ -9840,6 +10078,53 @@
  "night.shared": {
   "zh": "已分享",
   "en": "Shared"
+ },
+ "night.showAlt": {
+  "zh": "範例明信片，上面寫著「{line}」",
+  "en": "Sample postcard that reads: {line}",
+  "params": [
+   "line"
+  ]
+ },
+ "night.showBadge": {
+  "zh": "參考範例",
+  "en": "Samples"
+ },
+ "night.showKind": {
+  "zh": "泡了一杯熱茶，慢慢喝完",
+  "en": "Made a cup of tea and drank it slowly"
+ },
+ "night.showLabel": {
+  "zh": "明信片的參考範例，不是你的內容",
+  "en": "Sample postcards, not your own words"
+ },
+ "night.showLens": {
+  "zh": "也許我今天已經做得夠多了",
+  "en": "Maybe I have already done enough today"
+ },
+ "night.showLensLabel": {
+  "zh": "換個角度之後",
+  "en": "After another angle"
+ },
+ "night.showSeal": {
+  "zh": "範例",
+  "en": "e.g."
+ },
+ "night.showTabs.kind": {
+  "zh": "暖心小事",
+  "en": "A kind thing"
+ },
+ "night.showTabs.lens": {
+  "zh": "換個角度",
+  "en": "Another angle"
+ },
+ "night.showTabs.rest": {
+  "zh": "好好休息",
+  "en": "A good rest"
+ },
+ "night.showTitle": {
+  "zh": "每張明信片都由你的文字生成",
+  "en": "Every postcard is made from your own words"
  },
  "night.skip": {
   "zh": "略過",

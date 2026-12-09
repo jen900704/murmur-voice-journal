@@ -12,6 +12,27 @@ Their full notes are summarised below. An earlier three-advisor round set the so
 
 The panel agreed on one thing above all: Murmur's strongest asset is that it measures itself honestly. The next work should make every claim true, make the safety net catch what it should, and turn the existing measures into results, before adding social surfaces.
 
+## 2026-12-08: links, tracks that differ, sample postcards, three words
+
+The owner reported three things and asked for the same kind of fix across the app. Ranked by what a first-time user gains.
+
+Done in this round:
+
+1. **Bedtime tracks sounded alike (a real fault).** Every track opened with the same seven lines, about a minute of identical words, in one voice at one rate and pitch. Each track now opens with its own line, has its own pace, pitch and length of silence (rate 0.8 to 0.95, pitch 0.9 to 1.08), and on a device with several good voices three tracks in a row use three voices. A voice the person chose is kept. Tests: `tests/bedtime.test.mjs` and `tests/e2e/dec08.spec.mjs`.
+2. **Recommendations with nowhere to go.** The 42 gentle works are links to Wikipedia in the person's language (a checked article where one exists, the edition's own search otherwise). The line after a finished exercise that names counselling centres has a link to the finder under it. The finished bedtime card links to the Nights list where the postcard is kept. The textbook reference in 換角度 links to its author. Every outside link goes through `js/links.js` (new tab, `noopener noreferrer`, a name that says where it goes, one small mark); `tools/check-links.mjs` lists and checks them.
+3. **Three words, one small idea** (`js/inspire/`). Three to five free-association words give six things to do or enjoy, each with the word it came from, a look-up link where there is something to look up, "more ideas" and a small saved list. 524 ideas, 42 themes, a word list of about 16,700 words in four languages. The parts are separate so another feature can use them: `words.js` (`themesFor`), `word-input.js`, `recommend.js`.
+4. **Sample postcards** on the postcard step: three cards drawn by the real renderers, with tabs, one entrance and no timer.
+5. **Choices that silently gave the same result.** A kind thing written in Spanish or Japanese always drew the same plain night card, because the scene reader only knew Chinese and English words. It now knows the everyday Spanish and Japanese ones.
+
+Remaining, with reasons:
+
+- **Wikipedia articles for the gentle works.** The candidate titles are in `data/recs-links.json`; the `links` workflow (run by hand) resolves and checks them from a machine that can reach Wikipedia. Until it has run, a title opens the edition's search.
+- **語言鏡 before there is data.** A short worked example (one sample sentence with its butter highlights filling in) would make the empty state plain. Not done: the empty state was redrawn in round 5 and is frozen, so it needs the owner's word first.
+- **一起玩 modes.** A two-card preview of each mode on its door. Not done in this round: three new visual pieces was the limit set for it.
+- **A voice preview on the track list** ("hear two lines") so a track can be sampled without starting it. Worth doing next; it needs its own stop control and a check on iOS.
+- **Audit of every picker for silent sameness.** Checked by reading the code: bedtime tracks, the voice menu, postcard scenes, the gentle list's filters, region pills in the help list. Not yet walked through one by one in a browser: deck levels in 一起玩, quiz results and paths.
+- **Ideas: a way to say "not for me"** so an idea stops coming back, kept on the device. Left out so that nothing is learned from what a person picks until that is designed with the same care as the suggested-track setting.
+
 ## Step 0: make it true and safe (now)
 
 - **Privacy claims literally true.** Today's AI question sends recent voice-entry notes to Anthropic when a key is on, while the consent text says voice entries are never sent. Fix the code and the wording:

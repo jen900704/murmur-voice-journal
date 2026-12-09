@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-08: links, tracks that differ, sample postcards, three words
+
+- Bedtime: every track opened with the same seven lines in one voice, so they sounded alike for the first minute. Each track now opens with its own line and has its own pace, pitch and silence; with several voices on the device, tracks use different ones. A chosen voice is kept.
+- Postcard step: three sample postcards from the real renderers (a kind thing, a card from 換角度, a quiet night), switched by three tabs. One entrance when it comes into view, no timer, still under reduced motion. Each carries a small "sample" seal.
+- Recommendations have links: the gentle works, ideas that can be looked up and the textbook reference open Wikipedia in the person's language, in a new tab, with a name that says where they go. `js/links.js` builds every outside link; `tools/check-links.mjs` lists and checks them.
+- New: 三個詞，抽一張小靈感 on 換角度 (`js/inspire/`). Three to five words give six small things to do or enjoy, each with the word it came from. 524 ideas, 42 themes, about 16,700 words in Chinese, English, Japanese and Spanish. The words stay on the device and go through the safety check.
+- A finished exercise links to the finder ("find a place to talk"); the finished bedtime card links to the Nights list.
+- A kind thing written in Spanish or Japanese now draws its own postcard scene.
+- Design notes for the owner: the sample fan leans its two back cards 3.5 degrees and the word slips nudge 3 degrees for a third of a second on a shuffle; the tabs' chosen state is a 金盞 fill. These follow the art direction given for this round and go beyond the frozen "no tilt" and "accents are never a background" lines.
+
 ## 2026-11-29 (last): seven corrections and the freeze, design round 5
 
 - 換角度: the two windows and Mumu are drawn at 91% around the middle of the band, so 15px stays clear above and below at 375 (17px on a wide column). The window swap is unchanged in its own units and follows the scale.

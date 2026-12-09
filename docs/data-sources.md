@@ -82,3 +82,24 @@ These are the crisis lines in `js/safety.js` (`LINES`), not finder data: the res
 | CN | 110 police, 120 ambulance | 北京市人民政府 https://english.beijing.gov.cn/travellinginbeijing/quickguideontravelservices/traveltips/202108/t20210811_2466839.html | 2026-11-29 | Immediate danger |
 
 Not added because no page was read for them: Japan's こころの健康相談統一ダイヤル hours by prefecture, チャイルドライン, 189; Spain's ANAR line for minors; a Mexican protection line; mainland China's 12338. Re-check all of the above on the same schedule as the Taiwan and US lines.
+
+## Outside links and the word ideas (2026-12-08)
+
+**Where links go.** Every link that leaves the app is built in `js/links.js` and listed by `node tools/check-links.mjs`. Recommendations link to Wikipedia only: a neutral, non-commercial site with editions in all five interface languages. No link carries anything a person wrote; a look-up link is made from a fixed name in the app's own data.
+
+| What | Destination | How it was checked | Date |
+|---|---|---|---|
+| The 42 gentle works (`data/recs.json`) | The work's Wikipedia article in the person's language when `data/recs-links.json` has one, otherwise that edition's search for the title | `node tools/check-links.mjs --resolve-recs` asks each edition for the article behind the title and its language links; `--check` fetches each address. Both run in the `links` workflow, by hand | the `checked` field of `data/recs-links.json` |
+| 317 ideas that can be looked up (`data/ideas/items.json`), in four languages | Wikipedia's search for the idea's own name: `https://<edition>.wikipedia.org/w/index.php?search=<name>` (with `&variant=zh-tw` or `zh-cn` for Chinese). An exact title opens the article | The address has one form for every name, so `--check` asks each edition once. From the machine this was written on, wikipedia.org could not be reached (blocked by its network policy), so the first check is the `links` workflow run | 2026-12-08, see the workflow run |
+| The textbook's author in 換角度 | English Wikipedia's search for "Gerald Corey" | same | same |
+
+**Word lists** (`data/ideas/lex-*.json`, about 16,700 words). Two parts: words written for Murmur, and words taken from open wordnets through the Open Multilingual Wordnet 1.4 (NLTK packages `wordnet` and `omw-1.4`, read 2026-12-08). Only words were taken, regrouped under Murmur's 42 themes; `tools/ideas/themes.txt` names the synsets and `tools/ideas/build_lexicon.py` builds the files. The licence texts are in `data/ideas/NOTICE.txt`.
+
+| Language | Source | Licence |
+|---|---|---|
+| English | Princeton WordNet 3.0, https://wordnet.princeton.edu/ | WordNet licence (free use, copy and redistribution with the notice kept) |
+| Mandarin | Chinese Open Wordnet (Bond and Wang), http://compling.hss.ntu.edu.sg/cow/ | WordNet-style licence |
+| Japanese | Japanese Wordnet (NICT) | Japanese WordNet licence (free use and redistribution with the notice kept) |
+| Spanish | Multilingual Central Repository 3.0, http://adimen.si.ehu.es/web/MCR/ | CC BY 3.0 |
+
+Considered and not used: ConceptNet (CC BY-SA, share-alike would reach the data file), CC-CEDICT and JMdict (dictionaries without the grouping this needs). The ideas themselves (524) and the theme names were written for Murmur; nothing in them involves alcohol, betting, dieting or hard exercise, and `tests/ideas.test.mjs` runs every idea and every word through the safety check.

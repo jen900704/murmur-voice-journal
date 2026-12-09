@@ -169,7 +169,7 @@ flowchart LR
 
 ### Bedtime ritual and speech player
 
-`js/bedtime.js` holds nine track scripts, the theme-to-track mapping, and `BedtimePlayer`, which plays a script line by line through `speechSynthesis` with timed pauses, or as timed read-along text when there is no local voice or speech is off. `js/night-view.js` runs the ritual steps (worry, one kind thing, track, postcard), always in the dark palette. `js/postcard.js` draws the postcard and shares it as a PNG; `cardSvg` switches to the scene from `js/scene.js` when the kind thing names something drawable, and the PNG export drops the animation. The calm flow reuses `pickVoice` from this module, so the local-voice rule applies there too.
+Each track opens with its own line and is read at its own pace and pitch (`TRACK_VOICE`, `voiceForTrack`), so no two sound alike. `js/bedtime.js` holds nine track scripts, the theme-to-track mapping, and `BedtimePlayer`, which plays a script line by line through `speechSynthesis` with timed pauses, or as timed read-along text when there is no local voice or speech is off. `js/night-view.js` runs the ritual steps (worry, one kind thing, track, postcard), always in the dark palette. `js/postcard.js` draws the postcard and shares it as a PNG; `cardSvg` switches to the scene from `js/scene.js` when the kind thing names something drawable, and the PNG export drops the animation. The calm flow reuses `pickVoice` from this module, so the local-voice rule applies there too.
 
 ### Search
 
@@ -180,6 +180,17 @@ flowchart LR
 `js/policy.js` chooses ONE featured item on three surfaces: the lens shown first for a topic, the suggested bedtime track, and the small action on the low-mood note (always gated, so always the expert's first). It is opt-in and off by default; opted out, nothing is decided or logged. The model is one Beta-Bernoulli posterior per surface, context and arm with a prior that follows the expert order. A decision mixes the greedy arm with an exploration distribution (EPS = .20, KAPPA = .25, Thompson probabilities estimated by 1,000 seeded Monte Carlo draws), and the action is drawn from the exact probability vector that is logged. Ineligible arms are removed before sampling. A gate (recent risk match, low latest mood, or the loss topic) forces the expert's first item with probability 1 and no learning. Evidence is discounted by .98 per rated session. State and log live in the `settings` store and can be exported as CSV. The contract is [`lab/rl/POLICY_SPEC.md`](../lab/rl/POLICY_SPEC.md); note that section 1 of that spec still says the track surface stays off in the app, while `js/night-view.js` now decides and logs a track when the person has opted in.
 
 The recommendation list ("Something gentle") is not part of the bandit. `js/extras.js` orders it with fixed rules from the time of day and the latest check-in.
+
+### Word ideas (`js/inspire/`) and outside links (`js/links.js`)
+
+Three to five free-association words become a short list of things to do. Four small modules, each usable alone:
+
+- `js/inspire/words.js`: words to themes. `themesFor(words, lang)` returns the weighted themes and, for each, the words that produced it; `lookup` says how a word was known (`exact`, `stem`, `part`, `new`). The lexicon is `data/ideas/lex-{zh,en,ja,es}.json`, fetched from the app's own folder on first use. Chinese is folded to Simplified for matching only; what the person typed is shown as typed.
+- `js/inspire/word-input.js`: the slip-shaped fields (three to five).
+- `js/inspire/recommend.js`: themes to ideas (`data/ideas/items.json`), a fixed rule written at the top of the file: theme overlap per word, a bonus for joining words, a seeded tie-break, and a pick that gives every word an idea and spreads the kinds.
+- `js/inspire/ideas-view.js`: the sheet. The words go through `checkRisk` first; a match shows help lines and no ideas. Nothing is stored except ideas the person saves (ids only, the `ideasSaved` setting).
+
+`js/links.js` builds every link that leaves the app: Wikipedia articles and searches made from fixed names in the app's data, never from anything typed. `tools/check-links.mjs` lists and checks them; `tests/links.test.mjs` holds the rules.
 
 ### Language mirror
 

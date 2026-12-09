@@ -1,0 +1,19 @@
+# Checks every outside address the app links to (tools/check-links.mjs). Run by hand from the
+# Actions tab: the app itself never calls these sites, and a slow site should not fail the tests.
+name: links
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Wikipedia articles for the gentle works
+        run: node tools/check-links.mjs --resolve-recs
+      - name: Every outside address
+        run: node tools/check-links.mjs --check

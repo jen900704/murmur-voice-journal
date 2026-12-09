@@ -179,6 +179,12 @@ Tokens: `--motion-quick` 160ms, `--motion-standard` 280ms, `--motion-character` 
 - 語言鏡: the butter under each detected word sweeps in from the left (scaleX 0 to 1, 120ms each, 40ms apart) on a pseudo-element, so the word itself never moves or fades.
 - 好慌: one flat 玉 soft circle that grows over 4s and settles over 6s, only inside the exercise and only after the person starts it. Nothing moves on the help sheet.
 
+### Added on 2026-12-08 (art direction for this round, outside the frozen set)
+
+- **Sample fan** (`js/showcase.js`, the postcard step): three cards; one entrance when it scrolls into view (the stack rises 12px over 380ms, then the two back cards fan to 3.5 degrees), then only a 320ms change when a tab is tapped. No timer. Under reduced motion the cards are drawn fanned and tabs swap at once.
+- **Word slips** (`js/inspire/`): a shuffle nudges each slip up 6px and 2 to 3 degrees for 340ms, 45ms apart; the ideas come in over 280ms, 35ms apart. Nothing under reduced motion.
+- Both go beyond "no tilt", and the fan's chosen tab is a 金盞 fill with ink text (8.4:1). They were asked for by the owner's art direction for this round; the frozen rules still hold everywhere else.
+
 ## Contrast (WCAG 2.1 AA)
 
 Computed from the tokens on 2026-11-29 (the dark column again after round 4's evening palette) (`relative luminance`, sRGB). Text needs 4.5:1. The outline of something you use, and the focus ring, need 3:1. The same pairs were measured on the rendered screens in light and dark (Today, writing, 換角度 through to the summary, 語言鏡, Journal, About, the help sheet, 下一步, 我身邊有什麼, 一起玩, 好慌, bedtime); the lowest text pair found was muted on the paper tint at 4.59.
