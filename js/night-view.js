@@ -286,7 +286,8 @@ export function createNightView({ h, add, getLang, rerender, toast, db, onExit, 
     } });
     ta.value = st.worry;
     return [
-      h('div', { class: 'night-mumu cblock cblock--night' }, world('night'), mascot('sleepy', { size: 168, variant: 'solid' })),
+      // round 6f: the ritual opens on Today's own night, the brushed hills, the moon and the lantern, with Mumu asleep in her line drawing
+      h('div', { class: 'night-mumu night-sky cblock cblock--night sky-night' }, world('today', { time: 'night' }), mascot('sleepy', { size: 113, prop: false })),
       ...stepHead(1, L().worryTitle, L().worryHelp),
       ta,
       h('p', { class: 'lens-label', id: 'night-theme' }, L().themeLabel),
@@ -526,7 +527,9 @@ export function createNightView({ h, add, getLang, rerender, toast, db, onExit, 
     if (!track) return tone();
     const t = track[lk()];
     const voices = voicesFor(lkey(getLang()));
-    return h(
+    // round 6f: the track plays under the same night hills as Today, with nothing else drawn
+    const hills = h('div', { class: 'night-play-hills night-sky sky-night', 'aria-hidden': 'true' }, world('today', { time: 'night', bare: true }));
+    return [hills, h(
       'div',
       { class: 'night-play' },
       h('p', { class: 'night-track' }, t.name, h('span', {}, ' · ', t.style)),
@@ -595,7 +598,7 @@ export function createNightView({ h, add, getLang, rerender, toast, db, onExit, 
             )
           )
         : null
-    );
+    )];
   }
 
   async function finishTrack() {
@@ -665,7 +668,7 @@ export function createNightView({ h, add, getLang, rerender, toast, db, onExit, 
     holder.innerHTML = st.postcard;
     // Mumu is glad, quietly: one slow hop (css "Night, Mumu"), no words
     return [
-      h('div', { class: 'night-mumu night-mumu--done' }, h('span', { class: 'mumu-seat' }, mascot('happy', { size: 76, variant: 'solid' }))),
+      h('div', { class: 'night-mumu night-mumu--done' }, h('span', { class: 'mumu-seat' }, mascot('happy', { size: 76 }))),
       h('h2', {}, isEvening() ? L().cardDone : L().cardDoneDay),
       holder,
       h(

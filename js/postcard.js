@@ -1,19 +1,12 @@
-// Bedtime postcards, drawn procedurally so every night looks a little different: a 丙 poster
-// of circles, half-circles and blocks on a night ground, with the same layout as the scene card.
+// Bedtime postcards, drawn procedurally so every night looks a little different. Round 6f: the
+// picture is Today's own night (the brushed hills, the moon, a few specks of stars, the lantern),
+// with Mumu asleep on the near hill in her softer line drawing, beside the card's white panel.
 import { readScene, sceneSvg, printCard, print } from './scene.js';
+import { nightPrint, NIGHT_PRINT } from './world.js';
+import { mascotGroup } from './mascot.js';
 
-// Original motifs only (moon, cloud, sprout, teacup, stars, bun, cat, lamp). Exported as PNG.
-const { INK, WHITE, JADE, RED, SUN, PINK, NAVY, circ, box, half, cloudShape, crescent, thing, mumu, FRIEND, PANEL, words } = print;
-
-// ground, the half-circle Mumu sleeps on, the quarter circle at the left, the block at the
-// right, and the second colour of the small things
-const PALETTES = [
-  { ground: NAVY, hill: RED, side: JADE, block: PINK, acc: SUN },
-  { ground: NAVY, hill: JADE, side: PINK, block: RED, acc: SUN },
-  { ground: NAVY, hill: PINK, side: RED, block: JADE, acc: SUN },
-  { ground: NAVY, hill: RED, side: PINK, block: JADE, acc: SUN },
-  { ground: JADE, hill: INK, side: PINK, block: RED, acc: SUN },
-].map((x) => ({ ...x, cell: x.side, night: true }));
+// Exported as PNG, so every colour is written into the drawing.
+const { PANEL, words } = print;
 
 function rng(seed) {
   let s = 0;
@@ -129,19 +122,24 @@ export function fitText(text) {
   return fit;
 }
 
-// What changes from night to night: the size of the moon, and one small thing on the block
-// beside Mumu. Each motif returns { moon: [x, y, r], sky, item } in picture units (160 x 240).
-const small = [120, 50, 34];
-const MOTIFS = {
-  moon: () => ({ moon: [112, 66, 44] }),
-  stars: () => ({ moon: small, sky: box(22, 30, 12, 12, SUN) + circ(66, 60, 7, PINK) + circ(40, 96, 5, WHITE) + box(96, 92, 8, 8, PINK) + circ(134, 112, 4, SUN) }),
-  cloud: () => ({ moon: small, sky: cloudShape(46, 104, 44, WHITE) }),
-  teacup: (p) => ({ moon: small, item: thing('tea', p, 142, 204, 32) }),
-  sprout: (p) => ({ moon: small, item: thing('plant', p, 142, 204, 34) }),
-  bun: () => ({ moon: small, item: half(142, 204, 15, 'up', WHITE) + box(135, 196, 5, 2.2, INK) + box(144, 196, 5, 2.2, INK) + circ(132, 200.5, 2.4, RED) + circ(152, 200.5, 2.4, RED) }),
-  cat: (p) => ({ moon: small, item: `<g transform="translate(142 204) scale(.56)">${FRIEND.cat(p)}</g>` }),
-  lamp: (p) => ({ moon: small, item: `<g transform="translate(142 204) scale(.74)">${FRIEND.lamp(p)}</g>` }),
-};
+// Mumu in her line drawing with the colours written in, as she looks on Today's night hill: a
+// warm ivory body, a green-grey outline, the face in ink. No "z" marks: she is asleep in a picture.
+const STILL = { fill: '#fffaef', line: '#414d44', ink: '#252b28', cheek: '#d98f7d' };
+export function stillMumu(state = 'sleepy') {
+  const c = STILL;
+  return mascotGroup(state, { prop: false })
+    .replace(/<g class="mumu-z[^>]*>[\s\S]*?<\/g>/, '')
+    .replace(/class="mumu-sprout mm-stroke"/g, `fill="none" stroke="${c.ink}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"`)
+    .replace(/class="mumu-leaf"/g, `fill="${c.fill}" stroke="${c.line}"`)
+    .replace(/class="mm-body mm-stroke"/g, `fill="${c.fill}" stroke="${c.line}" stroke-width="1.8" stroke-linejoin="round"`)
+    .replace(/class="mumu-eyes mm-stroke"/g, `fill="none" stroke="${c.ink}" stroke-width="2.2" stroke-linecap="round"`)
+    .replace(/class="mumu-eyes"/g, `fill="${c.ink}"`)
+    .replace(/class="mm-ink mm-stroke"/g, `fill="${c.ink}" stroke="${c.ink}" stroke-width="2.5" stroke-linejoin="round"`)
+    .replace(/class="mm-stroke"/g, `fill="none" stroke="${c.ink}" stroke-width="2.5" stroke-linecap="round"`)
+    .replace(/class="mm-ink"/g, `fill="${c.ink}"`)
+    .replace(/class="mm-cheek"/g, `fill="${c.cheek}"`)
+    .replace(/ class="[^"]*"/g, '');
+}
 
 // Build the postcard SVG.
 // line: the main text (usually the person's own "kind thing" or a closing line)
@@ -150,32 +148,15 @@ export function postcardSvg({ seed, line: text, label, date, brand = 'Murmur' })
   const r = rng(seed);
   // ids must be unique when several postcards are inline on one page
   const uid = 'pc' + Math.floor(r() * 1e9).toString(36);
-  const p = PALETTES[Math.floor(r() * PALETTES.length)];
-  const motifNames = Object.keys(MOTIFS);
-  const motif = motifNames[Math.floor(r() * motifNames.length)];
-  const m = MOTIFS[motif](p);
-  const [mx, my, mr] = m.moon;
-  // a few small dots and squares in the sky, away from the moon
-  let dots = '';
-  if (!m.sky) {
-    const marks = [(x, y) => circ(x, y, 3.4, PINK), (x, y) => box(x - 3.2, y - 3.2, 6.5, 6.5, SUN), (x, y) => circ(x, y, 2.6, WHITE)];
-    marks.forEach((draw, i) => (dots += draw(16 + i * 22 + r() * 14, 96 + ((i * 37) % 50) + r() * 14)));
-  }
-  const tall = !!m.item;
-  const art =
-    crescent(mx, my, mr, SUN, p.ground) + (m.sky || '') + dots +
-    `<path d="M0 240 V208 A32 32 0 0 1 32 240Z" fill="${p.side}"/>` +
-    half(78, 240, 46, 'up', p.hill) +
-    box(124, tall ? 204 : 212, 36, 36, p.block) +
-    (m.item || '') +
-    // Mumu asleep on the half-circle, her sprout in yellow against the night
-    `<g transform="translate(37 151) scale(.66)">${mumu('sleepy', SUN)}</g>`;
-  return printCard(p, {
+  const night = nightPrint(r);
+  const m = night.mumu;
+  const art = night.art + `<g transform="translate(${m.x} ${m.y}) scale(${m.scale})">${stillMumu('sleepy')}</g>`;
+  return printCard({ ground: NIGHT_PRINT.sky }, {
     uid,
     art,
     // the postcard sits beside its own text in the app, so it is not announced as a picture
     img: false,
-    words: words(p, { line: text, label, date, brand, fitText }),
+    words: words({}, { line: text, label, date, brand, fitText }),
   });
 }
 

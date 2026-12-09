@@ -263,7 +263,7 @@ function crescent() {
   return `M${n(all[0][0])} ${n(all[0][1])}${through(all.slice(1).concat([all[0]]))}z`;
 }
 // a star: a small uneven dab, four or five corners
-function speck(x, y, r, seed, i) {
+function speckPath(x, y, r, seed) {
   const rr = seeded(seed);
   const count = 4 + Math.round(rr());
   let d = '';
@@ -272,13 +272,27 @@ function speck(x, y, r, seed, i) {
     const f = r * (0.65 + rr() * 0.55);
     d += `${k ? 'L' : 'M'}${n(x + Math.cos(a) * f)} ${n(y + Math.sin(a) * f)}`;
   }
-  return `<path class="w-tw" style="--dl:${n((i * 1.37) % 4)}s" d="${d}z"/>`;
+  return `${d}z`;
+}
+function speck(x, y, r, seed, i) {
+  return `<path class="w-tw" style="--dl:${n((i * 1.37) % 4)}s" d="${speckPath(x, y, r, seed)}"/>`;
 }
 // six, in two loose clusters to the right of the date and under it, and one on its own, so the
 // lantern stays the night's warm light
 const SKY_SPECKS = [[186, 34, 1.7], [214, 46, 2.4], [231, 30, 1.3], [134, 124, 2.2], [96, 134, 1.3], [360, 92, 1.2]];
 // the one cloud: a single stroke of paint, heavier on its left, with a thin tail
 const CLOUD = 'M4 21C2 16 7 12 13 13C14 7 20 4 27 7C31 2 41 2 45 8C51 7 57 10 58 15C61 17 61 21 57 22C49 24 40 22 31 24C22 26 12 26 4 21zM33 27.4C40 26.5 48 27 55 26.4C49 28.3 40 28.6 33 27.4z';
+// the night's lantern, in its own box (-24 -44 48 48), its foot at 0 0: a crooked pole, a paper
+// lantern on its hook, and two flat steps of glow
+const LANTERN = {
+  glow1: blob(6, -21, 21, 20, 61, 0.04, 12),
+  glow2: blob(6, -21, 12.5, 12, 62, 0.04, 11),
+  pole: 'M-2.8 2L-1.5 -32.6C-1.3 -37.2 4.2 -38.8 7 -36.2L6.3 -35.1C4 -36.9 0.6 -36.3 0.3 -32.6L-0.6 2z',
+  hook: 'M5.9 -35.4H6.6V-29H5.9z',
+  flame: blob(6.2, -21.4, 6.4, 7.6, 63, 0.03, 10),
+  caps: 'M2.4 -29.8C4.6 -30.6 7.8 -30.6 10 -29.8L9.6 -28.2C7.6 -28.8 4.8 -28.8 2.8 -28.2zM3.4 -14.6C5.2 -14 7.2 -14 9 -14.6L9.2 -13C7.2 -12.4 5.2 -12.4 3.2 -13z',
+  rib: 'M6.2 -28.6C3.2 -25 3.2 -18 6.2 -14.2M6.2 -28.6C9.2 -25 9.2 -18 6.2 -14.2',
+};
 function today(tod) {
   const at = SUN_AT[tod] || SUN_AT.day;
   // the light and one thin wash of glow behind it, a little uneven, as a single brushed pass
@@ -302,13 +316,13 @@ function today(tod) {
       y: pct(238, 300),
       body:
         `<svg viewBox="-24 -44 48 48" focusable="false">` +
-        `<path class="w-glow w-glow-1" d="${blob(6, -21, 21, 20, 61, 0.04, 12)}"/><path class="w-glow w-glow-2" d="${blob(6, -21, 12.5, 12, 62, 0.04, 11)}"/>` +
+        `<path class="w-glow w-glow-1" d="${LANTERN.glow1}"/><path class="w-glow w-glow-2" d="${LANTERN.glow2}"/>` +
         // a crooked pole with a paper lantern hanging from its hook
-        `<path class="w-post" d="M-2.8 2L-1.5 -32.6C-1.3 -37.2 4.2 -38.8 7 -36.2L6.3 -35.1C4 -36.9 0.6 -36.3 0.3 -32.6L-0.6 2z"/>` +
-        `<path class="w-post" d="M5.9 -35.4H6.6V-29H5.9z"/>` +
-        `<path class="w-flame" d="${blob(6.2, -21.4, 6.4, 7.6, 63, 0.03, 10)}"/>` +
-        `<path class="w-post" d="M2.4 -29.8C4.6 -30.6 7.8 -30.6 10 -29.8L9.6 -28.2C7.6 -28.8 4.8 -28.8 2.8 -28.2zM3.4 -14.6C5.2 -14 7.2 -14 9 -14.6L9.2 -13C7.2 -12.4 5.2 -12.4 3.2 -13z"/>` +
-        `<path class="w-rib" d="M6.2 -28.6C3.2 -25 3.2 -18 6.2 -14.2M6.2 -28.6C9.2 -25 9.2 -18 6.2 -14.2"/>` +
+        `<path class="w-post" d="${LANTERN.pole}"/>` +
+        `<path class="w-post" d="${LANTERN.hook}"/>` +
+        `<path class="w-flame" d="${LANTERN.flame}"/>` +
+        `<path class="w-post" d="${LANTERN.caps}"/>` +
+        `<path class="w-rib" d="${LANTERN.rib}"/>` +
         `</svg>`,
     });
   }
@@ -454,15 +468,17 @@ function bind() {
   });
 }
 
-function scene(kind, time) {
+function scene(kind, time, bare = false) {
   const k = String(kind || 'today');
+  // bare: the hills alone, with no sun, moon, stars, cloud or lantern (the bedtime track plays under them)
+  if (k === 'today' && bare) return { ...today(time || timeOfDay()), under: [], over: [] };
   return k === 'today' ? today(time || timeOfDay()) : k === 'lens' ? lensHome() : k.startsWith('step-') ? step() : k === 'nightcard' ? night(true) : k === 'night' ? night(false) : today('day');
 }
 const frame0 = (sc, body) => `<svg viewBox="0 0 ${sc.w || 390} ${sc.h}" preserveAspectRatio="${sc.fit || 'xMidYMax slice'}" focusable="false">${body}</svg>`;
 
-export function world(kind, { time = null } = {}) {
+export function world(kind, { time = null, bare = false } = {}) {
   const k = String(kind || 'today');
-  const sc = scene(k, time);
+  const sc = scene(k, time, bare);
   const el = document.createElement('span');
   el.className = `cblock-art world world--${k}`;
   el.setAttribute('aria-hidden', 'true');
@@ -503,4 +519,48 @@ export function worldFront(kind, { time = null } = {}) {
   el.setAttribute('aria-hidden', 'true');
   el.innerHTML = frame0(sc, sc.front);
   return el;
+}
+
+// The night on Today, as a still picture with its colours written in (no CSS, since the card is
+// also saved as a PNG), for the bedtime postcard (js/postcard.js): the same brushed hills, moon,
+// specks and lantern, framed for the card's 160 by 240 picture. r, a seeded random, moves the
+// moon a little, picks which stars show and which stretch of the hills is in frame, so no two
+// nights are quite the same. Flat paint only: no gradient, filter or see-through layer.
+export const NIGHT_PRINT = {
+  sky: '#1a2340',
+  hills: ['#273454', '#1f2a47', '#172038', '#0d1220'],
+  moon: '#e8e3d6',
+  halo: '#212b4a',
+  speck: '#f2dfa8',
+  flame: '#f6c15a',
+  post: '#080b16',
+  rib: '#e2a23f',
+};
+// where a star may fall on the card: clear of the moon wherever it goes, above the far hill
+const PRINT_SPOTS = [[16, 24, 1.6], [34, 50, 2.3], [56, 18, 1.3], [62, 72, 1.5], [22, 92, 2], [50, 110, 1.3], [140, 106, 1.4], [122, 100, 1.8], [84, 108, 1.2]];
+export function nightPrint(r = Math.random) {
+  const P = NIGHT_PRINT;
+  const k = 0.64; // 250 of the landscape's 375 across the card's 160
+  const x0 = 28 + Math.round(r() * 30);
+  const ty = 240 - 300 * k;
+  const behind = [P.sky, P.hills[0], P.hills[1], P.hills[2]];
+  const hills = HILLS.map((hl, i) => `<path fill="${P.hills[i]}" d="${hl.d}"/><g fill="${P.hills[i]}">${hl.past}</g><g fill="${behind[i]}">${hl.gaps}</g>`).join('');
+  const mx = 100 + r() * 22;
+  const my = 40 + r() * 20;
+  const moon = `<g transform="translate(${n(mx - 21)} ${n(my - 21)}) scale(1.05)"><path fill="${P.halo}" d="${blob(20, 20, 31, 29.5, 3, 0.07, 9)}"/><path fill="${P.moon}" d="${crescent()}"/></g>`;
+  const stars = PRINT_SPOTS.filter(() => r() < 0.72)
+    .map(([x, y, s], i) => `<path d="${speckPath(x, y, s, 70 + i)}"/>`)
+    .join('');
+  // the lantern stands on the near hill, where it stands on Today, a little right of Mumu
+  const lk = n((56 / 48) * k);
+  const lantern =
+    `<g transform="translate(${n((194 - x0) * k)} ${n(238 * k + ty)}) scale(${lk})">` +
+    `<path fill="${P.post}" d="${LANTERN.pole}"/><path fill="${P.post}" d="${LANTERN.hook}"/>` +
+    `<path fill="${P.flame}" d="${LANTERN.flame}"/><path fill="${P.post}" d="${LANTERN.caps}"/>` +
+    `<path fill="none" stroke="${P.rib}" stroke-width="0.7" d="${LANTERN.rib}"/></g>`;
+  return {
+    art: `${moon}<g fill="${P.speck}">${stars}</g><g transform="translate(${n(-x0 * k)} ${n(ty)}) scale(${k})">${hills}</g>${lantern}`,
+    // where Mumu's 124-wide box goes so she sits on the near hill's crest, as on Today
+    mumu: { x: n((112 - x0) * k - 62 * 0.6), y: n(233 * k + ty + 0.175 * 74 - 92 * 0.6), scale: 0.6 },
+  };
 }

@@ -55,37 +55,37 @@
 /* the band starts right under the header, with no strip of paper between */
 .view.today:first-child > .composer-hero:first-child > .hero-block { margin-top: -8px; }
 /* the sky follows the hour: each hour is its own small palette (round 6b) */
-:is(.hero-block, .r6-stage-sky) { background: var(--r6-sky); }
-:is(.hero-block, .r6-stage-sky).sky-dawn {
+:is(.hero-block, .r6-stage-sky, .night-sky) { background: var(--r6-sky); }
+:is(.hero-block, .r6-stage-sky, .night-sky).sky-dawn {
   --r6-sky: #eadfca; --r6-h1: #cbc3ce; --r6-h2: #a8a3b7; --r6-h3: #7e8397; --r6-h4: #4b4f63;
   --r6-light: #e89b3c; --r6-halo1: #ecd6b5; --r6-halo2: #eec898; --r6-cloud: #f7f1e6; --r6-date-muted: #5a5651;
 }
-:is(.hero-block, .r6-stage-sky).sky-day {
+:is(.hero-block, .r6-stage-sky, .night-sky).sky-day {
   --r6-sky: #dde6dc; --r6-h1: #b7cabc; --r6-h2: #91ad9e; --r6-h3: #608577; --r6-h4: var(--scene-jade);
   --r6-light: #e8b045; --r6-halo1: #e2e4cf; --r6-halo2: #e6ddb9; --r6-cloud: #f8f6f0; --r6-date-muted: #4e5a52;
 }
-:is(.hero-block, .r6-stage-sky).sky-dusk {
+:is(.hero-block, .r6-stage-sky, .night-sky).sky-dusk {
   --r6-sky: #eecfbf; --r6-h1: #d6aea2; --r6-h2: #b0837c; --r6-h3: #7d5d5f; --r6-h4: #4b3035;
   --r6-light: #e8703a; --r6-halo1: #efc2aa; --r6-halo2: #f0ac88; --r6-cloud: #f6e2d6; --r6-date-muted: #5c4448;
 }
-:is(.hero-block, .r6-stage-sky).sky-night {
+:is(.hero-block, .r6-stage-sky, .night-sky).sky-night {
   --r6-sky: #1a2340; --r6-h1: #273454; --r6-h2: #1f2a47; --r6-h3: #172038; --r6-h4: #0d1220;
   --r6-light: #f4eedf; --r6-halo1: #212b48; --r6-halo2: #29345a; --r6-date-muted: #b4b8d4;
 }
 @media (prefers-color-scheme: dark) {
-  :is(.hero-block, .r6-stage-sky).sky-dawn {
+  :is(.hero-block, .r6-stage-sky, .night-sky).sky-dawn {
     --r6-sky: #3a352f; --r6-h1: #4b4757; --r6-h2: #3f3c4c; --r6-h3: #323343; --r6-h4: #262834;
     --r6-light: #d98c36; --r6-halo1: #3f3730; --r6-halo2: #493b2d; --r6-cloud: #4a453e; --r6-date-muted: var(--muted-tint);
   }
-  :is(.hero-block, .r6-stage-sky).sky-day {
+  :is(.hero-block, .r6-stage-sky, .night-sky).sky-day {
     --r6-sky: #263129; --r6-h1: #34463b; --r6-h2: #2d3e34; --r6-h3: #27382e; --r6-h4: #1f3b30;
     --r6-light: #d9a03a; --r6-halo1: #2c3529; --r6-halo2: #353b2b; --r6-cloud: #3a463e; --r6-date-muted: var(--muted-tint);
   }
-  :is(.hero-block, .r6-stage-sky).sky-dusk {
+  :is(.hero-block, .r6-stage-sky, .night-sky).sky-dusk {
     --r6-sky: #3b2a2c; --r6-h1: #4b3538; --r6-h2: #3e2e32; --r6-h3: #31282d; --r6-h4: #251b1f;
     --r6-light: #d8663a; --r6-halo1: #432d2b; --r6-halo2: #4e302a; --r6-cloud: #4a3638; --r6-date-muted: var(--muted-tint);
   }
-  :is(.hero-block, .r6-stage-sky).sky-night { --r6-sky: #151c33; }
+  :is(.hero-block, .r6-stage-sky, .night-sky).sky-night { --r6-sky: #151c33; }
 }
 /* the far hills move up to 3px sideways with the pointer (js/world.js), so their boxes stay 4px inside the
    band; the hills themselves run 16 past each end of the drawing, so no hill ever shows its end */
@@ -102,8 +102,8 @@
 .world--today .w-sun { fill: var(--r6-light); }
 .world--today .w-halo-1 { fill: var(--r6-halo2); opacity: 0.6; }
 /* at night the moon steps back, so the lantern is the light the eye goes to */
-:is(.hero-block, .r6-stage-sky).sky-night .world--today .w-sun { opacity: 0.82; }
-:is(.hero-block, .r6-stage-sky).sky-night .world--today .w-halo-1 { opacity: 0.45; }
+:is(.hero-block, .r6-stage-sky, .night-sky).sky-night .world--today .w-sun { opacity: 0.82; }
+:is(.hero-block, .r6-stage-sky, .night-sky).sky-night .world--today .w-halo-1 { opacity: 0.45; }
 .world--today .w-sun-part { --sun: clamp(40px, 11.7vw, 48px); }
 .world--today .w-cloud-part { width: clamp(52px, 15vw, 64px); height: auto; margin: 0; color: var(--r6-cloud); }
 .world--today .w-cloud-part svg { display: block; width: 100%; height: auto; overflow: visible; }
@@ -138,7 +138,7 @@
 }
 @media (prefers-color-scheme: dark) { :root { --r6-grain: var(--r6-grain-light); --r6-grain-o: 0.035; } }
 .sky-night { --r6-grain: var(--r6-grain-light); --r6-grain-o: 0.04; }
-:is(.view.today > .composer-hero > .hero-block, .r6-stage-sky)::after {
+:is(.view.today > .composer-hero > .hero-block, .r6-stage-sky, .night-sky)::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -461,7 +461,7 @@ html body .modes-help.ll-help { border-radius: var(--r-m); }
 .sky-night .mumu-v-line .mm-shadow { opacity: 0.32; }
 /* in the landscape the body is warm ivory */
 @media (prefers-color-scheme: light) {
-  :is(.hero-block, .r6-stage-sky) > .mumu { --mumu-fill: #fffaef; }
+  :is(.hero-block, .r6-stage-sky, .night-sky) > .mumu { --mumu-fill: #fffaef; }
 }
 
 /* ---------- Round 6e: the evening keeps the watercolour night ----------
@@ -485,3 +485,68 @@ html body .view.today .hero-ticket > .low-card { margin: 0 0 18px; }
 @media (prefers-color-scheme: dark) {
   html body .view.today .hero-ticket > .night-card.evening { background: #232c48; }
 }
+
+/* ---------- Round 6f: the bedtime ritual in the same watercolour ----------
+   The ritual's first step opens on Today's own night (the brushed hills, the moon, the specks and
+   the lantern, Mumu asleep in her line drawing), as a band right under the header like Today's,
+   with the way out set in its sky. The track plays under the same night hills, and its breathing
+   light is a hand-painted round with one flat step of glow. The postcard's picture is that night
+   too (js/postcard.js). The track list and the step bar take the rounded corners of round 6. */
+.night-sky > .mumu { --mumu-fill: #fffaef; }
+html body .view.night:has(> .night-sky) { position: relative; }
+html body .view.night:not(.playing) > .night-leave:has(+ .night-sky) {
+  position: absolute;
+  z-index: 5;
+  top: 10px;
+  right: 0;
+  float: none;
+  color: var(--night-ink, #f7f4ed);
+}
+html body .view.night > .night-mumu.night-sky {
+  display: block;
+  height: var(--r6-hero-h);
+  --u: calc(var(--r6-hero-h) / 300);
+  margin: -8px calc(var(--gutter) * -1) 14px;
+  border-radius: 0;
+}
+html body .view.night > .night-mumu.night-sky > .mumu {
+  --mumu-size: clamp(92px, 27.5vw, 113px) !important;
+  left: calc(30% - var(--mumu-size) / 2);
+  bottom: calc(var(--r6-hero-h) * 0.22 - var(--mumu-size) * 0.175);
+}
+html body .view.night > .night-mumu.night-sky .mumu-z { display: none; }
+/* the night's lantern is sized by the band, as on Today */
+.night-sky .world--today .w-lantern-part { width: calc(56 * var(--u)); height: calc(56 * var(--u)); margin: calc(-51.3 * var(--u)) 0 0 calc(-28 * var(--u)); }
+
+/* the track plays in the night sky, over the hills */
+html body .view.night.playing { background: #1a2340; }
+html body .view.night.playing > .night-play-hills {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 0;
+  height: min(46vh, 380px);
+  --u: calc(min(46vh, 380px) / 300);
+  margin: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: transparent;
+}
+html body .view.night.playing > .night-play-hills::after { background: none; }
+html body .view.night.playing > :not(.night-play-hills) { position: relative; z-index: 1; }
+/* the breathing light: a round that is not quite true, with one flat step of glow */
+html body .view.night.playing .breath::before {
+  background: #2b365c;
+  transform: scale(1.36);
+  border-radius: 48% 52% 50% 50% / 53% 48% 52% 47%;
+}
+html body .view.night.playing .breath::after {
+  background: #f3dfa6;
+  border-radius: 50% 47% 52% 49% / 47% 52% 48% 53%;
+}
+html body .view.night.playing .night-bar div { background: #f3dfa6; }
+
+/* rounded like the rest of round 6 */
+html body .view.night .track { border-radius: var(--r-m); }
+html body .view.night .night-step[data-step]::after { border-radius: 999px; }
