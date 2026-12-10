@@ -1502,8 +1502,10 @@ async function exportJson() {
   const policy = await import('./policy.js').then((m) => m.createPolicyStore(db).exportForBackup()).catch(() => null);
   // finished next-step paths, and the support map only when the person switched that on (js/paths/store.js)
   const steps = await import('./paths/store.js').then((m) => m.exportForBackup(db)).catch(() => null);
+  // saved five-word cards: their words, seed, date and language (js/oracle/entry.js)
+  const cards = await oracle.exportForBackup();
   // schemaVersion is the IndexedDB version the file was written from (MIGRATIONS in js/db.js)
-  const data = { app: 'murmur', version: 1, schemaVersion: db.SCHEMA_VERSION, exportedAt: new Date().toISOString(), entries: state.entries, nights, lensSessions, lensStats: cleanLensStats(lensStats) || {}, ...(policy || {}), ...(steps || {}) };
+  const data = { app: 'murmur', version: 1, schemaVersion: db.SCHEMA_VERSION, exportedAt: new Date().toISOString(), entries: state.entries, nights, lensSessions, lensStats: cleanLensStats(lensStats) || {}, ...(policy || {}), ...(steps || {}), ...(cards || {}) };
   if (!(await saveFile(`murmur-backup-${localDate()}.json`, JSON.stringify(data), 'application/json'))) return false;
   state.lastBackup = Date.now();
   db.setSetting('lastBackup', state.lastBackup).catch(() => {});
@@ -1617,6 +1619,7 @@ async function importJson(file) {
     const stats = cleanLensStats(data.lensStats);
     if (data.policyLog || data.policyState) await import('./policy.js').then((m) => m.createPolicyStore(db).importFromBackup(data)).catch(() => {});
     if (data.paths || data.supportMap) await import('./paths/store.js').then((m) => m.importFromBackup(db, data)).catch(() => {});
+    if (data.oracleCards) await oracle.importFromBackup(data).catch(() => {});
     if (lensView && lensView.active()) {
       // an exercise is in progress: leave it alone and bring the lens view up to date afterwards
       if (stats) lensImport = stats;

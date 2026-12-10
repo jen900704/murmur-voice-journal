@@ -9,7 +9,7 @@ export default {
   motifs: {
     moon: {
       a: 'a crescent moon',
-      n: ['Morning Moon', 'Daytime Moon', 'Dusk Moon', 'Moon at the Window'],
+      n: ['Morning Moon', 'Daytime Moon', 'Dusk Moon', 'Night-Sky Moon', 'Moon at the Window', 'Moon over the Mountains', 'Moon over the Water'],
       l: ['The moon is not full every night, and it is there every night.', 'The light need not be bright, only enough to see yourself by.', 'The missing part is not gone, only in the dark for now.', 'Waxing slowly and waning slowly both count as moving.'],
       r: [
         'You may be used to showing people your most complete side and keeping the tired part to yourself. When only a sliver shows, it is still the whole moon. Today does not have to look complete.',
@@ -21,7 +21,7 @@ export default {
     },
     boat: {
       a: 'a small boat',
-      n: ['Boat in Morning Mist', 'Small Boat Afloat', 'Boat Come to Shore', 'Boat in the Night'],
+      n: ['Boat in Morning Mist', 'Small Boat Afloat', 'Boat at Dusk', 'Boat in the Night', 'Boat Come to Shore'],
       l: ['Even with the oars at rest, the water still holds you up.', 'A slow boat sees the shore clearly.', 'When you do not know which way, resting on the water is allowed.', 'On days of little wind, a boat still has its own way of going.'],
       r: [
         'You are used to rowing forward on your own strength, and stopping can make you uneasy. Rest is not losing control. You do not have to push every moment to stay safely where you are. Let yourself drift a little.',
@@ -45,7 +45,7 @@ export default {
     },
     key: {
       a: 'a key',
-      n: ['Key at Daybreak', 'Key in the Pocket', 'Key for Going Home', 'Key by the Pillow'],
+      n: ['Key at Daybreak', 'Key on the Table', 'Key at Dusk', 'Key at Night', 'Key for Going Home', 'Key under the Eaves'],
       l: ['What you searched for so long is sometimes carried quietly with you.', 'Not every door has to be opened today.', 'A key is small, and having it in your pocket counts as ready.', 'Knowing where the door is, is already half the way.'],
       r: [
         'Hesitating over a new choice means you care. The detours you have taken and the small things you have learned are still with you. Choosing the direction that feels a little safer is enough.',
@@ -57,7 +57,7 @@ export default {
     },
     bird: {
       a: 'a small bird',
-      n: ['Early Bird', 'Bird on a Branch', 'Bird Heading Home', 'Sleeping Bird'],
+      n: ['Early Bird', 'Bird on a Branch', 'Bird at Dusk', 'Sleeping Bird'],
       l: ['Birds are not always flying; they perch a great deal too.', 'A quiet song is still heard by someone.', 'Resting on this branch does not mean never flying again.', 'Folded wings are what rest looks like.'],
       r: [
         'You may feel you have to be doing something to be of use. Stopping to look and listen has always been part of living. Pausing here, you owe no one an explanation.',
@@ -69,7 +69,7 @@ export default {
     },
     lantern: {
       a: 'a lantern',
-      n: ['Lamp Still Lit', 'Lamp in Daylight', 'Lamp Just Lit', 'Lantern Far Off'],
+      n: ['Lamp Still Lit', 'Lamp in Daylight', 'Lamp Just Lit', 'Lantern at Night', 'Lantern under the Eaves'],
       l: ['No need to light the whole road; seeing the next step is enough.', 'A small light is enough for one person to sit by.', 'A lamp does not hurry anyone; it only stays lit.', 'Begin where the light reaches.'],
       r: [
         'Lately you have been running through many things that have not happened yet, and that is tiring. While the mist is still there, stopping is not going backwards; it is letting your eyes adjust. You have a better sense of direction than you think.',
@@ -81,7 +81,7 @@ export default {
     },
     sprout: {
       a: 'a new sprout',
-      n: ['Sprout at Dawn', 'Sprout on Stone Steps', 'Sprout at Evening', 'Sprout in the Night'],
+      n: ['Sprout at Dawn', 'Sprout in the Sun', 'Sprout at Evening', 'Sprout in the Night', 'Sprout on Stone Steps'],
       l: ['Even in hard ground, soft things manage to grow.', 'What grows slowly tends to root deeply.', 'Not growing taller today is still being alive and well.', 'Even one small leaf can catch the light.'],
       r: [
         'These days may have held rules and duties that left little room to breathe, yet the wish to live well has stayed with you. Days that look unchanged are adding up, a little at a time.',
@@ -117,7 +117,7 @@ export default {
     },
     teacup: {
       a: 'a cup of tea',
-      n: ['Morning Tea', 'Afternoon Tea', 'Tea under the Eaves', 'Tea before Bed'],
+      n: ['Morning Tea', 'Afternoon Tea', 'Tea at Dusk', 'Tea before Bed', 'Tea under the Eaves', 'Tea by the Window'],
       l: ['When it rains outside, step into the dry first.', 'Tea needs a moment to cool, and so do many things.', 'With both hands around something warm, the mind slows too.', 'Finish this cup, then think of the next thing.'],
       r: [
         "Some feelings do not need to be figured out or fixed right away. Like an afternoon shower, they only need time to finish falling. You have worked hard to keep pace with everyone around you; keeping today's strength for yourself is fine.",
@@ -141,7 +141,7 @@ export default {
     },
     umbrella: {
       a: 'an umbrella',
-      n: ['Morning Rain Umbrella', 'Umbrella on the Road', 'Umbrella at the Eaves', 'Night Rain Umbrella'],
+      n: ['Morning Rain Umbrella', 'Rainy Day Umbrella', 'Umbrella at Dusk', 'Night Rain Umbrella', 'Umbrella under the Eaves'],
       l: ['An umbrella cannot stop all the rain, but it gets you down the road.', 'On rainy days, walking slower is only right.', 'Getting a little wet is fine; you can dry off at home.', 'Someone once held an umbrella for you; hold one for yourself.'],
       r: [
         'Several things may have come down at once lately, more than you can field. You do not have to catch every drop. Look after the small dry patch under the umbrella, and leave the rest until the rain eases.',
@@ -177,7 +177,7 @@ export default {
     },
     river: {
       a: 'a river',
-      n: ['River at Dawn', 'River below the Hills', 'River at Evening', 'River in Moonlight'],
+      n: ['River at Dawn', 'Winding River', 'River at Evening', 'River in Moonlight', 'River below the Mountains'],
       l: ['A river meets a stone, goes around, and keeps flowing.', 'Where the water runs slowest, it runs clearest.', 'No pushing needed; the river knows its way.', "Today's water is not yesterday's, and it is the same river."],
       r: [
         'You have met some things head-on for a long time, and it has worn you out. Going around is not giving in; it is another way of going. You might wonder which side takes less effort.',
@@ -189,7 +189,7 @@ export default {
     },
     cat: {
       a: 'a cat',
-      n: ['Cat Stretching', 'Cat in the Sun', 'Cat under the Eaves', 'Cat under the Moon'],
+      n: ['Morning Cat', 'Cat in the Sun', 'Cat at Dusk', 'Cat under the Moon', 'Cat under the Eaves', 'Cat at the Window', 'Cat on the Step'],
       l: ['A cat sleeps when it wants to and owes no one an apology.', 'Having found a patch of sun, stay in it a while.', 'When you would rather be left alone, walking away is fine.', 'Sitting quietly is also doing something.'],
       r: [
         'It may be a long time since you rested without a reason to give; stopping makes you feel you should be doing something. Rest does not have to be earned first. Being tired now is reason enough.',

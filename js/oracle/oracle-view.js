@@ -9,9 +9,13 @@
 //   gallery  the saved cards, kept on this device
 //
 // The words stay on the device. They are kept only when the person saves a card (the setting
-// `oracleCards`: words, seed and date, at most 60), never go into a link, and are never drawn
-// on the picture to share. A card is rebuilt from its words, so nothing else is stored.
-import { loc, lkey, fmtDate } from '../locale.js';
+// `oracleCards`: words, seed, date and the language the card was drawn in, at most 60; they
+// travel with the backup file, js/oracle/entry.js), and never go into a link. On the person's
+// own screen the card carries them as a small colophon, leaving out any word that does not
+// pass the stricter safety reading (holdsBack); on the picture to share they are printed only
+// when the person ticks the box, which starts unticked each time. A card is rebuilt from its
+// words in the language it was drawn in, so nothing else is stored.
+import { loc, lkey, fmtDate, intlTag } from '../locale.js';
 import { checkRisk, softOnly, softLine, helpList, holdsBack } from '../safety.js';
 import { lineIcon, icon } from '../icons.js';
 import { outLink, outLabel, wikiSearchUrl, bareName } from '../links.js';
@@ -23,12 +27,13 @@ import { ideaReason, CAT_ICON, QUOTES } from '../inspire/ideas-view.js';
 import { wordSlots } from '../inspire/word-input.js';
 import { cardSpec, cardText, loadBank, WORDS } from './card.js';
 import { faceSvg, backSvg, shareSvg } from './art.js';
+import { CARD_LANGS } from './entry.js';
 
 const S = {
   'zh-TW': {
     title: '五詞心籤',
     prompt: '現在腦海裡浮現哪五個詞？',
-    help: '想到什麼就寫什麼。五個詞各畫一層：天色、地平線、主角、同伴和邊框。',
+    help: '想到什麼就寫什麼。五個詞各畫一層：天色、地平線、主角、同伴和邊框上的小點綴。',
     group: '五個聯想到的詞',
     slot: (n) => `第 ${n} 個詞`,
     placeholders: ['月亮', '海', '貓', '茶', '風'],
@@ -48,7 +53,9 @@ const S = {
     shareTitle: '存成圖片',
     shareTall: '直式 9:16',
     sharePost: '貼文 3:4',
-    shareNote: '圖片上只有卡片和解籤，不會有你寫的詞。',
+    shareWords: '把這五個詞印在圖片上',
+    shareNote: '圖片上只有卡片和解籤。你寫的詞要勾選才會印上去。',
+    shareClose: '收起來',
     working: '正在做圖片……',
     shareSaved: '圖片存好了。',
     shareFailed: '圖片沒有做成功，請再試一次。',
@@ -64,7 +71,7 @@ const S = {
     backCard: '回到卡片',
     cardLabel: (no, name, line) => `第 ${no} 號卡片：${name}。${line}`,
     how: '這張怎麼來的',
-    howBody: '第一個詞決定天色，第二個詞決定地平線，第三個詞是主角，第四個詞是旁邊的同伴，第五個詞是邊框和編號。同樣的五個詞永遠是同一張，「再抽一張」才會換。卡片不知道任何關於你的事，也不知道以後的事。',
+    howBody: '第一個詞決定天色，第二個詞決定地平線，第三個詞是主角，第四個詞是旁邊的同伴，第五個詞是編號和邊框上小點綴的顏色。邊框跟著天色走：清晨是簾幕，白天是角框，黃昏是雙線，夜晚是四角的星。主角一定站在、掛在或長在某個東西上，所以地平線或同伴有時會讓一讓；卡片的名字只用畫面裡真的有的東西。同樣的五個詞永遠是同一張，「再抽一張」才會換。卡片不知道任何關於你的事，也不知道以後的事。',
     pauseTitle: '先停一下',
     pauseBody: '你寫的詞裡，有些可能代表你現在很辛苦。這裡先不抽卡片。如果想找人說話，這些地方隨時都在。',
     pauseBack: '回去改詞',
@@ -74,7 +81,7 @@ const S = {
   en: {
     title: 'Five-word card',
     prompt: 'Which five words come to mind right now?',
-    help: 'Whatever comes up. Each word draws one layer: the sky, the horizon, the main figure, its companion and the frame.',
+    help: 'Whatever comes up. Each word draws one layer: the sky, the horizon, the main figure, its companion and the small details of the frame.',
     group: 'Five words that come to mind',
     slot: (n) => `Word ${n}`,
     placeholders: ['moon', 'sea', 'cat', 'tea', 'wind'],
@@ -94,7 +101,9 @@ const S = {
     shareTitle: 'Save as a picture',
     shareTall: 'Tall 9:16',
     sharePost: 'Post 3:4',
-    shareNote: 'The picture holds the card and its reading, never the words you wrote.',
+    shareWords: 'Print the five words on the picture',
+    shareNote: 'The picture holds the card and its reading. Your words are printed only if you tick the box.',
+    shareClose: 'Close',
     working: 'Making the picture…',
     shareSaved: 'The picture is saved.',
     shareFailed: 'The picture could not be made. Please try again.',
@@ -110,7 +119,7 @@ const S = {
     backCard: 'Back to the card',
     cardLabel: (no, name, line) => `Card number ${no}: ${name}. ${line}`,
     how: 'How this card was made',
-    howBody: 'The first word sets the sky, the second the horizon, the third is the main figure, the fourth its companion, and the fifth the frame and the number. The same five words always give the same card; only “Draw another” changes it. The card knows nothing about you, and nothing about what comes next.',
+    howBody: 'The first word sets the sky, the second the horizon, the third is the main figure, the fourth its companion, and the fifth the number and the colour of the frame’s small details. The frame follows the sky: a canopy at dawn, corner brackets by day, a double line at dusk, a star in each corner at night. The main figure always stands on, hangs from or grows out of something, so the horizon or the companion sometimes gives way; the card’s name uses only what is really in the picture. The same five words always give the same card; only “Draw another” changes it. The card knows nothing about you, and nothing about what comes next.',
     pauseTitle: 'A pause first',
     pauseBody: 'Some of these words may mean things are very hard right now. No card here for the moment. If you want to talk to someone, these places are there at any hour.',
     pauseBack: 'Change the words',
@@ -123,8 +132,21 @@ loc('oracle', S);
 // the two characters in the hanko; languages without such a pair get the sprout mark
 const SEAL = { zh: '心籤', 'zh-CN': '心签', ja: '心札' };
 // the app's name on the picture to share (a name, not a string for translators)
-const BRAND = { zh: 'Murmur 低語日記', 'zh-CN': 'Murmur 低语日记' };
+const BRAND = { zh: '低語日記', 'zh-CN': '低语日记' };
 const MAX_SAVED = 60;
+// the date on the card's header: month and day as two-digit numbers in the language's own
+// order, set with a point between them (12.09; 09.12 in Spanish)
+export const cardDate = (at, lang) => {
+  try {
+    return new Intl.DateTimeFormat(intlTag(lang), { month: '2-digit', day: '2-digit' })
+      .formatToParts(new Date(at))
+      .filter((p) => p.type === 'month' || p.type === 'day')
+      .map((p) => p.value.replace(/\D/g, '').padStart(2, '0'))
+      .join('.');
+  } catch (_) {
+    return '';
+  }
+};
 const stamp = () => {
   const d = new Date();
   const p = (n) => String(n).padStart(2, '0');
@@ -132,10 +154,9 @@ const stamp = () => {
 };
 
 export function createOracleView({ h, getLang, db, openSheet, toast, setCount = () => {} }) {
-  const st = { stage: 'input', words: [], card: null, saved: [], busy: false, need: 0, risk: null, soft: null, slots: null, failed: false, fresh: false, picks: [], sharing: false, from: 'input' };
+  const st = { stage: 'input', words: [], card: null, saved: [], busy: false, need: 0, risk: null, soft: null, slots: null, failed: false, fresh: false, picks: [], sharing: false, from: 'input', shareOpen: false, shareWords: false };
   const lang = () => getLang();
   const L = () => S[lang()] || S.en;
-  const simp = (s) => (/^zh-CN$/i.test(lang()) ? toSimplified(s) : s);
 
   async function loadSaved() {
     const list = await db.getSetting('oracleCards', []).catch(() => []);
@@ -149,24 +170,29 @@ export function createOracleView({ h, getLang, db, openSheet, toast, setCount = 
   const sameCard = (a, words, seed) => a.seed === seed && a.words.join('\n') === words.join('\n');
   const isSaved = (card) => st.saved.some((c) => sameCard(c, card.words, card.seed));
 
-  // Everything a card needs: the word lists of its words' languages and this language's bank.
-  // If the lists cannot be read, the card is still made from the characters alone.
-  async function build(words, seed) {
-    await loadLexicons(langsFor(words, lang())).catch(() => {});
+  // Everything a card needs: the word lists of its words' languages and the bank of the
+  // language the card is drawn in (the app's language for a new card, the stored one for a
+  // saved card). If the lists cannot be read, the card is still made from the characters alone.
+  async function build(words, seed, { cardLang = lang(), at = Date.now() } = {}) {
+    const cl = CARD_LANGS.includes(cardLang) ? cardLang : lang();
+    const simp = (s) => (/^zh-CN$/i.test(cl) ? toSimplified(s) : s);
+    await loadLexicons(langsFor(words, cl)).catch(() => {});
     let read = null;
     try {
-      read = themesFor(words, lang());
+      read = themesFor(words, cl);
     } catch (_) {
       read = null;
     }
-    const bank = await loadBank(lexLang(lang()));
+    const bank = await loadBank(lexLang(cl));
     const spec = cardSpec(words, { read, seed });
-    // the third word is named in the slip only when it passes the stricter reading
+    // the third word is named in the caption only when it passes the stricter reading
     const third = spec.words[2];
     const quote = !st.soft && third && !holdsBack(third) ? third : null;
-    const raw = cardText(spec, bank, { quote, marks: QUOTES[lkey(lang())] || QUOTES.en });
+    const raw = cardText(spec, bank, { quote, marks: QUOTES[lkey(cl)] || QUOTES.en, lang: lexLang(cl) });
     const text = { name: simp(raw.name), line: simp(raw.line), reading: simp(raw.reading), step: simp(raw.step), echo: quote ? raw.echo.split(quote).map(simp).join(quote) : '' };
-    return { words: spec.words, seed, spec, text };
+    // the colophon: the words that may be shown, exactly as written
+    const shown = st.soft ? [] : spec.words.filter((w) => w && w !== '·' && !holdsBack(w));
+    return { words: spec.words, seed, spec, text, lang: cl, at, date: cardDate(at, cl), shown, seal: SEAL[lkey(cl)] || '' };
   }
 
   async function open(stage = 'input') {
@@ -226,6 +252,8 @@ export function createOracleView({ h, getLang, db, openSheet, toast, setCount = 
     try {
       const card = await build(words, seed);
       st.card = card;
+      st.shareOpen = false;
+      st.shareWords = false;
       st.picks = [];
       st.stage = 'result';
       st.fresh = reveal;
@@ -275,7 +303,7 @@ export function createOracleView({ h, getLang, db, openSheet, toast, setCount = 
     const c = st.card;
     if (!c) return;
     if (isSaved(c)) st.saved = st.saved.filter((x) => !sameCard(x, c.words, c.seed));
-    else st.saved = [{ id: `${Date.now().toString(36)}-${c.seed}`, words: c.words, seed: c.seed, at: Date.now() }, ...st.saved].slice(0, MAX_SAVED);
+    else st.saved = [{ id: `${Date.now().toString(36)}-${c.seed}`, words: c.words, seed: c.seed, at: c.at || Date.now(), lang: c.lang }, ...st.saved].slice(0, MAX_SAVED);
     keep();
     st.fresh = false;
     rerender();
@@ -289,7 +317,9 @@ export function createOracleView({ h, getLang, db, openSheet, toast, setCount = 
     if (status) status.textContent = L().working;
     try {
       const [{ svgToPng }, { sharePng }] = await Promise.all([import('../langlab/share.js'), import('../postcard.js')]);
-      const svg = shareSvg(c.spec, { name: c.text.name, line: c.text.line, seal: SEAL[lkey(lang())] || '' }, { tall, reading: c.text.reading, stepLabel: L().step, step: c.text.step, note: L().notFortune, footer: `${BRAND[lkey(lang())] || 'Murmur'} · ${fmtDate(new Date(), lang())}` });
+      // the person's words go on the picture only when the box is ticked, and only those that may be shown
+      const words = st.shareWords && c.shown.length ? c.shown : null;
+      const svg = shareSvg(c.spec, { name: c.text.name, line: c.text.line, seal: c.seal, date: c.date, words }, { tall, reading: c.text.reading, readingLabel: L().reading, stepLabel: L().step, step: c.text.step, note: L().notFortune, footer: fmtDate(new Date(c.at || Date.now()), lang()), brand: BRAND[lkey(lang())] || '' });
       const png = await svgToPng(svg, 1080, tall ? 1920 : 1440, { bold: true });
       const res = await sharePng(png, `${L().fileName}-${stamp()}-${tall ? 'story' : 'post'}.png`, '');
       if (res === 'downloaded') toast(L().shareSaved);
@@ -307,7 +337,7 @@ export function createOracleView({ h, getLang, db, openSheet, toast, setCount = 
     return box;
   };
   const label = (c) => L().cardLabel(String(c.spec.no).padStart(3, '0'), c.text.name, c.text.line);
-  const face = (c, width) => faceSvg(c.spec, { name: c.text.name, line: c.text.line, seal: SEAL[lkey(lang())] || '', label: label(c) }, { width });
+  const face = (c, width, { words = true } = {}) => faceSvg(c.spec, { name: c.text.name, line: c.text.line, seal: c.seal, label: label(c), date: c.date, words: words ? c.shown : null }, { width });
 
   function stage(c) {
     const reveal = st.fresh;
@@ -321,12 +351,11 @@ export function createOracleView({ h, getLang, db, openSheet, toast, setCount = 
     const slip = h(
       'div',
       { class: 'oc-slip', 'data-key': 'oc-slip' },
-      c.text.echo ? h('p', { class: 'oc-echo', 'data-key': 'oc-echo' }, c.text.echo) : null,
       h('h3', { class: 'oc-slip-label' }, L().reading),
       h('p', { class: 'oc-reading', 'data-key': 'oc-reading' }, c.text.reading),
       h('div', { class: 'oc-step' }, h('h3', { class: 'oc-step-label' }, lineIcon('self', { size: 16 }), L().step), h('p', { 'data-key': 'oc-step' }, c.text.step))
     );
-    const wrap = h('div', { class: 'oc-result' + (reveal ? (moving ? ' is-revealing' : ' is-fading') : ''), 'data-key': 'oc-result', 'data-hero': c.spec.hero, 'data-time': c.spec.time, 'data-no': String(c.spec.no), 'data-seed': String(c.seed) }, h('div', { class: 'oc-stage' }, gather, inner), slip);
+    const wrap = h('div', { class: 'oc-result' + (reveal ? (moving ? ' is-revealing' : ' is-fading') : ''), 'data-key': 'oc-result', 'data-hero': c.spec.hero, 'data-time': c.spec.time, 'data-no': String(c.spec.no), 'data-seed': String(c.seed) }, h('div', { class: 'oc-stage' }, gather, inner), slip, c.text.echo ? h('p', { class: 'oc-echo', 'data-key': 'oc-echo' }, c.text.echo) : null);
     if (reveal) {
       // the choreography runs once; afterwards the page is plain again
       const done = () => wrap.classList.remove('is-revealing', 'is-fading');
@@ -345,6 +374,7 @@ export function createOracleView({ h, getLang, db, openSheet, toast, setCount = 
   }
   function ideasBlock() {
     if (!st.picks.length) return [];
+    const used = new Set();
     return [
       h('h3', { class: 'oc-ideas-title' }, L().ideasTitle),
       h('p', { class: 'muted small' }, L().ideasLead),
@@ -356,7 +386,7 @@ export function createOracleView({ h, getLang, db, openSheet, toast, setCount = 
             'article',
             { class: 'rec-slip', 'data-word': String(p.because[0].index % 5), 'data-idea': p.item.id },
             h('div', { class: 'slip-top' }, lineIcon(CAT_ICON[p.item.cat] || 'small', { size: 18, label: catLabel(p.item.cat, lang()) }), h('h4', {}, ideaTitle(p.item, lang())), lookUp(p.item)),
-            h('p', { class: 'slip-why' }, h('span', { class: 'slip-dot', 'aria-hidden': 'true' }), ideaReason(p, lang()))
+            h('p', { class: 'slip-why' }, h('span', { class: 'slip-dot', 'aria-hidden': 'true' }), ideaReason(p, lang(), used))
           )
         )
       ),
@@ -414,14 +444,18 @@ export function createOracleView({ h, getLang, db, openSheet, toast, setCount = 
         h('button', { type: 'button', class: 'btn primary oc-save', 'data-key': 'oc-save', 'aria-pressed': on ? 'true' : 'false', onclick: () => toggleSave(rerender) }, on ? L().saved : L().save),
         h('button', { type: 'button', class: 'btn oc-redraw', 'data-key': 'oc-redraw', onclick: () => show(c.words, c.seed + 1, rerender) }, L().redraw)
       ),
-      h(
-        'div',
-        { class: 'oc-share', role: 'group', 'aria-label': L().shareTitle },
-        h('span', { class: 'oc-share-title' }, L().shareTitle),
-        h('button', { type: 'button', class: 'btn oc-share-btn', 'data-key': 'oc-share-tall', onclick: () => share(true) }, L().shareTall),
-        h('button', { type: 'button', class: 'btn oc-share-btn', 'data-key': 'oc-share-post', onclick: () => share(false) }, L().sharePost)
-      ),
-      h('p', { class: 'muted small oc-share-note' }, L().shareNote),
+      // one quiet action for the picture; the two sizes and the words' box open under it
+      h('button', { type: 'button', class: 'link oc-share-open', 'data-key': 'oc-share-open', 'aria-expanded': st.shareOpen ? 'true' : 'false', 'aria-controls': 'oc-share-panel', onclick: () => ((st.shareOpen = !st.shareOpen), rerender()) }, L().shareTitle),
+      st.shareOpen
+        ? h(
+            'div',
+            { class: 'oc-share', id: 'oc-share-panel', role: 'group', 'aria-label': L().shareTitle },
+            h('button', { type: 'button', class: 'btn oc-share-btn', 'data-key': 'oc-share-tall', onclick: () => share(true) }, L().shareTall),
+            h('button', { type: 'button', class: 'btn oc-share-btn', 'data-key': 'oc-share-post', onclick: () => share(false) }, L().sharePost),
+            c.shown.length ? h('label', { class: 'toggle oc-share-words' }, h('input', { type: 'checkbox', 'data-key': 'oc-share-words', checked: st.shareWords, onchange: (e) => (st.shareWords = e.target.checked) }), h('span', {}, L().shareWords)) : null,
+            h('p', { class: 'muted small oc-share-note' }, L().shareNote)
+          )
+        : null,
       h('p', { class: 'small ideas-status', id: 'oc-share-status', role: 'status' }),
       h('div', { id: 'oc-ideas', class: 'oc-ideas' }, ideasBlock()),
       h('details', { class: 'mini-more oc-how', 'data-key': 'oc-how' }, h('summary', {}, L().how), h('p', {}, L().howBody)),
@@ -433,7 +467,7 @@ export function createOracleView({ h, getLang, db, openSheet, toast, setCount = 
     const out = [];
     for (const s of st.saved) {
       try {
-        out.push({ saved: s, card: await build(s.words, s.seed) });
+        out.push({ saved: s, card: await build(s.words, s.seed, { cardLang: s.lang, at: s.at }) });
       } catch (_) {
         /* a card that cannot be drawn now is left out of the grid, not deleted */
       }
@@ -462,6 +496,8 @@ export function createOracleView({ h, getLang, db, openSheet, toast, setCount = 
                 h('button', { type: 'button', class: 'oc-thumb', 'data-key': `oc-thumb-${saved.id}`, title: L().openCard(card.text.name), onclick: () => {
                   st.card = card;
                   st.picks = [];
+                  st.shareOpen = false;
+                  st.shareWords = false;
                   st.from = 'gallery';
                   st.stage = 'result';
                   st.fresh = false;
@@ -472,7 +508,7 @@ export function createOracleView({ h, getLang, db, openSheet, toast, setCount = 
                     const slot = document.getElementById('oc-ideas');
                     if (slot) slot.replaceChildren(...ideasBlock());
                   });
-                } }, svgBox('oc-thumb-face', face(card, 155))),
+                } }, svgBox('oc-thumb-face', face(card, 155, { words: false }))),
                 h('span', { class: 'muted small oc-thumb-date' }, fmtDate(saved.at, lang(), { month: 'short', day: 'numeric' })),
                 h('button', { type: 'button', class: 'link small oc-thumb-remove', 'data-key': `oc-remove-${saved.id}`, onclick: async () => {
                   st.saved = st.saved.filter((x) => x !== saved);

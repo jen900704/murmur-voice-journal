@@ -123,6 +123,16 @@ test.describe('faster clock', () => {
     // every sample is a real card, marked as a sample, and none shows the person's words
     await expect(fan.locator('.fan-card svg')).toHaveCount(3);
     await expect(fan.locator('.fan-seal')).toHaveCount(3);
+    // the stack reads: the two behind are turned 4.5 degrees and pushed 22px out; the seal sits
+    // at the foot of the text column, clear of the picture; the sample on top keeps its ivory
+    const turned = () => fan.locator('.fan-card[data-pos="left"]').evaluate((el) => { const m = new DOMMatrix(getComputedStyle(el).transform); return [Math.round(Math.abs((Math.atan2(m.b, m.a) * 180) / Math.PI) * 10) / 10, getComputedStyle(el).transform.includes('matrix')]; });
+    await expect.poll(async () => (await turned())[0]).toBe(4.5);
+    const act = fan.locator('.fan-card[data-pos="active"]');
+    const ab = await act.boundingBox();
+    const sb = await act.locator('.fan-seal').boundingBox();
+    expect(sb.x).toBeGreaterThan(ab.x + ab.width * 0.6);
+    expect(sb.y).toBeGreaterThan(ab.y + ab.height * 0.6);
+    expect(await act.locator('svg').evaluate((el) => getComputedStyle(el).filter)).toBe('none');
     await expect(fan).not.toContainText('泡了一杯茶');
     await expect(fan.locator('.fan-card[data-pos="active"]')).toHaveAttribute('data-sample', 'kind');
     await expect(key(page, 'fan-tab-kind')).toHaveAttribute('aria-pressed', 'true');
@@ -231,7 +241,22 @@ test.describe('three words to ideas', () => {
     await expect(page.locator('.ideas-note')).toContainText('這是靈感，不是處方');
     // save one, then more ideas: nothing repeats
     const firstId = await slips.first().getAttribute('data-idea');
-    await slips.first().locator('.slip-save').click();
+    // the reasons are worded differently from one another, and the old fixed line is gone
+    const whys = await page.locator('.slip-why').allTextContents();
+    expect(new Set(whys.map((w) => w.replace(/「.+?」/g, '◯'))).size).toBe(6);
+    expect(whys.join(' ')).not.toContain('名字裡就有它');
+    // saving is a small bookmark beside the link mark: a 44px target with a name, about 74px a slip
+    const save = slips.first().locator('.slip-save');
+    await expect(save).toHaveAttribute('aria-label', '存起來');
+    await expect(save.locator('svg')).toHaveAttribute('width', '16');
+    const sb = await save.boundingBox();
+    expect(sb.width).toBeGreaterThanOrEqual(44);
+    expect(sb.height).toBeGreaterThanOrEqual(44);
+    expect(await save.evaluate((el) => el.parentElement.className)).toBe('slip-top');
+    const heights = await slips.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
+    expect(Math.min(...heights)).toBeLessThanOrEqual(76);
+    expect(Math.max(...heights)).toBeLessThanOrEqual(96);
+    await save.click();
     await expect(page.locator(`[data-key="idea-save-${firstId}"]`)).toHaveAttribute('aria-pressed', 'true');
     const before = await slips.evaluateAll((els) => els.map((e) => e.dataset.idea));
     await key(page, 'ideas-more').click();

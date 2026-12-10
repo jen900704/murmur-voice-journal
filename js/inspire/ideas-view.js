@@ -8,13 +8,15 @@
 //   js/inspire/words.js        words to themes (themesFor), the lexicon, words to offer
 //   js/inspire/word-input.js   the slip-shaped word fields
 //   js/inspire/recommend.js    themes to a diverse, explained list of ideas
-import { loc, lkey, fmtList } from '../locale.js';
+import { loc } from '../locale.js';
 import { checkRisk, softOnly, softLine, helpList } from '../safety.js';
 import { lineIcon, icon } from '../icons.js';
 import { outLink, outLabel, wikiSearchUrl, bareName } from '../links.js';
 import { loadLexicons, lexLang, offerWords, themeLabel, MIN_WORDS, MAX_WORDS } from './words.js';
 import { prepare, recommend, ideaTitle, ideaTerm, catLabel, loadIdeas, ideaById } from './recommend.js';
 import { wordSlots } from './word-input.js';
+import { ideaReason, quoteWords, QUOTES } from './reasons.js';
+export { ideaReason, QUOTES };
 
 const S = {
   'zh-TW': {
@@ -38,10 +40,6 @@ const S = {
     more: '再推薦一次',
     note: '這是靈感，不是處方。挑一個有感覺的就好，都不做也可以。',
     linkNote: '有連結記號的項目會開維基百科，只帶那個項目的名稱。',
-    becauseOne: (word, theme) => `因為「${word}」：想到${theme}`,
-    becauseName: (word) => `因為「${word}」：名字裡就有它`,
-    becauseMany: (words) => `把${words}連在一起`,
-    becauseNew: (word, theme) => `「${word}」是我不認識的詞，先隨機指向${theme}`,
     newNote: (words) => `${words}我還不認識，所以先各給一個隨機的方向。換個說法會更準。`,
     save: '存起來',
     saved: '已存下',
@@ -76,10 +74,6 @@ const S = {
     more: 'More ideas',
     note: 'These are ideas, not a prescription. Pick one that pulls at you, or none.',
     linkNote: 'An idea with an arrow opens Wikipedia, with only that idea\'s name.',
-    becauseOne: (word, theme) => `Because of “${word}”: ${theme}`,
-    becauseName: (word) => `Because of “${word}”: it is in the name`,
-    becauseMany: (words) => `Joins ${words}`,
-    becauseNew: (word, theme) => `“${word}” is new to me, so I pointed it at ${theme}`,
     newNote: (words) => `${words} is new to me, so it got a direction at random. Another word for it would be closer.`,
     save: 'Save',
     saved: 'Saved',
@@ -96,22 +90,6 @@ const S = {
 };
 loc('ideas', S);
 
-// how each language quotes a word (punctuation only, so it is not a string for translators)
-export const QUOTES = { zh: ['「', '」'], 'zh-CN': ['“', '”'], ja: ['「', '」'], en: ['“', '”'], es: ['«', '»'] };
-const quoteWords = (words, lang) => fmtList(words.map((w) => { const [a, b] = QUOTES[lkey(lang)] || QUOTES.en; return a + w + b; }), lang);
-// Why an idea was picked, in words: which of the person's words, through which theme. Shared
-// with the five-word card (js/oracle/), which lists a few ideas under its reading.
-export function ideaReason(pick, lang) {
-  const T = S[lang] || S.en;
-  const b = pick.because;
-  const first = b[0];
-  if (b.length > 1) return T.becauseMany(quoteWords(b.map((x) => x.word), lang));
-  if (first.how === 'new') return T.becauseNew(first.word, themeLabel(first.theme, lang));
-  // the theme is named unless it would only repeat the word ("sea" to "the sea")
-  const label = first.theme ? themeLabel(first.theme, lang) : '';
-  if (!label || label.toLowerCase().includes(first.word)) return first.direct ? T.becauseName(first.word) : T.becauseOne(first.word, label);
-  return T.becauseOne(first.word, label);
-}
 // the mark for each kind of idea, from the line-icon family
 export const CAT_ICON = { music: 'note', craft: 'scissors', cook: 'cup', learn: 'fit', outing: 'trail', move: 'trail', play: 'play', read: 'gentle', watch: 'eye', nature: 'self', write: 'gentle', social: 'heart', care: 'heart', home: 'house', sense: 'house', look: 'eye', tech: 'small', animal: 'paw' };
 
@@ -241,7 +219,6 @@ export function createIdeas({ h, getLang, db, openSheet, closeSheet, toast, open
 
   const quoteList = (words) => quoteWords(words, lang());
 
-  const reason = (pick) => ideaReason(pick, lang());
 
   function lookUp(item) {
     const term = ideaTerm(item, lang());
@@ -251,15 +228,22 @@ export function createIdeas({ h, getLang, db, openSheet, closeSheet, toast, open
     return outLink(h, { href: wikiSearchUrl(name, lang()), label: outLabel(lang()).wiki(name), cls: 'slip-out', key: `idea-out-${item.id}` });
   }
 
-  function slip(pick, i, rerender) {
+  function slip(pick, i, rerender, used) {
     const { item } = pick;
     const on = st.saved.includes(item.id);
     return h(
       'article',
       { class: 'rec-slip' + (st.fresh ? ' is-new' : ''), 'data-word': String(pick.because[0].index % 5), 'data-idea': item.id, style: `--i:${i}` },
-      h('div', { class: 'slip-top' }, lineIcon(CAT_ICON[item.cat] || 'small', { size: 18, label: catLabel(item.cat, lang()) }), h('h3', {}, ideaTitle(item, lang())), lookUp(item)),
-      h('p', { class: 'slip-why' }, h('span', { class: 'slip-dot', 'aria-hidden': 'true' }), reason(pick)),
-      h('button', { type: 'button', class: 'link slip-save', 'aria-pressed': on ? 'true' : 'false', 'data-key': `idea-save-${item.id}`, onclick: () => toggleSave(item.id, rerender) }, on ? L().saved : L().save)
+      h(
+        'div',
+        { class: 'slip-top' },
+        lineIcon(CAT_ICON[item.cat] || 'small', { size: 18, label: catLabel(item.cat, lang()) }),
+        h('h3', {}, ideaTitle(item, lang())),
+        lookUp(item),
+        // a bookmark beside the link mark; its name stays the same and aria-pressed says whether it is kept
+        h('button', { type: 'button', class: 'slip-save', 'aria-pressed': on ? 'true' : 'false', 'aria-label': L().save, title: on ? L().saved : L().save, 'data-key': `idea-save-${item.id}`, onclick: () => toggleSave(item.id, rerender) }, lineIcon('saved', { size: 16 }))
+      ),
+      h('p', { class: 'slip-why' }, h('span', { class: 'slip-dot', 'aria-hidden': 'true' }), ideaReason(pick, lang(), used))
     );
   }
 
@@ -300,6 +284,8 @@ export function createIdeas({ h, getLang, db, openSheet, closeSheet, toast, open
   function resultsView(rerender) {
     const r = st.result;
     const fresh = r.words.filter((w) => w.how === 'new').map((w) => w.word);
+    // one set for the whole list, so no two slips give their reason in the same words
+    const used = new Set();
     const out = [
       h('h2', {}, L().title),
       h(
@@ -310,7 +296,7 @@ export function createIdeas({ h, getLang, db, openSheet, closeSheet, toast, open
       ),
       fresh.length ? h('p', { class: 'muted small', 'data-key': 'ideas-new-note' }, L().newNote(quoteList(fresh))) : null,
       st.soft ? softLine(h, lang(), st.soft) : null,
-      h('div', { class: 'rec-slips', 'data-round': String(st.round) }, r.picks.map((p, i) => slip(p, i, rerender))),
+      h('div', { class: 'rec-slips', 'data-round': String(st.round) }, r.picks.map((p, i) => slip(p, i, rerender, used))),
       h('div', { class: 'ideas-actions' }, h('button', { type: 'button', class: 'btn primary', 'data-key': 'ideas-more', onclick: () => more(rerender) }, L().more)),
       h('p', { class: 'small ideas-note' }, L().note),
       h('p', { class: 'muted small' }, L().linkNote, ' ', L().stays),
@@ -333,7 +319,7 @@ export function createIdeas({ h, getLang, db, openSheet, closeSheet, toast, open
                 'article',
                 { class: 'rec-slip', 'data-word': '0', 'data-idea': item.id },
                 h('div', { class: 'slip-top' }, lineIcon(CAT_ICON[item.cat] || 'small', { size: 18, label: catLabel(item.cat, lang()) }), h('h3', {}, ideaTitle(item, lang())), lookUp(item)),
-                h('button', { type: 'button', class: 'link slip-save', 'data-key': `idea-remove-${item.id}`, onclick: () => toggleSave(item.id, rerender) }, L().remove)
+                h('button', { type: 'button', class: 'link slip-remove', 'data-key': `idea-remove-${item.id}`, onclick: () => toggleSave(item.id, rerender) }, L().remove)
               )
             )
           )

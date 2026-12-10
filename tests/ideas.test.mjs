@@ -194,5 +194,74 @@ for (const [lang, lex] of [['zh-TW', 'zh'], ['en', 'en'], ['ja', 'ja'], ['es', '
   assert.ok(sum / pairs < 0.05, `${lang}: mean overlap under 5% (${(sum / pairs).toFixed(4)})`);
   assert.ok(distinct >= 150, `${lang}: 50 triples reach at least 150 different ideas (${distinct})`);
 }
+
+// ---------- the reasons: varied, and never the same phrasing twice in one list ----------
+const RS = await import('../js/inspire/reasons.js');
+const { loadLocale } = await import('../js/locale.js');
+const { toSimplified } = await import('../js/zh-t2s.js');
+for (const l of ['ja', 'es', 'zh-CN']) await loadLocale(l);
+const reasonStats = {};
+{
+  const BAD = {
+    'zh-TW': /名字裡就有它|因為|你會|一定|保證|推薦|應該|[—–]/,
+    'zh-CN': /名字里就有它|因为|你会|一定|保证|推荐|应该|[—–]/,
+    en: /it is in the name|because of|\bwill\b|should|must|recommend|guarantee|[—–]/i,
+    ja: /必ず|べき|おすすめ|でしょう|[—–]/,
+    es: /deber|debes|seguro que|recomend|garantiz|[—–]/i,
+  };
+  for (const lang of ['zh-TW', 'zh-CN', 'en', 'ja', 'es']) {
+    const src = lang === 'zh-CN' ? 'zh-TW' : lang;
+    const phr = new Set();
+    const texts = new Set();
+    let lists = 0;
+    let slips = 0;
+    for (let i = 0; i < 400; i++) {
+      // three to five of the app's own random words; every fifth list has a word the lists do
+      // not know, and every tenth is made of such words only
+      const words = W.offerWords(src, 3 + (i % 3), `reason-${lang}-${i}`);
+      if (i % 5 === 4) words[0] = `qwrtp${i}`;
+      if (i % 10 === 9) words.forEach((_, k) => (words[k] = `${['blorf', 'zzxq', 'mmnh', 'vrrk', 'pfft'][k]}${i}`));
+      for (const round of [0, 1]) {
+        const res = R.recommend({ words, lang: src, round });
+        const used = new Set();
+        const said = res.picks.map((p) => RS.ideaReason(p, lang, used));
+        lists++;
+        slips += said.length;
+        assert.equal(used.size, res.picks.length, `${lang} ${words.join(',')}: no phrasing is used twice in one list (${[...used].join(' ')})`);
+        assert.equal(new Set(said).size, said.length, `${lang} ${words.join(',')}: no two reasons read the same`);
+        res.picks.forEach((p, k) => {
+          const text = said[k];
+          assert.ok(text && !/\{|\}|undefined|null/.test(text), `${lang}: a whole sentence (${text})`);
+          assert.ok(text.includes(p.because[0].word), `${lang}: the reason names the person's word (${text})`);
+          assert.ok(!BAD[lang].test(text.split(p.because[0].word).join('')), `${lang}: "${text}" keeps to where the idea came from`);
+          assert.ok(!checkRisk(text.split(p.because[0].word).join('')).risk, `${lang}: "${text}" passes the safety check`);
+          texts.add(text.replace(/[「“«].*?[」”»]/g, '◯'));
+        });
+        used.forEach((u) => phr.add(u));
+      }
+    }
+    // a word the lists do not know, alone on a slip: six such slips still read six ways
+    {
+      const used = new Set();
+      const item = R.recommend({ words: W.offerWords(src, 3, 'fresh'), lang: src }).picks[0].item;
+      const said = Array.from({ length: 6 }, () => RS.ideaReason({ item, because: [{ word: 'blorf', index: 0, theme: 'joy', how: 'new', direct: false }] }, lang, used));
+      assert.equal(new Set(said).size, 6, `${lang}: six ways to say a word is new`);
+      assert.ok([...used].every((k) => k.startsWith('fresh.')) && said.every((t) => t.includes('blorf') && !BAD[lang].test(t)));
+      used.forEach((u) => phr.add(u));
+    }
+    reasonStats[lang] = { lists, slips, phrasings: phr.size };
+    assert.ok(phr.size >= 26 && [...phr].some((k) => k.startsWith("kind.")), `${lang}: ${phr.size} different phrasings came up (${[...phr].sort().join(" ")})`);
+  }
+  // every relation has at least six phrasings in every language, and the old fixed line is gone
+  const { entries } = await import('../js/locale.js');
+  const ids = entries().filter((e) => e.id.startsWith('reasons.'));
+  for (const rel of RS.REASON_KINDS) assert.ok(ids.filter((e) => e.id.startsWith(`reasons.${rel}.`)).length >= 6, `${rel}: six phrasings or more`);
+  for (const l of ['ja', 'es']) {
+    const file = JSON.parse(readFileSync(path.join(root, `locales/${l}.json`), 'utf8'));
+    for (const e of ids) assert.ok(typeof file[e.id] === 'string' && file[e.id].length > 3, `${l}: ${e.id} is translated`);
+  }
+  assert.ok(!/名字裡就有它|it is in the name/.test(readFileSync(path.join(root, 'js/inspire/ideas-view.js'), 'utf8')));
+}
 console.log(`ideas ok: ${R.ideaCount()} ideas (${linked} with a link), ${themes.length} themes, words zh ${sizes.zh} en ${sizes.en} ja ${sizes.ja} es ${sizes.es} (${total})`);
 console.log('  50 random triples, top five each:', JSON.stringify(report));
+console.log('  reasons [lists, slips, phrasings]:', JSON.stringify(reasonStats));

@@ -4533,36 +4533,6 @@
   "zh": "回到三個詞",
   "en": "Back to the three words"
  },
- "ideas.becauseMany": {
-  "zh": "把{words}連在一起",
-  "en": "Joins {words}",
-  "params": [
-   "words"
-  ]
- },
- "ideas.becauseName": {
-  "zh": "因為「{word}」：名字裡就有它",
-  "en": "Because of “{word}”: it is in the name",
-  "params": [
-   "word"
-  ]
- },
- "ideas.becauseNew": {
-  "zh": "「{word}」是我不認識的詞，先隨機指向{theme}",
-  "en": "“{word}” is new to me, so I pointed it at {theme}",
-  "params": [
-   "word",
-   "theme"
-  ]
- },
- "ideas.becauseOne": {
-  "zh": "因為「{word}」：想到{theme}",
-  "en": "Because of “{word}”: {theme}",
-  "params": [
-   "word",
-   "theme"
-  ]
- },
  "ideas.entrySub": {
   "zh": "輸入或隨機搖出三個詞，看看今天適合做什麼",
   "en": "Type or shuffle three words and see what might suit today"
@@ -10272,16 +10242,16 @@
   "en": "Five words that come to mind"
  },
  "oracle.help": {
-  "zh": "想到什麼就寫什麼。五個詞各畫一層：天色、地平線、主角、同伴和邊框。",
-  "en": "Whatever comes up. Each word draws one layer: the sky, the horizon, the main figure, its companion and the frame."
+  "zh": "想到什麼就寫什麼。五個詞各畫一層：天色、地平線、主角、同伴和邊框上的小點綴。",
+  "en": "Whatever comes up. Each word draws one layer: the sky, the horizon, the main figure, its companion and the small details of the frame."
  },
  "oracle.how": {
   "zh": "這張怎麼來的",
   "en": "How this card was made"
  },
  "oracle.howBody": {
-  "zh": "第一個詞決定天色，第二個詞決定地平線，第三個詞是主角，第四個詞是旁邊的同伴，第五個詞是邊框和編號。同樣的五個詞永遠是同一張，「再抽一張」才會換。卡片不知道任何關於你的事，也不知道以後的事。",
-  "en": "The first word sets the sky, the second the horizon, the third is the main figure, the fourth its companion, and the fifth the frame and the number. The same five words always give the same card; only “Draw another” changes it. The card knows nothing about you, and nothing about what comes next."
+  "zh": "第一個詞決定天色，第二個詞決定地平線，第三個詞是主角，第四個詞是旁邊的同伴，第五個詞是編號和邊框上小點綴的顏色。邊框跟著天色走：清晨是簾幕，白天是角框，黃昏是雙線，夜晚是四角的星。主角一定站在、掛在或長在某個東西上，所以地平線或同伴有時會讓一讓；卡片的名字只用畫面裡真的有的東西。同樣的五個詞永遠是同一張，「再抽一張」才會換。卡片不知道任何關於你的事，也不知道以後的事。",
+  "en": "The first word sets the sky, the second the horizon, the third is the main figure, the fourth its companion, and the fifth the number and the colour of the frame’s small details. The frame follows the sky: a canopy at dawn, corner brackets by day, a double line at dusk, a star in each corner at night. The main figure always stands on, hangs from or grows out of something, so the horizon or the companion sometimes gives way; the card’s name uses only what is really in the picture. The same five words always give the same card; only “Draw another” changes it. The card knows nothing about you, and nothing about what comes next."
  },
  "oracle.ideasLead": {
   "zh": "同樣這五個詞，也可以變成幾件小事。挑一個有感覺的就好，都不做也可以。",
@@ -10365,13 +10335,17 @@
   "zh": "已儲存",
   "en": "Saved"
  },
+ "oracle.shareClose": {
+  "zh": "收起來",
+  "en": "Close"
+ },
  "oracle.shareFailed": {
   "zh": "圖片沒有做成功，請再試一次。",
   "en": "The picture could not be made. Please try again."
  },
  "oracle.shareNote": {
-  "zh": "圖片上只有卡片和解籤，不會有你寫的詞。",
-  "en": "The picture holds the card and its reading, never the words you wrote."
+  "zh": "圖片上只有卡片和解籤。你寫的詞要勾選才會印上去。",
+  "en": "The picture holds the card and its reading. Your words are printed only if you tick the box."
  },
  "oracle.sharePost": {
   "zh": "貼文 3:4",
@@ -10388,6 +10362,10 @@
  "oracle.shareTitle": {
   "zh": "存成圖片",
   "en": "Save as a picture"
+ },
+ "oracle.shareWords": {
+  "zh": "把這五個詞印在圖片上",
+  "en": "Print the five words on the picture"
  },
  "oracle.shuffle": {
   "zh": "隨機五個詞",
@@ -12361,6 +12339,263 @@
  "questions.deck.w7": {
   "zh": "一年後回頭看，你希望現在的自己把力氣放在哪裡？",
   "en": "Looking back a year from now, where would you want your effort to have gone?"
+ },
+ "reasons.fresh.0": {
+  "zh": "「{word}」是我不認識的詞，先隨機指向{theme}",
+  "en": "“{word}” is new to me, so I pointed it at {theme}",
+  "params": [
+   "word",
+   "theme"
+  ]
+ },
+ "reasons.fresh.1": {
+  "zh": "還不認識「{word}」，這次先往{theme}猜",
+  "en": "I do not know “{word}” yet, so this is a guess toward {theme}",
+  "params": [
+   "word",
+   "theme"
+  ]
+ },
+ "reasons.fresh.2": {
+  "zh": "「{word}」對我是新詞，暫時放在{theme}旁邊",
+  "en": "“{word}” is a new word here; for now it sits beside {theme}",
+  "params": [
+   "word",
+   "theme"
+  ]
+ },
+ "reasons.fresh.3": {
+  "zh": "沒見過「{word}」，先借{theme}的方向",
+  "en": "Never met “{word}”, so it borrows the direction of {theme}",
+  "params": [
+   "word",
+   "theme"
+  ]
+ },
+ "reasons.fresh.4": {
+  "zh": "「{word}」我讀不懂，隨機接到{theme}",
+  "en": "I cannot read “{word}”, so it went to {theme} at random",
+  "params": [
+   "word",
+   "theme"
+  ]
+ },
+ "reasons.fresh.5": {
+  "zh": "猜不出「{word}」，所以碰運氣地選了{theme}",
+  "en": "No idea what “{word}” is, so {theme} was picked by chance",
+  "params": [
+   "word",
+   "theme"
+  ]
+ },
+ "reasons.kind.go": {
+  "zh": "帶著「{word}」出去走走",
+  "en": "Take “{word}” outside for a while",
+  "params": [
+   "word"
+  ]
+ },
+ "reasons.kind.hear": {
+  "zh": "「{word}」也有它的聲音",
+  "en": "“{word}” has a sound of its own",
+  "params": [
+   "word"
+  ]
+ },
+ "reasons.kind.make": {
+  "zh": "把「{word}」拿在手上做做看",
+  "en": "Something to make with “{word}” in hand",
+  "params": [
+   "word"
+  ]
+ },
+ "reasons.kind.share": {
+  "zh": "用「{word}」陪自己或誰一下",
+  "en": "A little company, by way of “{word}”",
+  "params": [
+   "word"
+  ]
+ },
+ "reasons.kind.sit": {
+  "zh": "坐下來，和「{word}」待一會兒",
+  "en": "Sit down with “{word}” for a while",
+  "params": [
+   "word"
+  ]
+ },
+ "reasons.many.0": {
+  "zh": "把{words}連在一起",
+  "en": "Joins {words}",
+  "params": [
+   "words"
+  ]
+ },
+ "reasons.many.1": {
+  "zh": "{words}在這裡碰面",
+  "en": "{words} meet here",
+  "params": [
+   "words"
+  ]
+ },
+ "reasons.many.2": {
+  "zh": "{words}都指向這裡",
+  "en": "{words} all point this way",
+  "params": [
+   "words"
+  ]
+ },
+ "reasons.many.3": {
+  "zh": "一次接住{words}",
+  "en": "Holds {words} at once",
+  "params": [
+   "words"
+  ]
+ },
+ "reasons.many.4": {
+  "zh": "{words}剛好湊成這一件",
+  "en": "{words} add up to this one",
+  "params": [
+   "words"
+  ]
+ },
+ "reasons.many.5": {
+  "zh": "從{words}之間長出來的",
+  "en": "Grew in between {words}",
+  "params": [
+   "words"
+  ]
+ },
+ "reasons.name.0": {
+  "zh": "「{word}」就在這件事的名字裡",
+  "en": "“{word}” is right there in its name",
+  "params": [
+   "word"
+  ]
+ },
+ "reasons.name.1": {
+  "zh": "直接從「{word}」來的",
+  "en": "Straight from “{word}”",
+  "params": [
+   "word"
+  ]
+ },
+ "reasons.name.2": {
+  "zh": "你寫了「{word}」，這裡正好有它",
+  "en": "You wrote “{word}”, and here it is",
+  "params": [
+   "word"
+  ]
+ },
+ "reasons.name.3": {
+  "zh": "不用繞路，就是「{word}」",
+  "en": "No detour: simply “{word}”",
+  "params": [
+   "word"
+  ]
+ },
+ "reasons.name.4": {
+  "zh": "和「{word}」同名的一件小事",
+  "en": "A small thing that shares its name with “{word}”",
+  "params": [
+   "word"
+  ]
+ },
+ "reasons.name.5": {
+  "zh": "「{word}」原原本本地出現在這裡",
+  "en": "“{word}”, just as you wrote it",
+  "params": [
+   "word"
+  ]
+ },
+ "reasons.plain.0": {
+  "zh": "從「{word}」出發的一件小事",
+  "en": "A small thing that starts from “{word}”",
+  "params": [
+   "word"
+  ]
+ },
+ "reasons.plain.1": {
+  "zh": "順著「{word}」再多走一步",
+  "en": "One step further along “{word}”",
+  "params": [
+   "word"
+  ]
+ },
+ "reasons.plain.2": {
+  "zh": "「{word}」的另一種過法",
+  "en": "Another way to spend “{word}”",
+  "params": [
+   "word"
+  ]
+ },
+ "reasons.plain.3": {
+  "zh": "想到「{word}」，也想到這個",
+  "en": "Thinking of “{word}”, this came up too",
+  "params": [
+   "word"
+  ]
+ },
+ "reasons.plain.4": {
+  "zh": "和「{word}」放在一起剛剛好",
+  "en": "Goes well beside “{word}”",
+  "params": [
+   "word"
+  ]
+ },
+ "reasons.plain.5": {
+  "zh": "「{word}」旁邊的一條小路",
+  "en": "A side path off “{word}”",
+  "params": [
+   "word"
+  ]
+ },
+ "reasons.theme.0": {
+  "zh": "從「{word}」聯想到{theme}",
+  "en": "From “{word}” to {theme}",
+  "params": [
+   "word",
+   "theme"
+  ]
+ },
+ "reasons.theme.1": {
+  "zh": "「{word}」讓人想到{theme}",
+  "en": "“{word}” brings {theme} to mind",
+  "params": [
+   "word",
+   "theme"
+  ]
+ },
+ "reasons.theme.2": {
+  "zh": "順著「{word}」，走到{theme}這一邊",
+  "en": "Following “{word}” over to {theme}",
+  "params": [
+   "word",
+   "theme"
+  ]
+ },
+ "reasons.theme.3": {
+  "zh": "「{word}」和{theme}靠得很近",
+  "en": "“{word}” sits close to {theme}",
+  "params": [
+   "word",
+   "theme"
+  ]
+ },
+ "reasons.theme.4": {
+  "zh": "由「{word}」起頭，接到{theme}",
+  "en": "Starts at “{word}” and lands on {theme}",
+  "params": [
+   "word",
+   "theme"
+  ]
+ },
+ "reasons.theme.5": {
+  "zh": "{theme}這一類，是「{word}」帶來的",
+  "en": "{theme}, by way of “{word}”",
+  "params": [
+   "word",
+   "theme"
+  ]
  },
  "resources.scripts.lang.TW.0": {
   "zh": "請問可以用台語講嗎？",

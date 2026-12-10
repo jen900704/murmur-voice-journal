@@ -50,8 +50,23 @@ test('five words draw one card with a reading, a small step and ideas; the same 
   expect(await card.getAttribute('aria-label')).toMatch(/第 \d{3} 號卡片：.+。.+/);
   await expect(page.locator('.oc-face .oc-name')).toHaveText(/^.{3,5}$/);
   await expect(page.locator('.oc-face .oc-hanko')).toBeVisible();
-  // the slip: which word became the picture, the reading and one small step
+  // the title plate: the date in the header, the five words as a colophon over five ringed dots
+  await expect(page.locator('.oc-face .oc-date')).toHaveText(/^\d{2}\.\d{2}$/);
+  await expect(page.locator('.oc-face .oc-colophon')).toHaveText('星星 · 海 · 月亮 · 朋友 · 風');
+  await expect(page.locator('.oc-face svg circle[cy="415"]')).toHaveCount(5);
+  // the name is built from the picture: a moon over water at night, no window in it
+  await expect(page.locator('.oc-face .oc-name')).not.toHaveText(/窗|山|枕/);
+  // the slip opens with the reading; which word became the picture is a caption under it
+  await expect(page.locator('.oc-slip > :first-child')).toHaveText('解籤');
+  await expect(page.locator('.oc-slip [data-key="oc-echo"]')).toHaveCount(0);
   await expect(key(page, 'oc-echo')).toContainText('「月亮」');
+  expect(await key(page, 'oc-echo').evaluate((el) => el.previousElementSibling.className)).toContain('oc-slip');
+  // the slip hangs from the card: no gap and no line of its own where they meet
+  const cardBox = await page.locator('.oc-stage').boundingBox();
+  const slipBox = await page.locator('.oc-slip').boundingBox();
+  expect(slipBox.y).toBeLessThanOrEqual(cardBox.y + cardBox.height);
+  expect(slipBox.width).toBeLessThan(cardBox.width);
+  expect(await page.locator('.oc-slip').evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe('0px');
   expect((await key(page, 'oc-reading').textContent()).length).toBeGreaterThan(40);
   expect((await key(page, 'oc-step').textContent()).length).toBeGreaterThan(6);
   await expect(key(page, 'oc-not')).toHaveText('這是靈感，不是預言。');
@@ -147,8 +162,10 @@ test('a word in a denied or past phrase is not quoted on the slip', async ({ pag
   for (let i = 0; i < 5; i++) await page.fill(`[data-key="word-${i}"]`, soft[i]);
   await key(page, 'oc-go').click();
   await page.locator('[data-key="oc-result"], .oracle[data-stage="pause"]').first().waitFor();
-  // either the pause, or a card that does not repeat the phrase
+  // either the pause, or a card that does not repeat the phrase, in its caption or its colophon
   await expect(key(page, 'oc-echo')).toHaveCount(0);
+  await expect(page.locator('.oc-face .oc-colophon')).toHaveCount(0);
+  await expect(key(page, 'oc-share-words')).toHaveCount(0);
 });
 
 test('save a card: it is kept on the device, shown in the gallery and in 紀錄, and can be removed', async ({ page }) => {
@@ -172,6 +189,7 @@ test('save a card: it is kept on the device, shown in the gallery and in 紀錄,
   await key(page, 'journal-oracle').click();
   await expect(page.locator('.oc-gallery li')).toHaveCount(2);
   await expect(page.locator('.oc-thumb-face svg')).toHaveCount(2);
+  await expect(page.locator('.oc-thumb-face .oc-colophon')).toHaveCount(0);
   expect(await axe(page)).toEqual([]);
   // open the first saved card: the same card as before, with no reveal
   await page.locator('.oc-thumb').nth(1).click();
@@ -193,7 +211,46 @@ test('save a card: it is kept on the device, shown in the gallery and in 紀錄,
   );
   expect(kept.length).toBe(1);
   expect(kept[0].words).toEqual(FIVE);
-  expect(Object.keys(kept[0]).sort()).toEqual(['at', 'id', 'seed', 'words']);
+  expect(Object.keys(kept[0]).sort()).toEqual(['at', 'id', 'lang', 'seed', 'words']);
+  expect(kept[0].lang).toBe('zh-TW');
+});
+
+test('a saved card is redrawn in the language it was drawn in, and comes back from a backup file', async ({ page }) => {
+  await page.goto('/#about');
+  await page.locator('#main section').waitFor();
+  page.on('dialog', (d) => d.dismiss());
+  const backup = {
+    app: 'murmur',
+    version: 1,
+    entries: [],
+    oracleCards: [
+      { id: 'es-1', words: ['luna', 'mar', 'gato', 'té', 'viento'], seed: 0, at: Date.UTC(2026, 10, 3, 4), lang: 'es' },
+      { id: 'en-1', words: ['night', 'sea', 'cat', 'friend', 'wind'], seed: 2, at: Date.UTC(2026, 10, 4, 4), lang: 'en' },
+      { id: 'bad', words: ['想死', '海', '月亮', '朋友', '風'], seed: 0, at: 1 },
+      { id: 'broken', words: ['a'] },
+    ],
+  };
+  await page.locator('input[type="file"]').setInputFiles({ name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup)) });
+  await expect(page.locator('.toast')).toBeVisible();
+  await page.goto('/#journal');
+  await expect(key(page, 'journal-oracle')).toContainText('2');
+  await key(page, 'journal-oracle').click();
+  await expect(page.locator('.oc-gallery li')).toHaveCount(2);
+  // the page is in Traditional Chinese; each card keeps its own language and its own date
+  await page.locator('.oc-thumb').first().click();
+  await expect(page.locator('.oc-face .oc-name')).toHaveText(/^(Gato|Luna|Barc|Farol|Puente|Té|Río|Llave|Pájaro|Brote|Escalera|Cometa|Paraguas|Puerta|Montaña|Ventana)/);
+  await expect(page.locator('.oc-face .oc-date')).toHaveText('03.11');
+  await expect(key(page, 'oc-reading')).toHaveText(/[a-záéíóúñ]{4,} [a-záéíóúñ]+/);
+  await expect(page.locator('.oc-slip > :first-child')).toHaveText('解籤');
+  await key(page, 'oc-back-gallery').click();
+  await page.locator('.oc-thumb').nth(1).click();
+  await expect(page.locator('.oc-face .oc-name')).toHaveText(/^[A-Z][a-z]+/);
+  await expect(page.locator('.oc-face .oc-date')).toHaveText('11.04');
+  // the backup file that is written carries the saved cards, language included
+  await page.goto('/#about');
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /JSON/ }).first().click()]);
+  const data = JSON.parse(readFileSync(await download.path(), 'utf8'));
+  expect(data.oracleCards.map((c) => [c.id, c.lang, c.seed])).toEqual([['es-1', 'es', 0], ['en-1', 'en', 2]]);
 });
 
 test('shuffle fills five slips and clear empties them', async ({ page }) => {
@@ -212,6 +269,15 @@ test('shuffle fills five slips and clear empties them', async ({ page }) => {
 test('the picture to share: 1080 by 1920 and 1080 by 1440, without the words', async ({ page }) => {
   await openCard(page);
   await draw(page);
+  // one quiet action; the two sizes and the box for the words open under it
+  await expect(key(page, 'oc-share-tall')).toHaveCount(0);
+  await expect(key(page, 'oc-share-open')).toHaveText('存成圖片');
+  await expect(key(page, 'oc-share-open')).toHaveAttribute('aria-expanded', 'false');
+  await key(page, 'oc-share-open').click();
+  await expect(key(page, 'oc-share-open')).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('.oc-share .btn')).toHaveCount(2);
+  // the person's words are printed only if they ask, and the box starts unticked
+  await expect(key(page, 'oc-share-words')).not.toBeChecked();
   for (const [k, w, h] of [['oc-share-tall', 1080, 1920], ['oc-share-post', 1080, 1440]]) {
     const [download] = await Promise.all([page.waitForEvent('download'), key(page, k).click()]);
     expect(download.suggestedFilename()).toMatch(/^murmur-five-word-card-\d{4}-\d{2}-\d{2}-(story|post)\.png$/);
@@ -223,8 +289,26 @@ test('the picture to share: 1080 by 1920 and 1080 by 1440, without the words', a
     const art = await import('./js/oracle/art.js');
     return art.shareSvg({ time: 'night', horizon: 'water', hero: 'moon', comp: 'mumu', frame: 'scallop', no: 3 }, { name: '窗邊的月', line: '光不用很亮。', seal: '心籤' }, { tall: true, reading: '解籤', stepLabel: '今日小步', step: '看天空一分鐘。', footer: 'Murmur', note: '這是靈感，不是預言。' });
   });
-  expect(svg).toContain('這是靈感，不是預言。');
+  expect(svg).toContain('這是靈感，不是預言');
   expect(svg).not.toContain('朋友');
+  // on paper, inside one hill-green hairline, with a small hanko and the wordmark; no ivory canopy at night
+  expect(svg).toContain('fill="#F7F4ED"');
+  expect(svg).toMatch(/<rect x="28.5" y="28.5"[^>]*stroke="#A6BFA8" stroke-width="1"/);
+  expect(svg).toContain('>Murmur<');
+  expect((svg.match(/class="oc-hanko"/g) || []).length).toBe(2);
+  expect(svg).not.toContain('oc-colophon');
+  // ticked, the next picture carries the colophon; a new card starts unticked again
+  await key(page, 'oc-share-words').check();
+  const withWords = await page.evaluate(async () => {
+    const art = await import('./js/oracle/art.js');
+    return art.shareSvg({ time: 'night', horizon: 'water', hero: 'moon', comp: 'mumu', no: 3 }, { name: '夜空的月', line: '光不用很亮。', seal: '心籤', words: ['星星', '海'] }, { tall: false, reading: '解籤', stepLabel: '今日小步', step: '看天空一分鐘。' });
+  });
+  expect(withWords).toContain('星星 · 海');
+  await key(page, 'oc-redraw').click();
+  await expect(key(page, 'oc-result')).toHaveAttribute('data-seed', '1');
+  await expect(key(page, 'oc-share-tall')).toHaveCount(0);
+  await key(page, 'oc-share-open').click();
+  await expect(key(page, 'oc-share-words')).not.toBeChecked();
 });
 
 test('Today has one quiet line to the card, under the writing area; 換角度 keeps its main button first', async ({ page }) => {

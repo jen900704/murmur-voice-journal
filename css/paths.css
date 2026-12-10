@@ -384,7 +384,7 @@
 html body .pcard-face { display: block; width: min(100%, 310px); padding: 0; background: none; outline: 0; border-radius: 0; overflow: visible; text-align: start; perspective: 1000px; }
 .pcard-face .pcard-pic.pcard-whole { display: block; width: 100%; padding: 0; background: none; line-height: 0; }
 .pcard-face .pcard-whole svg { display: block; width: 100%; height: auto; }
-.pcard-face .pcard-step.oc-slip { width: 100%; margin: 14px 0 0; padding: 14px 18px; background: var(--surface); font-size: 14px; line-height: 1.75; }
+.pcard-face .pcard-step.oc-slip { width: 100%; max-width: 100%; margin: 14px 0 0; padding: 14px 18px; border-top: 2px dashed var(--jade-line); background: var(--surface); font-size: 14px; line-height: 1.75; }
 .pcard-face .pcard-step-label { display: block; font: 700 13px/1.5 var(--display); color: var(--jade-line); }
 html body .pcard-back { width: min(100%, 220px); min-height: 0; padding: 0 0 12px; border: 0; background: none; border-radius: 0; overflow: visible; }
 .pcard-back .pcard-pic { width: 100%; line-height: 0; }

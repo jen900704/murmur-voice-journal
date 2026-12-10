@@ -3,6 +3,7 @@
 // screen itself, the drawing and the words (js/oracle/oracle-view.js, art.js, card.js and one
 // bank-*.js) are fetched the first time a door is opened.
 import { loc } from '../locale.js';
+import { checkRisk } from '../safety.js';
 
 const S = {
   'zh-TW': {
@@ -21,6 +22,36 @@ const S = {
   },
 };
 loc('oracleEntry', S);
+
+// ----- saved cards: what is kept, and what a backup may bring back -----
+// A saved card is its five words, the seed, the date and the language it was drawn in; the
+// picture and the text are rebuilt from those. `cleanSavedCards` keeps only well-formed cards
+// whose words pass the same safety check as when they were typed, so a file from elsewhere
+// cannot put anything on a card that the screen itself would have paused on.
+export const CARD_LANGS = ['zh-TW', 'zh-CN', 'en', 'ja', 'es'];
+export const MAX_SAVED_CARDS = 60;
+const cardKey = (c) => `${c.seed}\n${c.words.join('\n')}`;
+export function cleanSavedCards(raw, { max = MAX_SAVED_CARDS } = {}) {
+  const out = [];
+  const seen = new Set();
+  for (const c of Array.isArray(raw) ? raw : []) {
+    if (!c || typeof c !== 'object' || !Array.isArray(c.words) || c.words.length !== 5) continue;
+    if (!c.words.every((w) => typeof w === 'string' && w.trim() && [...w].length <= 24)) continue;
+    const words = c.words.map((w) => w.trim());
+    if (checkRisk(words.join('，')).risk || words.some((w) => checkRisk(w).risk)) continue;
+    const seed = Number.isInteger(c.seed) && c.seed >= 0 && c.seed < 100000 ? c.seed : 0;
+    const at = Number.isFinite(c.at) && c.at > 0 ? c.at : Date.now();
+    const card = { id: typeof c.id === 'string' && /^[\w-]{1,40}$/.test(c.id) ? c.id : `${at.toString(36)}-${seed}`, words, seed, at };
+    if (CARD_LANGS.includes(c.lang)) card.lang = c.lang;
+    if (seen.has(cardKey(card))) continue;
+    seen.add(cardKey(card));
+    out.push(card);
+    if (out.length >= max) break;
+  }
+  return out;
+}
+// the cards already here stay first; a card the device already has is not added twice
+export const mergeSavedCards = (have, more) => cleanSavedCards([...(Array.isArray(have) ? have : []), ...(Array.isArray(more) ? more : [])]);
 
 // Two small cards for the entry: the printed card in miniature (its paper keeps its colours in
 // the dark theme, like the card itself). Flat, one 1.75px line, a marigold moon.
@@ -83,5 +114,22 @@ export function createOracle({ h, getLang, db, openSheet, closeSheet, toast, lin
     if (!count) return null;
     return h('button', { type: 'button', class: 'oc-today oc-journal', 'data-key': 'journal-oracle', onclick: () => open('gallery') }, lineIcon('deck', { size: 22 }), h('span', {}, L().journal(count)), h('span', { class: 'oc-go', 'aria-hidden': 'true' }, '›'));
   }
-  return { open, init, entryCard, todayLink, journalRow, count: () => count };
+  // the backup file carries the saved cards (js/app.js exportJson and its import)
+  const exportForBackup = () =>
+    db
+      .getSetting('oracleCards', [])
+      .then((list) => {
+        const cards = cleanSavedCards(list);
+        return cards.length ? { oracleCards: cards } : null;
+      })
+      .catch(() => null);
+  async function importFromBackup(data) {
+    if (!data || !Array.isArray(data.oracleCards)) return 0;
+    const have = cleanSavedCards(await db.getSetting('oracleCards', []).catch(() => []));
+    const merged = mergeSavedCards(have, data.oracleCards);
+    await db.setSetting('oracleCards', merged);
+    ctx.setCount(merged.length);
+    return merged.length - have.length;
+  }
+  return { open, init, entryCard, todayLink, journalRow, count: () => count, exportForBackup, importFromBackup };
 }

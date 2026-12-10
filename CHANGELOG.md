@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-09 (later): the card's pictures redrawn as scenes
+
+- The five-word card is now composed as one small scene. Every motif stands on, hangs from or grows out of something: cups and cats on a sill, lanterns from a house's eave or a leafy branch, keys lying on a sill, birds on a branch from the frame's edge (and about a third smaller, with a wing), bridges over a river, kites on a string in open sky, windows in a wall, doors in a small house with a path, steam only on a cup. When layers cannot stand together, the horizon or the companion gives way.
+- Nothing is drawn hanging from a post, a crossbar or a hook, and no upright post with an arm appears anywhere (it can read as a gallows); stairs carry no rail. A test enforces it for every scene.
+- The land varies: four hill silhouettes, three mountain ranges, three seas with islands and shores, three terraces, and the arch as a window with a sill; tufts, pebbles and paths in the foreground.
+- Night cards draw what faces the sky in butter or hill green, never ink, and never carry the ivory canopy. The frame now follows the time of day (canopy at dawn, corners by day, double line at dusk, corner stars at night); the fifth word picks the colour of its small details.
+- The card's name is built from what is drawn: every place, thing, weather or time of day in a name is in the picture, or the name is not used. Names that needed a place that cannot be drawn (a pocket, a pillow, a nest, "far off") were rewritten, and each motif gained names for its settings (79 names a language). A unit test checks 2,000 random cards in each of five languages for this, and every one of 42,240 composed scenes for its anchoring.
+- Title plate: the name at 22px with .16em between characters, the line at most 248px wide, the five words as a small colophon above five ringed dots, and the date beside the time-of-day mark. Words that do not pass the stricter safety reading are left out of the colophon.
+- The reading is one printed slip that hangs from the card; the line that says which word became the picture is a caption under it. One 存成圖片 / Save as a picture action offers 9:16 or 3:4. The picture is the card on paper inside a hairline frame with a small hanko and the wordmark; the five words are printed on it only if the box is ticked, and the box starts unticked.
+- Ideas: each reason is worded from how the idea follows from the word (its theme, its name, several words at once, a word not known yet) and from the kind of idea, with six phrasings or more for each in all five languages and never the same phrasing twice in one list. Saving an idea is a small bookmark beside the link mark, and a slip is about 74px tall.
+- Postcard samples: the two cards behind are turned 4.5 degrees and pushed 22px out so the stack reads, the 範例 seal sits at the foot of the text column, and the sample on top keeps its ivory at night.
+- Saved five-word cards are in the backup file and come back on import (well-formed cards only, and only words that pass the safety check). A saved card remembers the language it was drawn in and is redrawn in it.
+- Spanish card text no longer assumes a masculine reader ("estar listo", "sentado", "cansado" and the like were rephrased).
+
 ## 2026-12-09: five words, one card
 
 - New: 五詞心籤 / Five-word card (`js/oracle/`). Five free-association words draw one illustrated 5:7 card: the first word sets the time of day, the second the ground, the third the motif, the fourth a companion (a tiny Mumu when the word is about company or rest) and the fifth the frame and the number. Under it, a reading slip with a short reading and one small step for today. It is hopeful and it tells no fortune: no prediction, no ranks, no diagnosis, and the screen says "this is an idea, not a prediction".
