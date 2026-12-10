@@ -402,8 +402,8 @@ assert.ok(!/<text/.test(backSvg()), 'the back is the same for every card and car
     assert.ok(svg.startsWith(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 ${S.h}" width="1080" height="${S.h}">`));
     assert.ok(svg.includes(`<rect width="1080" height="${S.h}" fill="#F7F4ED"/>`), 'paper');
     assert.ok(svg.includes(`<rect class="os-frame" x="36" y="36" width="1008" height="${S.h - 72}" fill="none" stroke="#A6BFA8" stroke-width="1.75"/>`), 'a 1.75px hill-green hairline 36px in');
-    assert.deepEqual(num(svg, /<svg x="(\d+)" y="(\d+)" xmlns="http:\/\/www.w3.org\/2000\/svg" viewBox="0 0 310 434" width="(\d+)" height="(\d+)"/), tall ? [240, 112, 600, 840] : [84, 156, 430, 602], 'the card is where the layout puts it');
-    assert.deepEqual(num(svg, /class="os-rule" d="M(\d+) (\d+)H(\d+)" stroke="#356B59" stroke-width="2" stroke-dasharray/), tall ? [110, 996, 970] : [554, 188, 996], 'the slip starts with a dashed jade rule');
+    assert.deepEqual(num(svg, /<svg x="(\d+)" y="(\d+)" xmlns="http:\/\/www.w3.org\/2000\/svg" viewBox="0 0 310 434" width="(\d+)" height="(\d+)"/), tall ? [240, 112, 600, 840] : [72, 300, 480, 672], 'the card is where the layout puts it');
+    assert.deepEqual(num(svg, /class="os-rule" d="M(\d+) (\d+)H(\d+)" stroke="#356B59" stroke-width="2" stroke-dasharray/), tall ? [110, 996, 970] : [588, 332, 1008], 'the slip starts with a dashed jade rule');
     assert.ok(new RegExp(`class="os-label"[^>]*font-size="${tall ? 20 : 18}"[^>]*fill="#356B59">解籤<`).test(svg) && new RegExp(`class="os-label"[^>]*font-size="${tall ? 20 : 18}"[^>]*fill="#356B59">今日小步<`).test(svg), 'two jade labels');
     const read = [...svg.matchAll(/class="os-read" x="(\d+)" y="([\d.]+)" [^>]*font-size="(\d+)" fill="#252B28"/g)].map((m) => m.slice(1).map(Number));
     assert.ok(read.length >= 2 && read.every((r) => r[0] === S.slip[0] && r[2] === (tall ? 24 : 22)));

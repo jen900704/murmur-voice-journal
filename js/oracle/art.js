@@ -1320,7 +1320,7 @@ export function backSvg({ width = CARD_W } = {}) {
 // person's own words appear only when they ask for the colophon (text.words).
 export const SHARE = {
   // 3:4, 1080 by 1440: the card on the left, the slip on the right
-  post: { w: 1080, h: 1440, card: [84, 156, 430, 602], slip: [554, 188, 442], label: 18, read: 22, step: 21, gap: 28, foot: 1296, seal: 28, mark: 26, sub: 16 },
+  post: { w: 1080, h: 1440, card: [72, 300, 480, 672], slip: [588, 332, 420], label: 18, read: 22, step: 21, gap: 28, foot: 1296, seal: 28, mark: 26, sub: 16 },
   // 9:16, 1080 by 1920: the card on top, the slip under it
   story: { w: 1080, h: 1920, card: [240, 112, 600, 840], slip: [110, 996, 860], label: 20, read: 24, step: 23, gap: 32, foot: 1748, seal: 30, mark: 28, sub: 17 },
 };
