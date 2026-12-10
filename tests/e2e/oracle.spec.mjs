@@ -343,9 +343,18 @@ test('Today has one quiet line to the card, under the writing area; 換角度 ke
   await page.goto('/#lens');
   await page.getByTestId('lens-tile-oracle').waitFor();
   await page.locator('.lens-hero .btn.primary').first().waitFor();
-  const entryY = (await page.getByTestId('lens-tile-oracle').boundingBox()).y;
-  const startY = (await page.locator('.lens-hero .btn.primary').first().boundingBox()).y;
-  expect(entryY).toBeGreaterThan(startY);
+  // the page may draw itself once more as the sheet closes, so the two places are read until both are there
+  const place = async (loc) => {
+    const box = await loc.boundingBox().catch(() => null);
+    return box ? box.y : null;
+  };
+  await expect
+    .poll(async () => {
+      const entryY = await place(page.getByTestId('lens-tile-oracle'));
+      const startY = await place(page.locator('.lens-hero .btn.primary').first());
+      return entryY !== null && startY !== null && entryY > startY;
+    })
+    .toBe(true);
   await expect(page.getByTestId('lens-tile-ideas')).toBeVisible();
 });
 
