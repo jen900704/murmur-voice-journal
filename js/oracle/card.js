@@ -121,12 +121,16 @@ export function cardSpec(rawWords, { read = null, seed = 0 } = {}) {
 
   const horizons = uniq([...th[1].ids.map((id) => HORIZON_BY[id]), ...HORIZONS.map((_, i) => HORIZONS[(i + hash(words[1])) % 5])]);
   let horizon = horizons[(s * 2) % horizons.length];
+  // round 3: a picture seen through an arch is the rare one (one in ten of the cards whose second word asks for it)
+  if (horizon === 'arch' && h(`arch${s}`) % 10 !== 0) horizon = horizons[((s * 2) % horizons.length + 1) % horizons.length];
 
   const first = (HERO_OF[th[2].ids[0]] || 'sprout').split(' ');
   const named3 = namedMotif(words[2]);
   const start = named3 && HERO_NAMES.includes(named3) ? named3 : first[hash(words[2]) % first.length];
   const heroes = uniq([start, ...first, ...th[2].ids.flatMap((id) => HERO_OF[id].split(' ')), ...HERO_NAMES.map((_, i) => HERO_NAMES[(i + hash(words[2] + '!')) % HERO_NAMES.length])]);
-  const hero = heroes[s % heroes.length];
+  // a window is drawn a third as often (round 3), unless the word says window
+  const pool = named3 !== 'window' && h('win') % 3 ? heroes.filter((x) => x !== 'window') : heroes;
+  const hero = pool[s % pool.length];
 
   let comp;
   const named4 = namedMotif(words[3]);
@@ -142,6 +146,9 @@ export function cardSpec(rawWords, { read = null, seed = 0 } = {}) {
     const turnOf = list.map((_, i) => list[(at + s + i) % list.length]);
     const base = { time, horizon, hero, v: h(`v${s}`) };
     comp = turnOf.find((m) => compose({ ...base, comp: m }).comp === m) || turnOf[0] || null;
+    // the picture has room for one small accent: about half the cards keep the sun or the
+    // moon instead of a companion, unless the fourth word names the companion outright
+    if (!named4 && h(`acc${s}`) % 2) comp = null;
   }
 
   const draft = { time, horizon, hero, comp, v: h(`v${s}`), accent: (hash(words[4]) + s) % 4, sunSide: h('side') % 2, low: h('low') % 3 !== 0 };
@@ -178,6 +185,7 @@ export const textKey = (sp) => [sp.hero, sp.time, sp.pick % 7, sp.line, sp.readi
 // chosen. Patterns are tried in order and each match is taken out before the next.
 const NOUNS = {
   zh: [
+    [/窗台上的光/, 'window sill sunbeam'], [/推開一點|微風/, 'open'], [/溫水/, 'cup'], [/綠意/, 'plant'], [/窗影/, 'window shadow'], [/玻璃/, 'glass'], [/歇腳/, 'seat'], [/白日/, 'day'], [/關著|關上|緊閉/, 'shut'],
     [/亮著|留燈/, 'lit'], [/睡著/, 'asleep'], [/半開/, 'open'],
     [/日出/, 'dawn sun'], [/夕陽/, 'dusk sun'], [/晚霞|黃昏|傍晚/, 'dusk'], [/星空/, 'night stars'], [/月下|月光/, 'night moon'], [/清晨|早晨|晨|早起/, 'dawn'], [/白天|午後|晴天/, 'day'], [/夜|睡前/, 'night'],
     [/太陽|向陽/, 'sun'], [/霧/, 'mist'], [/雨/, 'rain'], [/星/, 'stars'],
@@ -186,6 +194,7 @@ const NOUNS = {
     [/月/, 'moon'], [/船|舟/, 'boat'], [/鑰匙/, 'key'], [/鳥/, 'bird'], [/燈/, 'lantern'], [/芽/, 'sprout'], [/茶/, 'teacup'], [/風箏/, 'kite'], [/傘/, 'umbrella'], [/貓/, 'cat'],
   ],
   en: [
+    [/light on the sill/i, 'sill sunbeam'], [/pushed ajar|breeze/i, 'open'], [/warm water/i, 'cup'], [/\bgreen\b/i, 'plant'], [/shadow/i, 'shadow'], [/glass/i, 'glass'], [/\bseat\b/i, 'seat'], [/\bdesk\b/i, 'table'], [/closed|\bshut\b/i, 'shut'],
     [/\blit\b|light on/i, 'lit'], [/sleeping|asleep/i, 'asleep'], [/half-open/i, 'open'],
     [/sunrise/i, 'dawn sun'], [/sunset|sundown/i, 'dusk sun'], [/dusk|evening/i, 'dusk'], [/moonlight/i, 'night moon'], [/morning|dawn|daybreak|first light|early/i, 'dawn'], [/daytime|daylight|afternoon|clear day/i, 'day'], [/night|before bed/i, 'night'],
     [/\bsun\b|sunny/i, 'sun'], [/mist|fog/i, 'mist'], [/rain/i, 'rain'], [/stars?\b/i, 'stars'],
@@ -194,6 +203,7 @@ const NOUNS = {
     [/moon/i, 'moon'], [/boat/i, 'boat'], [/\bkey\b/i, 'key'], [/bird/i, 'bird'], [/lamp|lantern/i, 'lantern'], [/sprout/i, 'sprout'], [/\btea\b|\bcup\b/i, 'teacup'], [/kite/i, 'kite'], [/umbrella/i, 'umbrella'], [/\bcat\b/i, 'cat'],
   ],
   ja: [
+    [/日だまり/, 'sill sunbeam'], [/押し開け|そよ風/, 'open'], [/白湯/, 'cup'], [/緑/, 'plant'], [/影/, 'shadow'], [/ガラス/, 'glass'], [/ひと休み/, 'seat'], [/閉め|閉じ/, 'shut'],
     [/灯りのついた|灯りを残した|まだ灯る|灯したて/, 'lit'], [/眠る/, 'asleep'], [/半分開いた/, 'open'],
     [/日の出/, 'dawn sun'], [/夕日/, 'dusk sun'], [/夕焼け|夕暮れ|夕方/, 'dusk'], [/星空/, 'night stars'], [/月明かり|月の下/, 'night moon'], [/朝|夜明け|早起き/, 'dawn'], [/昼|午後|晴れた日/, 'day'], [/夜|寝る前/, 'night'],
     [/日なた|太陽/, 'sun'], [/霧|もや/, 'mist'], [/雨/, 'rain'], [/星/, 'stars'],
@@ -202,6 +212,7 @@ const NOUNS = {
     [/月/, 'moon'], [/舟|船/, 'boat'], [/鍵/, 'key'], [/鳥/, 'bird'], [/灯|明かり/, 'lantern'], [/芽/, 'sprout'], [/茶/, 'teacup'], [/凧/, 'kite'], [/傘/, 'umbrella'], [/猫/, 'cat'],
   ],
   es: [
+    [/luz en el alféizar/i, 'sill sunbeam'], [/apenas abierta|brisa/i, 'open'], [/agua tibia/i, 'cup'], [/\bverde\b/i, 'plant'], [/sombra/i, 'shadow'], [/cristal/i, 'glass'], [/asiento/i, 'seat'], [/cerrad/i, 'shut'],
     [/encendid|con luz/i, 'lit'], [/dormid/i, 'asleep'], [/entreabiert/i, 'open'],
     [/atardecer|ocaso/i, 'dusk'], [/\balba\b|amanecer|mañana|madrugador/i, 'dawn'], [/de la tarde|de día|día claro/i, 'day'], [/noche|antes de dormir/i, 'night'],
     [/\bsol\b/i, 'sun'], [/bruma|niebla/i, 'mist'], [/lluvia/i, 'rain'], [/estrellas?/i, 'stars'],
@@ -222,7 +233,7 @@ export function nameTags(text, lang) {
   return [...need];
 }
 // what only says when or in what weather, as against where and beside what
-const WHEN = new Set(['dawn', 'day', 'dusk', 'night', 'sun', 'moon', 'stars', 'mist', 'rain', 'lit', 'asleep', 'open']);
+const WHEN = new Set(['dawn', 'day', 'dusk', 'night', 'sun', 'moon', 'stars', 'mist', 'rain', 'lit', 'asleep', 'open', 'shut']);
 const fitsPicture = (text, lang, have) => nameTags(text, lang).every((t) => have.has(t));
 const fitsWhen = (text, lang, have) => nameTags(text, lang).every((t) => !WHEN.has(t) || have.has(t));
 
@@ -239,7 +250,8 @@ export function cardText(sp, bank, { quote = null, marks = ['“', '”'], lang 
   // every motif keeps one name that asks for nothing but itself, so this list is never empty
   const name = names.length ? names[(sp.pick || 0) % names.length] : m.n[TIMES.indexOf(sp.time)];
   const order = m.l.map((_, i) => m.l[(i + sp.line) % m.l.length]);
-  const line = order.find((x) => fitsPicture(x, lang, have)) || order.find((x) => fitsWhen(x, lang, have)) || order[0];
+  // a name that was written with its own line keeps it (the daytime windows, `nl` in the bank)
+  const line = (m.nl && m.nl[name]) || order.find((x) => fitsPicture(x, lang, have)) || order.find((x) => fitsWhen(x, lang, have)) || order[0];
   let echo = '';
   if (quote) {
     const q = marks[0] + quote + marks[1];

@@ -293,7 +293,7 @@ test('the picture to share: 1080 by 1920 and 1080 by 1440, without the words', a
   expect(svg).not.toContain('朋友');
   // on paper, inside one hill-green hairline, with a small hanko and the wordmark; no ivory canopy at night
   expect(svg).toContain('fill="#F7F4ED"');
-  expect(svg).toMatch(/<rect x="28.5" y="28.5"[^>]*stroke="#A6BFA8" stroke-width="1"/);
+  expect(svg).toMatch(/<rect class="os-frame" x="36" y="36"[^>]*stroke="#A6BFA8" stroke-width="1.75"/);
   expect(svg).toContain('>Murmur<');
   expect((svg.match(/class="oc-hanko"/g) || []).length).toBe(2);
   expect(svg).not.toContain('oc-colophon');

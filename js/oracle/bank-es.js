@@ -34,8 +34,21 @@ export default {
     },
     window: {
       a: 'una ventana',
-      n: ['Ventana al alba', 'Ventana entreabierta', 'Ventana al atardecer', 'Ventana encendida'],
-      l: ['Deja una rendija y el aire encuentra solo su camino.', 'La ventana no tiene que abrirse del todo; un poco de aire basta.', 'Mirar hacia fuera desde dentro también es una forma de salir.', 'Con el cristal limpio o no, la luz entra igual.'],
+      n: ['Ventana al alba', 'Ventana entreabierta', 'Ventana al atardecer', 'Ventana encendida', 'Luz en el alféizar', 'Ventana apenas abierta', 'Brisa en la ventana', 'Mesa frente a la ventana', 'Agua tibia en la ventana', 'Verde en la ventana', 'Sombra de la tarde', 'Cristal recién limpio', 'Asiento en la ventana', 'Ventana de día'],
+      // the daytime windows (round 3): each of these names keeps its own line
+      nl: {
+        'Luz en el alféizar': 'La luz cae en el borde de madera y entibia en silencio un rincón pequeño.',
+        'Ventana apenas abierta': 'Con una rendija basta para que el viento traiga aire nuevo.',
+        'Brisa en la ventana': 'El viento que cruza el marco no tiene prisa y afloja un poco los pensamientos.',
+        'Mesa frente a la ventana': 'Las cosas pequeñas de hoy están a la luz; verlas con claridad es suficiente.',
+        'Agua tibia en la ventana': 'Después de un sorbo tibio, lo siguiente se puede decidir despacio.',
+        'Verde en la ventana': 'Hasta una sola hoja pequeña se vuelve con empeño hacia la luz.',
+        'Sombra de la tarde': 'Cuando las sombras se alargan, el día ya ha andado un buen trecho.',
+        'Cristal recién limpio': 'Cuando se ve un poco más claro, el corazón también se aligera un poco.',
+        'Asiento en la ventana': 'No hace falta ir lejos; sentarse un rato junto a la ventana también es descanso.',
+        'Ventana de día': 'El mundo de fuera sigue moviéndose, y puedes mirar solo el cuadro que quieras.',
+      },
+      l: ['Por una rendija, el aire encuentra solo su camino.', 'La ventana no tiene que abrirse del todo; un poco de aire basta.', 'Mirar hacia fuera desde dentro también es una forma de salir.', 'Con el cristal limpio o no, la luz entra igual.'],
       r: [
         'Sentir que nada avanza suele venir de querer abrir todas las puertas y ventanas a la vez. Con aflojar una sola cosa, el aire nuevo ya tiene por dónde entrar. No tiene que ser todo de golpe.',
         'Quizá llevas un tiempo en tu cuarto dándole vueltas a las cosas. Quedarse dentro no es huir; a veces solo hace falta un lugar tranquilo. Cuando quieras aire, basta una rendija.',
@@ -71,7 +84,7 @@ export default {
     lantern: {
       a: 'un farol',
       n: ['Farol aún encendido', 'Farol de día', 'Farol recién encendido', 'Farol en la noche', 'Farol bajo el alero'],
-      l: ['No hace falta alumbrar todo el camino; basta con ver el paso siguiente.', 'Una luz pequeña alcanza para que una persona se siente.', 'El farol no apura a nadie; solo sigue encendido.', 'Empieza por donde llega la luz.'],
+      l: ['No hace falta alumbrar todo el camino; basta con ver el paso siguiente.', 'Una luz pequeña alcanza para que una persona se siente.', 'El farol no apura a nadie; solo sigue encendido.', 'Donde llega la luz es un buen sitio para empezar.'],
       r: [
         'Últimamente has repasado por dentro muchas cosas que aún no han pasado, y eso cansa. Mientras la niebla sigue, detenerse no es retroceder; es dejar que los ojos se acostumbren. Tienes más sentido del rumbo de lo que crees.',
         'Muchas veces eres quien deja una luz encendida para otros. Quien espera sin dormir también necesita que alguien le pregunte por su cansancio. Hoy puedes hacerte esa pregunta primero a ti.',
@@ -95,7 +108,7 @@ export default {
     bridge: {
       a: 'un puente',
       n: ['Puente en la bruma', 'Puente sobre el río', 'Puente al atardecer', 'Puente bajo la luna'],
-      l: ['El puente no es la meta; solo te deja cruzar.', 'Mirar atrás desde la mitad también es avanzar.', 'Cuando no puedes soltar ninguna orilla, quédate un rato en el puente.', 'Camina despacio; el puente sigue en su sitio.'],
+      l: ['El puente no es la meta; solo te deja cruzar.', 'Mirar atrás desde la mitad también es avanzar.', 'Cuando no puedes soltar ninguna orilla, en el puente hay sitio para quedarse un rato.', 'Por despacio que camines, el puente sigue en su sitio.'],
       r: [
         'Quizá estás entre dos cosas, sin tener clara ninguna. Quedarse un rato en medio está permitido; no hay que elegir con prisa. Mira bien primero cómo son las dos orillas.',
         'Muchas veces eres quien une a las personas, quien lleva recados y suaviza las cosas. Quien hace eso también se cansa. Hoy puedes ser alguien que simplemente cruza.',
@@ -119,7 +132,7 @@ export default {
     teacup: {
       a: 'una taza de té',
       n: ['Té de la mañana', 'Té de la tarde', 'Té del atardecer', 'Té antes de dormir', 'Té bajo el alero', 'Té junto a la ventana'],
-      l: ['Cuando llueve fuera, primero ponte a cubierto.', 'El té necesita un momento para no quemar, y muchas cosas también.', 'Con las dos manos en algo tibio, la mente también va más despacio.', 'Termina esta taza y luego piensa en lo siguiente.'],
+      l: ['Por mucho ajetreo que haya fuera, el vapor sube despacio.', 'El té necesita un momento para no quemar, y muchas cosas también.', 'Con las dos manos en algo tibio, la mente también va más despacio.', 'Mientras quede té en la taza, lo siguiente puede esperar.'],
       r: [
         'Algunos sentimientos no piden entenderse ni resolverse enseguida. Como un chaparrón de tarde, solo necesitan tiempo para terminar de caer. Te has esforzado mucho por seguir el ritmo de quienes te rodean; guardarte la fuerza de hoy está bien.',
         'Quizá hace mucho que no haces una sola cosa, y hasta al beber agua piensas en otra. Hacer una cosa cada vez no es perder el tiempo. Regálate lo que dura una taza de té.',
@@ -131,7 +144,7 @@ export default {
     kite: {
       a: 'una cometa',
       n: ['Cometa del alba', 'Cometa de día claro', 'Cometa del ocaso', 'Cometa entre estrellas'],
-      l: ['Con el hilo en la mano, vuele alto o bajo, puede volver.', 'Suelta un poco de hilo cuando hay viento y guárdalo cuando no.', 'La cometa no tiene que volar la más alta; en el aire ya es bonita.', 'Mirar hacia donde quieres ir ya es un buen comienzo.'],
+      l: ['Con el hilo en la mano, vuele alto o bajo, puede volver.', 'Con viento, el hilo se suelta un poco; sin viento, guardarlo también vale.', 'La cometa no tiene que volar la más alta; en el aire ya es bonita.', 'Mirar hacia donde quieres ir ya es un buen comienzo.'],
       r: [
         'Puede que haya algo que quieres hacer y que sigue sin tocar. No hace falta decidir todavía; saber lo que quieres ya importa. Puedes empezar por escribirlo.',
         'Sueles ocuparte de mantenerte firme y pocas veces te permites ilusionarte. La ilusión y tener los pies en el suelo pueden ir juntas, como la cometa y el hilo en tu mano. Está bien dejarte imaginar un poco.',
@@ -143,7 +156,7 @@ export default {
     umbrella: {
       a: 'un paraguas',
       n: ['Paraguas del alba', 'Paraguas bajo la lluvia', 'Paraguas del atardecer', 'Paraguas en la noche', 'Paraguas bajo el alero'],
-      l: ['El paraguas no para toda la lluvia, pero alcanza para un tramo.', 'En los días de lluvia, lo justo es caminar más despacio.', 'Mojarse un poco no importa; en casa te secas.', 'Alguien te sostuvo un paraguas una vez; sostente uno a ti.'],
+      l: ['El paraguas no para toda la lluvia, pero alcanza para un tramo.', 'En los días de lluvia, caminar más despacio sale solo.', 'Mojarse un poco no importa; en casa te secas.', 'La mano que sostuvo un paraguas para otros también puede sostener el suyo.'],
       r: [
         'Puede que últimamente hayan caído varias cosas a la vez, más de las que puedes atajar. No hace falta recoger cada gota. Cuida el trocito seco bajo el paraguas y deja lo demás para cuando amaine.',
         'Quizá no te sale fácil pedir ayuda y te parece más rápido hacerlo tú. Dejar que alguien te sostenga el paraguas de vez en cuando no te hace menos capaz. Basta con pensar en una persona a quien preguntar.',
@@ -155,7 +168,7 @@ export default {
     door: {
       a: 'una puerta',
       n: ['Puerta del amanecer', 'Puerta entornada', 'Puerta de casa', 'Puerta con luz'],
-      l: ['Una puerta abierta un poquito también está abierta.', 'Los días que prefieres no salir, la puerta cerrada también está bien.', 'Antes de entrar puedes quedarte un rato en el umbral.', 'Algunas puertas están ahí para que puedas volver.'],
+      l: ['Una puerta abierta un poquito también está abierta.', 'Los días que prefieres no salir, quedarse del lado de dentro también está bien.', 'Antes de entrar puedes quedarte un rato en el umbral.', 'Algunas puertas están ahí para que puedas volver.'],
       r: [
         'Quizá estás pensando si empezar algo nuevo. El tiempo de dudar en la puerta no se pierde; es prepararse. Puedes asomarte primero sin entrar.',
         'Sueles dejar la puerta abierta para los demás y pocas veces tienes un lugar donde nadie te interrumpa. Cerrar la puerta para descansar no es frialdad. Es la manera de poder volver.',
@@ -167,7 +180,7 @@ export default {
     mountain: {
       a: 'una montaña',
       n: ['Montaña al alba', 'Montaña a lo lejos', 'Montaña del ocaso', 'Montaña de noche'],
-      l: ['Una montaña que no se mueve también es compañía.', 'Quien camina despacio ve más montaña.', 'Deja lo lejano para luego y mira las piedras junto a tus pies.', 'Cuando llega la niebla, la montaña sigue donde estaba.'],
+      l: ['Una montaña que no se mueve también es compañía.', 'Quien camina despacio ve más montaña.', 'Lo lejano sigue lejos; el suelo bajo tus pies ya está aquí.', 'Cuando llega la niebla, la montaña sigue donde estaba.'],
       r: [
         'Hay una parte de ti muy firme, y sigue ahí aunque últimamente todo se haya movido mucho. Que no la veas clara no quiere decir que se haya ido. Cuando la niebla afloje, puedes volver a mirarla.',
         'Quizá lo que tienes delante es grande como una montaña y no sabes por dónde empezar. Toda montaña se sube desde el pie, y el primer paso suele ser pequeño. Hoy basta con encontrar el pie.',
@@ -191,7 +204,7 @@ export default {
     cat: {
       a: 'un gato',
       n: ['Gato de la mañana', 'Gato al sol', 'Gato del atardecer', 'Gato bajo la luna', 'Gato bajo el alero', 'Gato en la ventana', 'Gato en el escalón'],
-      l: ['El gato duerme cuando quiere y no le debe disculpas a nadie.', 'Si encuentras un trozo de sol, quédate un rato.', 'Cuando prefieres estar a solas, apartarte también vale.', 'Sentarse en silencio también es hacer algo.'],
+      l: ['El gato duerme cuando quiere y no le debe disculpas a nadie.', 'Cuando encuentra un trozo de sol, el gato se queda un rato.', 'Cuando prefieres estar a solas, apartarte también vale.', 'Sentarse en silencio también es hacer algo.'],
       r: [
         'Quizá hace mucho que no descansas sin dar una razón; al parar sientes que hay que hacer algo. El descanso no hay que ganárselo antes. El cansancio de ahora ya es motivo suficiente.',
         'Te importa que los demás estén cómodos y sueles ceder tu sitio primero. Elegir de vez en cuando el rincón que te gusta no es egoísmo. Tú también necesitas que te cuiden.',

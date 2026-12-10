@@ -417,7 +417,7 @@ function land(kind, v, c, { need = false, small = false, plain = false, fg = 0 }
       dry = (x) => Math.abs(x - sx) < 36;
       tags.push('shore');
     }
-    return { far, near, deco, at, dry, wy, water: true, tags };
+    return { far, near, deco, at, dry, wy, water: true, tags, farAt: () => 999 };
   }
   if (kind === 'terrace') {
     const [fr, nr, low] = [
@@ -433,6 +433,7 @@ function land(kind, v, c, { need = false, small = false, plain = false, fg = 0 }
       near: fill(nearR, g),
       deco: P(low, 'none', tone) + P(mark, 'none', tone === JADE ? IVORY : tone) + (fg % 2 ? P(tuft(nr[1][0] + 16, nearR.at(nr[1][0] + 16)), 'none', c.land) : ''),
       at: nearR.at,
+      farAt: farR.at,
       dry: () => true,
       tags: ['steps', 'stone'],
     };
@@ -452,6 +453,7 @@ function land(kind, v, c, { need = false, small = false, plain = false, fg = 0 }
       near: fill(nearR, g),
       deco: P(`M30 ${H - 34}q10 -6 20 0M204 ${H - 22}q10 -6 20 0M118 ${H - 12}q10 -6 20 0`, 'none', tone === JADE ? IVORY : tone) + P(tuft(tx, nearR.at(tx) + 1), 'none', c.land),
       at: nearR.at,
+      farAt: (x) => Math.min(...sets.map(([ax, ay, hw]) => (Math.abs(x - ax) < hw ? ay + (Math.abs(x - ax) / hw) * (214 - ay) : 999))),
       dry: () => true,
       tags: ['mountain'],
     };
@@ -467,9 +469,11 @@ function land(kind, v, c, { need = false, small = false, plain = false, fg = 0 }
   const farPts = [null, [[-10, 190], [50, 178], [120, 188], [196, 210]], mirrorPts([[-10, 190], [50, 178], [120, 188], [196, 210]]), [[78, 208], [150, 174], [216, 170], [304, 194]]][k];
   const nearR = ridge(nearPts);
   let far = '';
+  let farAt = () => 999;
   if (farPts) {
     const fr2 = ridge(farPts);
     far = P(`${fr2.d}V${H}H${farPts[0][0]}Z`, c.far, c.land);
+    farAt = (x) => (x >= farPts[0][0] && x <= farPts[farPts.length - 1][0] ? fr2.at(x) : 999);
   }
   let deco = '';
   const tags = ['hill'];
@@ -479,10 +483,9 @@ function land(kind, v, c, { need = false, small = false, plain = false, fg = 0 }
     deco = P(xs.map((x) => tuft(x, nearR.at(x) + 1)).join(''), 'none', c.land) + P(`M110 ${H - 16}q10 -6 20 0M196 ${H - 28}q10 -6 20 0`, 'none', tone === JADE ? IVORY : tone);
   } else if (mode === 1) deco = P(`M36 ${H - 36}q10 -6 20 0M208 ${H - 22}q10 -6 20 0M120 ${H - 12}q10 -6 20 0`, 'none', tone === JADE ? IVORY : tone);
   else if (mode === 2) {
-    // a few stones by the way
+    // one tuft of grass near the viewer (round 3: no stones by the way; the ground stays quiet)
     const sx = k === 1 ? 52 : 232;
-    const sy = nearR.at(sx) + 26;
-    deco = P(`M${sx - 16} ${sy}c0-8 6-12 13-12s13 4 13 12zM${sx + 6} ${sy}c0-5 4-8 9-8s9 3 9 8z`, IVORY, c.land) + P(tuft(sx - 28, sy), 'none', c.land) + P(`M130 ${H - 14}q10 -6 20 0`, 'none', tone === JADE ? IVORY : tone);
+    deco = P(tuft(sx, nearR.at(sx) + 28), 'none', tone === JADE ? IVORY : tone) + P(`M130 ${H - 14}q10 -6 20 0`, 'none', tone === JADE ? IVORY : tone);
   } else {
     // a path that winds up to the crest
     const px = k === 2 ? 196 : 92;
@@ -490,7 +493,7 @@ function land(kind, v, c, { need = false, small = false, plain = false, fg = 0 }
     deco = P(`M${px - 5} ${py}C${px - 12} ${py + 20} ${px + 26} ${py + 30} ${px + 14} ${H + 6}H${px + 62}C${px + 66} ${py + 34} ${px + 4} ${py + 22} ${px + 5} ${py}Z`, c.mid, c.land);
     tags.push('path');
   }
-  return { far, near: fill(nearR, g), deco, at: nearR.at, dry: () => true, tags };
+  return { far, near: fill(nearR, g), deco, at: nearR.at, farAt, dry: () => true, tags };
 }
 
 // ---------- the scene ----------
@@ -500,15 +503,33 @@ const ON_SILL = ['teacup', 'cat', 'key', 'compass', 'mirror'];
 // companions: what can be set down on the ground, what needs a sill or a table, what belongs in the sky
 const GROUND_COMPS = ['stone', 'sprout', 'bird', 'cat', 'shoes', 'chair', 'umbrella', 'lantern'];
 const TABLE_COMPS = ['teacup', 'mirror', 'compass', 'key'];
-const COMP_SCALE = { stone: 0.42, sprout: 0.46, bird: 0.42, cat: 0.46, shoes: 0.4, chair: 0.44, umbrella: 0.42, lantern: 0.4, teacup: 0.5, mirror: 0.44, compass: 0.4, key: 0.42 };
+const COMP_SCALE = { stone: 0.36, sprout: 0.4, bird: 0.38, cat: 0.4, shoes: 0.36, chair: 0.4, umbrella: 0.38, lantern: 0.38, teacup: 0.42, mirror: 0.38, compass: 0.36, key: 0.38 };
 const COMP_FALL = ['stone', 'sprout', 'bird', 'leaf'];
+// The composition budget (round 3): one hero, one thing that holds it, and at most one small
+// accent. The accent is the sun or the moon, or the companion (a small motif or Mumu), never
+// both. At night the moon stays unless the hero is itself a warm light.
+const WARM_HEROES = ['moon', 'lantern', 'window', 'door'];
+// by day these are drawn in the sun (their daytime names say so), so the sun is their accent
+const SUNNY = ['sprout', 'stairs', 'cat'];
+// a daytime window is one of seven rooms
+export const ROOMS = ['casement', 'cup', 'plant', 'shadow', 'desk', 'seat', 'sunbeam'];
+const ROOM_TAGS = { casement: ['open'], cup: ['open', 'cup'], plant: ['open', 'plant'], shadow: ['shadow'], desk: ['table'], seat: ['seat'], sunbeam: ['sunbeam'] };
+// where each motif's ink is inside its 120 box (for the layout the tests measure)
+const EXT = {
+  moon: [14, 14, 106, 104], boat: [18, 22, 102, 106], key: [2, 62, 108, 100], bird: [6, 30, 108, 104], lantern: [30, 0, 90, 117], lanternStand: [30, 16, 90, 96],
+  sprout: [22, 22, 98, 112], bridge: [2, 54, 118, 104], teacup: [27, 22, 93, 110], kite: [36, 8, 100, 110], umbrella: [14, 14, 112, 96], mountain: [0, 20, 122, 112],
+  river: [14, -6, 112, 132], cat: [30, 36, 106, 112], stone: [18, 46, 102, 112], leaf: [12, 18, 104, 112], compass: [18, 8, 102, 104], chair: [32, 22, 88, 112], shoes: [10, 74, 108, 112], mirror: [22, 12, 98, 112],
+};
 
 // What is drawn for a spec, settled before a line is drawn. Returns the resolved layers (the
-// horizon and the companion may have had to change so that everything stands on something),
-// the surfaces, and `tags`: every element that is in the picture, for the card's name
-// (js/oracle/card.js picks only a name whose nouns are all drawn; tests/oracle.test.mjs checks).
+// horizon and the companion may have had to change so that everything stands on something and
+// the picture keeps its budget), the surfaces, and `tags`: every element that is in the
+// picture, for the card's name (js/oracle/card.js picks only a name whose nouns are all drawn;
+// tests/oracle.test.mjs checks).
 //   spec: { time, horizon, hero, comp ('mumu', a motif or null), v (any whole number: which
 //           silhouettes), accent (0 to 3), sunSide (0 or 1), low (bool), frame (optional) }
+//   acc:  what the one accent is: 'sun', 'moon', 'comp' (the companion), 'own' (a cup or a
+//         plant that belongs to the window) or null
 export function compose(spec) {
   const time = TIMES.includes(spec.time) ? spec.time : 'day';
   const night = time === 'night';
@@ -536,45 +557,90 @@ export function compose(spec) {
     if (horizon === 'water' || horizon === 'terrace') horizon = 'hill';
   } else if (hero === 'cat') stage = horizon !== 'arch' && v % 3 === 0 ? 'step' : 'sill';
   else if (ON_SILL.includes(hero)) stage = 'sill';
-  else if (hero === 'umbrella') stage = 'lean';
+  else if (hero === 'umbrella') {
+    // rain and a leaning umbrella want a low horizon behind them
+    stage = 'lean';
+    if (horizon === 'peaks') horizon = 'hill';
+  }
   else if (hero === 'door') stage = 'house';
   else if (hero === 'stairs') stage = 'stairs';
-  else if (hero === 'mountain') stage = 'embed';
+  else if (hero === 'mountain') {
+    // one mountain in a picture: it stands on low hills, not among other peaks
+    stage = 'embed';
+    if (horizon === 'peaks') horizon = 'hill';
+  }
   const arch = horizon === 'arch' && stage !== 'room' && stage !== 'facade';
   const walled = arch || stage === 'room';
   // the land seen through an arch or a window
   const kind = horizon !== 'arch' ? horizon : stage === 'water' || (['sky', 'sill', 'hang', 'branch'].includes(stage) && (v >> 1) % 3 === 0) ? 'water' : 'hill';
   const via = stage !== 'hang' ? null : v % 2 ? 'eave' : 'branch';
-  const eave = via === 'eave' || (!walled && ['sill', 'lean', 'step'].includes(stage) && (v >> 2) % 2 === 1);
+  const eave = via === 'eave' || (!walled && ['sill', 'lean', 'step'].includes(stage) && (v >> 2) % 3 === 1);
   const flip = (eave || via === 'branch' || stage === 'branch' || stage === 'stairs') && (v >> 3) % 2 === 1;
   const need = kind === 'water' && ['ground', 'lean', 'house', 'stairs', 'step', 'kite'].includes(stage);
 
   // the companion: it stays only where it can stand, sit or fly
   let comp = spec.comp === 'mumu' ? 'mumu' : MOTIFS[spec.comp] && !MOTIFS[spec.comp].scene ? spec.comp : spec.comp ? '?' : null;
   if (comp === hero) comp = null;
-  const table = stage === 'sill' || stage === 'room' || arch;
+  const table = stage === 'sill' || arch;
   const afloat = kind === 'water' && !need && stage !== 'bridge' && stage !== 'facade';
   const fits = (m) =>
     m === 'mumu' || (GROUND_COMPS.includes(m) && !(m === 'bird' && stage === 'branch')) || (TABLE_COMPS.includes(m) && table) || m === 'moon' || (m === 'leaf' && stage !== 'branch') || (m === 'kite' && !walled && stage !== 'facade' && stage !== 'kite' && !eave && stage !== 'lean') || (m === 'boat' && afloat && hero !== 'boat');
   if (comp && !fits(comp)) comp = COMP_FALL.map((_, i) => COMP_FALL[(i + v) % COMP_FALL.length]).find((m) => m !== hero && fits(m)) || null;
+
+  // which room a daytime window is
+  let room = null;
+  if (stage === 'room') {
+    room = ROOMS[v % ROOMS.length];
+    // a long shadow belongs to the afternoon; at dawn and dusk the light lies on the sill
+    if (room === 'shadow' && time !== 'day') room = 'sunbeam';
+  }
+  // the budget: one accent
+  let acc;
+  if (stage === 'room') {
+    if (room === 'cup' || room === 'plant') {
+      comp = null;
+      acc = 'own';
+    } else if (comp === 'mumu') acc = 'comp';
+    else {
+      comp = null;
+      acc = 'sun';
+    }
+  } else if (hero === 'moon') acc = comp ? 'comp' : null;
+  else if (night) {
+    // a night picture keeps a warm light: the moon, unless the hero is itself one
+    if (comp && WARM_HEROES.includes(hero)) acc = 'comp';
+    else {
+      comp = null;
+      acc = 'moon';
+    }
+  } else if (comp && !(time === 'day' && SUNNY.includes(hero))) acc = 'comp';
+  else {
+    comp = null;
+    acc = 'sun';
+  }
+
   const compWhere = !comp ? null : ['moon', 'leaf', 'kite'].includes(comp) ? 'sky' : comp === 'boat' ? 'water' : stage === 'sill' || stage === 'room' || (arch && TABLE_COMPS.includes(comp)) ? 'table' : 'ground';
   // which side the companion takes: away from the stairs and from the kite's string
   let side = stage === 'stairs' ? (flip ? 'right' : 'left') : stage === 'kite' && comp !== 'mumu' ? 'left' : stage === 'branch' && flip ? 'left' : 'right';
   if (stage === 'facade') side = 'right';
+  // where the cup is taken: a sill at dawn and dusk, a garden table in the afternoon, a small
+  // round table before bed; under an eave it is the sill again
+  const tea = hero === 'teacup' && stage === 'sill' && !arch ? (eave ? 'eave' : { dawn: 'sillLeft', day: 'garden', dusk: 'sillRight', night: 'side' }[time]) : null;
+  if (tea === 'sillRight' || tea === 'garden') side = 'left';
   const small = kind === 'water' && !need && compWhere === 'ground' && stage !== 'bridge' && stage !== 'facade' ? side : false;
-  const lift = stage === 'room' ? 40 : stage === 'sill' && !arch ? 16 : arch ? 4 : 0;
-  const lnd = stage === 'facade' ? null : land(kind, v, c, { need, small, plain: ['bridge', 'river', 'house', 'stairs', 'embed', 'step'].includes(stage) || walled || stage === 'sill', fg: v >> 4 });
+  const lift = stage === 'room' ? 40 : stage === 'sill' && !arch ? 16 : arch ? 12 : 0;
+  const lnd = stage === 'facade' ? null : land(kind, v, c, { need, small, plain: ['bridge', 'river', 'house', 'stairs', 'embed', 'step', 'kite'].includes(stage) || walled || stage === 'sill', fg: v >> 4 });
   const G = (x) => (lnd ? lnd.at(x) - lift : 236);
   const mist = time === 'dawn' && (hero === 'boat' || hero === 'bridge');
 
   const tags = new Set([time, hero]);
-  if (night) ['moon', 'stars'].forEach((t) => tags.add(t));
-  else tags.add('sun');
-  if (hero === 'moon' || comp === 'moon') tags.add('moon');
+  if (night) tags.add('stars');
+  if (acc === 'sun') tags.add('sun');
+  if (acc === 'moon' || hero === 'moon' || comp === 'moon') tags.add('moon');
   if (comp) tags.add(comp);
   if (lnd) lnd.tags.forEach((t) => tags.add(t));
   if (arch || stage === 'room' || stage === 'facade') ['window', 'sill', 'wall'].forEach((t) => tags.add(t));
-  if (stage === 'room') tags.add('open');
+  if (room) ['glass', ...ROOM_TAGS[room]].forEach((t) => tags.add(t));
   if (stage === 'room' || stage === 'facade' || stage === 'house' || eave) tags.add('home');
   if (stage === 'facade' || stage === 'house' || eave) ['roof', 'eave'].forEach((t) => tags.add(t));
   if (stage === 'facade' || (stage === 'house' && night) || hero === 'lantern' || comp === 'lantern') tags.add('lit');
@@ -588,7 +654,7 @@ export function compose(spec) {
   if (stage === 'embed' || comp === 'mountain') tags.add('mountain');
   if (mist) tags.add('mist');
   if (hero === 'bird' && night) tags.add('asleep');
-  return { time, night, c, hero, comp, compWhere, side, horizon, kind, v, stage, via, eave, flip, arch, walled, need, lift, lnd, G, mist, tags: [...tags], frame: spec.frame && FRAMES.includes(spec.frame) && !(night && spec.frame === 'scallop') ? spec.frame : frameOf(time), accent: Math.abs(spec.accent | 0) % 4 };
+  return { time, night, c, hero, comp, acc, compWhere, side, horizon, kind, v, stage, via, eave, flip, arch, walled, room, tea, need, lift, lnd, G, mist, tags: [...tags], frame: spec.frame && FRAMES.includes(spec.frame) && !(night && spec.frame === 'scallop') ? spec.frame : frameOf(time), accent: Math.abs(spec.accent | 0) % 4 };
 }
 
 // what is built, mirrored by `flip` (the points themselves move; no transform)
@@ -606,14 +672,15 @@ const branchSvg = (c, X, by) =>
 const mirrored = (svg) => `<g transform="translate(${W} 0) scale(-1 1)">${svg}</g>`;
 const group = (svg) => `<g fill="none" stroke-width="${SW}" stroke-linecap="round" stroke-linejoin="round">${svg}</g>`;
 
-function celestial(L, at, r, stars) {
+function celestial(L, at, r, stars, disc) {
   const { c } = L;
   const [x, y] = at;
-  if (!L.night) return `<circle cx="${n(x)}" cy="${n(y)}" r="${r}" fill="${c.sun}" stroke="${c.land}"/>`;
+  if (!L.night) return disc ? `<circle cx="${n(x)}" cy="${n(y)}" r="${r}" fill="${c.sun}" stroke="${c.land}"/>` : '';
   let out = '';
-  stars.slice(0, 4).forEach(([sx, sy], i) => (out += star(sx, sy, [6, 4.5, 4.5, 3.5][i], [IVORY, MARIGOLD, IVORY, BUTTER][i], 'none')));
+  // the first star is always the warm one
+  stars.slice(0, 4).forEach(([sx, sy], i) => (out += star(sx, sy, [5.5, 4.5, 4.5, 3.5][i], [MARIGOLD, IVORY, IVORY, BUTTER][i], 'none')));
   // one moon in a picture: when the moon is the motif, the sky keeps only its stars
-  if (L.hero !== 'moon' && L.comp !== 'moon') {
+  if (disc) {
     const k = r / 16;
     out += P(`M${n(x + 5 * k)} ${n(y - 17 * k)}A${n(18 * k)} ${n(18 * k)} 0 1 0 ${n(x + 18 * k)} ${n(y + 6 * k)}A${n(14 * k)} ${n(14 * k)} 0 1 1 ${n(x + 5 * k)} ${n(y - 17 * k)}Z`, BUTTER, 'none');
   }
@@ -631,70 +698,110 @@ function timeGlyph(time, x, y, color) {
 }
 
 // ---------- the art plate ----------
-// Returns the picture alone, in the plate's own 294 by 292 box (the header strip is its top 28).
+// Returns the picture alone, in the plate's own 294 by 292 box (the header strip is its top 28),
+// and its layout: a box for the hero, for what holds it and for the accent, the warm lights
+// of a night picture, and how much of the plate is left quiet.
 let uid = 0;
 function plate(spec) {
   const L = compose(spec);
-  const { c, hero, stage, v, flip, lnd, G, lift, arch } = L;
+  const { c, hero, stage, v, flip, lnd, G, lift, arch, room } = L;
   const X = flip ? (x) => W - x : (x) => x;
   const near = (p, q, r) => Math.abs(p[0] - q[0]) < r && Math.abs(p[1] - q[1]) < r;
   const lifted = (svg) => (lift ? `<g transform="translate(0 ${-lift})">${svg}</g>` : svg);
-  const compX = L.side === 'left' ? (arch ? 82 : 54) : arch ? 214 : 240;
+  const wide = (stage === 'bridge' || stage === 'house') && !arch;
+  const compX = L.side === 'left' ? (arch ? 82 : wide ? 40 : 54) : arch ? 214 : wide ? 254 : 240;
+  // the layout: role is 'hero', 'anchor' or 'accent'; free: it stands clear of the frame
+  // (land, branches, eaves, sills and stairs run off the plate; they are not free)
+  const boxes = [];
+  const warm = [];
+  const add = (role, x0, y0, x1, y1, free = true) => boxes.push({ role, x0: n(Math.min(x0, x1)), y0: n(y0), x1: n(Math.max(x0, x1)), y1: n(y1), free });
+  const put = (role, name, cc, at, mir = false) => {
+    const e = EXT[name === 'lantern' && cc.stand ? 'lanternStand' : name] || [0, 0, 120, 120];
+    const a = at.x + e[0] * at.scale;
+    const b = at.x + e[2] * at.scale;
+    add(role, mir ? W - a : a, at.y + e[1] * at.scale, mir ? W - b : b, at.y + e[3] * at.scale);
+    const svg = motif(name, cc, at);
+    return mir ? mirrored(svg) : svg;
+  };
+  const set = (role, name, cc, cx, base, scale, mir = false) => put(role, name, cc, { x: cx - 60 * scale, y: base - (MOTIFS[name].base || 112) * scale, scale }, mir);
+  const eaveAt = (shift = 0) => {
+    const Xe = (x) => X(x - shift);
+    add('anchor', Xe(-6), -2, Xe(70), 34, false);
+    add('anchor', Xe(70), 12, Xe(156), 63, false);
+    return group(eaveSvg(c, Xe));
+  };
+  const branchAt = (by) => {
+    add('anchor', X(-6), by + 6, X(96), by + 37, false);
+    add('anchor', X(96), by - 12, X(234), by + 10, false);
+    add('anchor', X(122), by - 40, X(150), by - 20, false);
+    add('anchor', X(232), by - 22, X(258), by - 4, false);
+    return group(branchSvg(c, X, by));
+  };
 
   // --- the sun or the moon, and the stars ---
+  const disc = L.acc === 'sun' || L.acc === 'moon';
   // which side of the sky is taken
-  const taken = L.eave ? (flip ? 'R' : 'L') : stage === 'kite' ? 'L' : null;
+  const taken = L.eave ? (flip ? 'R' : 'L') : stage === 'kite' ? 'R' : null;
   let sside = stage === 'stairs' ? (flip ? 'L' : 'R') : taken ? (taken === 'L' ? 'R' : 'L') : spec.sunSide ? 'R' : 'L';
   if (stage === 'branch' || L.via === 'branch') sside = flip ? 'L' : 'R';
-  const cside = L.side === 'left' ? 'L' : 'R';
-  const lowOk = !L.walled && !L.night && (L.time === 'dawn' || L.time === 'dusk') && spec.low && stage !== 'facade' && stage !== 'sill' && stage !== 'stairs' && stage !== 'lean' && (L.kind === 'water' ? v % 3 !== 1 && !L.need : L.kind === 'hill' && v % 4 === 0) && !(L.comp && L.compWhere !== 'sky' && cside === sside) && stage !== 'bridge';
+  if (L.tea === 'sillLeft' || L.tea === 'side') sside = 'R';
+  if (L.tea === 'sillRight' || L.tea === 'garden') sside = 'L';
+  const openLand = L.kind === 'water' ? v % 3 !== 1 && !L.need : L.kind === 'hill' && v % 4 === 0;
+  const lowOk = disc && !L.walled && !L.night && (L.time === 'dawn' || L.time === 'dusk') && ((spec.low && stage !== 'sill' && stage !== 'stairs' && stage !== 'lean' && stage !== 'bridge') || L.tea === 'sillLeft' || L.tea === 'sillRight') && openLand;
   let sunAt = sside === 'R' ? [240, 50] : [54, 50];
   let sunR = 16;
-  if (lowOk) sunAt = sside === 'R' ? [250, G(250) + 3] : [44, G(44) + 3];
+  if (lowOk) sunAt = sside === 'R' ? [238, G(238) + 3] : [56, G(56) + 3];
   if (arch) {
-    sunAt = sside === 'R' ? [198, 74] : [96, 74];
-    sunR = 14;
-  }
-  if (stage === 'room') {
-    sunAt = sside === 'R' ? [180, 72] : [114, 72];
+    sunAt = sside === 'R' ? [198, 78] : [96, 78];
     sunR = 13;
   }
-  if (stage === 'facade') {
-    sunAt = [236, 26];
-    sunR = 14;
+  if (stage === 'room') {
+    sunAt = sside === 'R' ? [178, 84] : [116, 84];
+    sunR = 12;
   }
-  if (stage === 'stairs' && !arch) sunAt = [flip ? 44 : 250, 44];
-  // where a small thing in the sky goes: the side the sun did not take
-  const floatAt = arch ? (sside === 'R' ? [92, 96] : [202, 96]) : stage === 'room' ? (sside === 'R' ? [116, 76] : [178, 76]) : stage === 'facade' ? [70, 26] : sside === 'R' ? [54, 62] : [240, 62];
+  if (stage === 'facade') {
+    sunAt = [236, 28];
+    sunR = 13;
+  }
+  if (stage === 'stairs' && !arch) sunAt = [flip ? 50 : 244, 48];
+  // under a leafy branch the sun sits lower, clear of the leaf at the branch's tip
+  if (L.via === 'branch' && !arch) sunAt = [flip ? 48 : 246, 108];
+  // where a small thing in the sky goes
+  const floatAt = arch ? (sside === 'R' ? [98, 100] : [196, 100]) : stage === 'facade' ? [66, 30] : sside === 'R' ? [58, 62] : [236, 62];
   const busy = [];
-  if (stage === 'sky') busy.push([96, 40, 200, 152]);
+  if (stage === 'sky') busy.push([84, 30, 210, 160]);
   if (stage === 'hang') busy.push([108, 50, 186, 176]);
-  if (stage === 'kite') busy.push([88, 26, 176, 150], [150, 60, 250, 200]);
+  if (stage === 'kite') busy.push([106, 0, 240, 210]);
   if (stage === 'house') busy.push([68, 76, 226, 200]);
-  if (stage === 'embed') busy.push([62, 66, 236, 200]);
-  if (stage === 'sill' || stage === 'step') busy.push([98, 104, 198, 220]);
+  if (stage === 'embed') busy.push([70, 76, 228, 200]);
+  if (stage === 'sill' || stage === 'step') busy.push([84, 100, 210, 220]);
   if (stage === 'stairs') busy.push(flip ? [0, 96, 100, 210] : [194, 96, 294, 210]);
-  if (stage === 'branch') busy.push([0, 96, 294, 200]);
+  if (stage === 'branch') busy.push([0, 60, 294, 170]);
   if (stage === 'bridge') busy.push([50, 110, 244, 210]);
   if (L.eave) busy.push(flip ? [130, -10, 300, 74] : [-10, -10, 164, 74]);
   if (L.via === 'branch') busy.push([0, 20, 294, 110]);
   if (L.compWhere === 'sky') busy.push([floatAt[0] - 30, floatAt[1] - 30, floatAt[0] + 30, floatAt[1] + 30]);
   const inBusy = (p) => busy.some(([a, b, d, e]) => p[0] > a - 6 && p[0] < d + 6 && p[1] > b - 6 && p[1] < e + 6);
   const starSpots = arch
-    ? [[120, 42], [176, 38], [72, 112], [226, 108], [147, 60], [62, 150], [232, 150], [147, 30]]
+    ? [[120, 46], [176, 42], [72, 116], [226, 112], [147, 64], [62, 150], [232, 150], [147, 34]]
     : stage === 'facade'
-      ? [[44, 22], [112, 36], [170, 14], [268, 44], [200, 42], [18, 46]]
-      : [[112, 34], [190, 26], [28, 112], [268, 104], [150, 14], [268, 30], [24, 58], [214, 76], [70, 20], [248, 150], [36, 150], [100, 80]];
-  const stars = starSpots.filter((s) => !near(s, sunAt, 34) && !inBusy(s) && s[1] < G(s[0]) - 14);
-  let art = celestial(L, sunAt, sunR, stars);
+      ? [[44, 24], [112, 38], [170, 16], [268, 46], [200, 44], [20, 46]]
+      : [[112, 34], [190, 26], [28, 112], [266, 104], [150, 16], [264, 30], [26, 58], [214, 76], [70, 20], [248, 150], [36, 150], [100, 80]];
+  const stars = starSpots.filter((s) => !(disc && near(s, sunAt, 34)) && !inBusy(s) && s[1] < G(s[0]) - 14);
+  let art = celestial(L, sunAt, sunR, stars, disc && stage !== 'room');
+  if (disc && stage !== 'room') add('accent', sunAt[0] - sunR, sunAt[1] - sunR, sunAt[0] + sunR, Math.min(sunAt[1] + sunR, lowOk ? G(sunAt[0]) : 999));
+  if (L.night && stars.length) warm.push('star');
+  if (L.acc === 'moon' || hero === 'moon' || L.comp === 'moon') warm.push('moon');
 
   // --- the land, with what stands in it ---
   const span = (xs) => Math.max(...xs.map((x) => G(x)));
   let behind = '';
   let front = '';
-  if (stage === 'embed') behind = stand('mountain', c, 147, span([60, 147, 234]) + 2, 1.3);
+  if (stage === 'embed') behind = set('hero', 'mountain', c, 147, span([78, 147, 216]) + 2, 1.12);
   else if (stage === 'house') {
     const B = n(span([87, 147, 207]) + 1.5);
+    add('hero', 71, B - 108, 223, B + 2);
+    if (L.night) warm.push('lit');
     behind = group(
       P(`M87 ${B - 60}H207V${B + 2}H87Z`, IVORY, c.o) +
         P(`M71 ${B - 58}L147 ${B - 108}L223 ${B - 58}Z`, JADE, c.s) +
@@ -707,56 +814,54 @@ function plate(spec) {
         P(`M127 ${B}V${B - 34}A20 20 0 0 1 167 ${B - 34}V${B}Z`, L.night ? MARIGOLD : L.time === 'dusk' ? BLOSSOM : BUTTER, c.d) +
         P(`M127 ${B}V${B - 34}A20 20 0 0 1 147 ${B - 54}L155 ${B - 48}V${B}Z`, JADE, c.d) +
         `<circle cx="149" cy="${B - 24}" r="2.6" fill="${MARIGOLD}" stroke="${c.d}"/>` +
-        P(`M177 ${B - 38}h16v12h-16z`, PERSIMMON, c.d) +
-        P(`M179 ${B - 38}c1-7 5-10 9-10c0 6-3 9-9 10zM188 ${B - 39}c0-5 3-8 7-8c0 5-3 8-7 8z`, HILL, c.d)
+        P(`M177 ${B - 38}h16v12h-16z`, L.night ? BUTTER : c.pane, c.d) +
+        P(`M185 ${B - 38}v12`, 'none', c.d)
     );
     const gy = n(G(147) + 0.5);
     front = group(P(`M131 ${gy}C128 ${gy + 22} 100 ${gy + 34} 88 ${H + 6}H164C162 ${gy + 38} 164 ${gy + 20} 163 ${gy}Z`, c.mid, c.land));
   } else if (stage === 'stairs') {
     const B = n(span([108, 200, 290].map(X)) + 2);
-    // a flight that climbs out of the frame: five treads and a landing that runs on past the edge
+    // a flight that climbs out of the frame: five treads and a landing that runs on past the
+    // edge; no rail, no post and nothing set on it
     let d = `M106 ${B}`;
     let nose = '';
     for (let i = 1; i <= 5; i++) {
       d += `V${B - 16 * i}H${106 + 23 * i}`;
-      nose += `M${106 + 23 * (i - 1)} ${B - 16 * i + 5}h${i === 5 ? 23 : 23}`;
+      nose += `M${106 + 23 * (i - 1)} ${B - 16 * i + 5}h23`;
     }
     nose += `M${106 + 23 * 5} ${B - 75}H${W + 10}`;
-    const flight = group(
-        P(`${d}H${W + 10}V${B + 4}Z`, IVORY, c.o) +
-        P(nose, 'none', c.d, ' stroke-width="1"') +
-        // a small pot on the first step; no rail and no post
-        P(`M${n(111)} ${B - 16}l2-10h11l2 10z`, PERSIMMON, c.o) +
-        P(`M118.5 ${B - 26}c-1-7-5-10-10-10c0 6 4 9 10 10zM119.5 ${B - 27}c0-7 4-11 9-12c1 7-3 11-9 12z`, HILL, c.o)
-    );
+    const flight = group(P(`${d}H${W + 10}V${B + 4}Z`, IVORY, c.o) + P(nose, 'none', c.d, ' stroke-width="1"'));
+    for (let i = 1; i <= 5; i++) add('hero', X(106 + 23 * (i - 1)), B - 16 * i, X(W + 10), B - 16 * (i - 1) + (i === 1 ? 4 : 0), false);
     behind = flip ? mirrored(flight) : flight;
   }
   if (lnd) art += lifted(group(lnd.far)) + behind + lifted(group(lnd.near + lnd.deco)) + front;
-  if (L.mist) art += `<rect x="12" y="${n(G(40) - 17)}" width="62" height="7" rx="3.5" fill="${IVORY}"/><rect x="222" y="${n(G(250) - 24)}" width="58" height="7" rx="3.5" fill="${IVORY}"/><rect x="34" y="${n(G(60) - 30)}" width="34" height="6" rx="3" fill="${IVORY}"/>`;
+  if (L.mist) art += `<rect x="16" y="${n(G(40) - 17)}" width="58" height="7" rx="3.5" fill="${IVORY}"/><rect x="222" y="${n(G(250) - 24)}" width="56" height="7" rx="3.5" fill="${IVORY}"/><rect x="34" y="${n(G(60) - 30)}" width="34" height="6" rx="3" fill="${IVORY}"/>`;
 
   // --- the hero, on what holds it ---
   let hx = 147;
   let top = '';
-  const sillY = arch ? 232 : 212;
-  if (stage === 'sky') art += motif('moon', c, arch ? { x: 147 - 54, y: 50, scale: 0.9 } : { x: 147 - 63, y: 30, scale: 1.05 });
-  else if (stage === 'water') art += stand('boat', c, 147, G(147) + 5, arch ? 1 : 1.15) + group(P(`M${n(96)} ${n(G(147) + 12)}h22M${n(170)} ${n(G(147) + 12)}h30`, 'none', c.ground === JADE ? HILL : IVORY));
+  let cord = null; // the kite's string: where it starts and where it is held
+  let floor = null; // the y below which the plate is a sill, a table or a floor
+  const sillY = arch ? 218 : 206;
+  if (stage === 'sky') art += put('hero', 'moon', c, arch ? { x: 147 - 51, y: 56, scale: 0.85 } : { x: 147 - 59, y: 34, scale: 0.98 });
+  else if (stage === 'water') art += set('hero', 'boat', c, 147, G(147) + 5, arch ? 0.86 : 1) + group(P(`M${n(100)} ${n(G(147) + 12)}h20M${n(172)} ${n(G(147) + 12)}h26`, 'none', c.ground === JADE ? HILL : IVORY));
   else if (stage === 'hang') {
     // from the tip of a house's eave, or from a leafy branch that enters at the frame's edge;
     // the cord is short and the lantern is plainly a lantern
     let y0 = 70;
-    if (L.via === 'eave') art += group(eaveSvg(c, X) + P('M147 58V70', 'none', c.s));
+    if (L.via === 'eave') art += eaveAt() + group(P('M147 58V70', 'none', c.s));
     else {
       const by = 52 + (v % 3) * 4;
       y0 = by + 16;
-      art += group(branchSvg(c, X, by) + P(`M${X(150)} ${by + 9}V${y0}`, 'none', c.s));
+      art += branchAt(by) + group(P(`M${X(150)} ${by + 9}V${y0}`, 'none', c.s));
       hx = X(150);
     }
-    art += motif(hero, c, { x: hx - 60 * 0.8, y: y0, scale: 0.8 });
+    art += put('hero', hero, c, { x: hx - 60 * 0.72, y: y0, scale: 0.72 });
+    warm.push('lit');
   } else if (stage === 'branch') {
-    const by = 144 + (v % 3) * 8 - (arch ? 6 : 0);
-    art += group(branchSvg(c, X, by));
-    const one = hero === 'bird' ? stand('bird', c, 150, by + 4.5, 0.68) : motif('leaf', c, { x: 150 - 12 * 0.86, y: by + 5 - 112 * 0.86, scale: 0.86 });
-    art += flip ? mirrored(one) : one;
+    const by = 124 + (v % 3) * 8 - (arch ? 4 : 0);
+    art += branchAt(by);
+    art += hero === 'bird' ? set('hero', 'bird', c, 150, by + 4.5, 0.58, flip) : put('hero', 'leaf', c, { x: 150 - 12 * 0.7, y: by + 5 - 112 * 0.7, scale: 0.7 }, flip);
   } else if (stage === 'bridge') {
     let by;
     if (L.kind === 'water') {
@@ -766,84 +871,180 @@ function plate(spec) {
     } else {
       // a river comes down from the horizon and passes under the bridge
       const y0 = n(Math.max(G(133), G(161)) + 0.5);
-      by = y0 + 27;
-      art += group(P(`M133 ${y0}C128 ${y0 + 20} 82 ${y0 + 34} 54 ${H + 6}H240C212 ${y0 + 34} 166 ${y0 + 20} 161 ${y0}Z`, c.water, c.land) + P(`M132 ${y0 + 42}h30M120 ${y0 + 56}h54M150 ${y0 + 12}h8`, 'none', L.night ? HILL : INK));
+      by = y0 + 24;
+      art += group(P(`M135 ${y0}C130 ${y0 + 20} 90 ${y0 + 34} 64 ${H + 6}H230C204 ${y0 + 34} 164 ${y0 + 20} 159 ${y0}Z`, c.water, c.land) + P(`M132 ${y0 + 42}h30M120 ${y0 + 56}h54M150 ${y0 + 12}h8`, 'none', L.night ? HILL : INK));
     }
-    art += stand('bridge', c, 147, by, 1.45);
+    art += set('hero', 'bridge', c, 147, by, 1.14);
   } else if (stage === 'kite') {
-    // the string runs to a spool pegged in the ground, or to Mumu when Mumu is there
-    const gx = L.comp === 'mumu' ? 216 : 234;
-    const gy = L.comp === 'mumu' ? G(240) - 22 : G(234) - 9;
-    art += group(P(`M126 76Q196 ${n((76 + gy) / 2 + 26)} ${gx} ${n(gy)}`, 'none', c.k));
-    if (L.comp !== 'mumu') art += group(P(`M${gx - 5} ${n(gy - 4)}h10v9h-10z`, IVORY, c.o) + P(`M${gx} ${n(gy + 5)}V${n(G(234) + 1)}M${gx - 5} ${n(gy + 0.5)}h10`, 'none', c.o));
-    art += motif('kite', c, { x: 62, y: 30, scale: 1 });
-  } else if (stage === 'river') art += motif('river', c, { x: 147 - 60 * 1.15, y: G(147) - 50 * 1.15 + 1, scale: 1.15 });
-  else if (stage === 'lean') {
-    if (L.eave) art += group(eaveSvg(c, (x) => X(x - 26)));
-    const rain = [[196, 20], [236, 44], [172, 62], [264, 86], [214, 100], [60, 96], [28, 128], [250, 140], [100, 60], [128, 26]].filter((p) => !near(p, sunAt, 28) && !inBusy(p) && p[1] < G(p[0]) - 20);
+    // the kite is the picture: large and near, on a short string that Mumu holds, or that is
+    // tied to a small spool lying in the grass near the viewer
+    const k = { x: 76, y: 8, scale: 1.3 };
+    const tip = [k.x + 54 * k.scale, k.y + 84 * k.scale];
+    if (L.comp === 'mumu') {
+      const hand = [192, n(G(214) - 13)];
+      art += group(P(`M${n(tip[0])} ${n(tip[1])}Q${n(tip[0] + 34)} ${n(hand[1] - 4)} ${hand[0]} ${hand[1]}`, 'none', c.k));
+      cord = { from: tip, to: hand, held: 'mumu' };
+    } else {
+      const sx = 214;
+      const sy = n(Math.min(G(sx) + 20, H - 26));
+      art += group(P(`M${n(tip[0])} ${n(tip[1])}Q${n(tip[0] + 40)} ${n(sy - 14)} ${sx} ${n(sy - 5)}`, 'none', c.k));
+      cord = { from: tip, to: [sx, sy - 5], held: 'spool' };
+      art += group(P(`M${sx - 9} ${n(sy - 9)}h18v12h-18z`, IVORY, c.o) + P(`M${sx - 9} ${n(sy - 3)}h18M${sx - 13} ${n(sy - 9)}v12M${sx + 13} ${n(sy - 9)}v12`, 'none', c.o));
+      add('hero', sx - 13, sy - 9, sx + 13, sy + 3);
+    }
+    art += put('hero', 'kite', c, k);
+  } else if (stage === 'river') {
+    add('hero', 147 - 46, G(147) - 56, 147 + 52, H + 6, false);
+    art += motif('river', c, { x: 147 - 60 * 1.05, y: G(147) - 50 * 1.05 + 1, scale: 1.05 });
+  } else if (stage === 'lean') {
+    if (L.eave) art += eaveAt(26);
+    const rain = [[196, 22], [236, 44], [172, 62], [262, 86], [214, 100], [60, 96], [30, 128], [250, 140], [100, 60], [128, 26]].filter((p) => !(disc && near(p, sunAt, 28)) && !inBusy(p) && p[1] < G(p[0]) - 20);
     art += group(P(rain.map(([x, y]) => `M${x} ${y}l-4 10`).join(''), 'none', c.k));
-    art += stand('umbrella', c, 150, G(147) + 1, 1.2);
+    art += set('hero', 'umbrella', c, 150, G(147) + 1, 1);
   } else if (stage === 'step') {
-    if (L.eave) art += group(eaveSvg(c, (x) => X(x - 26)));
-    const B = n(span([86, 147, 208]) + 1);
-    art += group(P(`M82 ${B - 11}H212V${B + 2}H82Z`, IVORY, c.o) + P(`M100 ${B - 22}H194V${B - 11}H100Z`, IVORY, c.o) + P(`M92 ${B - 4}h14M184 ${B - 4}h16`, 'none', c.d));
-    art += stand(hero, c, 147, B - 22, 0.95);
-  } else if (stage === 'ground') art += stand(hero, c, 147, G(147) + 1, hero === 'sprout' ? 1.05 : 1.1);
+    if (L.eave) art += eaveAt(26);
+    const B = n(span([92, 147, 202]) + 1);
+    add('anchor', 88, B - 20, 206, B + 2);
+    art += group(P(`M88 ${B - 10}H206V${B + 2}H88Z`, IVORY, c.o) + P(`M104 ${B - 20}H190V${B - 10}H104Z`, IVORY, c.o) + P(`M98 ${B - 4}h14M180 ${B - 4}h16`, 'none', c.d));
+    art += set('hero', hero, c, 147, B - 20, 0.78);
+  } else if (stage === 'ground') art += set('hero', hero, c, 147, G(147) + 1, hero === 'sprout' ? 0.88 : 0.92);
 
   // --- the companion ---
   let compSvg = '';
-  if (L.comp === 'mumu') {
-    const base = L.compWhere === 'table' ? (stage === 'room' ? 236 : sillY) : G(compX);
-    compSvg = mumu(stage === 'room' ? 244 : stage === 'facade' ? 250 : compX, base + 2, stage === 'room' || stage === 'facade' ? 46 : 54, c);
+  const compRole = 'accent';
+  // beside a garden table the companion stands on the grass
+  const offTable = L.tea === 'garden' || L.tea === 'side';
+  if (L.comp === 'lantern') warm.push('lit');
+  if (L.comp === 'mumu' && stage !== 'room') {
+    const onArch = arch && L.compWhere === 'table';
+    const mx = onArch ? (L.side === 'left' ? 78 : 218) : stage === 'facade' ? 250 : stage === 'kite' ? 214 : compX;
+    const base = L.compWhere === 'table' && !offTable ? sillY : G(mx);
+    const mw = onArch ? 46 : stage === 'facade' ? 44 : 50;
+    compSvg = mumu(mx, base + 2, mw, onArch ? { ...c, o: INK } : c);
+    add(compRole, mx - mw / 2, base - mw * 0.72, mx + mw / 2, base + 2);
   } else if (L.compWhere === 'sky') {
-    const s = arch || stage === 'room' ? 0.3 : 0.38;
+    const s = arch ? 0.28 : 0.34;
     if (L.comp === 'kite') {
       const fx = floatAt[0];
-      const gx2 = fx < 147 ? 26 : 268;
-      compSvg = group(P(`M${n(fx - 2)} ${n(floatAt[1] - 4)}Q${n((fx + gx2) / 2 + (fx < 147 ? 10 : -10))} ${n(G(gx2) - 40)} ${gx2} ${n(G(gx2))}`, 'none', c.k)) + motif('kite', c, { x: fx - 68 * s, y: floatAt[1] - 46 * s, scale: s });
-    } else compSvg = motif(L.comp, c, { x: floatAt[0] - 60 * s, y: floatAt[1] - 60 * s, scale: s });
-  } else if (L.compWhere === 'water') compSvg = stand('boat', c, L.side === 'left' ? 52 : 244, G(240) + 2, 0.32);
-  else if (L.comp) {
-    const s = COMP_SCALE[L.comp] || 0.42;
+      const gx2 = fx < 147 ? 30 : 264;
+      compSvg = group(P(`M${n(fx - 2)} ${n(floatAt[1] - 4)}Q${n((fx + gx2) / 2 + (fx < 147 ? 10 : -10))} ${n(G(gx2) - 40)} ${gx2} ${n(G(gx2))}`, 'none', c.k)) + put(compRole, 'kite', c, { x: fx - 68 * s, y: floatAt[1] - 46 * s, scale: s });
+    } else compSvg = put(compRole, L.comp, c, { x: floatAt[0] - 60 * s, y: floatAt[1] - 60 * s, scale: s });
+  } else if (L.compWhere === 'water') compSvg = set(compRole, 'boat', c, L.side === 'left' ? 54 : 240, G(240) + 2, 0.3);
+  else if (L.comp && stage !== 'room') {
+    const s = COMP_SCALE[L.comp] || 0.38;
     const cc = L.comp === 'lantern' ? { ...c, stand: true } : c;
-    const base = L.compWhere === 'table' ? (stage === 'room' ? 236 : sillY) : stage === 'facade' ? 236 : arch && stage === 'sill' ? sillY : G(compX);
-    const x = stage === 'room' ? 240 : stage === 'facade' ? 250 : L.compWhere === 'table' || (arch && stage === 'sill') ? (arch ? (L.side === 'left' ? 76 : 220) : L.side === 'left' ? 52 : 242) : compX;
-    compSvg = stand(L.comp, cc, x, base + (L.compWhere === 'table' ? 0 : 1), s);
+    const onTable = L.compWhere === 'table' && !offTable;
+    const base = onTable ? sillY : stage === 'facade' ? 236 : arch && stage === 'sill' ? sillY : G(compX);
+    const x = stage === 'facade' ? 250 : onTable || (arch && stage === 'sill') ? (arch ? (L.side === 'left' ? 78 : 218) : L.side === 'left' ? 56 : 238) : compX;
+    compSvg = set(compRole, L.comp, cc, x, base + (onTable ? 0 : 1), s);
   }
 
-  // --- a sill in front, or the wall the picture is seen through ---
+  // --- a sill or a table in front, or the wall the picture is seen through ---
   if (stage === 'sill' && !arch) {
-    if (L.eave) art += group(eaveSvg(c, (x) => X(x - 26)));
-    art += group(P(`M-10 ${sillY}H${W + 10}V${H + 6}H-10Z`, IVORY, 'none') + P(`M-10 ${sillY + 11}H${W + 10}V${H + 6}H-10Z`, c.face, 'none') + P(`M-10 ${sillY}H${W + 10}`, 'none', c.land) + P(`M-10 ${sillY + 11}H${W + 10}`, 'none', INK, ' stroke-width="1"'));
-    art += stand(hero, hero === 'lantern' ? { ...c, stand: true } : c, hero === 'key' ? 152 : 147, sillY, hero === 'teacup' ? 1.15 : hero === 'cat' || hero === 'key' ? 1 : 0.92) + compSvg;
+    if (L.eave) art += eaveAt(26);
+    const hs = hero === 'teacup' ? 0.86 : hero === 'cat' ? 0.8 : hero === 'key' ? 0.84 : 0.8;
+    const still = { ...c, ...(hero === 'lantern' ? { stand: true } : {}) };
+    let cx = hero === 'key' ? 152 : 147;
+    if (L.tea === 'garden' || L.tea === 'side') {
+      // a table seen from the side: a slab and what carries it, with the land going on under it
+      const y = sillY - 8;
+      if (L.tea === 'garden') {
+        // a garden table that comes in from the right; the afternoon light lies across it and the tea has cooled
+        cx = 178;
+        add('anchor', 96, y, W + 10, y + 10, false);
+        add('anchor', 126, y + 10, 136, H + 6, false);
+        art += group(P(`M126 ${y + 10}h10V${H + 6}h-10Z`, IVORY, c.o) + P(`M100 ${y}H${W + 10}V${y + 10}H100Q96 ${y + 10} 96 ${y + 5}Q96 ${y} 100 ${y}Z`, IVORY, c.o) + P(`M214 ${y}h44l-6 10h-44z`, BUTTER, 'none') + P(`M100 ${y}H${W + 10}`, 'none', c.o));
+        art += set('hero', hero, { ...still, k: 'none' }, cx, y, hs) + compSvg;
+      } else {
+        // a small round table by the bed, on one foot
+        add('anchor', 92, y, 202, y + 9);
+        add('anchor', 141, y + 9, 153, H - 14, false);
+        add('anchor', 118, H - 20, 176, H - 12);
+        art += group(P(`M142 ${y + 9}h10V${H - 18}h-10Z`, IVORY, c.o) + P(`M118 ${H - 12}q0-8 10-8h38q10 0 10 8Z`, IVORY, c.o) + P(`M96 ${y}H198Q202 ${y} 202 ${n(y + 4.5)}Q202 ${y + 9} 198 ${y + 9}H96Q92 ${y + 9} 92 ${n(y + 4.5)}Q92 ${y} 96 ${y}Z`, BUTTER, c.o));
+        art += set('hero', hero, still, cx, y, hs) + compSvg;
+      }
+    } else {
+      if (L.tea === 'sillLeft') cx = 108;
+      if (L.tea === 'sillRight') cx = 186;
+      floor = sillY;
+      art += group(P(`M-10 ${sillY}H${W + 10}V${H + 6}H-10Z`, IVORY, 'none') + P(`M-10 ${sillY + 11}H${W + 10}V${H + 6}H-10Z`, c.face, 'none') + P(`M-10 ${sillY}H${W + 10}`, 'none', c.land) + P(`M-10 ${sillY + 11}H${W + 10}`, 'none', INK, ' stroke-width="1"'));
+      art += set('hero', hero, still, cx, sillY, hs) + compSvg;
+    }
   } else if (arch) {
     if (L.compWhere !== 'table') art += compSvg;
     // the wall, drawn last: the picture is seen through its arched window, which has a sill
     top =
       P(`M-10 -40H${W + 10}V${H + 10}H-10ZM31 ${sillY}V132A116 116 0 0 1 263 132V${sillY}Z`, IVORY, 'none', ' fill-rule="evenodd"') +
       group(P(`M31 ${sillY}V132A116 116 0 0 1 263 132V${sillY}`, 'none', INK) + P(`M23 ${sillY}V132A124 124 0 0 1 271 132V${sillY}`, 'none', INK, ' stroke-width="1"') + P('M139 8L147 0L155 8L147 16Z', c.sun, INK) + P(`M15 ${sillY}H279V${sillY + 10}H15Z`, IVORY, INK) + P(`M40 ${sillY + 21}h36M214 ${sillY + 21}h40`, 'none', INK, ' stroke-width="1"'));
-    if (stage === 'sill') top += stand(hero, { ...c, ...(L.night ? { o: HILL } : {}), stand: true }, hero === 'key' ? 151 : 147, sillY, hero === 'teacup' ? 1.05 : hero === 'lantern' ? 1 : 0.92);
-    if (L.compWhere === 'table') top += L.comp === 'mumu' ? mumu(L.side === 'left' ? 74 : 222, sillY + 2, 50, { ...c, o: INK }) : compSvg;
+    add('anchor', 15, sillY, 279, sillY + 10);
+    if (stage === 'sill') {
+      top += set('hero', hero, { ...c, ...(L.night ? { o: HILL } : {}), stand: true }, hero === 'key' ? 151 : 147, sillY, hero === 'teacup' ? 0.86 : hero === 'lantern' ? 0.86 : 0.8);
+      if (hero === 'lantern') warm.push('lit');
+    }
+    if (L.compWhere === 'table') top += compSvg;
   } else if (stage === 'room') {
-    // a room: the land is seen through an arched window with a sill, one sash standing open
+    // A room by day: the land is seen through a window in a wall. Seven rooms, so that no two
+    // windows in a row are the same: wide-open casements, a cup or a plant on the sill, the
+    // afternoon shadow on the floor, a desk, a window seat, and a patch of light on the sill.
     const wall = c.pane;
-    top =
-      P(`M-10 -40H${W + 10}V${H + 10}H-10ZM81 198V92A66 66 0 0 1 213 92V198Z`, wall, 'none', ' fill-rule="evenodd"') +
-      group(
-        P('M73 198V92A74 74 0 0 1 221 92V198ZM81 198V92A66 66 0 0 1 213 92V198Z', IVORY, INK, ' fill-rule="evenodd"') +
-          P('M147 26V198M81 92H213M81 146H147', 'none', INK) +
-          P('M213 98L233 106V208L213 198Z', IVORY, INK) +
-          P('M217 108L229 113V199L217 193Z', c.sky, INK, ' stroke-width="1"') +
-          P('M65 198H229V208H65Z', IVORY, INK) +
-          P('M104 198l2-12h13l2 12z', PERSIMMON, INK) +
-          P('M112 186c-1-8-6-12-12-12c0 7 5 11 12 12zM113 185c0-8 4-13 11-14c1 8-4 13-11 14z', HILL, INK) +
-          P(`M-10 236H${W + 10}V${H + 6}H-10Z`, c.far, 'none') +
-          P(`M-10 236H${W + 10}`, 'none', INK) +
-          P('M24 250h40M196 252h30', 'none', INK, ' stroke-width="1"')
-      ) +
-      compSvg;
+    const arched = room === 'cup' || room === 'shadow' || room === 'seat';
+    const hole = arched ? 'M83 196V98A64 64 0 0 1 211 98V196Z' : 'M86 196V50H208V196Z';
+    const outer = arched ? 'M75 196V98A72 72 0 0 1 219 98V196Z' : 'M78 196V42H216V196Z';
+    floor = room === 'desk' ? 228 : 238;
+    add('hero', 62, arched ? 26 : 42, 232, 208);
+    let w = P(`M-10 -40H${W + 10}V${H + 10}H-10Z${hole}`, wall, 'none', ' fill-rule="evenodd"');
+    let g = P(`${outer}${hole}`, IVORY, INK, ' fill-rule="evenodd"');
+    // the glass and its bars
+    if (room === 'casement') {
+      // both sashes swung in: nothing between the room and the hills
+      g += P('M86 50L64 60V206L86 196Z', IVORY, INK) + P('M82 62L68 68V196L82 190Z', c.sky, INK, ' stroke-width="1"') + P('M208 50L230 60V206L208 196Z', IVORY, INK) + P('M212 62L226 68V196L212 190Z', c.sky, INK, ' stroke-width="1"');
+    } else if (arched) {
+      g += P('M147 34V196M83 98H211', 'none', INK);
+      if (room === 'cup') g += P('M211 104L231 112V206L211 196Z', IVORY, INK) + P('M215 114L227 119V197L215 191Z', c.sky, INK, ' stroke-width="1"');
+    } else if (room === 'plant') {
+      // pushed open a little: one sash stands a hand's width from the frame
+      g += P('M147 50V196', 'none', INK) + P('M208 50L220 55V201L208 196Z', IVORY, INK);
+    } else g += P('M147 50V196M86 108H208', 'none', INK);
+    // the sill, and what is on it
+    const deep = room === 'sunbeam';
+    g += P(`M64 196H230V${deep ? 210 : 206}H64Z`, IVORY, INK);
+    if (room === 'sunbeam') g += P('M112 197h62l-9 12h-62z', BUTTER, 'none') + P('M64 196H230', 'none', INK);
+    if (room === 'plant') {
+      g += P('M100 196l3-15h18l3 15z', PERSIMMON, INK) + P('M111 181c-1-11-8-17-17-17c0 10 7 16 17 17zM113 180c0-11 6-18 15-20c2 11-5 18-15 20zM112 181c-6-4-8-12-6-20', HILL, INK);
+      add('accent', 92, 158, 130, 196);
+    }
+    // the floor, a desk or a window seat
+    if (room === 'desk') {
+      // a desk that faces the window, with one sheet of paper in the light
+      g += P(`M-10 228H${W + 10}V${H + 6}H-10Z`, IVORY, 'none') + P(`M-10 240H${W + 10}V${H + 6}H-10Z`, c.face, 'none') + P(`M-10 228H${W + 10}`, 'none', INK) + P(`M-10 240H${W + 10}`, 'none', INK, ' stroke-width="1"') + P('M124 229h44l-6 9h-44z', BUTTER, INK, ' stroke-width="1"');
+    } else {
+      g += P(`M-10 238H${W + 10}V${H + 6}H-10Z`, c.far, 'none') + P(`M-10 238H${W + 10}`, 'none', INK);
+      if (room === 'shadow') g += P('M112 238h76l40 28H140z', BUTTER, 'none') + P('M150 238l40 28M126 252h88', 'none', INK, ' stroke-width="1"') + P(`M-10 238H${W + 10}`, 'none', INK);
+      else if (room === 'seat') {
+        // a low seat under the window, with a cushion
+        g += P('M58 216H236V238H58Z', IVORY, INK) + P('M70 216q0-9 9-9h136q9 0 9 9z', BLOSSOM, INK) + P('M147 216v22', 'none', INK, ' stroke-width="1"');
+        add('anchor', 58, 207, 236, 238);
+      } else g += P('M26 252h38M200 254h30', 'none', INK, ' stroke-width="1"');
+    }
+    top = w + group(g);
+    if (L.acc === 'sun') {
+      // the sun is seen through the glass: it was drawn with the sky, under the wall
+      art = `<circle cx="${sunAt[0]}" cy="${sunAt[1]}" r="${sunR}" fill="${c.sun}" stroke="${c.land}"/>` + art;
+      add('accent', sunAt[0] - sunR, sunAt[1] - sunR, sunAt[0] + sunR, sunAt[1] + sunR);
+    }
+    if (room === 'cup') top += set('accent', 'teacup', c, 116, 196, 0.42);
+    if (L.comp === 'mumu') {
+      // Mumu sits on the window seat, or on the floor by the wall
+      const [mx, mb] = room === 'seat' ? [112, 207] : room === 'desk' ? [246, 228] : [246, 238];
+      top += mumu(mx, mb + 2, 44, c);
+      add('accent', mx - 22, mb - 32, mx + 22, mb + 2);
+    }
   } else if (stage === 'facade') {
     // the front of a house at night, with one window lit from inside
+    add('hero', 77, 86, 217, 224);
+    add('anchor', -10, 56, W + 10, 76, false);
+    floor = 236;
+    warm.push('lit');
     art += group(
       P(`M-10 76H${W + 10}V${H + 6}H-10Z`, MUTED, 'none') +
         P(`M-10 56H${W + 10}V76H-10Z`, JADE, HILL) +
@@ -854,8 +1055,6 @@ function plate(spec) {
         P('M140 186h14l3 10h-20z', IVORY, INK) +
         P('M147 94V214M91 150H203', 'none', INK) +
         P('M77 214H217V224H77Z', IVORY, INK) +
-        P('M172 214l2-11h12l2 11z', PERSIMMON, INK) +
-        P('M180 203c-1-7-5-11-11-11c0 6 4 10 11 11zM181 202c0-7 4-12 10-13c1 7-3 12-10 13z', HILL, INK) +
         P(`M-10 236H${W + 10}V${H + 6}H-10Z`, JADE, 'none') +
         P(`M-10 236H${W + 10}`, 'none', HILL) +
         P('M30 250h36M120 254h44', 'none', HILL, ' stroke-width="1"')
@@ -865,7 +1064,35 @@ function plate(spec) {
   art += top;
   // the header strip takes the wall's colour where there is a wall
   const strip = arch ? IVORY : stage === 'room' ? c.pane : c.sky;
-  return { art, sky: c.sky, strip, time: L.time, night: L.night, onSky: !arch && stage !== 'room', frame: L.frame, accent: L.accent, L };
+
+  // --- how much of the plate is left quiet: open sky, a bare wall or paper ---
+  const farAt = (x) => (lnd && lnd.farAt ? lnd.farAt(x) - lift : 999);
+  const inArch = (x, y) => x > 31 && x < 263 && y < sillY && (y >= 132 || (x - 147) ** 2 + (y - 132) ** 2 < 116 * 116);
+  let quietN = 0;
+  let all = 0;
+  for (let x = 3; x < W; x += 6) for (let y = 3; y < H; y += 6) {
+    all++;
+    if (boxes.some((b) => x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1)) continue;
+    if (floor !== null && y >= floor) continue;
+    if (stage === 'room' || stage === 'facade') {
+      quietN++;
+      continue;
+    }
+    if (arch && !inArch(x, y)) {
+      quietN++;
+      continue;
+    }
+    if (y >= Math.min(G(x), farAt(x))) continue;
+    quietN++;
+  }
+  const layout = { boxes, warm, cord, quiet: quietN / all, heroes: 1, accents: (disc ? 1 : 0) + (L.comp ? 1 : 0) + (L.acc === 'own' ? 1 : 0) };
+  return { art, sky: c.sky, strip, time: L.time, night: L.night, onSky: !arch && stage !== 'room', frame: L.frame, accent: L.accent, L, layout };
+}
+// The layout of a picture, for the tests: { boxes: [{ role, x0, y0, x1, y1, free }], warm,
+// quiet (0 to 1), accents } in the art's own 294 by 264 box (the header strip is above it).
+export function sceneLayout(spec) {
+  const p = plate(spec);
+  return { ...p.layout, scene: p.L };
 }
 
 // The plate's ornament. Its style follows the time of day; the fifth word colours its details.
@@ -1087,71 +1314,66 @@ export function backSvg({ width = CARD_W } = {}) {
 }
 
 // ---------- pictures to share (1080 wide: a 1920 story or a 1440 post) ----------
-// The card on paper inside one hill-green hairline, the reading beside or under it as one
-// printed slip, and a small hanko and wordmark at the foot. Only fixed text goes in; the
+// Round 3 layouts. Paper, one hill-green hairline 36px in from every edge, the card, the
+// reading as one printed slip (beside the card in the post, under it in the story), and a
+// small hanko with the wordmark and one quiet line at the foot. Only fixed text goes in; the
 // person's own words appear only when they ask for the colophon (text.words).
+export const SHARE = {
+  // 3:4, 1080 by 1440: the card on the left, the slip on the right
+  post: { w: 1080, h: 1440, card: [84, 156, 430, 602], slip: [554, 188, 442], label: 18, read: 22, step: 21, gap: 28, foot: 1296, seal: 28, mark: 26, sub: 16 },
+  // 9:16, 1080 by 1920: the card on top, the slip under it
+  story: { w: 1080, h: 1920, card: [240, 112, 600, 840], slip: [110, 996, 860], label: 20, read: 24, step: 23, gap: 32, foot: 1748, seal: 30, mark: 28, sub: 17 },
+};
+const SPROUT_MARK = 'M10 16v-6.5M10 11c-3.4 .2-5.6-1.8-6-5c3.4-.2 5.6 1.8 6 5zM10 9.5c.3-3 2.4-4.8 5.6-4.6c-.3 3-2.4 4.8-5.6 4.6z';
 export function shareSvg(spec, text, { tall = true, reading = '', readingLabel = '', stepLabel = '', step = '', footer = '', note = '', brand = '' } = {}) {
-  const Wd = 1080;
-  const Hd = tall ? 1920 : 1440;
-  const cw = tall ? 700 : 500;
-  const ch = (cw * CARD_H) / CARD_W;
-  const cx = tall ? (Wd - cw) / 2 : 84;
-  const cy = tall ? 118 : (Hd - 150 - ch) / 2 + 30;
-  const face = faceSvg(spec, { ...text, label: '' }, { width: cw, idPrefix: 's' }).replace('<svg ', `<svg x="${cx}" y="${cy}" `);
-  // the slip: under the card in the story, in the column beside it in the post
-  const slipW = tall ? 620 : 380;
-  const sx = tall ? (Wd - slipW) / 2 : cx + cw + 62;
-  const pad = tall ? 40 : 0;
-  const room = tall ? Hd - (cy + ch) - 250 : ch - 20;
-  let size = tall ? 32 : 30;
-  let rl = [];
-  let sl = [];
-  let lh = 0;
-  let need = 0;
-  const label = Math.round(size * 0.8);
-  for (; size >= 18; size -= 2) {
-    lh = Math.round(size * 1.62);
-    rl = wrapLine(reading, (slipW - pad * 2) / size);
-    sl = wrapLine(step, (slipW - pad * 2) / size);
-    need = (readingLabel ? lh : 0) + rl.length * lh + 30 + lh + sl.length * lh + (tall ? pad + 26 : 0);
-    if (need <= room) break;
-  }
-  const sy = tall ? cy + ch : cy + (ch - need) / 2;
-  let y = sy + (tall ? 30 : 0) + size * 0.9;
-  let body = '';
+  const S = tall ? SHARE.story : SHARE.post;
+  const [cx, cy, cw, ch] = S.card;
+  const [sx, sy, sw] = S.slip;
+  const face = faceSvg(spec, { ...text, label: '' }, { width: cw, idPrefix: 's' }).replace('<svg ', `<svg x="${cx}" y="${cy}" `).replace(/height="[\d.]+"/, `height="${ch}"`);
+  // the slip: a dashed jade rule, the reading under its label, a pale divider, the small step
+  const rlh = n(S.read * 1.75);
+  const slh = n(S.step * 1.65);
+  const rl = wrapLine(reading, sw / S.read);
+  const sl = wrapLine(step, sw / S.step);
+  let body = `<path class="os-rule" d="M${sx} ${sy}H${sx + sw}" stroke="${JADE}" stroke-width="2" stroke-dasharray="8 8"/>`;
+  let y = sy + 22 + S.label;
   if (readingLabel) {
-    body += `<text x="${sx + pad}" y="${y}" font-family="${F_NAME}" font-weight="700" font-size="${label}" fill="${JADE}">${esc(readingLabel)}</text>`;
-    y += lh;
+    body += `<text class="os-label" x="${sx}" y="${y}" font-family="${F_NAME}" font-weight="700" font-size="${S.label}" letter-spacing="${n(S.label * 0.08)}" fill="${JADE}">${esc(readingLabel)}</text>`;
+    y += 14;
   }
+  y += S.read;
   for (const l of rl) {
-    body += `<text x="${sx + pad}" y="${y}" font-family="${F_BODY}" font-size="${size}" fill="${INK}">${esc(l)}</text>`;
-    y += lh;
+    body += `<text class="os-read" x="${sx}" y="${n(y)}" font-family="${F_BODY}" font-size="${S.read}" fill="${INK}">${esc(l)}</text>`;
+    y += rlh;
   }
-  const rule = y - lh + size * 0.95;
-  body += `<path d="M${sx + pad} ${rule}H${sx + slipW - pad}" stroke="${HILL}" stroke-width="2" stroke-dasharray="2 10" stroke-linecap="round"/>`;
-  y = rule + 30 + size * 0.75;
-  body += `<text x="${sx + pad}" y="${y}" font-family="${F_NAME}" font-weight="700" font-size="${label}" fill="${JADE}">${esc(stepLabel)}</text>`;
-  y += lh;
+  y = y - rlh + S.read * 0.35 + S.gap;
+  body += `<path class="os-divider" d="M${sx} ${n(y)}H${sx + sw}" stroke="${SAGE}" stroke-width="1.5"/>`;
+  y += S.gap + S.label;
+  const k = S.label / 16;
+  body += `<path d="${SPROUT_MARK}" transform="translate(${sx - 3 * k} ${n(y - 15.5 * k)}) scale(${n(k)})" fill="none" stroke="${JADE}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+  body += `<text class="os-label" x="${n(sx + 20 * k)}" y="${n(y)}" font-family="${F_NAME}" font-weight="700" font-size="${S.label}" letter-spacing="${n(S.label * 0.08)}" fill="${JADE}">${esc(stepLabel)}</text>`;
+  y += 14 + S.step;
   for (const l of sl) {
-    body += `<text x="${sx + pad}" y="${y}" font-family="${F_BODY}" font-size="${size}" fill="${INK}">${esc(l)}</text>`;
-    y += lh;
+    body += `<text class="os-step" x="${sx}" y="${n(y)}" font-family="${F_BODY}" font-size="${S.step}" fill="${INK}">${esc(l)}</text>`;
+    y += slh;
   }
-  // the story's slip hangs from the card: one ivory strip, no line where they meet
-  const slip = tall ? `<path d="M${sx} ${sy - 2}V${sy + need}H${sx + slipW}V${sy - 2}" fill="${IVORY}" stroke="${HILL}" stroke-width="2"/>` : '';
-  // the foot: a small hanko, the wordmark, then one quiet line
-  const fy = Hd - (tall ? 150 : 112);
-  const mark = `<text x="${Wd / 2 + 24}" y="${fy + 30}" text-anchor="middle" font-family="${F_NUM}" font-weight="800" font-size="34" letter-spacing="-0.6" fill="${INK}">Murmur${brand ? `<tspan font-family="${F_NAME}" font-weight="700" font-size="22" letter-spacing="1.3" dx="14">${esc(brand)}</tspan>` : ''}</text>`;
-  const markW = 34 * 3.65 + (brand ? 14 + ems(brand) * 23.5 : 0);
+  // the foot: a small hanko and the wordmark in one centred row, then one quiet line
+  const local = brand ? n(S.mark * 0.72) : 0;
+  const markW = S.mark * 3.62 + (brand ? 12 + ems(brand) * local * 1.06 : 0);
+  const rowW = S.seal + 12 + markW;
+  const x0 = n((S.w - rowW) / 2);
+  const base = S.foot + S.seal - 5;
+  const mark = `<text class="os-mark" x="${n(x0 + S.seal + 12)}" y="${base}" font-family="${F_NUM}" font-weight="800" font-size="${S.mark}" letter-spacing="-0.5" fill="${INK}">Murmur${brand ? `<tspan font-family="${F_NAME}" font-weight="700" font-size="${local}" letter-spacing="${n(local * 0.06)}" dx="12">${esc(brand)}</tspan>` : ''}</text>`;
+  const sub = [note.replace(/[。.]$/, ''), footer].filter(Boolean).join(' · ');
   return (
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${Wd} ${Hd}" width="${Wd}" height="${Hd}">` +
-    `<rect width="${Wd}" height="${Hd}" fill="${PAPER}"/>` +
-    `<rect x="28.5" y="28.5" width="${Wd - 57}" height="${Hd - 57}" fill="none" stroke="${HILL}" stroke-width="1"/>` +
-    slip +
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${S.w} ${S.h}" width="${S.w}" height="${S.h}">` +
+    `<rect width="${S.w}" height="${S.h}" fill="${PAPER}"/>` +
+    `<rect class="os-frame" x="36" y="36" width="${S.w - 72}" height="${S.h - 72}" fill="none" stroke="${HILL}" stroke-width="1.75"/>` +
     face +
     body +
-    hanko(n(Wd / 2 + 24 - markW / 2 - 50), fy + 2, text.seal, 36) +
+    hanko(x0, S.foot, text.seal, S.seal) +
     mark +
-    `<text x="${Wd / 2}" y="${fy + 74}" text-anchor="middle" font-family="${F_BODY}" font-size="22" fill="${MUTED}">${esc([note.replace(/[。.]$/, ''), footer].filter(Boolean).join('  ·  '))}</text>` +
+    `<text class="os-sub" x="${S.w / 2}" y="${S.foot + S.seal + 8 + S.sub}" text-anchor="middle" font-family="${F_BODY}" font-size="${S.sub}" fill="${MUTED}">${esc(sub)}</text>` +
     '</svg>'
   );
 }

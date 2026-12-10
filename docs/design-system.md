@@ -30,14 +30,45 @@ The five-word card 「五詞心籤」 (`js/oracle/`, 2026-12-08) is, by the owne
 
 - **Small type on the card itself**: the colophon is 9px and the date 10px. They are print on a card, not interface text; the rule "nothing under 12" holds everywhere else, including the caption under the card (12px).
 
+#### Five-word card: the budget (round 3, 2026-12-09)
+
+Round 2 anchored every motif; round 3 takes things away. `compose` settles the budget, `sceneLayout` reports it, and `tests/oracle.test.mjs` measures it on about 50,000 layouts.
+
+- **One hero, one thing that holds it, at most one small accent.** The accent is the sun or the moon, or the companion (a small motif, or Mumu), or the cup or plant that belongs to a window: never two. A companion takes the sun's place. About half the cards keep the sun or moon and no companion, unless the fourth word names the companion or brings Mumu. By day a sprout, the stairs and a cat are drawn in the sun, so the sun is their accent. No pot on the stairs, no pebbles, no second prop.
+- **At least 35% of the plate is quiet**: open sky, a bare wall or paper, measured on a 6px grid against the boxes of everything drawn and the line of the land.
+- **Scale and margins.** Heroes are smaller than in round 2 (bird 0.58, cup 0.86, cat 0.8, bridge 1.14, mountain 1.12, ground motifs about 0.9 of the 120 box) and stand clear of the bottom frame; the bird, the cup and the cat are at most 64px wide and end 44px or more above the bottom. Whatever stands free keeps 10px from the inner frame. Land, branches, eaves, sills and stairs run off the plate on purpose.
+- **Windows are rare and never the same twice running.** A window or an arch is on fewer than 7 cards in 100 (the arch is kept for one in ten of the cards that ask for it, a window hero for one in three). A daytime window is one of seven rooms (`ROOMS`): casements swung wide open, an arched window with a cup on the sill, a sash pushed open beside a plant, the afternoon shadow on the floor (afternoon only; at dawn and dusk the light lies on the sill instead), a desk facing the window, a window seat, and a patch of light on a deep sill. Each room carries the tags its names need (`cup`, `plant`, `shadow`, `table`, `seat`, `sunbeam`, `open`, `glass`).
+- **Tea differs by the time of day.** Dawn: a sill, the cup to the left, steam, the sun low on the horizon. Afternoon: a garden table that comes in from the right, the light lying across it, no steam. Dusk: a sill, the cup to the right, the sun going down on the left. Before bed: a small round table on one foot, steam, the moon. Under an eave or inside an arch it is the sill again.
+- **A kite is the picture.** 83 by 133px, near the middle of the sky, on a string of 135px at most that ends in Mumu's hand or at a spool in the grass in front.
+- **Night keeps a warm light.** Every night picture has the butter moon or something lit in marigold (a lantern, a lit window, a door standing ajar with the light behind it), and the first star is marigold. A companion appears at night only beside a hero that is itself a light (the moon, a lantern, a lit window or door), so Mumu is never alone in the dark. Doors and windows are open or lit; nothing is drawn shut, and no line of the bank speaks of something closed.
+- **The lines observe.** The short line under the name never directs or scolds ("should", an imperative, "first do this"); directives belong to 今日小步 only. The test reads every line in four languages for this.
+- **Ten daytime window names** in each language, each with its own line (`nl` in the bank), used only when the picture has what the name needs.
+
+#### Five-word card: the picture to share (round 3)
+
+`shareSvg`, `SHARE` in `js/oracle/art.js`. Paper #F7F4ED, one 1.75px hill-green (#A6BFA8) hairline 36px in from every edge.
+
+| | 3:4 post, 1080 by 1440 | 9:16 story, 1080 by 1920 |
+| --- | --- | --- |
+| Card | x 84, y 156, 430 by 602 | x 240, y 112, 600 by 840 |
+| Slip | x 554, y 188, 442 wide | x 110, y 996, 860 wide |
+| Slip labels (Murmur Bold, jade) | 18px | 20px |
+| Reading (ink, line height 1.75) | 22px | 24px |
+| Divider (1.5px #DFE9E0), space above and below | 28px | 32px |
+| Small step (ink, line height 1.65) | 21px | 23px |
+| Foot: hanko and wordmark in one centred row | y 1296, 28px hanko, 26px wordmark | y 1748, 30px hanko, 28px wordmark |
+| Foot: one muted line (not a prediction · the date) | 16px | 17px |
+
+The slip opens with a 2px dashed jade rule; the step label carries a small sprout. The wordmark keeps its own faces (Murmur in Bricolage 800, the local name in Murmur Bold). The five words are printed on the card only when the person ticks the box.
+
 #### Five-word card: the scene (round 2, 2026-12-09)
 
 The picture is one small scene, composed before it is drawn (`compose` in `js/oracle/art.js`). Nothing floats.
 
 - **Plates.** Art plate 294 by 292 (a 28px header strip over a 294 by 264 picture); title plate 294 by 126.
-- **Every motif is held by something.** Teacup, cat, key, compass and mirror sit on a sill or table band (ivory, 1.75px top edge, a 1px lip 11px below, 52px tall; inside an arch, on the arch's own sill). A lantern hangs by a short cord (16px at most) from the tip of a house's eave or from a leafy branch, and inside an arch it is set down on the sill. A key lies on a sill or a table, resting on its bow and one tooth, with its ribbon beside it. Bird and leaf are on a branch that enters from the frame's edge (the bird about 69px wide, with a wing and two feather lines; its eye is closed at night). A bridge always spans water: a river that comes down from the horizon, or two banks by the sea. A boat is on water. A kite flies only in open sky, on a string to a spool pegged in the ground or to Mumu. A window is in a wall (a room by day with one sash open; the lit front of a house at night). A door is in a small house with a path. Stairs climb out of the frame. An umbrella is set down open, resting on its rim and handle, under rain. A cat that is not on a sill sits on a stone step. Steam is drawn only as part of a cup.
+- **Every motif is held by something.** Teacup, cat, key, compass and mirror sit on a sill or table band (ivory, 1.75px top edge, a 1px lip 11px below, 58px tall; inside an arch, on the arch's own sill). A lantern hangs by a short cord (16px at most) from the tip of a house's eave or from a leafy branch, and inside an arch it is set down on the sill. A key lies on a sill or a table, resting on its bow and one tooth, with its ribbon beside it. Bird and leaf are on a branch that enters from the frame's edge (the bird about 59px wide, with a wing and two feather lines; its eye is closed at night). A bridge always spans water: a river that comes down from the horizon, or two banks by the sea. A boat is on water. A kite flies only in open sky, on a short string that Mumu holds or that is tied to a small spool lying in the grass near the viewer. A window is in a wall (one of seven rooms by day; the lit front of a house at night). A door is in a small house with a path. Stairs climb out of the frame. An umbrella is set down open, resting on its rim and handle, under rain. A cat that is not on a sill sits on a stone step. Steam is drawn only as part of a cup.
 - **What is never drawn.** Nothing hangs from a post, a crossbar, an arm on a pole, a hook or a long cord, and no upright post with an arm appears at all: in a mental-health app such a shape can read as a gallows. The same care holds for anything that could suggest a rope, a cliff edge or a fall: the kite's string ends at a small spool on the ground or with Mumu, stairs climb to a landing that runs on past the frame and carry no rail or post, branches run level or rise, and nothing stands at a drop. `tests/oracle.test.mjs` fails if a scene hangs anything except a lantern from an eave or a branch, if a free cord is longer than 16px, or if a name mentions hanging, a hook or a post. Review a new motif against this list before it ships.
-- **The land varies.** Hill: four silhouettes (a broad swell, rising left, rising right, two humps), some with a second hill behind; then tufts, pebbles or a path. Peaks: three ranges over three foregrounds. Water: three horizon heights with an island, a far shore or a spit of land (drawn whenever something has to stand on dry ground). Terrace: three sets of treads. Arch: the land or the sea seen through an arched window with a sill.
+- **The land varies.** Hill: four silhouettes (a broad swell, rising left, rising right, two humps), some with a second hill behind; then tufts or a path (no pebbles since round 3). Peaks: three ranges over three foregrounds. Water: three horizon heights with an island, a far shore or a spit of land (drawn whenever something has to stand on dry ground). Terrace: three sets of treads. Arch: the land or the sea seen through an arched window with a sill.
 - **When layers cannot stand together, one gives way**: a kite in an arch gets a hill; a boat gets water; a river leaves the sea and the terrace; a companion that cannot be set down there (a small bridge, a door, a cup with no sill) is replaced by a stone, a sprout, a bird or a leaf.
 - **Night.** Lines that face the ink sky are butter #F3E8CA (the motif) or hill green #A6BFA8 (the land, eaves, posts, branches, the frame); details on light fills stay ink.
 - **Inner hierarchy.** Each motif has its outline, one or two inner details (a wing, a glaze line, a mullion, a ridge, a handrail) and at most one small bright accent.

@@ -33,8 +33,21 @@ export default {
     },
     window: {
       a: 'a window',
-      n: ['Window at First Light', 'Half-Open Window', 'Window at Dusk', 'Lit Window'],
-      l: ['Leave a small gap, and the air finds its own way in.', 'A window need not be wide open; a little air is enough.', 'Looking out from inside is also a kind of going out.', 'Clean glass or not, the light still gets in.'],
+      n: ['Window at First Light', 'Half-Open Window', 'Window at Dusk', 'Lit Window', 'Light on the Sill', 'Window Pushed Ajar', 'Breeze at the Window', 'Desk Facing the Window', 'Warm Water by the Window', 'Green at the Window', 'Afternoon Window Shadow', 'After Wiping the Glass', 'A Seat by the Window', 'Daytime Window View'],
+      // the daytime windows (round 3): each of these names keeps its own line
+      nl: {
+        'Light on the Sill': 'Sunlight rests on the wooden edge and quietly warms one small place.',
+        'Window Pushed Ajar': 'A gap is enough for the wind to bring in new air by itself.',
+        'Breeze at the Window': 'The wind through the frame is in no hurry, and loosens a thought or two.',
+        'Desk Facing the Window': 'The small things of today sit in the light; seeing them plainly is enough.',
+        'Warm Water by the Window': 'After one warm sip, what comes next can be decided slowly.',
+        'Green at the Window': 'Even a single small leaf is earnestly turned toward the light.',
+        'Afternoon Window Shadow': 'When the shadows grow long, the day has already walked a good way.',
+        'After Wiping the Glass': 'When things look a little clearer, the heart gets a little lighter too.',
+        'A Seat by the Window': 'No need to go far; leaning by the window a while is rest too.',
+        'Daytime Window View': 'The world outside keeps moving, and you may look at only the pane you like.',
+      },
+      l: ['Through a small gap, the air finds its own way in.', 'A window need not be wide open; a little air is enough.', 'Looking out from inside is also a kind of going out.', 'Clean glass or not, the light still gets in.'],
       r: [
         'Feeling stuck often comes from wanting to push every door and window open at once. Loosening one small thing is enough to give fresh air somewhere to come in. It does not have to happen in one go.',
         'You may have spent a while in your own room, thinking things over. Staying in is not running away; sometimes a person just needs a quiet place. When you want air, a small gap is enough.',
@@ -70,7 +83,7 @@ export default {
     lantern: {
       a: 'a lantern',
       n: ['Lamp Still Lit', 'Lamp in Daylight', 'Lamp Just Lit', 'Lantern at Night', 'Lantern under the Eaves'],
-      l: ['No need to light the whole road; seeing the next step is enough.', 'A small light is enough for one person to sit by.', 'A lamp does not hurry anyone; it only stays lit.', 'Begin where the light reaches.'],
+      l: ['No need to light the whole road; seeing the next step is enough.', 'A small light is enough for one person to sit by.', 'A lamp does not hurry anyone; it only stays lit.', 'Where the light reaches is a fine place to begin.'],
       r: [
         'Lately you have been running through many things that have not happened yet, and that is tiring. While the mist is still there, stopping is not going backwards; it is letting your eyes adjust. You have a better sense of direction than you think.',
         'You are often the one who leaves a light on for others. The person waiting up also needs someone to ask if they are tired. Today you could ask yourself first.',
@@ -94,7 +107,7 @@ export default {
     bridge: {
       a: 'a bridge',
       n: ['Bridge in Morning Mist', 'Bridge on the River', 'Bridge at Sunset', 'Bridge under the Moon'],
-      l: ['A bridge is not where you are going; it only lets you get across.', 'Looking back from halfway is a way of going forward too.', 'When you cannot let go of either side, stand on the bridge a while.', 'Walk slowly; the bridge stays where it is.'],
+      l: ['A bridge is not where you are going; it only lets you get across.', 'Looking back from halfway is a way of going forward too.', 'When you cannot let go of either side, the bridge has room to stand a while.', 'However slow the walk, the bridge stays where it is.'],
       r: [
         'You may be standing between two things, unsure of either. Staying in the middle for a while is allowed; there is no need to pick a side in a hurry. Take a clear look at both banks first.',
         'You are often the one who connects people, passing messages and smoothing things over. The one who does that gets tired too. Today you can be someone who simply crosses.',
@@ -118,7 +131,7 @@ export default {
     teacup: {
       a: 'a cup of tea',
       n: ['Morning Tea', 'Afternoon Tea', 'Tea at Dusk', 'Tea before Bed', 'Tea under the Eaves', 'Tea by the Window'],
-      l: ['When it rains outside, step into the dry first.', 'Tea needs a moment to cool, and so do many things.', 'With both hands around something warm, the mind slows too.', 'Finish this cup, then think of the next thing.'],
+      l: ['However busy it is outside, the steam still rises slowly.', 'Tea needs a moment to cool, and so do many things.', 'With both hands around something warm, the mind slows too.', 'While this cup is unfinished, the next thing can wait.'],
       r: [
         "Some feelings do not need to be figured out or fixed right away. Like an afternoon shower, they only need time to finish falling. You have worked hard to keep pace with everyone around you; keeping today's strength for yourself is fine.",
         'It may be a long time since you did only one thing, without thinking of another even while drinking water. One thing at a time is not wasted time. Give yourself the length of a cup of tea.',
@@ -129,8 +142,8 @@ export default {
     },
     kite: {
       a: 'a kite',
-      n: ['Kite in Morning Wind', 'Kite on a Clear Day', 'Kite at Sundown', 'Kite among Stars'],
-      l: ['With the string in your hand, high or low, it can come back.', 'Let out a little line when there is wind, and hold it when there is none.', 'A kite need not fly highest; in the air it is already lovely.', 'Looking up toward where you want to go is a fine start.'],
+      n: ['Kite in Morning Wind', 'Kite on a Clear Day', 'Kite in the Evening Sky', 'Kite among Stars'],
+      l: ['With the string in your hand, high or low, it can come back.', 'With wind, the line runs out a little; without it, holding on is fine.', 'A kite need not fly highest; in the air it is already lovely.', 'Looking up toward where you want to go is a fine start.'],
       r: [
         'There may be something you want to do that has sat untouched. No need to decide yet; simply knowing what you want matters. You could write it down first.',
         'You are often busy keeping yourself steady and seldom let yourself look forward to anything. Hoping and staying grounded can go together, like a kite and the string in your hand. It is all right to let yourself wonder.',
@@ -142,7 +155,7 @@ export default {
     umbrella: {
       a: 'an umbrella',
       n: ['Morning Rain Umbrella', 'Rainy Day Umbrella', 'Umbrella at Dusk', 'Night Rain Umbrella', 'Umbrella under the Eaves'],
-      l: ['An umbrella cannot stop all the rain, but it gets you down the road.', 'On rainy days, walking slower is only right.', 'Getting a little wet is fine; you can dry off at home.', 'Someone once held an umbrella for you; hold one for yourself.'],
+      l: ['An umbrella cannot stop all the rain, but it gets you down the road.', 'On rainy days, walking slower comes naturally.', 'Getting a little wet is fine; you can dry off at home.', 'The hand that has held an umbrella for others can hold this one for itself.'],
       r: [
         'Several things may have come down at once lately, more than you can field. You do not have to catch every drop. Look after the small dry patch under the umbrella, and leave the rest until the rain eases.',
         'Asking for help may not come easily; doing it yourself seems quicker. Letting someone hold the umbrella now and then does not make you less capable. Thinking of one person you could ask is enough.',
@@ -154,7 +167,7 @@ export default {
     door: {
       a: 'a door',
       n: ['Door at Daybreak', 'Door Left Ajar', 'Door for Coming Home', 'Door with a Light On'],
-      l: ['A door opened a little is still open.', 'On days you would rather stay in, a closed door is good too.', 'Before going in, you can stand at the doorway a while.', 'Some doors are there so that you can come back.'],
+      l: ['A door opened a little is still open.', 'On days you would rather stay in, inside the door is a good place too.', 'Before going in, you can stand at the doorway a while.', 'Some doors are there so that you can come back.'],
       r: [
         'You may be weighing whether to begin something new. Time spent hesitating at the door is not wasted; it is getting ready. You can look inside first without walking in.',
         'You often leave the door open for others and seldom have a place where no one disturbs you. Closing the door to rest is not coldness. It is how you make sure you can come back.',
@@ -166,7 +179,7 @@ export default {
     mountain: {
       a: 'a mountain',
       n: ['Mountain at Sunrise', 'Mountain Far Off', 'Mountain at Sundown', 'Mountain at Night'],
-      l: ['A mountain that stays put is a kind of company.', 'Those who walk slowly get to see more of the mountain.', 'Leave the far-off for later and look at the stones by your feet.', 'When mist comes, the mountain is where it always was.'],
+      l: ['A mountain that stays put is a kind of company.', 'Those who walk slowly get to see more of the mountain.', 'The far-off is still far; the ground under your feet is already here.', 'When mist comes, the mountain is where it always was.'],
       r: [
         'There is a very steady part of you, and it is still there even when you have been shaken lately. Not seeing it clearly does not mean it is gone. When the mist thins, you can look again.',
         'What is in front of you may be as big as a mountain, with no obvious place to start. Every mountain is climbed from its foot, and the first step is usually small. Today, finding the foot is enough.',
@@ -190,7 +203,7 @@ export default {
     cat: {
       a: 'a cat',
       n: ['Morning Cat', 'Cat in the Sun', 'Cat at Dusk', 'Cat under the Moon', 'Cat under the Eaves', 'Cat at the Window', 'Cat on the Step'],
-      l: ['A cat sleeps when it wants to and owes no one an apology.', 'Having found a patch of sun, stay in it a while.', 'When you would rather be left alone, walking away is fine.', 'Sitting quietly is also doing something.'],
+      l: ['A cat sleeps when it wants to and owes no one an apology.', 'Having found a patch of sun, a cat simply stays.', 'When you would rather be left alone, walking away is fine.', 'Sitting quietly is also doing something.'],
       r: [
         'It may be a long time since you rested without a reason to give; stopping makes you feel you should be doing something. Rest does not have to be earned first. Being tired now is reason enough.',
         'You care whether others are comfortable and often give up your own seat first. Choosing the corner you like once in a while is not selfish. You are someone who needs looking after too.',

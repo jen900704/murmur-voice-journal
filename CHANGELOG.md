@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-09 (round 3): quieter cards, rarer windows, warm nights
+
+- The five-word card keeps a budget: one hero, one thing that holds it, and at most one small accent (the sun or the moon, or a companion, never both), with at least 35% of the picture left as quiet sky, wall or paper. Pebbles, the pot on the stairs and other second props are gone. Unit tests count and measure this on about 50,000 layouts.
+- Heroes are smaller and sit higher: birds, cups and cats no longer crowd the frame, and everything that stands free keeps 10px from the inner frame.
+- A window or an arch now comes up on fewer than 7 cards in 100, and a daytime window is one of seven rooms: open casements, a cup on the sill, a plant by a sash pushed open, the afternoon shadow, a desk, a window seat, light on the sill.
+- Tea looks different by the time of day: a sill with the sun low at dawn, a garden table in the afternoon (no steam), a sill at dusk, a small round table before bed.
+- A kite is large and near, on a short string held by Mumu or tied to a spool in the grass.
+- Night pictures always keep a warm light (the moon, a lantern, a lit window or door), and a companion appears at night only beside one. Doors and windows are open or lit.
+- The short lines on the card were read again in all four languages: 15 that directed ("finish this cup", "should", "first...") or spoke of a closed door were rewritten as observations. A test now reads every line for this; directives stay in the small step.
+- Ten daytime window names with their own lines, in Traditional Chinese, English, Japanese and Spanish (Simplified through the character map); each is used only when the picture has what it names (a cup, a plant, a desk, a seat, the afternoon shadow).
+- Pictures to share follow two fixed layouts: 3:4 with the card on the left and the slip on the right, 9:16 with the card on top and the slip under it, both inside a hairline frame 36px in, with the hanko, the wordmark and "this is an idea, not a prediction · date" at the foot.
+- Bedtime: the person's own postcard is no longer dimmed by the night filter; it shows its true colours on the night band, like the samples.
+- Font subsets rebuilt for the new text.
+
 ## 2026-12-09 (later): the card's pictures redrawn as scenes
 
 - The five-word card is now composed as one small scene. Every motif stands on, hangs from or grows out of something: cups and cats on a sill, lanterns from a house's eave or a leafy branch, keys lying on a sill, birds on a branch from the frame's edge (and about a third smaller, with a wing), bridges over a river, kites on a string in open sky, windows in a wall, doors in a small house with a path, steam only on a cup. When layers cannot stand together, the horizon or the companion gives way.
