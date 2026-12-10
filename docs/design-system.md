@@ -30,6 +30,15 @@ The five-word card 「五詞心籤」 (`js/oracle/`, 2026-12-08) is, by the owne
 
 - **Small type on the card itself**: the colophon is 9px and the date 10px. They are print on a card, not interface text; the rule "nothing under 12" holds everywhere else, including the caption under the card (12px).
 
+#### Five-word card: the tile on Today (2026-12-09)
+
+By the owner's request, so that a tired person can start without thinking of words. `todayCard` in `js/oracle/entry.js`, `.oc-tile` in `css/style.css`.
+
+- **Where.** Under the writing area and the tool row, never above them, on a first visit too. Not shown while the low-mood card is on the screen. No Mumu in it: Today's one Mumu is in the scene.
+- **What.** A neutral card (surface, a 1px `--control-line` edge, 14px padding): the card's back in miniature at 60 by 84 (5:7, sage with the jade sprout in its ring; paper, so it keeps its colours in the dark theme, turned down like the card), 五詞心籤 at 16/700, one muted 14px line, then two buttons side by side, 44px tall with 14px labels: 「直接抽一張」 (玉, white label) and 「我來寫五個詞」 (plain). They are smaller than the writing area's 54px button, which stays the one way forward on the screen. At narrow widths or with long labels the buttons stack.
+- **Motion.** The small card settles into place once per session (6px up, from a 6 degree lean to level, 700ms, `transform` and `opacity` only) and never loops. Nothing moves under reduced motion. This is the card's own exception; Today's signature is still Mumu's wave.
+- **A drawn card** says in one muted 14px line under the five chips that the words were chosen for the person, and the link beside the chips reads 「換成我的詞」. The words come from `js/oracle/pool.js`: concrete, everyday, gentle things, nothing about feelings, health, work, heights, edges, sharp things or the dark; `tests/oracle.test.mjs` reads every word.
+
 #### Five-word card: the budget (round 3, 2026-12-09)
 
 Round 2 anchored every motif; round 3 takes things away. `compose` settles the budget, `sceneLayout` reports it, and `tests/oracle.test.mjs` measures it on about 50,000 layouts.

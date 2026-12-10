@@ -8,6 +8,10 @@
 //            share, then a few ideas for the same words (js/inspire/recommend.js)
 //   gallery  the saved cards, kept on this device
 //
+// 「直接抽一張」 on Today skips the input: five words are drawn from the hand-picked list in
+// js/oracle/pool.js, the card is turned over as usual, and one line says the words were chosen
+// for the person, with a way to put their own in (2026-12-09).
+//
 // The words stay on the device. They are kept only when the person saves a card (the setting
 // `oracleCards`: words, seed, date and the language the card was drawn in, at most 60; they
 // travel with the backup file, js/oracle/entry.js), and never go into a link. On the person's
@@ -28,6 +32,7 @@ import { wordSlots } from '../inspire/word-input.js';
 import { cardSpec, cardText, loadBank, WORDS } from './card.js';
 import { faceSvg, backSvg, shareSvg } from './art.js';
 import { CARD_LANGS } from './entry.js';
+import { autoWords, newAutoSeed } from './pool.js';
 
 const S = {
   'zh-TW': {
@@ -45,6 +50,9 @@ const S = {
     stays: '這五個詞只留在這台裝置上，按下儲存才會記住。',
     yourWords: '你的五個詞',
     again: '改詞',
+    autoNote: '這五個詞是替你選的。',
+    autoWords: '替你選的五個詞',
+    swap: '換成我的詞',
     reading: '解籤',
     step: '今日小步',
     save: '儲存卡片',
@@ -93,6 +101,9 @@ const S = {
     stays: 'The five words stay on this device, and are kept only if you save the card.',
     yourWords: 'Your five words',
     again: 'Change the words',
+    autoNote: 'These five words were chosen for you.',
+    autoWords: 'Five words chosen for you',
+    swap: 'Use my own words',
     reading: 'Reading',
     step: 'A small step today',
     save: 'Save card',
@@ -154,7 +165,7 @@ const stamp = () => {
 };
 
 export function createOracleView({ h, getLang, db, openSheet, toast, setCount = () => {} }) {
-  const st = { stage: 'input', words: [], card: null, saved: [], busy: false, need: 0, risk: null, soft: null, slots: null, failed: false, fresh: false, picks: [], sharing: false, from: 'input', shareOpen: false, shareWords: false };
+  const st = { stage: 'input', words: [], card: null, saved: [], busy: false, need: 0, risk: null, soft: null, slots: null, failed: false, fresh: false, picks: [], sharing: false, from: 'input', shareOpen: false, shareWords: false, autoSeed: -1 };
   const lang = () => getLang();
   const L = () => S[lang()] || S.en;
 
@@ -200,6 +211,7 @@ export function createOracleView({ h, getLang, db, openSheet, toast, setCount = 
     st.need = 0;
     st.failed = false;
     st.fresh = false;
+    if (stage === 'auto') return drawForMe();
     if (stage === 'gallery') {
       st.thumbs = await thumbs();
       st.stage = 'gallery';
@@ -211,6 +223,26 @@ export function createOracleView({ h, getLang, db, openSheet, toast, setCount = 
     openSheet(body);
     loadLexicons([lexLang(lang())]).catch(() => {});
     loadBank(lexLang(lang())).catch(() => {});
+  }
+
+  // 「直接抽一張」: five words from the hand-picked list, read by the same safety check as typed
+  // words, then the usual card. Each draw has its own seed, so the same seed gives the same
+  // five words and the next draw gives others. If the card cannot be made, the input opens.
+  async function drawForMe() {
+    st.autoSeed = newAutoSeed(st.autoSeed);
+    const words = autoWords(lang(), st.autoSeed);
+    st.soft = null;
+    st.risk = null;
+    st.from = 'input';
+    const ok = words.length === WORDS && !checkRisk(words.join('，')).risk && !words.some((w) => checkRisk(w).risk || holdsBack(w));
+    if (ok) {
+      st.words = words;
+      await show(words, 0, () => openSheet(body), { auto: true });
+      if (!st.failed) return;
+    }
+    st.card = null;
+    st.stage = 'input';
+    openSheet(body);
   }
 
   async function shuffle() {
@@ -246,11 +278,12 @@ export function createOracleView({ h, getLang, db, openSheet, toast, setCount = 
     }
   }
 
-  async function show(words, seed, rerender, { reveal = true } = {}) {
+  async function show(words, seed, rerender, { reveal = true, auto = false } = {}) {
     st.busy = true;
     st.failed = false;
     try {
       const card = await build(words, seed);
+      if (auto) card.auto = true;
       st.card = card;
       st.shareOpen = false;
       st.shareWords = false;
@@ -271,7 +304,7 @@ export function createOracleView({ h, getLang, db, openSheet, toast, setCount = 
     } catch (_) {
       st.busy = false;
       st.failed = true;
-      rerender();
+      if (!auto) rerender();
     }
   }
 
@@ -303,7 +336,7 @@ export function createOracleView({ h, getLang, db, openSheet, toast, setCount = 
     const c = st.card;
     if (!c) return;
     if (isSaved(c)) st.saved = st.saved.filter((x) => !sameCard(x, c.words, c.seed));
-    else st.saved = [{ id: `${Date.now().toString(36)}-${c.seed}`, words: c.words, seed: c.seed, at: c.at || Date.now(), lang: c.lang }, ...st.saved].slice(0, MAX_SAVED);
+    else st.saved = [{ id: `${Date.now().toString(36)}-${c.seed}`, words: c.words, seed: c.seed, at: c.at || Date.now(), lang: c.lang, ...(c.auto ? { auto: true } : {}) }, ...st.saved].slice(0, MAX_SAVED);
     keep();
     st.fresh = false;
     rerender();
@@ -430,11 +463,15 @@ export function createOracleView({ h, getLang, db, openSheet, toast, setCount = 
       h(
         'div',
         { class: 'ideas-receipt' },
-        h('ul', { class: 'ideas-chips', 'aria-label': L().yourWords }, c.words.map((w, i) => h('li', { class: 'ideas-chip', 'data-word': String(i % 5) }, w))),
+        h('ul', { class: 'ideas-chips', 'aria-label': c.auto ? L().autoWords : L().yourWords }, c.words.map((w, i) => h('li', { class: 'ideas-chip', 'data-word': String(i % 5) }, w))),
         st.from === 'gallery'
           ? h('button', { type: 'button', class: 'link', 'data-key': 'oc-back-gallery', onclick: () => openGallery(rerender) }, L().galleryTitle)
-          : h('button', { type: 'button', class: 'link', 'data-key': 'oc-again', onclick: () => ((st.stage = 'input'), rerender()) }, L().again)
+          : c.auto
+            ? h('button', { type: 'button', class: 'link', 'data-key': 'oc-swap', onclick: () => ((st.words = c.words.slice()), (st.stage = 'input'), rerender()) }, L().swap)
+            : h('button', { type: 'button', class: 'link', 'data-key': 'oc-again', onclick: () => ((st.stage = 'input'), rerender()) }, L().again)
       ),
+      // drawn for the person: say so plainly
+      c.auto ? h('p', { class: 'muted small oc-auto-note', 'data-key': 'oc-auto-note' }, L().autoNote) : null,
       st.soft ? softLine(h, lang(), st.soft) : null,
       stage(c),
       h('p', { class: 'small oc-not', 'data-key': 'oc-not' }, L().notFortune),
@@ -442,7 +479,7 @@ export function createOracleView({ h, getLang, db, openSheet, toast, setCount = 
         'div',
         { class: 'oc-actions' },
         h('button', { type: 'button', class: 'btn primary oc-save', 'data-key': 'oc-save', 'aria-pressed': on ? 'true' : 'false', onclick: () => toggleSave(rerender) }, on ? L().saved : L().save),
-        h('button', { type: 'button', class: 'btn oc-redraw', 'data-key': 'oc-redraw', onclick: () => show(c.words, c.seed + 1, rerender) }, L().redraw)
+        h('button', { type: 'button', class: 'btn oc-redraw', 'data-key': 'oc-redraw', onclick: () => show(c.words, c.seed + 1, rerender, { auto: !!c.auto }) }, L().redraw)
       ),
       // one quiet action for the picture; the two sizes and the words' box open under it
       h('button', { type: 'button', class: 'link oc-share-open', 'data-key': 'oc-share-open', 'aria-expanded': st.shareOpen ? 'true' : 'false', 'aria-controls': 'oc-share-panel', onclick: () => ((st.shareOpen = !st.shareOpen), rerender()) }, L().shareTitle),
@@ -467,7 +504,9 @@ export function createOracleView({ h, getLang, db, openSheet, toast, setCount = 
     const out = [];
     for (const s of st.saved) {
       try {
-        out.push({ saved: s, card: await build(s.words, s.seed, { cardLang: s.lang, at: s.at }) });
+        const card = await build(s.words, s.seed, { cardLang: s.lang, at: s.at });
+        if (s.auto === true) card.auto = true;
+        out.push({ saved: s, card });
       } catch (_) {
         /* a card that cannot be drawn now is left out of the grid, not deleted */
       }

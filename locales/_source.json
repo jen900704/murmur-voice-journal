@@ -10184,6 +10184,14 @@
   "zh": "改詞",
   "en": "Change the words"
  },
+ "oracle.autoNote": {
+  "zh": "這五個詞是替你選的。",
+  "en": "These five words were chosen for you."
+ },
+ "oracle.autoWords": {
+  "zh": "替你選的五個詞",
+  "en": "Five words chosen for you"
+ },
  "oracle.back": {
   "zh": "回到五個詞",
   "en": "Back to the five words"
@@ -10386,6 +10394,10 @@
   "zh": "今日小步",
   "en": "A small step today"
  },
+ "oracle.swap": {
+  "zh": "換成我的詞",
+  "en": "Use my own words"
+ },
  "oracle.title": {
   "zh": "五詞心籤",
   "en": "Five-word card"
@@ -10417,9 +10429,17 @@
   "zh": "五詞心籤",
   "en": "Five-word card"
  },
- "oracleEntry.today": {
-  "zh": "五詞心籤：寫五個詞，抽一張卡片",
-  "en": "Five-word card: write five words, draw a card"
+ "oracleEntry.todayDraw": {
+  "zh": "直接抽一張",
+  "en": "Draw one for me"
+ },
+ "oracleEntry.todaySub": {
+  "zh": "不用想，先抽一張看看。",
+  "en": "No need to think. Draw one and see."
+ },
+ "oracleEntry.todayWrite": {
+  "zh": "我來寫五個詞",
+  "en": "Write five words"
  },
  "paths.cards.cards.boat.q": {
   "zh": "如果船上只放得下三樣在乎的事，要帶哪三樣？",

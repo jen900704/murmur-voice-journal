@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-09 (evening): draw a card without typing, from Today
+
+- Today has a small tile for the five-word card under the writing area and the tools, on a first visit too: the card's back in miniature, the name, and two buttons. 「直接抽一張」 draws five words for a person who is too tired to think of any and shows the whole card with its reading, small step and ideas. 「我來寫五個詞」 opens the five slips as before. The tile is not shown while the low-mood card is on the screen.
+- The drawn words come from a hand-picked list of gentle, concrete, everyday words (`js/oracle/pool.js`: more than 360 each in Traditional Chinese, English, Japanese and Spanish; Simplified through the character map). Every word passes the safety check and the stricter reading, and a draw takes five words from five different families. A unit test reads the whole list and checks that 50 draws give at least 45 different cards.
+- A card drawn this way says in one small line that the words were chosen for the person, shows the five words, and offers 「換成我的詞」, which opens the slips filled with those words. It saves, redraws and makes a picture like any other card, and a saved one keeps the line.
+- The small card on the tile settles into place once a session, only when motion is allowed.
+
 ## 2026-12-09 (round 3): quieter cards, rarer windows, warm nights
 
 - The five-word card keeps a budget: one hero, one thing that holds it, and at most one small accent (the sun or the moon, or a companion, never both), with at least 35% of the picture left as quiet sky, wall or paper. Pebbles, the pot on the stairs and other second props are gone. Unit tests count and measure this on about 50,000 layouts.

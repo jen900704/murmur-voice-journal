@@ -6,7 +6,9 @@ import { setFetcher, loadLexicons, themesFor, offerWords } from '../js/inspire/w
 import { cardSpec, cardText, loadBank, faceKey, textKey, nameTags, THEME_IDS, WORDS } from '../js/oracle/card.js';
 import { faceSvg, artSvg, backSvg, shareSvg, sceneLayout, SHARE, ROOMS, compose, frameOf, colophonText, turn, MOTIF_NAMES, HERO_NAMES, TIMES, HORIZONS, FRAMES, LINE_EMS, PLATE_H, wrapLine, ems } from '../js/oracle/art.js';
 import { cleanSavedCards, mergeSavedCards, MAX_SAVED_CARDS } from '../js/oracle/entry.js';
-import { checkRisk } from '../js/safety.js';
+import { checkRisk, holdsBack } from '../js/safety.js';
+import { cleanWord } from '../js/inspire/words.js';
+import { POOL, poolWords, autoWords, newAutoSeed, AUTO_SEEDS } from '../js/oracle/pool.js';
 import { toSimplified } from '../js/zh-t2s.js';
 
 const root = new URL('../', import.meta.url);
@@ -562,4 +564,63 @@ const agree = {};
   for (const m of Object.values(es.motifs)) for (const text of [...m.l, ...m.r, ...m.s]) assert.ok(!/\b(?:est[áa]s?|estar|sentirse|parecer|estés) (?:listo|sentado|cansado|quieto|atascado|mojado|acostumbrado|tranquilo|completo|vivo|solo)\b|más tranquilo\b/i.test(text), `es: "${text}" assumes a gender`);
 }
 
-console.log(`oracle: ${MOTIF_NAMES.length} motifs; ${sceneCount} scenes composed, ${stageCount} kinds of setting; budget, margins and night light measured on ${budgetCount} layouts (least quiet ${(quietLeast * 100).toFixed(1)}%), windows and companions per 2000 ${JSON.stringify(budget)}; bank per language ${JSON.stringify(sizes.zh)}; distinct of 50 [faces, texts, pictures] ${JSON.stringify(distinct)}; name and picture agree ${JSON.stringify(agree)}`);
+// ----- 「直接抽一張」: the hand-picked words and the draws made from them (js/oracle/pool.js) -----
+const poolSizes = {};
+const autoDistinct = {};
+{
+  assert.deepEqual(Object.keys(POOL).sort(), ['en', 'es', 'ja', 'zh'], 'a list for each written language; zh-CN reads the Traditional one through the map');
+  for (const lang of ['zh-TW', 'zh-CN', 'en', 'ja', 'es']) {
+    const all = poolWords(lang);
+    const set = new Set(all);
+    poolSizes[lang] = set.size;
+    assert.ok(set.size >= 300, `${lang}: at least 300 different words to draw from (${set.size})`);
+    assert.equal(set.size, all.length, `${lang}: no word is listed twice`);
+    for (const w of all) {
+      const r = checkRisk(w);
+      assert.ok(!r.risk && !r.soft && !holdsBack(w), `${lang}: "${w}" passes the safety check and the stricter reading`);
+      assert.equal(cleanWord(w), w, `${lang}: "${w}" is already as a slip would keep it`);
+      assert.ok([...w].length <= 24 && !/[\s\u2014]/.test(w), `${lang}: "${w}" is one short word`);
+    }
+    // the same seed gives the same five words
+    assert.deepEqual(autoWords(lang, 7), autoWords(lang, 7));
+    const cards = new Set();
+    const sets = new Set();
+    for (let seed = 0; seed < 50; seed++) {
+      const words = autoWords(lang, seed);
+      assert.equal(words.length, WORDS);
+      assert.equal(new Set(words).size, WORDS, `${lang}: five different words in one draw`);
+      for (const w of words) assert.ok(set.has(w), `${lang}: "${w}" comes from the list`);
+      assert.ok(!checkRisk(words.join('，')).risk && !holdsBack(words.join('，')), `${lang}: the five words together pass too`);
+      assert.equal(cleanSavedCards([{ words, seed: 0, at: 1, lang, auto: true }]).length, 1, `${lang}: a drawn card can be saved`);
+      const sp = spec(words, 0, lang === 'zh-CN' ? 'zh-TW' : lang);
+      // the card can be drawn
+      assert.ok(faceSvg(sp, { name: 'x', line: 'y', seal: '', label: 'z', date: '12.09', words }, { width: 310 }).startsWith('<svg'));
+      cards.add(faceKey(sp));
+      sets.add(words.join(' '));
+    }
+    autoDistinct[lang] = [sets.size, cards.size];
+    assert.ok(sets.size >= 45 && cards.size >= 45, `${lang}: 50 draws give at least 45 different cards (${sets.size} sets of words, ${cards.size} cards)`);
+  }
+  // every family of words can be reached, and a draw takes five different families
+  for (const [key, groups] of Object.entries(POOL)) {
+    assert.ok(groups.length >= 20, `${key}: enough families of words`);
+    const lang = key === 'zh' ? 'zh-TW' : key;
+    for (let seed = 0; seed < 200; seed++) {
+      const fams = autoWords(lang, seed).map((w) => groups.findIndex((g) => g.includes(w)));
+      assert.equal(new Set(fams).size, WORDS, `${key}: seed ${seed} draws from five families`);
+    }
+  }
+  // a new draw never repeats the seed just used
+  assert.equal(newAutoSeed(5, () => 5 / AUTO_SEEDS), 6);
+  assert.equal(newAutoSeed(AUTO_SEEDS - 1, () => (AUTO_SEEDS - 1) / AUTO_SEEDS), 0);
+  for (let i = 0; i < 100; i++) {
+    const s = newAutoSeed(i);
+    assert.ok(Number.isInteger(s) && s >= 0 && s < AUTO_SEEDS && s !== i);
+  }
+  // a saved card remembers that its words were drawn for the person, and nothing else that is new
+  const kept = cleanSavedCards([{ words: autoWords('en', 1), seed: 0, at: 1, lang: 'en', auto: true, extra: 'x' }, { words: autoWords('en', 2), seed: 0, at: 2, lang: 'en', auto: 'yes' }]);
+  assert.equal(kept[0].auto, true);
+  assert.ok(!('extra' in kept[0]) && !('auto' in kept[1]));
+}
+
+console.log(`oracle: ${MOTIF_NAMES.length} motifs; ${sceneCount} scenes composed, ${stageCount} kinds of setting; budget, margins and night light measured on ${budgetCount} layouts (least quiet ${(quietLeast * 100).toFixed(1)}%), windows and companions per 2000 ${JSON.stringify(budget)}; bank per language ${JSON.stringify(sizes.zh)}; distinct of 50 [faces, texts, pictures] ${JSON.stringify(distinct)}; name and picture agree ${JSON.stringify(agree)}; words to draw ${JSON.stringify(poolSizes)}, distinct of 50 draws [words, cards] ${JSON.stringify(autoDistinct)}`);

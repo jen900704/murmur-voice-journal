@@ -654,8 +654,9 @@ function viewToday() {
   // at it. One Mumu per screen: the one in the scene, asleep in the evening.
   add(wrap, composerHero(true, firstVisit, onSheet));
   if (idle) add(wrap, toolRow(lowCard));
-  // a quiet way to the five-word card, under the writing area; not on a first visit or beside the low-mood card
-  if (idle && !firstVisit && !lowCard) add(wrap, oracle.todayLink());
+  // the five-word card's tile, under the writing area and the tools, for everyone including a
+  // first visit: draw one without typing, or write five words. Not beside the low-mood card.
+  if (idle && !lowCard) add(wrap, oracle.todayCard());
   return wrap;
 }
 

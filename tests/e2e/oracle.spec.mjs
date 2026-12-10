@@ -311,32 +311,108 @@ test('the picture to share: 1080 by 1920 and 1080 by 1440, without the words', a
   await expect(key(page, 'oc-share-words')).not.toBeChecked();
 });
 
-test('Today has one quiet line to the card, under the writing area; 換角度 keeps its main button first', async ({ page }) => {
+// Today on a first visit, past the welcome note if there is one
+async function openToday(page) {
   await page.goto('/');
   await page.locator('.prompt-text').waitFor();
   const w = key(page, 'welcome-close');
   if (await w.count()) await w.click();
-  // not on a first visit
-  await expect(key(page, 'today-oracle')).toHaveCount(0);
-  await page.evaluate(
+  await key(page, 'today-oracle-card').waitFor();
+}
+
+test('Today: 「直接抽一張」 draws five words for the person and shows the whole card; it saves, redraws and lets them put their own words in', async ({ page }) => {
+  await openToday(page);
+  // shown on a first visit too, under the writing area, with the help button and the composer untouched
+  const tile = key(page, 'today-oracle-card');
+  await expect(tile).toBeVisible();
+  await expect(tile.locator('.oc-tile-title')).toHaveText('五詞心籤');
+  expect((await tile.boundingBox()).y).toBeGreaterThan((await page.locator('.hero-ticket').boundingBox()).y);
+  expect((await tile.boundingBox()).y).toBeGreaterThan((await key(page, 'composer').boundingBox()).y + (await key(page, 'composer').boundingBox()).height - 1);
+  await expect(page.locator('#brand-help')).toBeVisible();
+  await expect(page.locator('.view.today .mumu-svg')).toHaveCount(1);
+  // the card's back in miniature is 5:7
+  const art = await tile.locator('.oc-tile-art').boundingBox();
+  expect(Math.abs(art.width / art.height - 5 / 7)).toBeLessThan(0.01);
+  for (const k of ['today-oracle-draw', 'today-oracle']) expect((await key(page, k).boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await expect(key(page, 'today-oracle-draw')).toHaveText('直接抽一張');
+  await expect(key(page, 'today-oracle')).toHaveText('我來寫五個詞');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+
+  // one tap, no typing: the card, its reading, the small step and the ideas
+  await key(page, 'today-oracle-draw').click();
+  await key(page, 'oc-result').waitFor();
+  await expect(key(page, 'oc-auto-note')).toHaveText('這五個詞是替你選的。');
+  await expect(page.locator('.ideas-chip')).toHaveCount(5);
+  const words = await page.locator('.ideas-chip').allTextContents();
+  expect(new Set(words).size).toBe(5);
+  const pool = await page.evaluate(async () => (await import('./js/oracle/pool.js')).poolWords('zh-TW'));
+  for (const w of words) expect(pool).toContain(w);
+  await expect(key(page, 'oc-reading')).not.toBeEmpty();
+  await expect(key(page, 'oc-step')).not.toBeEmpty();
+  await expect(key(page, 'oc-not')).toHaveText('這是靈感，不是預言。');
+  await expect(page.locator('#oc-ideas .rec-slip')).toHaveCount(4);
+  await expect(key(page, 'oc-result')).toHaveAttribute('data-seed', '0');
+  await page.waitForTimeout(1500);
+  expect(await axe(page)).toEqual([]);
+
+  // saved like any card, and the saved card still says its words were drawn
+  await key(page, 'oc-save').click();
+  await expect(key(page, 'oc-save')).toHaveAttribute('aria-pressed', 'true');
+  const stored = await page.evaluate(
     () =>
       new Promise((resolve) => {
         const q = indexedDB.open('murmur');
         q.onsuccess = () => {
-          const t = q.result.transaction('settings', 'readwrite');
-          t.objectStore('settings').put(true, 'welcomed');
-          t.oncomplete = resolve;
+          const r = q.result.transaction('settings').objectStore('settings').get('oracleCards');
+          r.onsuccess = () => resolve(r.result);
         };
       })
   );
-  await page.reload();
-  await page.locator('.prompt-text').waitFor();
+  expect(stored).toHaveLength(1);
+  expect(stored[0].words).toEqual(words);
+  expect(stored[0].auto).toBe(true);
+  // the picture to share and another card, as usual
+  await key(page, 'oc-share-open').click();
+  await expect(key(page, 'oc-share-tall')).toBeVisible();
+  await key(page, 'oc-redraw').click();
+  await expect(key(page, 'oc-result')).toHaveAttribute('data-seed', '1');
+  await expect(page.locator('.ideas-chip')).toHaveText(words);
+  await expect(key(page, 'oc-auto-note')).toBeVisible();
+
+  // 換成我的詞: the five slips, filled with the drawn words and ready to change
+  await key(page, 'oc-swap').click();
+  await page.locator('.word-slots.oc-slots').waitFor();
+  for (let i = 0; i < 5; i++) await expect(key(page, `word-${i}`)).toHaveValue(words[i]);
+  await page.fill('[data-key="word-2"]', '貓');
+  await key(page, 'oc-go').click();
+  await key(page, 'oc-result').waitFor();
+  await expect(key(page, 'oc-result')).toHaveAttribute('data-hero', 'cat');
+  // now they are the person's own words
+  await expect(key(page, 'oc-auto-note')).toHaveCount(0);
+  await expect(key(page, 'oc-again')).toBeVisible();
+});
+
+test('Today: each 「直接抽一張」 draws other words, and reduced motion gets the finished card', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openToday(page);
+  // nothing moves on the tile
+  expect(await page.locator('.oc-tile-art svg').evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
+  const seen = new Set();
+  for (let i = 0; i < 3; i++) {
+    await key(page, 'today-oracle-draw').click();
+    await key(page, 'oc-result').waitFor();
+    await expect(page.locator('.oc-back')).toHaveCount(0);
+    seen.add((await page.locator('.ideas-chip').allTextContents()).join(' '));
+    await page.keyboard.press('Escape');
+    await expect(page.locator('[data-testid="oracle"]')).toHaveCount(0);
+  }
+  expect(seen.size).toBe(3);
+});
+
+test('Today: 「我來寫五個詞」 opens the five slips; 換角度 keeps its main button first', async ({ page }) => {
+  await openToday(page);
   const link = key(page, 'today-oracle');
   await expect(link).toBeVisible();
-  const linkY = (await link.boundingBox()).y;
-  const composerY = (await page.locator('.hero-ticket').boundingBox()).y;
-  expect(linkY).toBeGreaterThan(composerY);
-  expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
   await link.click();
   await page.locator('.word-slots.oc-slots').waitFor();
   // 換角度: the entry comes after the start button and the tiles
@@ -357,6 +433,52 @@ test('Today has one quiet line to the card, under the writing area; 換角度 ke
     .toBe(true);
   await expect(page.getByTestId('lens-tile-ideas')).toBeVisible();
 });
+
+test('Today: the card tile steps aside while the low-mood card is showing', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-11-24T14:30:00+08:00') });
+  await openToday(page);
+  await expect(key(page, 'today-oracle-card')).toBeVisible();
+  await key(page, 'silent-checkin').click();
+  await key(page, 'mood-2').click();
+  await key(page, 'save').click();
+  await expect(page.locator('.low-card')).toBeVisible();
+  await expect(key(page, 'today-oracle-card')).toHaveCount(0);
+  await expect(key(page, 'today-oracle-draw')).toHaveCount(0);
+});
+
+for (const [lang, title, drawLabel, writeLabel, autoNote] of [
+  ['en', 'Five-word card', 'Draw one for me', 'Write five words', 'These five words were chosen for you.'],
+  ['ja', '五つのことば札', 'おまかせで一枚ひく', '五つのことばを書く', 'この五つのことばは、あなたのために選んだものです。'],
+  ['es', 'Carta de cinco palabras', 'Sacar una al azar', 'Escribir cinco palabras', 'Estas cinco palabras se eligieron para ti.'],
+  ['zh-CN', '五词心签', '直接抽一张', '我来写五个词', '这五个词是替你选的。'],
+]) {
+  test.describe(`${lang} tile`, () => {
+    test.use({ locale: lang });
+    test(`Today's tile in ${lang}: its own copy, and a draw from that language's words`, async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 640 });
+      await openToday(page);
+      await expect(page.locator('.oc-tile-title')).toHaveText(title);
+      await expect(key(page, 'today-oracle-draw')).toHaveText(drawLabel);
+      await expect(key(page, 'today-oracle')).toHaveText(writeLabel);
+      // at 320px nothing spills out of the tile or the page
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+      const box = await key(page, 'today-oracle-card').boundingBox();
+      for (const k of ['today-oracle-draw', 'today-oracle']) {
+        const b = await key(page, k).boundingBox();
+        expect(b.x).toBeGreaterThanOrEqual(box.x);
+        expect(b.x + b.width).toBeLessThanOrEqual(box.x + box.width + 0.5);
+        expect(await key(page, k).evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+      }
+      await key(page, 'today-oracle-draw').click();
+      await key(page, 'oc-result').waitFor();
+      await expect(key(page, 'oc-auto-note')).toHaveText(autoNote);
+      const words = await page.locator('.ideas-chip').allTextContents();
+      const pool = await page.evaluate(async (l) => (await import('./js/oracle/pool.js')).poolWords(l), lang);
+      for (const w of words) expect(pool).toContain(w);
+      await expect(key(page, 'oc-reading')).not.toBeEmpty();
+    });
+  });
+}
 
 for (const [lang, words, note, hero] of [
   ['en', ['night', 'sea', 'cat', 'friend', 'wind'], 'This is an idea, not a prediction.', 'cat'],
@@ -411,7 +533,7 @@ test('the app shell does not load the card until a door is opened', async ({ pag
   await page.goto('/#lens');
   await page.getByTestId('lens-tile-oracle').waitFor();
   expect(seen.some((p) => p.endsWith('/js/oracle/entry.js'))).toBe(true);
-  expect(seen.filter((p) => /\/js\/oracle\/(art|card|oracle-view|bank-)/.test(p))).toEqual([]);
+  expect(seen.filter((p) => /\/js\/oracle\/(art|card|oracle-view|pool|bank-)/.test(p))).toEqual([]);
   await page.getByTestId('lens-tile-oracle').click();
   await page.locator('.word-slots.oc-slots').waitFor();
   await draw(page);
