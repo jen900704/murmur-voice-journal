@@ -2674,15 +2674,18 @@ h3.sub {
 .sheet-body > .postcard {
   margin: var(--s4) 0 20px;
 }
-:root.night-mode .postcard svg,
+/* The postcard itself is a printed thing and keeps its true colours on the night band, like
+   the samples (round 3, 2026-12-09): only the small thumbnails in the journal are softened. */
 :root.night-mode .night-thumb svg {
   filter: brightness(0.88) saturate(0.9);
 }
 @media (prefers-color-scheme: dark) {
-  .postcard svg,
   .night-thumb svg {
     filter: brightness(0.88) saturate(0.9);
   }
+}
+.postcard svg {
+  filter: none;
 }
 
 /* ---------- playback orb: the calm orb's light, breathing slowly ---------- */

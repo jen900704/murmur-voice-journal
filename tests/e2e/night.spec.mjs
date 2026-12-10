@@ -34,6 +34,8 @@ test('bedtime ritual: worry, kind thing, track, postcard; appears in nights and 
   await page.locator('[data-key="track-acceptance"]').click();
   await expect(page.locator('.view.night.playing')).toBeVisible();
   await expect(page.locator('.postcard svg')).toBeVisible({ timeout: 20_000 });
+  // the postcard keeps its true colours on the night band: no dimming filter on the card itself
+  expect(await page.locator('.postcard svg').first().evaluate((el) => getComputedStyle(el).filter)).toBe('none');
   await expect(page.locator('.postcard')).toContainText('下班後去買了喜歡的麵包');
   await page.locator('[data-key="night-done"]').click();
   await flowSettled(page);
