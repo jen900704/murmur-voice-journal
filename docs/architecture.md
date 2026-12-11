@@ -202,7 +202,7 @@ Three to five free-association words become a short list of things to do. Four s
 - `js/inspire/reasons.js`: why an idea was picked, in words: six phrasings or more for each relation between a word and an idea (its theme, its name, several words, a word not known yet) and one for each kind of idea, never the same phrasing twice in one list.
 - `js/inspire/ideas-view.js`: the sheet. The words go through `checkRisk` first; a match shows help lines and no ideas. Nothing is stored except ideas the person saves (ids only, the `ideasSaved` setting).
 
-`js/links.js` builds every link that leaves the app: Wikipedia articles and searches made from fixed names in the app's data, never from anything typed. `tools/check-links.mjs` lists and checks them; `tests/links.test.mjs` holds the rules.
+`js/links.js` builds every link that leaves the app. Recommendation links are whole addresses written in the data (`data/recs-links.json`, `data/ideas/links.json`): an official site, a trailer, a publisher's page, a recipe or a how-to, never an encyclopedia or a search page, and never anything typed. `tools/check-links.mjs` lists and checks them; `tests/links.test.mjs` holds the rules.
 
 ### Language mirror
 

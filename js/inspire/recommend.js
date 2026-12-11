@@ -28,6 +28,8 @@ let DATA = null;
 export async function loadIdeas() {
   if (DATA) return DATA;
   const raw = await fetchJson('./data/ideas/items.json');
+  // checked pages for some ideas (data/ideas/links.json); without the file no idea has a link
+  const out = await Promise.resolve().then(() => fetchJson('./data/ideas/links.json')).then((j) => j.links || {}).catch(() => ({}));
   const count = new Map();
   const items = raw.items.map(([g, n, en, zh, ja, es, extra]) => {
     const group = raw.groups[g];
@@ -36,7 +38,7 @@ export async function loadIdeas() {
     const title = {};
     for (const k of ['en', 'zh', 'ja', 'es']) title[k] = group.frame ? group.frame[k].replace('{x}', term[k]) : term[k];
     for (const t of new Set([...own, ...group.themes])) count.set(t, (count.get(t) || 0) + 1);
-    return { id: `${group.id}-${n}`, group: group.id, cat: group.cat, set: group.set, energy: group.energy, link: !!group.link, own, base: group.themes.filter((t) => !own.includes(t)), title, term: group.link ? term : null };
+    return { id: `${group.id}-${n}`, group: group.id, cat: group.cat, set: group.set, energy: group.energy, link: !!group.link, links: out[`${group.id}-${n}`] || null, own, base: group.themes.filter((t) => !own.includes(t)), title, term: group.link ? term : null };
   });
   // a theme few ideas carry says more than one many carry: between 0.75 and 1.35
   const max = Math.max(...count.values());

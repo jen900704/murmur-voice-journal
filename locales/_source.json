@@ -3174,8 +3174,8 @@
   "en": "One kind thing for yourself"
  },
  "extras.text.linkNote": {
-  "zh": "點作品名稱會開維基百科的頁面。",
-  "en": "A title opens its Wikipedia page."
+  "zh": "有連結記號的作品名稱，會開它的官方網站、預告片，或出版社、書店的頁面。",
+  "en": "A title with an arrow opens its official site, a trailer, or its publisher's or a bookshop's page."
  },
  "extras.text.lowBody": {
   "zh": "你之前寫下的、對自己好的事：",
@@ -4566,8 +4566,8 @@
   "en": "Whatever comes up: a thing, a mood, a colour."
  },
  "ideas.linkNote": {
-  "zh": "有連結記號的項目會開維基百科，只帶那個項目的名稱。",
-  "en": "An idea with an arrow opens Wikipedia, with only that idea's name."
+  "zh": "有連結記號的項目會開一個可以看、讀、聽或跟著做的網頁。",
+  "en": "An idea with an arrow opens a page to watch, read, listen to or follow along with."
  },
  "ideas.loading": {
   "zh": "正在翻紙條……",

@@ -11,7 +11,7 @@
 import { loc } from '../locale.js';
 import { checkRisk, softOnly, softLine, helpList } from '../safety.js';
 import { lineIcon, icon } from '../icons.js';
-import { outLink, outLabel, wikiSearchUrl, bareName } from '../links.js';
+import { dataLink, bareName } from '../links.js';
 import { loadLexicons, lexLang, offerWords, themeLabel, MIN_WORDS, MAX_WORDS } from './words.js';
 import { prepare, recommend, ideaTitle, ideaTerm, catLabel, loadIdeas, ideaById } from './recommend.js';
 import { wordSlots } from './word-input.js';
@@ -39,7 +39,7 @@ const S = {
     again: '重新抽詞',
     more: '再推薦一次',
     note: '這是靈感，不是處方。挑一個有感覺的就好，都不做也可以。',
-    linkNote: '有連結記號的項目會開維基百科，只帶那個項目的名稱。',
+    linkNote: '有連結記號的項目會開一個可以看、讀、聽或跟著做的網頁。',
     newNote: (words) => `${words}我還不認識，所以先各給一個隨機的方向。換個說法會更準。`,
     save: '存起來',
     saved: '已存下',
@@ -73,7 +73,7 @@ const S = {
     again: 'Change the words',
     more: 'More ideas',
     note: 'These are ideas, not a prescription. Pick one that pulls at you, or none.',
-    linkNote: 'An idea with an arrow opens Wikipedia, with only that idea\'s name.',
+    linkNote: 'An idea with an arrow opens a page to watch, read, listen to or follow along with.',
     newNote: (words) => `${words} is new to me, so it got a direction at random. Another word for it would be closer.`,
     save: 'Save',
     saved: 'Saved',
@@ -223,9 +223,9 @@ export function createIdeas({ h, getLang, db, openSheet, closeSheet, toast, open
   function lookUp(item) {
     const term = ideaTerm(item, lang());
     if (!term) return null;
-    const name = bareName(term);
-    // the link is made from the idea's own name only, never from the person's words
-    return outLink(h, { href: wikiSearchUrl(name, lang()), label: outLabel(lang()).wiki(name), cls: 'slip-out', key: `idea-out-${item.id}` });
+    // a checked page for this idea (data/ideas/links.json), or no link at all; the address is
+    // fixed data and the name in its label is the idea's own, never the person's words
+    return dataLink(h, item.links, bareName(term), lang(), { cls: 'slip-out', key: `idea-out-${item.id}` });
   }
 
   function slip(pick, i, rerender, used) {

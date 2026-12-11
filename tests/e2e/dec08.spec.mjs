@@ -179,7 +179,7 @@ test('a kind thing written in Spanish or Japanese draws its own picture', async 
   expect(new Set(pics).size).toBe(4);
 });
 
-test('gentle works: every title is a link to Wikipedia that opens in a new tab', async ({ page }) => {
+test('gentle works: every title is a link to a checked page (never Wikipedia) that opens in a new tab', async ({ page }) => {
   await page.goto('/#lens');
   await key(page, 'lens-tile-gentle').click();
   const links = page.locator('.rec h3 a.out-link');
@@ -187,8 +187,9 @@ test('gentle works: every title is a link to Wikipedia that opens in a new tab',
   for (const a of await links.all()) {
     await expect(a).toHaveAttribute('target', '_blank');
     await expect(a).toHaveAttribute('rel', 'noopener noreferrer');
-    await expect(a).toHaveAttribute('href', /^https:\/\/zh\.wikipedia\.org\//);
-    await expect(a).toHaveAttribute('aria-label', /維基百科.*新分頁/);
+    await expect(a).toHaveAttribute('href', /^https:\/\/(?!.*wikipedia)/);
+    // the name says what kind of page opens, on which site, and that it is a new tab
+    await expect(a).toHaveAttribute('aria-label', /^(在 .+ (觀看|聆聽|閱讀)「.+」|「.+」的(官方網站|出版社頁面|書店頁面)（.+）)，會開新分頁$/);
     await expect(a.locator('.out-mark svg')).toHaveCount(1);
   }
   const results = await new AxeBuilder({ page }).include('.sheet-body').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
@@ -225,15 +226,18 @@ test.describe('three words to ideas', () => {
     // every idea says which word it came from
     for (const s of await slips.all()) await expect(s.locator('.slip-why')).toContainText(/「(海|貓|雨)」/);
     for (const w of ['海', '貓', '雨']) await expect(page.locator('.slip-why', { hasText: `「${w}」` }).first()).toBeVisible();
-    // links: Wikipedia, a new tab, a name that says so, and the typed words are not the query
+    // links: a checked page from the app's own data (never Wikipedia, never a search), a new
+    // tab, a name that says where it goes; an idea with no page worth opening has no link
+    const known = Object.values((await (await page.request.get('/data/ideas/links.json')).json()).links).flatMap((by) => Object.values(by).map((row) => row[0]));
     const outs = page.locator('.rec-slip a.out-link');
-    expect(await outs.count()).toBeGreaterThan(0);
     for (const a of await outs.all()) {
       await expect(a).toHaveAttribute('target', '_blank');
       await expect(a).toHaveAttribute('rel', 'noopener noreferrer');
-      await expect(a).toHaveAttribute('aria-label', /在維基百科查「.+」，會開新分頁/);
+      await expect(a).toHaveAttribute('aria-label', /「.+」.*，會開新分頁$/);
       const href = await a.getAttribute('href');
-      expect(href).toMatch(/^https:\/\/zh\.wikipedia\.org\/w\/index\.php\?search=[^&]+&variant=zh-tw$/);
+      expect(href).not.toMatch(/wikipedia|[?&](q|search|search_query)=/);
+      expect(known).toContain(href);
+      for (const w of ['海', '貓', '雨']) expect(decodeURIComponent(href)).not.toContain(w);
       const box = await a.boundingBox();
       expect(box.width).toBeGreaterThanOrEqual(44);
       expect(box.height).toBeGreaterThanOrEqual(44);
@@ -326,10 +330,10 @@ test.describe('three words to ideas', () => {
     await expect(page.locator('.word-slots')).toBeVisible();
   });
 
-  for (const [lang, words, re] of [['en', ['rain', 'train', 'bread'], /en\.wikipedia\.org/], ['ja', ['猫', '海', '雨'], /ja\.wikipedia\.org/], ['es', ['gato', 'mar', 'lluvia'], /es\.wikipedia\.org/], ['zh-CN', ['面包', '钢琴', '图书馆'], /zh\.wikipedia\.org.*variant=zh-cn/]]) {
+  for (const [lang, words, re] of [['en', ['rain', 'train', 'bread'], /, opens in a new tab$/], ['ja', ['猫', '海', '雨'], /。新しいタブで開きます$/], ['es', ['gato', 'mar', 'lluvia'], /, se abre en una pestaña nueva$/], ['zh-CN', ['面包', '钢琴', '图书馆'], /，会开新标签页$/]]) {
     test.describe(lang, () => {
       test.use({ locale: lang });
-      test(`ideas in ${lang}: six ideas, links to that edition, no accessibility violations`, async ({ page }) => {
+      test(`ideas in ${lang}: six ideas, links named in that language, no accessibility violations`, async ({ page }) => {
         await openIdeas(page);
         let results = await new AxeBuilder({ page }).include('.sheet-body').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
         expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);
@@ -337,9 +341,11 @@ test.describe('three words to ideas', () => {
         await key(page, 'ideas-go').click();
         await expect(page.locator('.rec-slip')).toHaveCount(6);
         for (const w of words) await expect(page.locator('.slip-why', { hasText: w }).first()).toBeVisible();
-        const hrefs = await page.locator('.rec-slip a.out-link').evaluateAll((els) => els.map((e) => e.href));
-        expect(hrefs.length).toBeGreaterThan(0);
-        for (const href of hrefs) expect(href).toMatch(re);
+        const outs = await page.locator('.rec-slip a.out-link').evaluateAll((els) => els.map((e) => [e.href, e.getAttribute('aria-label')]));
+        for (const [href, label] of outs) {
+          expect(href).toMatch(/^https:\/\/(?!.*wikipedia)/);
+          expect(label).toMatch(re);
+        }
         await page.waitForTimeout(500); // the slips have finished coming in
         results = await new AxeBuilder({ page }).include('.sheet-body').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
         expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);

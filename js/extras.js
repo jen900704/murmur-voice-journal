@@ -5,7 +5,7 @@ import { cardSvg } from './postcard.js';
 import { trackById } from './bedtime.js';
 import { checkRisk, holdsBack, helpList } from './safety.js';
 import { mascot } from './mascot.js';
-import { outLink, outLabel, wikiSearchUrl, wikiArticleUrl } from './links.js';
+import { dataLink } from './links.js';
 
 // The featured-item policy (js/policy.js) is optional and off by default; loaded on its own
 // so these screens still work if that one file cannot be fetched.
@@ -26,7 +26,7 @@ const S = {
     exchangeHow: '寫下你的回答，用手機的分享功能傳給一個人。對方會收到你的回答，和一個連結，可以回答同一題再傳回給你。Murmur 不會經手或保存。',
     cancel: '取消',
     recsFailed: '片單沒有載入成功，請連上網路後再試一次。',
-    linkNote: '點作品名稱會開維基百科的頁面。',
+    linkNote: '有連結記號的作品名稱，會開它的官方網站、預告片，或出版社、書店的頁面。',
     gentleNote: '這些是有些人覺得溫柔、有陪伴感的作品，不是治療。清單由 Murmur 整理，可能有錯，歡迎回報。',
     all: '全部',
     types: { film: '電影', series: '影集', book: '書', musical: '音樂劇', opera: '歌劇', music: '音樂', short: '短片' },
@@ -81,7 +81,7 @@ const S = {
   },
   en: {
     recsFailed: 'The list did not load. Please try again when you are online.',
-    linkNote: 'A title opens its Wikipedia page.',
+    linkNote: 'A title with an arrow opens its official site, a trailer, or its publisher\'s or a bookshop\'s page.',
     exchangeHow: 'Write your answer and send it to one person with your phone\'s share sheet. They get your answer and a link to answer the same prompt and send it back. Murmur does not pass it on or keep it.',
     cancel: 'Cancel',
     typeLabel: 'What kind',
@@ -249,8 +249,8 @@ export function createExtras({ h, add, getLang, render, toast, db, getState, ope
       }
     }
     if (!ex.recLinks) {
-      // checked Wikipedia articles by work and edition; without the file every work still gets a search link
-      ex.recLinks = await fetch('./data/recs-links.json').then((r) => r.json()).then((j) => j.articles || {}).catch(() => ({}));
+      // checked pages by work and language; without the file the titles are plain text
+      ex.recLinks = await fetch('./data/recs-links.json').then((r) => r.json()).then((j) => j.links || {}).catch(() => ({}));
     }
     openSheet(gentleBody);
   }
@@ -287,14 +287,10 @@ export function createExtras({ h, add, getLang, render, toast, db, getState, ope
     return [...list].sort((a, b) => score(b) - score(a));
   }
 
-  // Where a work can be looked up: its checked Wikipedia article in the person's language, else
-  // Wikipedia's search for its title there. Made from the list's own titles only.
-  const WIKI_EDITION = { zh: ['zh', 'zh-tw'], 'zh-CN': ['zh', 'zh-cn'], en: ['en', ''], ja: ['ja', ''], es: ['es', ''] };
+  // Where a work can be seen, heard or bought: its checked page in the person's language
+  // (data/recs-links.json). A work without one is shown as plain text.
   function recLink(it, shown, lang) {
-    const [edition, variant] = WIKI_EDITION[lkey(lang)] || WIKI_EDITION.en;
-    const title = ((ex.recLinks || {})[it.id] || {})[edition];
-    const href = title ? wikiArticleUrl(title, edition, variant) : wikiSearchUrl(edition === 'en' ? it.title.en || shown : edition === 'ja' && /[\u3040-\u30ff]/.test(it.title.orig || '') ? it.title.orig : shown, lang);
-    return outLink(h, { href, label: outLabel(lang).wiki(shown), text: shown, key: `rec-link-${it.id}` });
+    return dataLink(h, (ex.recLinks || {})[it.id], shown, lang, { text: shown, key: `rec-link-${it.id}` }) || shown;
   }
 
   function gentleBody(rerender) {

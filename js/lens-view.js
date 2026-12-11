@@ -1,6 +1,6 @@
 // Theory lens: a self-guided exercise that looks at one worry through a counseling theory.
 // Offline: nothing typed here leaves the device, and nothing is saved unless asked.
-import { outLink, outLabel, wikiSearchUrl } from './links.js';
+import { outLink, outLabel } from './links.js';
 import { lkey, loc, pick as pickText, marks, isWide, mirrorOk } from './locale.js';
 import { icon, lineIcon } from './icons.js';
 import { world } from './world.js';
@@ -400,8 +400,9 @@ const RATE_FACES = ['face1', 'face2', 'face3', 'face4', 'face5'];
 const weather = (v) => (v === null || v === undefined ? 'partly' : v <= 1 ? 'sun' : v <= 3 ? 'partly' : v <= 5 ? 'cloud' : v <= 7 ? 'rain' : 'storm');
 
 export function createLensView({ h, add, getLang, rerender, toast, db, openGentle, openCalm, openWriting, openResources, openHelp, ideasEntry = null }) {
-  // the textbook is named as plain text; its author can be looked up (English Wikipedia)
-  const readingLink = () => outLink(h, { href: wikiSearchUrl('Gerald Corey', 'en'), label: outLabel(getLang()).wiki('Gerald Corey'), text: outLabel(getLang()).short, key: 'reading-link' });
+  // the textbook is named as plain text, with its publisher's page for the current edition (checked 2026-12-11)
+  const READING = ['https://www.cengage.com/c/theory-and-practice-of-counseling-and-psychotherapy-11e-corey/9780357764428/', 'Theory and Practice of Counseling and Psychotherapy', 'Cengage'];
+  const readingLink = () => outLink(h, { href: READING[0], label: outLabel(getLang()).to('publisher', READING[1], READING[2]), text: outLabel(getLang()).short('publisher'), key: 'reading-link' });
   const st = {
     stage: 'home',
     concern: '',

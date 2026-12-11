@@ -10,7 +10,7 @@ const read = (p) => Promise.resolve(JSON.parse(readFileSync(path.join(root, p.re
 const W = await import('../js/inspire/words.js');
 const R = await import('../js/inspire/recommend.js');
 const { checkRisk } = await import('../js/safety.js');
-const { wikiSearchUrl, bareName } = await import('../js/links.js');
+const { pickLink, bareName } = await import('../js/links.js');
 W.setFetcher(read);
 R.setFetcher(read);
 await W.loadLexicons();
@@ -43,12 +43,13 @@ for (const row of items.items) {
   for (const k of ['en', 'zh', 'ja', 'es']) assert.equal(checkRisk(item.title[k]).risk, false, `${item.id} ${k} passes the safety check`);
   assert.ok(!/\b(beer|wine|whisk|vodka|cocktail|casino|bet|lottery|diet|fasting|calorie|marathon)\b/i.test(item.title.en), `${item.id}: no alcohol, betting, dieting or hard exercise`);
   assert.ok(!/酒|賭|彩券|節食|斷食|減肥/.test(item.title.zh), `${item.id}: zh`);
-  // an idea with something to look up has a link made from its own name alone
+  // an idea with a name of its own has that name in every language; its link, when it has
+  // one, is a checked page from data/ideas/links.json and never a search made from the name
   if (item.link) {
     for (const lang of ['zh-TW', 'zh-CN', 'en', 'ja', 'es']) {
-      const term = R.ideaTerm(item, lang);
-      const url = wikiSearchUrl(bareName(term), lang);
-      assert.ok(/^https:\/\/(zh|en|ja|es)\.wikipedia\.org\/w\/index\.php\?search=[^&]+(&variant=zh-(tw|cn))?$/.test(url), `${item.id} ${lang} link ${url}`);
+      assert.ok(bareName(R.ideaTerm(item, lang)), `${item.id} ${lang} has a name`);
+      const l = pickLink(item.links, lang);
+      if (l) assert.ok(/^https:\/\//.test(l.href) && !/wikipedia/i.test(l.href), `${item.id} ${lang} link ${l.href}`);
     }
   } else assert.equal(R.ideaTerm(item, 'en'), null);
 }
@@ -262,6 +263,6 @@ const reasonStats = {};
   }
   assert.ok(!/名字裡就有它|it is in the name/.test(readFileSync(path.join(root, 'js/inspire/ideas-view.js'), 'utf8')));
 }
-console.log(`ideas ok: ${R.ideaCount()} ideas (${linked} with a link), ${themes.length} themes, words zh ${sizes.zh} en ${sizes.en} ja ${sizes.ja} es ${sizes.es} (${total})`);
+console.log(`ideas ok: ${R.ideaCount()} ideas (${linked} with a name of their own, ${[...seen].filter((id) => R.ideaById(id).links).length} with a checked page), ${themes.length} themes, words zh ${sizes.zh} en ${sizes.en} ja ${sizes.ja} es ${sizes.es} (${total})`);
 console.log('  50 random triples, top five each:', JSON.stringify(report));
 console.log('  reasons [lists, slips, phrasings]:', JSON.stringify(reasonStats));

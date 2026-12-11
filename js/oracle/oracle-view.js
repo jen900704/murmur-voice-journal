@@ -22,7 +22,7 @@
 import { loc, lkey, fmtDate, intlTag } from '../locale.js';
 import { checkRisk, softOnly, softLine, helpList, holdsBack } from '../safety.js';
 import { lineIcon, icon } from '../icons.js';
-import { outLink, outLabel, wikiSearchUrl, bareName } from '../links.js';
+import { dataLink, bareName } from '../links.js';
 import { still } from '../motion.js';
 import { toSimplified } from '../zh-t2s.js';
 import { loadLexicons, lexLang, langsFor, offerWords, themesFor, cleanWord } from '../inspire/words.js';
@@ -401,9 +401,9 @@ export function createOracleView({ h, getLang, db, openSheet, toast, setCount = 
   function lookUp(item) {
     const term = ideaTerm(item, lang());
     if (!term) return null;
-    const name = bareName(term);
-    // the link is made from the idea's own name only, never from the person's words
-    return outLink(h, { href: wikiSearchUrl(name, lang()), label: outLabel(lang()).wiki(name), cls: 'slip-out', key: `oc-idea-out-${item.id}` });
+    // a checked page for this idea (data/ideas/links.json), or no link at all; the address is
+    // fixed data and the name in its label is the idea's own, never the person's words
+    return dataLink(h, item.links, bareName(term), lang(), { cls: 'slip-out', key: `oc-idea-out-${item.id}` });
   }
   function ideasBlock() {
     if (!st.picks.length) return [];

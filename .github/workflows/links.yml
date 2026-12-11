@@ -13,7 +13,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Wikipedia articles for the gentle works
-        run: node tools/check-links.mjs --resolve-recs
       - name: Every outside address
         run: node tools/check-links.mjs --check
