@@ -41,33 +41,38 @@ function collect(node, out) {
 async function search(job) {
   const [hl, gl] = GL[job.lang];
   const url = `https://www.youtube.com/results?search_query=${encodeURIComponent(job.q)}&hl=${hl}&gl=${gl}&sp=EgIQAQ%253D%253D`;
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 2; i++) {
     try {
-      const res = await fetch(url, { headers: { 'user-agent': UA, 'accept-language': `${hl},en;q=0.5`, cookie: 'CONSENT=YES+1; SOCS=CAI' } });
+      const res = await fetch(url, { signal: AbortSignal.timeout(15000), headers: { 'user-agent': UA, 'accept-language': `${hl},en;q=0.5`, cookie: 'CONSENT=YES+1; SOCS=CAI' } });
       const text = await res.text();
       const m = text.match(/var ytInitialData = (\{[\s\S]*?\});<\/script>/);
       if (!m) throw new Error('no data ' + res.status);
       const out = [];
       collect(JSON.parse(m[1]), out);
       return out;
-    } catch (e) { if (i === 2) return { err: String(e.message) }; await new Promise((r) => setTimeout(r, 3000)); }
+    } catch (e) { if (i === 1) return { err: String(e.message) }; await new Promise((r) => setTimeout(r, 1500)); }
   }
 }
 const norm = (s) => String(s).toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '');
 const lines = new Array(jobs.length);
 let next = 0;
+let errs = 0;
+const t0 = Date.now();
+const only = process.env.ONLY ? new RegExp(process.env.ONLY) : null;
+console.log('RESULTS-BEGIN', jobs.length);
 await Promise.all(Array.from({ length: 4 }, async () => {
   while (next < jobs.length) {
     const i = next++;
     const job = jobs[i];
+    if (only && !only.test(job.key + ' ' + job.lang)) continue;
+    if (errs > 25 && errs > i / 2) { console.log('STOP too many errors'); process.exit(0); }
+    if (Date.now() - t0 > 20 * 60000) { console.log('STOP time'); process.exit(0); }
     const res = await search(job);
-    if (res.err) { lines[i] = `${job.key}\t${job.lang}\tERR ${res.err}`; continue; }
+    if (res.err) { errs++; console.log(`${job.key}\t${job.lang}\tERR ${res.err}`); continue; }
     const good = res.filter((v) => v.ok && v.len && secs(v.len) >= 75 && secs(v.len) <= job.max && norm(v.title).includes(norm(job.term).replace(/s$/, '')));
     const show = good.slice(0, 2).map((v) => `${v.id}\t${v.len}\t${v.ch}\t${v.title.slice(0, 90)}`).join('\t|| ');
-    lines[i] = `${job.key}\t${job.lang}\t${job.term}\t${show || 'NONE (' + res.length + ' results, ' + res.filter((v) => v.ok).length + ' verified)'}`;
+    console.log(`${job.key}\t${job.lang}\t${job.term}\t${show || 'NONE (' + res.length + ' results, ' + res.filter((v) => v.ok).length + ' verified)'}`);
     await new Promise((r) => setTimeout(r, 400));
   }
 }));
-console.log('RESULTS-BEGIN');
-for (const l of lines) console.log(l);
 console.log('RESULTS-END');
