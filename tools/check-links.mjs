@@ -73,7 +73,7 @@ export function linkProblem(url) {
   return '';
 }
 
-async function get(url, tries = 2) {
+async function get(url, tries = 4) {
   for (let i = 0; i < tries; i++) {
     try {
       const ctl = new AbortController();
@@ -83,7 +83,7 @@ async function get(url, tries = 2) {
       return res;
     } catch (e) {
       if (i === tries - 1) return { ok: false, status: 0, error: String(e && e.message) };
-      await new Promise((r) => setTimeout(r, 1500));
+      await new Promise((r) => setTimeout(r, 3000 * (i + 1)));
     }
   }
   return { ok: false, status: 0 };
