@@ -7597,29 +7597,42 @@ h2 { font-size: 20px; }
 }
 @keyframes oc-fade { from { opacity: 0; } to { opacity: 1; } }
 
-/* ---------- header: the language button (owner request, 2026-12-11) ----------
-   Left of the help icon on every screen: a 44px target with a 20px 玉 globe (the line family's
-   1.75px line, no accent) and the short name of the language in use in ink. It opens a small
-   list on the surface colour with a 1px edge: square corners, no shadow, no motion. The
-   language in use carries a 玉 tick on 玉 soft. Under 360px the wordmark keeps the mark and
-   "Murmur" and leaves out the local name, so nothing crowds. */
-.brand-links { gap: 2px; }
-.brand-lang-wrap { position: relative; display: flex; }
-.brand-lang { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 44px; height: 44px; min-height: 44px; margin: 0; padding: 0 8px; border: 0; border-radius: var(--pill); background: none; color: var(--ink); font: 700 13px/1 var(--display); letter-spacing: 0.02em; white-space: nowrap; cursor: pointer; }
+/* ---------- header: the language button (owner request, 2026-12-11; second pass the same day) ----------
+   Left of the help icon on every screen, and quieter than the wordmark: an 18px 玉 globe (the
+   line family's 1.75px line, no accent), 5px, and the short name of the language in use at
+   13/700 in ink. The button is a 44px target; what shows is a 32px pill inside it (8px at each
+   side), with no fill until it is pressed or open (玉 soft). The pill ends 10px before the help
+   glyph (8px under 360px). The list opens 8px under the pill, flush with its right edge: the
+   surface colour, a 1px 玉 soft edge, an 8px corner, flat, no motion. Rows are 44px with a 6px
+   corner, 4px in from the edge; names are 15px, muted until chosen. The language in use is ink
+   and bold on 玉 soft with a 15px 玉 tick. This list is the one place with a small corner
+   (docs/design-system.md, Language). Under 360px the wordmark keeps the mark and "Murmur" and
+   leaves out the local name, and the header's side padding is 12px. */
+.brand-links { gap: 0; }
+.brand-lang-wrap { --lang-edge: var(--jade-soft); position: relative; display: flex; }
+.brand-lang { position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-width: 44px; height: 44px; min-height: 44px; margin: 0; padding: 0 8px; border: 0; border-radius: var(--pill); background: none; color: var(--ink); font: 700 13px/1 var(--display); letter-spacing: 0.03em; white-space: nowrap; cursor: pointer; }
+.brand-lang::before { content: ''; position: absolute; z-index: -1; inset: 6px 0; border-radius: var(--pill); background: transparent; }
 .brand-lang .icon { display: block; flex: none; line-height: 0; }
 .brand-lang .ic-line .ln { stroke: var(--jade-line); }
-.brand-lang:active, .brand-lang[aria-expanded='true'] { background: var(--jade-soft); }
-.brand-lang-menu { position: absolute; z-index: 5; top: calc(100% + 4px); right: 0; display: flex; flex-direction: column; min-width: 176px; padding: 4px; background: var(--surface); border: 1px solid var(--control-line); }
+.brand-lang:active::before, .brand-lang[aria-expanded='true']::before { background: var(--jade-soft); }
+.brand-lang-menu { position: absolute; z-index: 5; top: calc(100% + 2px); right: 0; display: flex; flex-direction: column; width: 200px; padding: 6px 4px; background: var(--surface); border: 1px solid var(--lang-edge); border-radius: 8px; box-shadow: none; }
 .brand-lang-menu[hidden] { display: none; }
-.brand-lang-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; margin: 0; padding: 0 12px; border: 0; border-radius: 0; background: none; color: var(--ink); font: 400 16px/1.2 var(--body, inherit); text-align: start; white-space: nowrap; cursor: pointer; }
+/* open, the header goes above the page's own layers (the date, Mumu, the card) and stays under the tab bar */
+.brand.lang-open { z-index: 9; }
+.brand-lang-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; height: 44px; min-height: 44px; margin: 0; padding: 0 14px; border: 0; border-radius: 6px; background: none; color: var(--muted); font: 400 15px/1.2 var(--body, inherit); text-align: start; white-space: nowrap; cursor: pointer; }
 .brand-lang-item:hover { background: var(--paper); }
-.brand-lang-item.on { background: var(--jade-soft); font: 700 16px/1.2 var(--display); }
+.brand-lang-item.on { background: var(--jade-soft); color: var(--ink); font: 700 15px/1.2 var(--display); }
 .brand-lang-item .icon { display: block; flex: none; line-height: 0; }
-.brand-lang-item:focus-visible { outline-offset: -2px; }
+.brand-lang-item:focus-visible { outline-offset: -2px; border-radius: 6px; }
+@media (prefers-color-scheme: dark) { .brand-lang-wrap { --lang-edge: var(--line); } }
+:root.night-mode .brand-lang-wrap { --lang-edge: var(--line); }
 @media (max-width: 359px) {
+  .brand { padding-left: 12px; padding-right: 2px; }
   .brand-zh { display: none; }
+  .brand-lang-wrap { margin-right: -2px; }
+  .brand-lang-menu { width: 176px; }
 }
-@media (prefers-reduced-motion: no-preference) { .brand-lang { transition: background-color var(--motion-quick) var(--motion-ease); } }
+@media (prefers-reduced-motion: no-preference) { .brand-lang::before { transition: background-color var(--motion-quick) var(--motion-ease); } }
 /* the Traditional faces have no 简: the Simplified name is set whole in the system face rather than mixed */
 .brand-lang-item:lang(zh-Hans-CN):not(.on) { font-family: var(--own); }
 /* the Japanese name and label are the longest pair: the local name waits for 390px */

@@ -2211,6 +2211,7 @@ function closeLangMenu(refocus = false) {
   menu.hidden = true;
   menu.replaceChildren();
   btn.setAttribute('aria-expanded', 'false');
+  btn.closest('.brand')?.classList.remove('lang-open');
   if (refocus) btn.focus();
 }
 function openLangMenu(focusLast = false) {
@@ -2240,12 +2241,14 @@ function openLangMenu(focusLast = false) {
           },
         },
         h('span', { class: 'brand-lang-name' }, l.name),
-        on ? lineIcon('check', { size: 20 }) : null
+        on ? lineIcon('check', { size: 15 }) : null
       );
     })
   );
   menu.hidden = false;
   btn.setAttribute('aria-expanded', 'true');
+  // while the list is open the header sits above the page's own layers (the date, Mumu, the card)
+  btn.closest('.brand')?.classList.add('lang-open');
   const items = [...menu.querySelectorAll('.brand-lang-item')];
   (focusLast ? items[items.length - 1] : menu.querySelector('.brand-lang-item.on') || items[0]).focus();
 }
@@ -2272,7 +2275,7 @@ function renderLangButton() {
   if (!btn) return;
   const cur = LOCALES.find((l) => l.code === getLang()) || LOCALES[0];
   // read aloud: the short name on the button, then what the button does
-  btn.replaceChildren(lineIcon('globe', { size: 20 }), h('span', { class: 'brand-lang-label', lang: cur.html }, cur.short), h('span', { class: 'sr-only' }, ` ${t('langButton')}`));
+  btn.replaceChildren(lineIcon('globe', { size: 18 }), h('span', { class: 'brand-lang-label', lang: cur.html }, cur.short), h('span', { class: 'sr-only' }, ` ${t('langButton')}`));
   btn.title = t('langButton');
   btn.onclick = () => (langMenuOpen() ? closeLangMenu(true) : openLangMenu());
   btn.onkeydown = (e) => {
