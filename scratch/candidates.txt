@@ -1,0 +1,281 @@
+# gentle works
+rec:totoro|ja|official|スタジオジブリ|https://www.ghibli.jp/works/totoro/|トトロ
+rec:totoro|all|official|GKIDS|https://gkids.com/films/my-neighbor-totoro/|Totoro
+rec:spirited-away|ja|official|スタジオジブリ|https://www.ghibli.jp/works/chihiro/|千と千尋
+rec:spirited-away|all|official|GKIDS|https://gkids.com/films/spirited-away/|Spirited
+rec:inside-out|all|official|Pixar|https://www.pixar.com/inside-out|Inside Out
+rec:inside-out|all|official|Pixar|https://www.pixar.com/feature-films/inside-out|Inside Out
+rec:inside-out|all|official|Disney|https://movies.disney.com/inside-out|Inside Out
+rec:soul|all|official|Pixar|https://www.pixar.com/soul|Soul
+rec:soul|all|official|Pixar|https://www.pixar.com/feature-films/soul|Soul
+rec:soul|all|official|Disney|https://movies.disney.com/soul|Soul
+rec:coco|all|official|Pixar|https://www.pixar.com/coco|Coco
+rec:coco|all|official|Pixar|https://www.pixar.com/feature-films/coco|Coco
+rec:coco|all|official|Disney|https://movies.disney.com/coco|Coco
+rec:good-will-hunting|all|official|Miramax|https://www.miramax.com/movie/good-will-hunting/|Good Will Hunting
+rec:our-little-sister|all|official|Sony Pictures Classics|https://www.sonyclassics.com/ourlittlesister/|Little Sister
+rec:our-little-sister|all|official|Sony Pictures Classics|https://www.sonyclassics.com/film/ourlittlesister/|Little Sister
+rec:walter-mitty|all|official|20th Century Studios|https://www.20thcenturystudios.com/movies/the-secret-life-of-walter-mitty|Walter Mitty
+rec:paddington-2|all|official|Paddington|https://www.paddington.com/gb/films/paddington-2/|Paddington
+rec:paddington-2|all|official|STUDIOCANAL|https://www.studiocanal.co.uk/title/paddington-2-2017/|Paddington
+rec:cinema-paradiso|all|official|Miramax|https://www.miramax.com/movie/cinema-paradiso/|Paradiso
+rec:amelie|all|official|Miramax|https://www.miramax.com/movie/amelie/|Am.lie
+rec:yi-yi|all|official|The Criterion Collection|https://www.criterion.com/films/846-yi-yi|Yi Yi
+rec:reply-1988|all|watch|Netflix|https://www.netflix.com/title/80188351|1988
+rec:midnight-diner|all|watch|Netflix|https://www.netflix.com/title/80113037|Midnight Diner
+rec:midnight-diner|ja|official|深夜食堂|https://www.meshiya.tv/|深夜食堂
+rec:daily-dose|all|watch|Netflix|https://www.netflix.com/title/81323551|Daily Dose
+rec:ted-lasso|all|watch|Apple TV+|https://tv.apple.com/show/ted-lasso/umc.cmc.vtoh0mn0xn7t3c643xqonfzy|Ted Lasso
+rec:someday|all|watch|Netflix|https://www.netflix.com/title/81236950|Someday
+rec:world-between-us|all|watch|公視+|https://www.ptsplus.tv/season/5c0a2f6f-b37b-4a9e-8a41-6e5b3fd5a3d3|我們與惡
+rec:sound-of-music|all|official|Rodgers & Hammerstein|https://rodgersandhammerstein.com/show/the-sound-of-music/|Sound of Music
+rec:les-mis|all|official|Les Misérables|https://www.lesmis.com/|Mis.rables
+rec:dear-evan-hansen|all|official|Dear Evan Hansen|https://dearevanhansen.com/|Evan Hansen
+rec:mamma-mia|all|official|MAMMA MIA!|https://mamma-mia.com/|Mamma
+rec:next-to-normal|all|official|Music Theatre International|https://www.mtishows.com/next-to-normal|Next to Normal
+rec:magic-flute|all|read|The Metropolitan Opera|https://www.metopera.org/discover/synopses/the-magic-flute/|Flute
+rec:magic-flute|all|read|The Metropolitan Opera|https://www.metopera.org/discover/synopses/die-zauberflote/|Zauberfl
+rec:elisir|all|read|The Metropolitan Opera|https://www.metopera.org/discover/synopses/lelisir-damore/|elisir
+rec:richter-sleep|all|official|Max Richter|https://www.maxrichtermusic.com/albums/sleep/|Sleep
+rec:richter-sleep|all|official|Deutsche Grammophon|https://www.deutschegrammophon.com/en/catalogue/products/sleep-max-richter-4795682|Sleep
+rec:una-mattina|all|official|Ludovico Einaudi|https://www.ludovicoeinaudi.com/music/una-mattina/|Una Mattina
+rec:merry-christmas|all|official|Ryuichi Sakamoto|https://www.sitesakamoto.com/|Sakamoto
+rec:piper|all|official|Pixar|https://www.pixar.com/piper|Piper
+rec:piper|all|official|Pixar|https://www.pixar.com/short-films/piper|Piper
+rec:bao|all|official|Pixar|https://www.pixar.com/bao|Bao
+rec:bao|all|official|Pixar|https://www.pixar.com/short-films/bao|Bao
+rec:hair-love|all|watch|YouTube|https://www.youtube.com/watch?v=kNw8V_Fkw28|Hair Love
+rec:purl|all|watch|YouTube|https://www.youtube.com/watch?v=B6uuIHpFkuo|Purl
+rec:courage-disliked|zh|bookstore|博客來|https://www.books.com.tw/products/0010653153|被討厭的勇氣
+rec:little-prince|all|read|Project Gutenberg|https://www.gutenberg.org/ebooks/|x
+rec:boy-mole|all|official|Charlie Mackesy|https://www.charliemackesy.com/|Mole
+rec:mans-search|all|publisher|Beacon Press|https://www.beacon.org/Mans-Search-for-Meaning-P602.aspx|Search for Meaning
+rec:talk-to-someone|all|official|Lori Gottlieb|https://lorigottlieb.com/books/maybe-you-should-talk-to-someone/|Talk to Someone
+rec:miracle-mindfulness|all|publisher|Beacon Press|https://www.beacon.org/The-Miracle-of-Mindfulness-P1180.aspx|Mindfulness
+rec:miracle-mindfulness|all|official|Plum Village|https://plumvillage.org/books/the-miracle-of-mindfulness|Mindfulness
+rec:courage-disliked|ja|publisher|ダイヤモンド社|https://www.diamond.co.jp/book/9784478025819.html|嫌われる勇気
+rec:namiya|ja|publisher|KADOKAWA|https://www.kadokawa.co.jp/product/321308000162/|ナミヤ
+# listen
+listen-6|all|listen|YouTube|https://www.youtube.com/watch?v=jfKfPfyJRdk|lofi
+listen-6|all|listen|Spotify|https://open.spotify.com/playlist/37i9dQZF1DWWQRwui0ExPn|lofi
+listen-5|all|listen|Spotify|https://open.spotify.com/playlist/37i9dQZF1DX3Ogo9pFvBkY|Ambient
+listen-1|all|listen|Spotify|https://open.spotify.com/playlist/37i9dQZF1DX4AyFl3yqHeK|Bossa
+listen-21|all|listen|Spotify|https://open.spotify.com/playlist/37i9dQZF1DXd9rSDyQguIk|Blues
+listen-13|all|listen|Spotify|https://open.spotify.com/playlist/37i9dQZF1DXbSbnqxMTGx9|Reggae
+listen-3|all|listen|Smithsonian Folkways|https://folkways.si.edu/music-of-indonesia-vol-14-lombok-kalimantan-banyumas-little-known-forms-of-gamelan-and-wayang/world/album/smithsonian|gamelan
+# instrument
+instrument-1|all|watch|Philharmonia|https://philharmonia.co.uk/resources/instruments/harp/|harp
+instrument-2|all|watch|Philharmonia|https://philharmonia.co.uk/resources/instruments/cello/|cello
+instrument-16|all|watch|Philharmonia|https://philharmonia.co.uk/resources/instruments/oboe/|oboe
+instrument-17|all|watch|Philharmonia|https://philharmonia.co.uk/resources/instruments/celeste/|celest
+instrument-20|all|watch|Philharmonia|https://philharmonia.co.uk/resources/instruments/glockenspiel/|glockenspiel
+instrument-13|all|watch|Philharmonia|https://philharmonia.co.uk/resources/instruments/marimba/|marimba
+instrument-13|all|watch|Philharmonia|https://philharmonia.co.uk/resources/instruments/percussion/|marimba
+instrument-10|all|official|Kodo|https://www.kodo.or.jp/en/|taiko
+instrument-10|ja|official|鼓童|https://www.kodo.or.jp/|太鼓
+instrument-14|all|play|Google Doodles|https://doodles.google/doodle/clara-rockmores-105th-birthday/|theremin
+# craft
+craft-1|all|howto|Origami Club|https://en.origami-club.com/|origami
+craft-1|ja|howto|おりがみくらぶ|https://www.origami-club.com/|おりがみ
+craft-1|es|howto|Origami Club|https://es.origami-club.com/|origami
+craft-1|zh|howto|Origami Club|https://cn.origami-club.com/|紙
+craft-4|all|howto|RSN Stitch Bank|https://rsnstitchbank.org/|stitch
+craft-24|all|howto|The Creative Independent|https://thecreativeindependent.com/guides/how-to-make-a-zine/|zine
+craft-6|all|read|Tate|https://www.tate.org.uk/art/art-terms/c/collage|collage
+craft-7|all|read|Tate|https://www.tate.org.uk/art/art-terms/l/linocut|linocut
+craft-2|all|read|Tate|https://www.tate.org.uk/art/art-terms/w/watercolour|watercolour
+craft-30|all|howto|BBC Gardeners' World|https://www.gardenersworld.com/how-to/grow-plants/how-to-make-a-terrarium/|terrarium
+craft-30|all|howto|RHS|https://www.rhs.org.uk/plants/types/houseplants/terrariums|terrarium
+craft-28|all|read|V&A|https://www.vam.ac.uk/articles/cyanotypes|cyanotype
+craft-16|all|read|V&A|https://www.vam.ac.uk/articles/kintsugi|kintsugi
+craft-3|all|howto|Sheep & Stitch|https://sheepandstitch.com/how-to-knit/|knit
+craft-14|all|howto|Craft Yarn Council|https://www.craftyarncouncil.com/learn-crochet|crochet
+craft-3|all|howto|Craft Yarn Council|https://www.craftyarncouncil.com/learn-knit|knit
+# cook
+cook-1|all|howto|Just One Cookbook|https://www.justonecookbook.com/onigiri-rice-balls/|onigiri
+cook-2|all|howto|Just One Cookbook|https://www.justonecookbook.com/homemade-miso-soup/|miso
+cook-5|all|howto|Just One Cookbook|https://www.justonecookbook.com/tamagoyaki-japanese-rolled-omelette/|tamagoyaki
+cook-11|all|howto|Just One Cookbook|https://www.justonecookbook.com/ochazuke/|ochazuke
+cook-26|all|howto|Just One Cookbook|https://www.justonecookbook.com/mitarashi-dango/|dango
+cook-30|all|howto|Just One Cookbook|https://www.justonecookbook.com/mugicha/|mugicha
+cook-30|all|howto|Just One Cookbook|https://www.justonecookbook.com/mugicha-barley-tea/|mugicha
+cook-27|all|howto|Just One Cookbook|https://www.justonecookbook.com/baked-japanese-sweet-potatoes/|sweet potato
+cook-27|all|howto|Just One Cookbook|https://www.justonecookbook.com/yaki-imo/|sweet potato
+cook-29|all|howto|Just One Cookbook|https://www.justonecookbook.com/kakigori/|shaved ice
+cook-29|all|howto|Just One Cookbook|https://www.justonecookbook.com/shaved-ice/|shaved ice
+cook-32|all|howto|Just One Cookbook|https://www.justonecookbook.com/tsukemono-shiozuke-salt-pickling/|pickl
+cook-3|all|howto|The Woks of Life|https://thewoksoflife.com/20-minute-congee/|congee
+cook-14|all|howto|The Woks of Life|https://thewoksoflife.com/scallion-pancakes/|scallion
+cook-21|all|howto|The Woks of Life|https://thewoksoflife.com/tang-yuan/|tang ?yuan
+cook-21|all|howto|The Woks of Life|https://thewoksoflife.com/tang-yuan-sweet-rice-balls-black-sesame/|tang ?yuan
+cook-22|all|howto|The Woks of Life|https://thewoksoflife.com/the-only-dumpling-recipe-youll-ever-need/|dumpling
+cook-28|all|howto|The Woks of Life|https://thewoksoflife.com/egg-drop-soup/|egg drop
+cook-4|all|howto|BBC Good Food|https://www.bbcgoodfood.com/recipes/easy-pancakes|pancake
+cook-6|all|howto|BBC Good Food|https://www.bbcgoodfood.com/recipes/french-toast|french toast
+cook-7|all|howto|BBC Good Food|https://www.bbcgoodfood.com/recipes/hot-chocolate|hot chocolate
+cook-9|all|howto|BBC Good Food|https://www.bbcgoodfood.com/recipes/homemade-lemonade|lemonade
+cook-9|all|howto|BBC Good Food|https://www.bbcgoodfood.com/recipes/lemonade|lemonade
+cook-10|all|howto|BBC Good Food|https://www.bbcgoodfood.com/recipes/fruit-salad|fruit salad
+cook-12|all|howto|BBC Good Food|https://www.bbcgoodfood.com/recipes/tomato-soup|tomato soup
+cook-13|all|howto|BBC Good Food|https://www.bbcgoodfood.com/recipes/brilliant-banana-loaf|banana
+cook-15|all|howto|BBC Good Food|https://www.bbcgoodfood.com/recipes/best-ever-chunky-guacamole|guacamole
+cook-16|all|howto|BBC Good Food|https://www.bbcgoodfood.com/recipes/hummus|hummus
+cook-17|all|howto|BBC Good Food|https://www.bbcgoodfood.com/recipes/basic-omelette|omelette
+cook-18|all|howto|BBC Good Food|https://www.bbcgoodfood.com/recipes/rice-pudding|rice pudding
+cook-18|all|howto|BBC Good Food|https://www.bbcgoodfood.com/recipes/ultimate-rice-pudding|rice pudding
+cook-19|all|howto|BBC Good Food|https://www.bbcgoodfood.com/recipes/sweet-spicy-popcorn|popcorn
+cook-19|all|howto|BBC Good Food|https://www.bbcgoodfood.com/recipes/popcorn|popcorn
+cook-20|all|howto|BBC Good Food|https://www.bbcgoodfood.com/recipes/perfect-porridge|porridge
+cook-24|all|howto|BBC Good Food|https://www.bbcgoodfood.com/recipes/gazpacho|gazpacho
+cook-25|all|howto|BBC Good Food|https://www.bbcgoodfood.com/recipes/masala-chai|chai
+cook-8|all|howto|BBC Good Food|https://www.bbcgoodfood.com/recipes/ginger-tea|ginger
+cook-31|all|howto|BBC Good Food|https://www.bbcgoodfood.com/recipes/cinnamon-toast|cinnamon
+cook-23|all|howto|BBC Good Food|https://www.bbcgoodfood.com/recipes/collection/sandwich-recipes|sandwich
+cook-1|ja|howto|白ごはん.com|https://www.sirogohan.com/recipe/onigiri/|おにぎり
+cook-2|ja|howto|白ごはん.com|https://www.sirogohan.com/recipe/misosiru/|味噌汁
+cook-5|ja|howto|白ごはん.com|https://www.sirogohan.com/recipe/tamagoyaki/|卵焼き
+cook-5|ja|howto|白ごはん.com|https://www.sirogohan.com/recipe/dasimaki/|だし巻
+cook-3|ja|howto|白ごはん.com|https://www.sirogohan.com/recipe/okayu/|おかゆ
+cook-11|ja|howto|白ごはん.com|https://www.sirogohan.com/recipe/ochazuke/|お茶漬け
+cook-28|ja|howto|白ごはん.com|https://www.sirogohan.com/recipe/kakitama/|かきたま
+cook-32|ja|howto|白ごはん.com|https://www.sirogohan.com/recipe/asaduke/|浅漬け
+cook-30|ja|howto|白ごはん.com|https://www.sirogohan.com/recipe/mugicya/|麦茶
+cook-27|ja|howto|白ごはん.com|https://www.sirogohan.com/recipe/yakiimo/|焼き芋
+cook-26|ja|howto|白ごはん.com|https://www.sirogohan.com/recipe/mitarasi/|団子
+# lookup
+lookup-1|all|read|NOAA|https://oceanservice.noaa.gov/facts/tides.html|tide
+lookup-1|es|read|NASA Space Place|https://spaceplace.nasa.gov/tides/sp/|marea
+lookup-3|all|read|NOAA|https://oceanservice.noaa.gov/facts/biolum.html|bioluminescen
+lookup-32|all|read|NOAA|https://oceanservice.noaa.gov/facts/sand.html|sand
+lookup-22|all|read|NOAA|https://oceanservice.noaa.gov/facts/seaglass.html|glass
+lookup-2|all|read|NASA Space Place|https://spaceplace.nasa.gov/aurora/en/|aurora
+lookup-2|es|read|NASA Space Place|https://spaceplace.nasa.gov/aurora/sp/|aurora
+lookup-4|all|read|NASA Space Place|https://spaceplace.nasa.gov/constellations/en/|constellation
+lookup-4|es|read|NASA Space Place|https://spaceplace.nasa.gov/constellations/sp/|constelaci
+lookup-17|all|read|NASA Space Place|https://spaceplace.nasa.gov/galaxy/en/|Milky Way
+lookup-17|es|read|NASA Space Place|https://spaceplace.nasa.gov/galaxy/sp/|V.a L.ctea
+lookup-31|all|read|NASA|https://science.nasa.gov/moon/moon-phases/|phase
+lookup-31|es|read|NASA Space Place|https://spaceplace.nasa.gov/moon-phases/sp/|fase
+lookup-10|all|read|Met Office|https://weather.metoffice.gov.uk/learn-about/weather/types-of-weather/clouds|cloud
+lookup-10|all|read|NOAA SciJinks|https://scijinks.gov/clouds/|cloud
+lookup-11|all|read|NOAA SciJinks|https://scijinks.gov/rainbow/|rainbow
+lookup-12|all|read|SnowCrystals.com|https://www.snowcrystals.com/|snow
+lookup-21|all|read|Met Office|https://weather.metoffice.gov.uk/learn-about/weather/types-of-weather/rain/petrichor|petrichor
+lookup-30|all|read|Met Office|https://weather.metoffice.gov.uk/learn-about/weather/types-of-weather/dew|dew
+lookup-23|all|read|San Diego Zoo|https://animals.sandiegozoo.org/animals/capybara|capybara
+lookup-25|all|read|San Diego Zoo|https://animals.sandiegozoo.org/animals/red-panda|red panda
+lookup-6|all|read|San Diego Zoo|https://animals.sandiegozoo.org/animals/octopus|octopus
+lookup-43|all|read|San Diego Zoo|https://animals.sandiegozoo.org/animals/hedgehog|hedgehog
+lookup-24|all|read|Monterey Bay Aquarium|https://www.montereybayaquarium.org/animals/animals-a-to-z/sea-otter|sea otter
+lookup-6|all|read|Monterey Bay Aquarium|https://www.montereybayaquarium.org/animals/animals-a-to-z/giant-pacific-octopus|octopus
+lookup-25|all|read|Smithsonian's National Zoo|https://nationalzoo.si.edu/animals/red-panda|red panda
+lookup-27|all|read|RSPB|https://www.rspb.org.uk/birds-and-wildlife/starling-murmurations|murmuration
+lookup-7|all|read|All About Birds|https://www.allaboutbirds.org/news/the-basics-how-why-and-where-of-bird-migration/|migration
+lookup-8|all|read|Woodland Trust|https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/plants/mosses/|moss
+lookup-9|all|read|Woodland Trust|https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/fungi-and-lichens/|lichen
+lookup-16|all|official|Omiya Bonsai Art Museum|https://www.bonsai-art-museum.jp/en/|bonsai
+lookup-16|ja|official|さいたま市大宮盆栽美術館|https://www.bonsai-art-museum.jp/ja/|盆栽
+lookup-14|ja|official|裏千家|https://www.urasenke.or.jp/|茶道
+lookup-14|all|official|Urasenke|https://www.urasenke.or.jp/texte/|tea
+lookup-44|all|official|Jigokudani Yaen-Koen|https://en.jigokudani-yaenkoen.co.jp/|monkey
+lookup-44|ja|official|地獄谷野猿公苑|https://jigokudani-yaenkoen.co.jp/|猿
+lookup-39|all|read|American Kennel Club|https://www.akc.org/dog-breeds/|breed
+lookup-39|ja|read|ジャパンケネルクラブ|https://www.jkc.or.jp/worlddogs/introduction|犬種
+lookup-38|all|read|Cats Protection|https://www.cats.org.uk/help-and-advice/cat-behaviour/cat-body-language|body language
+lookup-51|all|play|Piskel|https://www.piskelapp.com/|pixel
+lookup-53|all|watch|YouTube|https://www.youtube.com/watch?v=WZskjLq040I|Ur
+lookup-18|all|read|Xerces Society|https://www.xerces.org/endangered-species/fireflies|firefl
+lookup-19|all|read|Xerces Society|https://www.xerces.org/pollinator-conservation|bee
+lookup-47|all|play|Morse Code World|https://morsecode.world/international/translator.html|morse
+lookup-13|all|read|United States Lighthouse Society|https://uslhs.org/|lighthouse
+lookup-33|all|read|NOAA Fisheries|https://www.fisheries.noaa.gov/national/science-data/sounds-ocean-mammals|whale
+lookup-5|all|read|American Museum of Natural History|https://www.amnh.org/explore/news-blogs/tardigrades|tardigrade
+lookup-29|all|read|NASA Climate Kids|https://climatekids.nasa.gov/tree-rings/|tree
+lookup-20|all|read|Kew|https://www.kew.org/read-and-watch/fungi-mycelium|myceli
+lookup-45|all|read|Kew|https://www.kew.org/plants/tea-plant|tea
+lookup-46|all|read|Kew|https://www.kew.org/plants/coffee|coffee
+lookup-26|all|read|San Diego Zoo|https://animals.sandiegozoo.org/animals/axolotl|axolotl
+lookup-28|all|read|timeanddate|https://www.timeanddate.com/astronomy/blue-hour.html|blue hour
+# move
+move-1|all|howto|NHS|https://www.nhs.uk/live-well/exercise/guide-to-tai-chi/|tai chi
+move-2|all|howto|NHS|https://www.nhs.uk/live-well/exercise/guide-to-yoga/|yoga
+move-5|all|howto|NHS|https://www.nhs.uk/live-well/exercise/guide-to-pilates/|pilates
+move-1|all|howto|NHS|https://www.nhs.uk/live-well/exercise/strength-and-flexibility-exercises/guide-to-tai-chi/|tai chi
+move-2|all|howto|NHS|https://www.nhs.uk/live-well/exercise/strength-and-flexibility-exercises/guide-to-yoga/|yoga
+move-5|all|howto|NHS|https://www.nhs.uk/live-well/exercise/strength-and-flexibility-exercises/guide-to-pilates/|pilates
+move-25|all|howto|NHS|https://www.nhs.uk/live-well/exercise/running-and-aerobic-exercises/swimming-for-fitness/|swim
+move-26|all|howto|NHS|https://www.nhs.uk/live-well/exercise/running-and-aerobic-exercises/cycling-for-beginners/|cycl
+move-3|ja|watch|かんぽ生命|https://www.jp-life.japanpost.jp/radio/|ラジオ体操
+move-3|ja|watch|NHK|https://www.nhk.or.jp/radio/taisou/|体操
+move-28|all|official|Geocaching|https://www.geocaching.com/play|geocach
+move-29|all|official|International Orienteering Federation|https://orienteering.sport/|orienteering
+move-29|all|official|British Orienteering|https://www.britishorienteering.org.uk/newcomers_guide|orienteering
+move-8|all|official|INWA|https://www.inwa-nordicwalking.com/|nordic
+move-21|all|howto|Forestry England|https://www.forestryengland.uk/blog/forest-bathing|forest bathing
+move-21|ja|read|林野庁|https://www.rinya.maff.go.jp/j/sanson/kassei/sinrin_service.html|森林
+move-22|all|read|The BMC|https://www.thebmc.co.uk/bouldering-for-beginners|boulder
+move-12|all|official|BWF|https://corporate.bwfbadminton.com/statutes/|badminton
+move-10|all|howto|International Jugglers' Association|https://www.juggle.org/|juggl
+move-14|all|official|WFDF|https://wfdf.sport/|disc
+# game
+game-1|all|play|Simon Tatham's Puzzles|https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/solo.html|Solo
+game-17|all|play|Simon Tatham's Puzzles|https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/pattern.html|Pattern
+game-19|all|play|Simon Tatham's Puzzles|https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/mines.html|Mines
+game-7|all|play|Lichess|https://lichess.org/learn|chess
+game-18|all|play|Tetris|https://tetris.com/play-tetris|tetris
+game-5|ja|official|日本棋院|https://www.nihonkiin.or.jp/teach/lesson/|囲碁
+game-5|all|play|Online Go Server|https://online-go.com/learn-to-play-go|Go
+game-6|ja|official|日本将棋連盟|https://www.shogi.or.jp/knowledge/|将棋
+game-20|ja|official|日本けん玉協会|https://kendama.or.jp/|けん玉
+game-20|all|official|Japan Kendama Association|https://kendama.or.jp/english/|kendama
+game-24|ja|official|全日本かるた協会|https://www.karuta.or.jp/|かるた
+game-12|all|official|Mattel|https://www.mattelgames.com/en-us/cards/uno|UNO
+game-13|all|official|Hasbro|https://scrabble.hasbro.com/en-us|Scrabble
+game-10|all|play|The Guardian|https://www.theguardian.com/crosswords/series/quick|crossword
+game-4|all|play|Google|https://www.google.com/logos/fnbx/solitaire/standalone.html|solitaire
+game-3|all|read|Mathigon|https://mathigon.org/tangram|tangram
+game-2|all|play|Jigsaw Explorer|https://www.jigsawexplorer.com/|jigsaw
+# book
+book-1|all|read|Poetry Foundation|https://www.poetryfoundation.org/education/glossary/haiku-or-hokku|haiku
+book-1|all|read|Academy of American Poets|https://poets.org/glossary/haiku|haiku
+book-9|all|read|Library of Congress|https://read.gov/aesop/|Aesop
+book-11|all|read|Project Gutenberg|https://www.gutenberg.org/ebooks/2591|Grimm
+book-5|all|read|Project Gutenberg|https://www.gutenberg.org/ebooks/4018|Japanese Fairy Tales
+book-19|all|read|Project Gutenberg|https://www.gutenberg.org/ebooks/13650|Nonsense
+book-19|all|read|Poetry Foundation|https://www.poetryfoundation.org/poets/edward-lear|Lear
+book-17|all|read|Project Gutenberg|https://www.gutenberg.org/ebooks/1661|Sherlock Holmes
+book-1|ja|read|青空文庫|https://www.aozora.gr.jp/cards/000081/card1627.html|x
+book-18|ja|read|青空文庫|https://www.aozora.gr.jp/cards/000081/card456.html|銀河鉄道
+book-18|all|read|Project Gutenberg|https://www.gutenberg.org/ebooks/236|Jungle Book
+book-24|all|read|Project Gutenberg|https://www.gutenberg.org/ebooks/2701|Moby
+book-20|all|read|Academy of American Poets|https://poets.org/glossary/tanka|tanka
+book-2|all|read|International Children's Digital Library|http://en.childrenslibrary.org/|children
+book-7|ja|read|少年ジャンプ＋|https://shonenjumpplus.com/|ジャンプ
+book-7|all|read|MANGA Plus|https://mangaplus.shueisha.co.jp/|MANGA
+book-15|all|read|World History Encyclopedia|https://www.worldhistory.org/mythology/|myth
+book-8|all|read|David Rumsey Map Collection|https://www.davidrumsey.com/|map
+# watch
+watch-6|all|watch|NASA|https://www.nasa.gov/international-space-station/|station
+watch-6|ja|watch|JAXA|https://humans-in-space.jaxa.jp/iss/|国際宇宙ステーション
+watch-20|all|watch|Monterey Bay Aquarium|https://www.montereybayaquarium.org/animals/live-cams/kelp-forest-cam|kelp
+watch-7|all|watch|Monterey Bay Aquarium|https://www.montereybayaquarium.org/animals/live-cams/penguin-cam|penguin
+watch-2|all|watch|Monterey Bay Aquarium|https://www.montereybayaquarium.org/animals/live-cams/coral-reef-cam|coral
+watch-27|all|watch|Monterey Bay Aquarium|https://www.montereybayaquarium.org/animals/live-cams|cam
+watch-28|all|watch|Smithsonian's National Zoo|https://nationalzoo.si.edu/webcams/panda-cam|panda
+watch-18|all|watch|Cornell Lab Bird Cams|https://www.allaboutbirds.org/cams/barred-owls/|owl
+watch-21|all|watch|Cornell Lab Bird Cams|https://www.allaboutbirds.org/cams/west-texas-hummingbirds/|hummingbird
+watch-16|all|watch|explore.org|https://explore.org/livecams/african-wildlife/african-watering-hole-animal-camera|africa
+watch-9|all|watch|Corning Museum of Glass|https://www.cmog.org/|glass
+watch-26|ja|official|スタジオジブリ|https://www.ghibli.jp/|ジブリ
+watch-26|all|official|Ghibli Museum, Mitaka|https://www.ghibli-museum.jp/en/|Ghibli
+watch-4|all|watch|USGS|https://www.usgs.gov/volcanoes/kilauea/webcams|webcam
+watch-1|all|watch|MBARI|https://www.mbari.org/|deep
+watch-1|all|watch|NOAA Ocean Exploration|https://oceanexplorer.noaa.gov/livestreams/welcome.html|live
+watch-10|all|official|Aardman|https://www.aardman.com/|Aardman
+watch-22|all|watch|explore.org|https://explore.org/livecams/zen-den/northern-lights-cam|northern lights
+watch-17|all|watch|explore.org|https://explore.org/livecams|cam
+watch-5|all|read|National Park Service|https://www.nps.gov/glac/learn/nature/glaciersoverview.htm|glacier
+watch-3|all|read|Kew|https://www.kew.org/kew-gardens/whats-in-the-gardens/palm-house|rainforest
+# lens
+lens:corey|all|publisher|Cengage|https://www.cengage.com/c/theory-and-practice-of-counseling-and-psychotherapy-11e-corey/9780357764428/|Corey
+lens:corey|all|publisher|Cengage|https://www.cengage.com/c/theory-and-practice-of-counseling-and-psychotherapy-10e-corey/9781305263727/|Corey

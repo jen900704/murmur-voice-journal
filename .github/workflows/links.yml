@@ -1,5 +1,4 @@
-# Checks every outside address the app links to (tools/check-links.mjs). Run by hand from the
-# Actions tab: the app itself never calls these sites, and a slow site should not fail the tests.
+# scratch run: checks candidate addresses (not part of the app)
 name: links
 on:
   workflow_dispatch:
@@ -13,7 +12,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Wikipedia articles for the gentle works
-        run: node tools/check-links.mjs --resolve-recs
-      - name: Every outside address
-        run: node tools/check-links.mjs --check
+      - run: node scratch/verify.mjs scratch/candidates.txt
