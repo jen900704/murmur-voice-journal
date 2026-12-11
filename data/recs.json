@@ -818,6 +818,26 @@
       }
     },
     {
+      "id": "forster-twinkle",
+      "type": "music",
+      "title": {
+        "zh": "小星星（鋼琴版）",
+        "en": "Twinkle Twinkle Little Star (Piano Version)",
+        "orig": "Twinkle Twinkle Little Star (Piano Version)"
+      },
+      "creator": "Michael Forster",
+      "year": null,
+      "minutes": null,
+      "tones": [
+        "quiet"
+      ],
+      "cw": [],
+      "why": {
+        "zh": "Michael Forster 演奏的鋼琴版〈小星星〉，一段熟悉的兒歌旋律。",
+        "en": "A familiar children's song, played on the piano by Michael Forster."
+      }
+    },
+    {
       "id": "richter-sleep",
       "type": "music",
       "title": {

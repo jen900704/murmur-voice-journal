@@ -2,7 +2,8 @@
 
 ## 2026-12-11: links that lead somewhere worth opening
 
-- No recommendation links to Wikipedia any more. The 42 gentle works open an official site, a trailer on the studio's own channel, or the author's, publisher's or a bookshop's page; 231 word ideas open a recipe, a how-to, a page to read, a recording, a live camera or something to play, with pages in Chinese, Japanese and Spanish where good ones exist. An idea with nothing worth opening has no link.
+- Michael Forster's piano version of Twinkle Twinkle Little Star joins the gentle works, at the owner's request.
+- No recommendation links to Wikipedia any more. The 43 gentle works open an official site, a trailer on the studio's own channel, or the author's, publisher's or a bookshop's page; 231 word ideas open a recipe, a how-to, a page to read, a recording, a live camera or something to play, with pages in Chinese, Japanese and Spanish where good ones exist. An idea with nothing worth opening has no link.
 - Every link's name says what opens and where (「在 YouTube 觀看「龍貓」，會開新分頁」, "Publisher's page for ... (Beacon Press), opens in a new tab"), in all five languages.
 - The textbook line in 換角度 links to the publisher's page instead of a search for its author.
 - `tools/check-links.mjs --check` prints each page's title, and a video's title and channel, so the list can be read again; tests refuse encyclopedia links, search pages, shorteners and tracking parameters.
