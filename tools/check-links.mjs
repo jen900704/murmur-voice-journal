@@ -1,24 +1,24 @@
 // Every address in the app that leaves the device, in one list, so they can be checked again.
-//   node tools/check-links.mjs                 list them (no network)
-//   node tools/check-links.mjs --check         fetch each one and report what does not answer
-//   node tools/check-links.mjs --resolve-recs  ask Wikipedia for the article behind each gentle
-//                                              work's candidate title and its other-language
-//                                              editions; prints the "articles" table as JSON
-//   ... --write                                with --resolve-recs: write data/recs-links.json
+//   node tools/check-links.mjs           list them (no network)
+//   node tools/check-links.mjs --all     the same, with every recommendation link printed
+//   node tools/check-links.mjs --check   fetch each one, print what answered (a page's title; for
+//                                        a video, its title and channel) and what did not
 // Sources of addresses:
 //   - written in the code and data (js/, data/, index.html): help lines, official resource
 //     pages, the project's own pages;
-//   - built from fixed names (js/links.js): a Wikipedia article for each gentle work, and
-//     Wikipedia's search for the name of an idea that can be looked up. The search address is
-//     the same for every name, so --check asks each edition once, not once per idea.
+//   - the recommendation links: data/recs-links.json (gentle works) and data/ideas/links.json
+//     (word ideas). Each is a whole address written out by hand and read on the date in its
+//     file; none is built from a name, and none is an encyclopedia or a search-result page
+//     (linkProblems below is the rule, and tests/links.test.mjs runs it).
 // Nothing here is called by the app; the app itself makes no request to these sites.
-import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = new Set(process.argv.slice(2));
-const UA = 'murmur-link-check/1.0 (https://github.com/jen900704/murmur-voice-journal; link checker run by hand)';
+// some sites refuse anything that does not look like a browser
+const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36 murmur-link-check/2.0';
 
 function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {
@@ -45,22 +45,32 @@ export function writtenUrls() {
   return found;
 }
 
-// addresses built from fixed names
-export async function builtUrls() {
-  const { wikiSearchUrl, wikiArticleUrl, bareName } = await import('../js/links.js');
-  const recs = JSON.parse(readFileSync(path.join(root, 'data/recs-links.json'), 'utf8'));
-  const ideas = JSON.parse(readFileSync(path.join(root, 'data/ideas/items.json'), 'utf8'));
-  const articles = [];
-  for (const [id, by] of Object.entries(recs.articles || {})) for (const [ed, title] of Object.entries(by)) articles.push({ id, edition: ed, url: wikiArticleUrl(title, ed) });
-  const searches = [];
-  const langs = { en: 'en', zh: 'zh-TW', ja: 'ja', es: 'es' };
-  for (const row of ideas.items) {
-    const g = ideas.groups[row[0]];
-    if (!g.link) continue;
-    const term = { en: row[2], zh: row[3], ja: row[4], es: row[5] };
-    for (const [k, lang] of Object.entries(langs)) searches.push({ id: `${g.id}-${row[1]}`, lang, name: bareName(term[k]), url: wikiSearchUrl(bareName(term[k]), lang) });
+// the recommendation links, one row per work or idea and language
+export function dataLinks() {
+  const out = [];
+  for (const [file, kind] of [['data/recs-links.json', 'work'], ['data/ideas/links.json', 'idea']]) {
+    const data = JSON.parse(readFileSync(path.join(root, file), 'utf8'));
+    for (const [id, by] of Object.entries(data.links || {})) for (const [lang, row] of Object.entries(by)) out.push({ file, what: kind, id, lang, url: row[0], kind: row[1], site: row[2], checked: data.checked });
   }
-  return { articles, searches };
+  return out;
+}
+
+// What a recommendation link may not be. Returns a reason, or '' when the address is fine.
+const SHORTENERS = /^(bit\.ly|t\.co|tinyurl\.com|goo\.gl|ow\.ly|is\.gd|buff\.ly|youtu\.be|amzn\.to|reurl\.cc|lihi\d*\.(com|cc)|pse\.is|lin\.ee)$/i;
+export function linkProblem(url) {
+  let u;
+  try {
+    u = new URL(url);
+  } catch (_) {
+    return 'not an address';
+  }
+  if (u.protocol !== 'https:') return 'https only';
+  if (/(^|\.)(wikipedia|wikimedia|wiktionary|wikidata)\.org$/i.test(u.hostname)) return 'an encyclopedia link';
+  if (SHORTENERS.test(u.hostname.replace(/^www\./, ''))) return 'a link shortener';
+  if (/\/(search|results|buscar|sch)(\/|$)/i.test(u.pathname) || [...u.searchParams.keys()].some((k) => /^(q|query|search|search_query|keyword|key|s|k)$/i.test(k))) return 'a search-result page';
+  if ([...u.searchParams.keys()].some((k) => /^(tag|ref|ref_|aff|affiliate|utm_\w+|fbclid|gclid|partner|campaign)$/i.test(k))) return 'an affiliate or tracking parameter';
+  if (u.username || u.password) return 'credentials in the address';
+  return '';
 }
 
 async function get(url, tries = 2) {
@@ -79,114 +89,75 @@ async function get(url, tries = 2) {
   return { ok: false, status: 0 };
 }
 
-// MediaWiki: the article behind each title (following redirects) and its language links
-async function wikiQuery(edition, titles) {
-  const out = new Map();
-  for (let i = 0; i < titles.length; i += 20) {
-    const batch = titles.slice(i, i + 20);
-    let cont = {};
-    const pages = new Map();
-    const alias = new Map(batch.map((t) => [t, t]));
-    for (let guard = 0; guard < 20; guard++) {
-      const q = new URLSearchParams({ action: 'query', format: 'json', formatversion: '2', redirects: '1', prop: 'langlinks|pageprops', ppprop: 'disambiguation', lllimit: '500', titles: batch.join('|'), ...cont });
-      const res = await get(`https://${edition}.wikipedia.org/w/api.php?${q}`);
-      if (!res.ok) throw new Error(`${edition}.wikipedia.org answered ${res.status} ${res.error || ''}`);
-      const json = await res.json();
-      for (const n of [...(json.query.normalized || []), ...(json.query.redirects || [])]) for (const [from, to] of alias) if (to === n.from) alias.set(from, n.to);
-      for (const p of json.query.pages || []) {
-        const cur = pages.get(p.title) || { title: p.title, missing: !!p.missing, disambiguation: !!(p.pageprops && 'disambiguation' in p.pageprops), langlinks: [] };
-        cur.langlinks.push(...(p.langlinks || []));
-        pages.set(p.title, cur);
-      }
-      if (!json.continue) break;
-      cont = json.continue;
-    }
-    for (const [asked, title] of alias) out.set(asked, pages.get(title) || { title, missing: true, langlinks: [] });
+// what is behind an address: a video's title and channel (oEmbed), or a page's <title>
+const clean = (t) => String(t || '').replace(/\s+/g, ' ').replace(/&amp;/g, '&').replace(/&#0?39;|&#x27;|&rsquo;/g, "'").replace(/&quot;/g, '"').trim().slice(0, 120);
+async function describe(url) {
+  const embed = /^https:\/\/www\.youtube\.com\/(watch|playlist)\?/.test(url) ? 'https://www.youtube.com/oembed?format=json&url=' : /^https:\/\/open\.spotify\.com\//.test(url) ? 'https://open.spotify.com/oembed?url=' : null;
+  if (embed) {
+    const res = await get(embed + encodeURIComponent(url));
+    if (!res.ok) return { ok: false, status: res.status, title: '' };
+    const j = await res.json().catch(() => ({}));
+    return { ok: !!j.title, status: res.status, title: clean(j.title) + (j.author_name ? ` [${clean(j.author_name)}]` : '') };
   }
-  return out;
-}
-
-async function resolveRecs() {
-  const file = path.join(root, 'data/recs-links.json');
-  const data = JSON.parse(readFileSync(file, 'utf8'));
-  const ids = Object.keys(data.candidates);
-  const pages = await wikiQuery('en', ids.map((id) => data.candidates[id]));
-  const articles = {};
-  const notes = [];
-  for (const id of ids) {
-    const p = pages.get(data.candidates[id]);
-    if (!p || p.missing || p.disambiguation) {
-      notes.push(`${id}: no English article for "${data.candidates[id]}"${p && p.disambiguation ? ' (a disambiguation page)' : ''}`);
-      continue;
-    }
-    articles[id] = { en: p.title };
-    for (const l of p.langlinks) if (['zh', 'ja', 'es'].includes(l.lang)) articles[id][l.lang] = l.title;
-  }
-  // the other editions are asked too: a language link can point at a page that has since moved
-  for (const ed of ['zh', 'ja', 'es']) {
-    const want = ids.filter((id) => articles[id] && articles[id][ed]);
-    const got = await wikiQuery(ed, want.map((id) => articles[id][ed]));
-    for (const id of want) {
-      const p = got.get(articles[id][ed]);
-      if (!p || p.missing || p.disambiguation) {
-        notes.push(`${id}: ${ed} article "${articles[id][ed]}" not found`);
-        delete articles[id][ed];
-      } else articles[id][ed] = p.title;
-    }
-  }
-  const checked = new Date().toISOString().slice(0, 10);
-  console.log(JSON.stringify({ checked, articles, notes }));
-  if (args.has('--write')) {
-    data.checked = checked;
-    data.articles = articles;
-    writeFileSync(file, JSON.stringify(data, null, 1) + '\n');
-  }
-  return notes;
+  const res = await get(url);
+  const text = res.ok ? await res.text().catch(() => '') : '';
+  const m = text.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+  return { ok: !!res.ok, status: res.status, title: clean(m && m[1]), error: res.error };
 }
 
 async function check() {
   const written = writtenUrls();
-  const { articles, searches } = await builtUrls();
+  const links = dataLinks();
+  const recommended = new Set(links.map((l) => l.url));
   const bad = [];
+  const closed = [];
   let ok = 0;
-  const one = async (url, where) => {
-    // the model API takes no GET; an address behind a sign-in still proves the host is there
+  const one = async (url, where, show) => {
+    // the model API takes no GET
     if (/^https:\/\/api\.anthropic\.com(\/|$)/.test(url)) return;
-    const res = await get(url);
-    if (res.ok || [401, 403, 405, 429].includes(res.status)) {
+    const d = await describe(url);
+    if (d.ok) {
       ok++;
-      if (!res.ok) console.log(`  answered ${res.status} (reachable, not readable by a script): ${url}`);
-    } else bad.push(`${res.status || 'no answer'} ${url} (${where})${res.error ? ' ' + res.error : ''}`);
+      if (show) console.log(`  ${where}\t${url}\t${d.title}`);
+    } else if ([401, 403, 405, 429, 503].includes(d.status)) {
+      // an address that turns a script away still proves the host is there; it is listed so a
+      // person can open it
+      closed.push(`${d.status} ${url} (${where})`);
+    } else bad.push(`${d.status || 'no answer'} ${url} (${where})${d.error ? ' ' + d.error : ''}`);
   };
-  for (const [url, files] of written) await one(url, [...files].join(', '));
-  for (const a of articles) await one(a.url, `recs ${a.id} ${a.edition}`);
-  // one search per edition: the address is the same for every name
+  const jobs = [];
+  for (const [url, files] of written) if (!recommended.has(url)) jobs.push([url, [...files].join(', '), false]);
   const seen = new Set();
-  for (const s of searches) {
-    if (seen.has(s.lang)) continue;
-    seen.add(s.lang);
-    await one(s.url, `search, ${s.lang}, "${s.name}"`);
+  for (const l of links) {
+    if (seen.has(l.url)) continue;
+    seen.add(l.url);
+    jobs.push([l.url, `${l.what} ${l.id} ${l.lang}`, true]);
   }
-  console.log(`${ok} addresses answered, ${bad.length} did not`);
+  let next = 0;
+  await Promise.all(Array.from({ length: 6 }, async () => {
+    while (next < jobs.length) await one(...jobs[next++]);
+  }));
+  console.log(`${ok} addresses answered, ${closed.length} turned a script away, ${bad.length} did not answer`);
+  for (const c of closed) console.log('  closed to scripts: ' + c);
   for (const b of bad) console.log('  ' + b);
   return bad.length;
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  if (args.has('--resolve-recs')) {
-    const notes = await resolveRecs();
-    for (const n of notes) console.error(n);
-  } else if (args.has('--check')) {
+  if (args.has('--check')) {
     process.exitCode = (await check()) ? 1 : 0;
   } else {
     const written = writtenUrls();
-    const { articles, searches } = await builtUrls();
-    console.log(`# written in code and data (${written.size})`);
-    for (const [url, files] of [...written].sort()) console.log(`${url}\t${[...files].join(', ')}`);
-    console.log(`\n# Wikipedia articles for the gentle works (${articles.length})`);
-    for (const a of articles) console.log(`${a.url}\t${a.id} ${a.edition}`);
-    console.log(`\n# Wikipedia searches for ideas that can be looked up (${searches.length}: ${searches.length / 4} names in 4 languages)`);
-    if (args.has('--all')) for (const s of searches) console.log(`${s.url}\t${s.id} ${s.lang}`);
-    else console.log('(one address per name and language; add --all to print them)');
+    const links = dataLinks();
+    const recommended = new Set(links.map((l) => l.url));
+    const rest = [...written].filter(([url]) => !recommended.has(url)).sort();
+    console.log(`# written in code and data (${rest.length})`);
+    for (const [url, files] of rest) console.log(`${url}\t${[...files].join(', ')}`);
+    for (const what of ['work', 'idea']) {
+      const rows = links.filter((l) => l.what === what);
+      console.log(`\n# links for the ${what === 'work' ? 'gentle works' : 'word ideas'} (${rows.length} addresses for ${new Set(rows.map((l) => l.id)).size} ${what}s, read ${rows[0] ? rows[0].checked : 'never'})`);
+      if (args.has('--all')) for (const l of rows) console.log(`${l.url}\t${l.id} ${l.lang} ${l.kind} ${l.site}`);
+      else console.log('(add --all to print them)');
+    }
   }
 }

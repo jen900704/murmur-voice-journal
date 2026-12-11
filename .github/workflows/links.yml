@@ -21,7 +21,9 @@ jobs:
           node-version: 22
       - if: inputs.mode == 'verify'
         run: node scratch/verify.mjs scratch/candidates.txt
-      - if: inputs.mode != 'verify'
+      - if: inputs.mode == 'check'
+        run: node tools/check-links.mjs --check
+      - if: inputs.mode == 'discover'
         run: node scratch/discover.mjs
         env:
           SLICE: ${{ inputs.slice }}
