@@ -1,0 +1,92 @@
+rec:elisir|en|L'elisir d'amore Una furtiva lagrima opera house|elisir|furtiva
+rec:elisir|en|L'elisir d'amore trailer Royal Opera|elisir
+rec:world-between-us|zh|我們與惡的距離 第一季 預告 公視|我們與惡的距離
+rec:world-between-us|zh|我們與惡的距離 正式預告 2019|我們與惡的距離
+rec:daily-dose|en|Daily Dose of Sunshine official trailer Netflix|Daily Dose
+rec:midnight-diner|en|Midnight Diner Tokyo Stories official trailer Netflix|Midnight Diner
+rec:yi-yi|en|Yi Yi Edward Yang trailer Criterion|Yi Yi
+rec:purl|en|Purl Pixar SparkShorts|Purl
+rec:next-to-normal|en|Next to Normal musical official|Next to Normal
+rec:les-mis|en|Les Misérables musical official trailer West End|Mis
+rec:mamma-mia|en|Mamma Mia musical official trailer|Mamma Mia
+rec:dear-evan-hansen|en|Dear Evan Hansen Broadway official You Will Be Found|Evan Hansen|You Will Be Found
+rec:spirited-away|en|Spirited Away official trailer GKIDS|Spirited Away
+rec:totoro|en|My Neighbor Totoro official trailer GKIDS|Totoro
+rec:reply-1988|en|Reply 1988 official trailer|Reply 1988
+rec:walter-mitty|en|The Secret Life of Walter Mitty official trailer 20th Century|Walter Mitty
+move-2|en|yoga for complete beginners 20 minute Yoga With Adriene|yoga
+move-1|en|tai chi 5 minutes a day beginners|tai chi
+move-3|en|radio taiso exercise NHK|radio
+move-3|ja|ラジオ体操第一 かんぽ生命 公式|ラジオ体操
+move-3|zh|收音機體操 第一 教學|體操
+listen-2|en|Mariya Takeuchi Plastic Love official music video|Plastic Love
+listen-4|en|Mariza fado official video|Mariza
+listen-12|en|Paco de Lucía Entre dos aguas|Entre dos aguas
+listen-19|en|Astor Piazzolla Libertango official|Libertango
+listen-18|en|Gregorian chant monks abbey|Gregorian
+listen-3|en|gamelan performance Bali Indonesia|gamelan
+listen-10|en|VOCES8 a cappella|VOCES8
+listen-16|en|VOCES8 choral|VOCES8
+listen-14|en|Benny Goodman Sing Sing Sing swing|Sing
+listen-15|en|Philip Glass Glassworks opening official|Glass
+listen-17|en|video game music orchestra concert official|game
+listen-11|en|folk music Tiny Desk concert|Tiny Desk
+listen-22|en|bluegrass Tiny Desk Concert|Tiny Desk
+listen-25|en|Aretha Franklin official video soul|Aretha
+listen-8|en|Miles Davis Kind of Blue official audio So What|Miles Davis
+listen-20|en|Vienna Philharmonic Blue Danube New Year's Concert|Danube
+listen-9|en|Hans Zimmer live film music official|Zimmer
+instrument-17|en|celesta Dance of the Sugar Plum Fairy celesta|celest
+instrument-20|en|glockenspiel instrument Philharmonia|glockenspiel
+instrument-7|en|music box mechanism how it sounds|music box
+instrument-8|en|Hang Massive Once Again handpan|Hang Massive
+instrument-21|en|wind chimes sound relaxing|wind chime
+instrument-15|en|rainstick sound instrument|rain ?stick
+instrument-18|en|singing bowl sound demonstration|singing bowl
+instrument-1|en|harp instrument Philharmonia Orchestra|harp
+instrument-3|zh|古箏 演奏 高山流水|古箏
+instrument-6|zh|二胡 演奏 賽馬|二胡
+instrument-1|zh|豎琴 演奏|豎琴
+instrument-2|zh|大提琴 演奏 天鵝|大提琴
+instrument-9|zh|烏克麗麗 演奏|烏克麗麗
+instrument-5|zh|卡林巴琴 演奏|卡林巴
+instrument-22|zh|口琴 演奏|口琴
+craft-1|zh|摺紙 教學 紙鶴|摺紙|紙鶴
+craft-2|zh|水彩畫 新手 教學|水彩
+craft-3|zh|棒針 編織 新手 起針|編織|棒針
+craft-4|zh|刺繡 新手 基礎針法|刺繡
+craft-5|zh|書法 入門 毛筆 基本筆畫|書法
+craft-14|zh|鉤針 新手 入門 教學|鉤針
+craft-15|zh|羊毛氈 新手 教學|羊毛氈
+craft-8|zh|押花 教學 做法|押花
+craft-28|zh|藍曬 教學|藍曬
+craft-32|zh|紮染 教學 DIY|染
+craft-10|zh|macrame 編織 新手 教學|編|Macrame
+cook-7|zh|熱可可 做法|可可
+cook-8|zh|薑茶 做法 煮法|薑茶
+cook-9|zh|檸檬水 做法 自製|檸檬
+cook-25|zh|印度奶茶 做法 香料|奶茶
+cook-27|zh|烤地瓜 做法 烤箱|地瓜
+cook-30|zh|麥茶 煮法|麥茶
+cook-31|zh|肉桂吐司 做法|肉桂
+cook-32|zh|醃漬小菜 做法 涼拌小黃瓜|醃|小菜|小黃瓜
+move-2|zh|瑜珈 初學者 入門 15分鐘|瑜珈|瑜伽
+move-25|zh|游泳 初學 教學 換氣|游泳
+move-21|zh|森林浴 介紹 林業|森林
+watch-3|zh|雨林 紀錄片 國家地理|雨林
+watch-28|zh|大貓熊 臺北市立動物園 圓仔|貓熊
+watch-26|zh|吉卜力 宮崎駿 紀錄片|吉卜力|宮崎駿
+watch-5|zh|冰河 紀錄片|冰河|冰川
+watch-22|zh|極光 紀錄片 縮時|極光
+watch-30|zh|台灣 夜市 小吃 紀錄片|小吃|夜市
+watch-14|zh|採茶 製茶 紀錄 台灣|茶
+watch-13|zh|水墨畫 示範 教學|水墨
+lookup-10|zh|雲的種類 中央氣象署|雲
+lookup-17|zh|銀河 天文館 介紹|銀河
+lookup-7|zh|候鳥 遷徙 公視 我們的島|候鳥|遷徙
+lookup-33|zh|鯨魚 歌聲 鯨歌|鯨
+lookup-16|zh|盆栽 入門 新手|盆栽
+lookup-46|zh|咖啡豆 入門 產地 處理法|咖啡
+lookup-45|zh|茶樹 品種 台灣茶 介紹|茶
+book-1|ja|俳句 入門 作り方 夏井いつき|俳句
+book-10|zh|唐詩 賞析 朗讀|唐詩

@@ -16,17 +16,9 @@ const Q = {
 };
 const GL = { en: ['en', 'US'], zh: ['zh-TW', 'TW'], ja: ['ja', 'JP'], es: ['es', 'ES'] };
 const jobs = [];
-for (const row of ideas.items) {
-  const g = ideas.groups[row[0]];
-  if (!Q[g.id]) continue;
-  const term = { en: row[2], zh: row[3], ja: row[4], es: row[5] };
-  for (const [lang, f] of Object.entries(Q[g.id])) jobs.push({ key: `${g.id}-${row[1]}`, lang, term: bare(term[lang]), q: f(bare(term[lang])), max: g.id === 'listen' ? 4 * 3600 : 3600 });
-}
-for (const it of recs.items) {
-  const music = ['music', 'album'].includes(it.type);
-  jobs.push({ key: `rec:${it.id}`, lang: 'en', term: it.title.en, q: `${it.title.en} ${it.creator || ''} ${music ? 'official' : it.type === 'book' ? 'author talk' : 'official trailer'}`, max: 4 * 3600, type: it.type });
-  if (it.title.zh) jobs.push({ key: `rec:${it.id}`, lang: 'zh', term: it.title.zh, q: `${it.title.zh} ${it.type === 'book' ? '書' : '預告'}`, max: 4 * 3600, type: it.type });
-  if (it.title.orig && /[぀-ヿ]/.test(it.title.orig)) jobs.push({ key: `rec:${it.id}`, lang: 'ja', term: it.title.orig, q: `${it.title.orig} 予告`, max: 4 * 3600, type: it.type });
+for (const l of readFileSync('scratch/queries.txt', 'utf8').split('\n').filter(Boolean)) {
+  const [key, lang, q, ...res] = l.split('|');
+  jobs.push({ key, lang, term: res.join('|'), re: new RegExp(res.join('|'), 'i'), q, max: 4 * 3600 });
 }
 const secs = (t) => (t || '').split(':').reduce((a, b) => a * 60 + Number(b), 0);
 function collect(node, out) {
@@ -65,13 +57,13 @@ await Promise.all(Array.from({ length: 1 }, async () => {
     const i = next++;
     const job = jobs[i];
     if (only && !only.test(job.key + ' ' + job.lang)) continue;
-    if (process.env.SLICE && i % 10 !== Number(process.env.SLICE)) continue;
+    if (process.env.SLICE && i % 4 !== Number(process.env.SLICE)) continue;
     if (errs > 30) { console.log('STOP too many errors'); process.exit(0); }
     if (Date.now() - t0 > 20 * 60000) { console.log('STOP time'); process.exit(0); }
     const res = await search(job);
     if (res.err) { errs++; console.log(`${job.key}\t${job.lang}\tERR ${res.err}`); continue; }
-    const good = res.filter((v) => v.ok && v.len && secs(v.len) >= 75 && secs(v.len) <= job.max && norm(v.title).includes(norm(job.term).replace(/s$/, '')));
-    const show = good.slice(0, 2).map((v) => `${v.id}\t${v.len}\t${v.ch}\t${v.title.slice(0, 90)}`).join('\t|| ');
+    const good = res.filter((v) => v.ok && v.len && secs(v.len) >= 75 && secs(v.len) <= job.max && job.re.test(v.title));
+    const show = good.slice(0, 3).map((v) => `${v.id}\t${v.len}\t${v.ch}\t${v.title.slice(0, 90)}`).join('\t|| ');
     console.log(`${job.key}\t${job.lang}\t${job.term}\t${show || 'NONE (' + res.length + ' results, ' + res.filter((v) => v.ok).length + ' verified)'}`);
     await new Promise((r) => setTimeout(r, 1200));
   }
