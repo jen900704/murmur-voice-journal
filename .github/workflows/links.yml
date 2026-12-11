@@ -2,6 +2,10 @@
 name: links
 on:
   workflow_dispatch:
+    inputs:
+      slice:
+        type: string
+        default: ''
 permissions:
   contents: read
 jobs:
@@ -13,3 +17,5 @@ jobs:
         with:
           node-version: 22
       - run: node scratch/discover.mjs
+        env:
+          SLICE: ${{ inputs.slice }}
