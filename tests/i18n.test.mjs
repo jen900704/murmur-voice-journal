@@ -37,6 +37,8 @@ test('locale codes, table keys, html lang and names in their own language', () =
   assert.deepEqual(L.LOCALE_CODES.map(L.htmlLang), ['zh-Hant-TW', 'zh-Hans-CN', 'en', 'ja', 'es']);
   assert.deepEqual(L.LOCALES.map((l) => l.name), ['繁體中文', '简体中文', 'English', '日本語', 'Español']);
   assert.deepEqual(L.LOCALE_CODES.map(L.baseKey), ['zh', 'zh', 'en', 'en', 'en']);
+  // the short names on the header's language button
+  assert.deepEqual(L.LOCALES.map((l) => l.short), ['繁中', '简中', 'EN', '日本語', 'ES']);
   assert.deepEqual(L.LOCALE_CODES.map(L.isWide), [true, true, false, true, false]);
   assert.equal(L.lkey('zh'), 'zh');
   assert.equal(L.lkey('fr'), 'en');
@@ -308,6 +310,30 @@ test('docs and rules: AGENTS.md and the architecture page say how strings and tr
   assert.ok(/five languages/i.test(agents) && /i18n-extract/.test(agents) && /own words/.test(agents));
   const arch = readFileSync(new URL('../docs/architecture.md', import.meta.url), 'utf8');
   for (const w of ['js/locale.js', 'locales/_source.json', 'zh-t2s', 'i18n-extract', 'mirrorOk', 'JP', 'unicode-range']) assert.ok(arch.includes(w), `docs/architecture.md: ${w}`);
+});
+
+test('the header language button: its label in all five languages, the globe and the tick, and the markup', async () => {
+  const before = getLang();
+  const want = { 'zh-TW': '選擇語言', 'zh-CN': '选择语言', en: 'Choose language', ja: '言語を選ぶ', es: 'Elegir idioma' };
+  for (const [code, text] of Object.entries(want)) {
+    if (FILES[code]) assert.equal(FILES[code]['i18n.langButton'], text, `locales/${code}.json`);
+    else {
+      setLang(code);
+      assert.equal(t('langButton'), text, code);
+    }
+  }
+  setLang(before);
+  const { LINE_ICON_NAMES, lineIconSvg } = await import('../js/icons.js');
+  for (const name of ['globe', 'check']) {
+    assert.ok(LINE_ICON_NAMES.includes(name), name);
+    // 玉 only: lines of the family, no coloured detail
+    assert.ok(/class="ln"/.test(lineIconSvg(name)) && !/class="[^"]*\ba\b/.test(lineIconSvg(name)), name);
+  }
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const lang = html.indexOf('id="brand-lang"');
+  assert.ok(lang > 0 && lang < html.indexOf('id="brand-help"'), 'the language button comes before the help icon');
+  assert.ok(/<button id="brand-lang"[^>]*aria-haspopup="menu"[^>]*aria-expanded="false"[^>]*aria-controls="brand-lang-menu"/.test(html));
+  assert.ok(/<div id="brand-lang-menu"[^>]*role="menu"[^>]*hidden/.test(html));
 });
 
 // coverage, reported and never failed on: translators fill the files after this change

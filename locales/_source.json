@@ -3973,6 +3973,10 @@
   "zh": "保存錄音檔（關閉後，新的紀錄只保留分析結果；已存的錄音不受影響）",
   "en": "Keep audio recordings (when off, new entries keep measurements only; saved audio stays)"
  },
+ "i18n.langButton": {
+  "zh": "選擇語言",
+  "en": "Choose language"
+ },
  "i18n.language": {
   "zh": "Language / 語言",
   "en": "Language / 語言",

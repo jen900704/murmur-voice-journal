@@ -7596,3 +7596,33 @@ h2 { font-size: 20px; }
   100% { opacity: 1; transform: translateY(0); }
 }
 @keyframes oc-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------- header: the language button (owner request, 2026-12-11) ----------
+   Left of the help icon on every screen: a 44px target with a 20px 玉 globe (the line family's
+   1.75px line, no accent) and the short name of the language in use in ink. It opens a small
+   list on the surface colour with a 1px edge: square corners, no shadow, no motion. The
+   language in use carries a 玉 tick on 玉 soft. Under 360px the wordmark keeps the mark and
+   "Murmur" and leaves out the local name, so nothing crowds. */
+.brand-links { gap: 2px; }
+.brand-lang-wrap { position: relative; display: flex; }
+.brand-lang { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 44px; height: 44px; min-height: 44px; margin: 0; padding: 0 8px; border: 0; border-radius: var(--pill); background: none; color: var(--ink); font: 700 13px/1 var(--display); letter-spacing: 0.02em; white-space: nowrap; cursor: pointer; }
+.brand-lang .icon { display: block; flex: none; line-height: 0; }
+.brand-lang .ic-line .ln { stroke: var(--jade-line); }
+.brand-lang:active, .brand-lang[aria-expanded='true'] { background: var(--jade-soft); }
+.brand-lang-menu { position: absolute; z-index: 5; top: calc(100% + 4px); right: 0; display: flex; flex-direction: column; min-width: 176px; padding: 4px; background: var(--surface); border: 1px solid var(--control-line); }
+.brand-lang-menu[hidden] { display: none; }
+.brand-lang-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; margin: 0; padding: 0 12px; border: 0; border-radius: 0; background: none; color: var(--ink); font: 400 16px/1.2 var(--body, inherit); text-align: start; white-space: nowrap; cursor: pointer; }
+.brand-lang-item:hover { background: var(--paper); }
+.brand-lang-item.on { background: var(--jade-soft); font: 700 16px/1.2 var(--display); }
+.brand-lang-item .icon { display: block; flex: none; line-height: 0; }
+.brand-lang-item:focus-visible { outline-offset: -2px; }
+@media (max-width: 359px) {
+  .brand-zh { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) { .brand-lang { transition: background-color var(--motion-quick) var(--motion-ease); } }
+/* the Traditional faces have no 简: the Simplified name is set whole in the system face rather than mixed */
+.brand-lang-item:lang(zh-Hans-CN):not(.on) { font-family: var(--own); }
+/* the Japanese name and label are the longest pair: the local name waits for 390px */
+@media (max-width: 389px) {
+  html[lang='ja'] .brand-zh { display: none; }
+}

@@ -968,6 +968,7 @@
  "i18n.journalEmptyVoice": "Todavía no hay entradas de voz.",
  "i18n.journalRecordFirst": "Grabar la primera",
  "i18n.keepAudio": "Conservar las grabaciones de audio (si está desactivado, las entradas nuevas guardan solo las mediciones; el audio ya guardado se queda)",
+ "i18n.langButton": "Elegir idioma",
  "i18n.lastN": "Últimas entradas: {n}",
  "i18n.links": "Cómo se relaciona tu voz con cómo te sientes",
  "i18n.linksCaveat": "Tómalo como pistas a las que seguir prestando atención, no como conclusiones.",

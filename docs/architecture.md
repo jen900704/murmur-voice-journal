@@ -77,7 +77,7 @@ Solid arrows stay on the device or fetch the app's own files. Dashed arrows cros
 
 ### App shell and routing
 
-`index.html` is a fixed shell: skip link, header, `<main>`, a sheet container, a tab bar, a toast and a screen-reader live region. It loads `js/app.js` as a module and preloads the other modules.
+`index.html` is a fixed shell: skip link, header (the wordmark, the language button `#brand-lang` with its list, and the help button), `<main>`, a sheet container, a tab bar, a toast and a screen-reader live region. It loads `js/app.js` as a module and preloads the other modules.
 
 `js/app.js` (about 1,850 lines) owns one in-memory `state` object and a `render()` function that rebuilds the current view with a small element helper `h`. Routing is the URL hash: five tabs (`today`, `lens`, `words`, `journal`, `about`), `#entry` for an open detail sheet so that Back closes it, `#ask=N` for a shared question link (a number in the full question list of `js/questions.js`), which is read once and replaced with `#today`, and `#trends`, once a tab, which now opens the Journal on its Trends segment and is replaced with `#journal`. Feature views are factories that receive what they need (`h`, `db`, `getLang`, `openSheet` and so on) instead of importing the shell: `createLensView`, `createNightView`, `createExtras`, `createJournalSearch`, `createLanguageView`, `createComposer`. Heavier or rarely used modules load on first use with dynamic `import()`: `language-view.js` and `js/langlab/*`, `writing.js`, `policy.js`.
 

@@ -20,12 +20,13 @@
 // and writes locales/_source.json, so the ids at run time and in the locale files cannot drift.
 // No DOM here: the module runs in Node for the tests and the extractor.
 
+// `name` is the language in its own script; `short` is the compact label on the header's language button.
 export const LOCALES = [
-  { code: 'zh-TW', key: 'zh', base: 'zh', html: 'zh-Hant-TW', name: '繁體中文', wide: true, speech: 'zh-TW' },
-  { code: 'zh-CN', key: 'zh-CN', base: 'zh', html: 'zh-Hans-CN', name: '简体中文', wide: true, speech: 'zh-CN' },
-  { code: 'en', key: 'en', base: 'en', html: 'en', name: 'English', wide: false, speech: 'en-US' },
-  { code: 'ja', key: 'ja', base: 'en', html: 'ja', name: '日本語', wide: true, speech: 'ja-JP' },
-  { code: 'es', key: 'es', base: 'en', html: 'es', name: 'Español', wide: false, speech: 'es' },
+  { code: 'zh-TW', key: 'zh', base: 'zh', html: 'zh-Hant-TW', name: '繁體中文', short: '繁中', wide: true, speech: 'zh-TW' },
+  { code: 'zh-CN', key: 'zh-CN', base: 'zh', html: 'zh-Hans-CN', name: '简体中文', short: '简中', wide: true, speech: 'zh-CN' },
+  { code: 'en', key: 'en', base: 'en', html: 'en', name: 'English', short: 'EN', wide: false, speech: 'en-US' },
+  { code: 'ja', key: 'ja', base: 'en', html: 'ja', name: '日本語', short: '日本語', wide: true, speech: 'ja-JP' },
+  { code: 'es', key: 'es', base: 'en', html: 'es', name: 'Español', short: 'ES', wide: false, speech: 'es' },
 ];
 export const LOCALE_CODES = LOCALES.map((l) => l.code);
 // the languages that live in locale files, by table key

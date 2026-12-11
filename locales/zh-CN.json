@@ -968,6 +968,7 @@
  "i18n.journalEmptyVoice": null,
  "i18n.journalRecordFirst": null,
  "i18n.keepAudio": null,
+ "i18n.langButton": "选择语言",
  "i18n.lastN": "最近 {n} 条",
  "i18n.links": null,
  "i18n.linksCaveat": null,

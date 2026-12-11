@@ -968,6 +968,7 @@
  "i18n.journalEmptyVoice": "声の記録はまだありません。",
  "i18n.journalRecordFirst": "最初の録音をする",
  "i18n.keepAudio": "録音を保存する（オフにすると、新しい記録は分析結果だけを残します。保存済みの録音はそのままです）",
+ "i18n.langButton": "言語を選ぶ",
  "i18n.lastN": "最近の{n}件",
  "i18n.links": "声と気分のつながり",
  "i18n.linksCaveat": "これは気にとめておく手がかりで、結論ではありません。",

@@ -117,6 +117,10 @@ const T = {
   lock: '<path class="ln" d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/><rect class="ln" x="5.5" y="10.5" width="13" height="10" rx="2.5"/><circle class="dot" cx="12" cy="15.5" r="1.4"/>',
   find: '<circle class="ln" cx="12" cy="12" r="8.5"/><path class="ln" d="M15.6 8.4l-2.1 5.1-5.1 2.1 2.1-5.1z"/>',
   next: '<path class="ln" d="M9 20.5V4M6 20.5h6"/><path class="ln a am" d="M9 6h8l2.5 2.75L17 11.5H9z"/>',
+  // the header's language button: a globe (one meridian, the equator), 玉 only, like the help icon
+  globe: '<circle class="ln" cx="12" cy="12" r="8.5"/><path class="ln" d="M3.5 12h17M12 3.5c-2.3 2.2-3.5 5-3.5 8.5s1.2 6.3 3.5 8.5c2.3-2.2 3.5-5 3.5-8.5S14.3 5.7 12 3.5z"/>',
+  // the mark beside the language in use
+  check: '<path class="ln" d="M5.5 12.6l4.1 4.1 8.9-9.4"/>',
   around: '<circle class="ln" cx="12" cy="12" r="8.5"/><circle class="lg" cx="12" cy="3.5" r="1.8"/><circle class="lg" cx="4.7" cy="16.2" r="1.8"/><circle class="lg" cx="19.3" cy="16.2" r="1.8"/><circle class="ln a ab" cx="12" cy="12" r="3"/>',
 };
 

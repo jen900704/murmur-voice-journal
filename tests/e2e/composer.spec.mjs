@@ -342,7 +342,7 @@ test('nothing of the scene sits behind the header links, at any hour or width', 
         const measure = () =>
           page.evaluate(() => {
             const box = (el) => el.getBoundingClientRect();
-            const links = [...document.querySelectorAll('.brand-help, #brand-name')].map(box);
+            const links = [...document.querySelectorAll('.brand-help, .brand-lang, #brand-name')].map(box);
             // the hill, the sun or crescent, and Mumu: every shape of the scene, and the block itself
             const clouds = [...document.querySelectorAll('.view.today .hero-block, .view.today .world .w-sun, .view.today .world .w-hill, .view.today .hero-block .mumu')].map(box);
             return { clouds: clouds.length, hits: clouds.filter((c) => links.some((k) => c.left - 12 < k.right && c.right + 18 > k.left && c.top - 4 < k.bottom && c.bottom + 4 > k.top)).length };

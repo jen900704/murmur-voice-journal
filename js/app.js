@@ -2196,6 +2196,104 @@ async function chooseLang(code) {
   deviceModelReady.v = undefined;
   render();
 }
+// 語言: a small button at the top of every screen, left of the help icon. It shows a globe and
+// the short name of the language in use, and opens a small list of the five languages, each
+// under its own name. Choosing one goes through chooseLang, the same switch About uses, so the
+// two stay in step. Escape, a tap outside or moving on closes the list.
+function langMenuOpen() {
+  const menu = $('#brand-lang-menu');
+  return !!menu && !menu.hidden;
+}
+function closeLangMenu(refocus = false) {
+  const btn = $('#brand-lang');
+  const menu = $('#brand-lang-menu');
+  if (!btn || !menu) return;
+  menu.hidden = true;
+  menu.replaceChildren();
+  btn.setAttribute('aria-expanded', 'false');
+  if (refocus) btn.focus();
+}
+function openLangMenu(focusLast = false) {
+  const btn = $('#brand-lang');
+  const menu = $('#brand-lang-menu');
+  if (!btn || !menu) return;
+  menu.setAttribute('aria-label', t('langButton'));
+  menu.replaceChildren(
+    ...LOCALES.map((l) => {
+      const on = getLang() === l.code;
+      return h(
+        'button',
+        {
+          type: 'button',
+          class: 'brand-lang-item' + (on ? ' on' : ''),
+          role: 'menuitemradio',
+          'aria-checked': on ? 'true' : 'false',
+          'aria-current': on ? 'true' : null,
+          'data-key': `brand-lang-${l.code}`,
+          lang: l.html,
+          tabindex: '-1',
+          onclick: async () => {
+            closeLangMenu(true);
+            if (getLang() !== l.code) await chooseLang(l.code);
+            const again = $('#brand-lang');
+            if (again && !$('.brand').hasAttribute('inert')) again.focus();
+          },
+        },
+        h('span', { class: 'brand-lang-name' }, l.name),
+        on ? lineIcon('check', { size: 20 }) : null
+      );
+    })
+  );
+  menu.hidden = false;
+  btn.setAttribute('aria-expanded', 'true');
+  const items = [...menu.querySelectorAll('.brand-lang-item')];
+  (focusLast ? items[items.length - 1] : menu.querySelector('.brand-lang-item.on') || items[0]).focus();
+}
+function onLangMenuKey(e) {
+  const items = [...$('#brand-lang-menu').querySelectorAll('.brand-lang-item')];
+  const at = items.indexOf(document.activeElement);
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    e.stopPropagation();
+    closeLangMenu(true);
+  } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    items[(at + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length].focus();
+  } else if (e.key === 'Home' || e.key === 'End') {
+    e.preventDefault();
+    items[e.key === 'Home' ? 0 : items.length - 1].focus();
+  } else if (e.key === 'Tab') {
+    // the list is not a stop on the way through the page: Tab closes it and moves on from the button
+    closeLangMenu(true);
+  }
+}
+function renderLangButton() {
+  const btn = $('#brand-lang');
+  if (!btn) return;
+  const cur = LOCALES.find((l) => l.code === getLang()) || LOCALES[0];
+  // read aloud: the short name on the button, then what the button does
+  btn.replaceChildren(lineIcon('globe', { size: 20 }), h('span', { class: 'brand-lang-label', lang: cur.html }, cur.short), h('span', { class: 'sr-only' }, ` ${t('langButton')}`));
+  btn.title = t('langButton');
+  btn.onclick = () => (langMenuOpen() ? closeLangMenu(true) : openLangMenu());
+  btn.onkeydown = (e) => {
+    if (langMenuOpen() || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;
+    e.preventDefault();
+    openLangMenu(e.key === 'ArrowUp');
+  };
+  const menu = $('#brand-lang-menu');
+  menu.onkeydown = onLangMenuKey;
+  // a redraw (a new language, another tab) closes the list rather than leave old names in it
+  if (langMenuOpen()) closeLangMenu(menu.contains(document.activeElement));
+}
+if (typeof document !== 'undefined') {
+  document.addEventListener('pointerdown', (e) => {
+    if (langMenuOpen() && !(e.target && e.target.closest && e.target.closest('.brand-lang-wrap'))) closeLangMenu();
+  });
+  document.addEventListener('focusin', (e) => {
+    if (langMenuOpen() && !(e.target && e.target.closest && e.target.closest('.brand-lang-wrap'))) closeLangMenu();
+  });
+}
+
 // Each language under its own name, for About and for the first screen.
 function langFirstRun() {
   return h(
@@ -2294,6 +2392,7 @@ function render() {
     help.title = t('helpIcon');
     help.onclick = onHelpLink;
   }
+  renderLangButton();
   $('.skip').textContent = t('skip');
   const main = $('#main');
   main.innerHTML = '';
