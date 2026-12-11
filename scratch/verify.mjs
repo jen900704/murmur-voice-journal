@@ -19,8 +19,8 @@ const clean = (s) => (s || '').replace(/\s+/g, ' ').replace(/&amp;/g, '&').repla
 async function one(r) {
   const [key, lang, kind, site, url, expect] = r;
   let status, title = '', final = '', hit = '';
-  if (yt(url)) {
-    const o = await get('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent(url), true);
+  if (yt(url) || /open\.spotify\.com/.test(url)) {
+    const o = await get((yt(url) ? 'https://www.youtube.com/oembed?format=json&url=' : 'https://open.spotify.com/oembed?url=') + encodeURIComponent(url), true);
     status = o.status;
     try { const j = JSON.parse(o.text); title = `${j.title} [by ${j.author_name}]`; } catch (_) { title = clean(o.text); }
   } else {
@@ -32,7 +32,7 @@ async function one(r) {
     if (expect) hit = new RegExp(expect, 'i').test(o.text.replace(/<script[\s\S]*?<\/script>/gi, ' ')) ? 'HIT' : 'MISS';
     if (o.err) title = 'ERR ' + o.err;
   }
-  if (yt(url) && expect) hit = new RegExp(expect, 'i').test(title) ? 'HIT' : 'MISS';
+  if ((yt(url) || /spotify/.test(url)) && expect) hit = new RegExp(expect, 'i').test(title) ? 'HIT' : 'MISS';
   return [status, hit, key, lang, kind, site, url, final, title].join('\t');
 }
 const out = new Array(rows.length);

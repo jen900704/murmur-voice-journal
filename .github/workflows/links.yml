@@ -6,6 +6,9 @@ on:
       slice:
         type: string
         default: ''
+      mode:
+        type: string
+        default: 'discover'
 permissions:
   contents: read
 jobs:
@@ -16,6 +19,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node scratch/discover.mjs
+      - if: inputs.mode == 'verify'
+        run: node scratch/verify.mjs scratch/candidates.txt
+      - if: inputs.mode != 'verify'
+        run: node scratch/discover.mjs
         env:
           SLICE: ${{ inputs.slice }}
