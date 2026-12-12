@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { enterConcern, flowSettled } from './helpers.mjs';
+import { enterConcern, flowSettled, todayMore } from './helpers.mjs';
 
 test.use({ locale: 'zh-TW' });
 
@@ -9,9 +9,11 @@ const NOTE_EN = 'Slept badly, worried about the exam <b>bold</b> ' + 'a'.repeat(
 const CONCERN = '爸媽一直催我回家工作';
 
 async function silentCheckin(page, note) {
+  await todayMore(page);
   await page.locator('[data-key="silent-checkin"]').click();
   await page.fill('#note', note);
   await page.locator('[data-key="save"]').click();
+  await todayMore(page);
   await expect(page.locator('[data-key="silent-checkin"]')).toBeVisible();
 }
 

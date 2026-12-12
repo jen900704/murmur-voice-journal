@@ -1,6 +1,7 @@
 // 2026-12-08: the bedtime tracks no longer sound alike, the postcard step shows three sample
 // cards, recommendations carry links, and three words turn into ideas.
 import { test, expect } from '@playwright/test';
+import { todayMore, openFold } from './helpers.mjs';
 import AxeBuilder from '@axe-core/playwright';
 
 async function skipWelcome(page) {
@@ -41,6 +42,7 @@ const ZH = [
 async function toTracks(page) {
   await page.goto('/');
   await skipWelcome(page);
+  await todayMore(page);
   await page.locator('[data-key="night-start"], [data-key="night-link"]').first().click();
   await key(page, 'night-next').click();
   await page.locator('#night-kind').waitFor();
@@ -109,12 +111,14 @@ test.describe('faster clock', () => {
   test('postcard step: three sample cards, a tab brings each forward, nothing runs on a timer', async ({ page }) => {
     await page.goto('/');
     await skipWelcome(page);
+    await todayMore(page);
     await page.locator('[data-key="night-start"], [data-key="night-link"]').first().click();
     await key(page, 'night-next').click();
     await expect(key(page, 'kind-hint')).toBeVisible();
     await page.fill('#night-kind', '泡了一杯茶');
     await key(page, 'night-next').click();
     await key(page, 'night-skip-track').click();
+    await openFold(page, 'night-show-open');
     const fan = page.getByTestId('sample-fan');
     await fan.scrollIntoViewIfNeeded();
     await expect(fan).toHaveClass(/\bin\b/);
@@ -154,11 +158,13 @@ test.describe('faster clock', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
     await skipWelcome(page);
+    await todayMore(page);
     await page.locator('[data-key="night-start"], [data-key="night-link"]').first().click();
     await key(page, 'night-next').click();
     await page.locator('#night-kind').waitFor();
     await key(page, 'night-next').click();
     await key(page, 'night-skip-track').click();
+    await openFold(page, 'night-show-open');
     const fan = page.getByTestId('sample-fan');
     await expect(fan).toHaveClass(/fan-still/);
     await expect(fan).toHaveClass(/\bin\b/);

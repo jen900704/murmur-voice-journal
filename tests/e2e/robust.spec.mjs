@@ -1,5 +1,5 @@
 import { test, expect, chromium } from '@playwright/test';
-import { fakeMic, storedEntries, enterConcern, openLensMore } from './helpers.mjs';
+import { fakeMic, storedEntries, enterConcern, openLensMore, todayMore, checkin } from './helpers.mjs';
 
 // Robustness checks: things a phone user runs into without trying (double taps, the back
 // button, long text, a backup file that is not quite right, storage that does not work).
@@ -27,6 +27,7 @@ async function openToday(page) {
 
 async function startRitual(page) {
   await openToday(page);
+  await todayMore(page);
   await page.locator('[data-key="night-start"], [data-key="night-link"]').first().click();
   await page.locator('#night-worry').waitFor();
 }
@@ -245,7 +246,9 @@ test.describe('backup import', () => {
 test.describe('double taps', () => {
   test('Save twice stores one check-in', async ({ page }) => {
     await openToday(page);
+    await todayMore(page);
     await page.locator('[data-key="silent-checkin"]').click();
+    await checkin(page);
     await page.locator('[data-key="mood-3"]').click();
     await page.locator('[data-key="save"]').dblclick();
     await expect(page.locator('.prompt-text')).toBeVisible();
@@ -262,6 +265,7 @@ test.describe('double taps', () => {
   test('Start twice opens one ritual; a track tapped twice plays once and saves one night', async ({ page }) => {
     const errors = collectErrors(page);
     await openToday(page);
+    await todayMore(page);
     await page.locator('[data-key="night-start"], [data-key="night-link"]').first().dblclick();
     await page.locator('#night-worry').waitFor();
     await page.locator('[data-key="night-next"]').click();
@@ -334,6 +338,7 @@ test.describe('back button and hashes', () => {
     await page.goto('/#journal');
     await page.locator('#tabs a[href="#today"]').click();
     await skipWelcome(page);
+    await todayMore(page);
     await page.locator('[data-key="night-start"], [data-key="night-link"]').first().click();
     await page.fill('#night-worry', '心事');
     await page.locator('[data-key="night-next"]').click();
@@ -355,6 +360,7 @@ test.describe('back button and hashes', () => {
     await page.goto('/#journal');
     await page.locator('#tabs a[href="#today"]').click();
     await skipWelcome(page);
+    await todayMore(page);
     await page.locator('[data-key="night-start"], [data-key="night-link"]').first().click();
     await page.fill('#night-worry', '心事');
     await page.locator('[data-key="night-next"]').click();
@@ -377,6 +383,7 @@ test.describe('back button and hashes', () => {
     await page.goto('/#journal');
     await page.locator('#tabs a[href="#today"]').click();
     await skipWelcome(page);
+    await todayMore(page);
     await page.locator('[data-key="night-start"], [data-key="night-link"]').first().click();
     await page.locator('#night-worry').waitFor();
     await page.goBack();
@@ -422,6 +429,7 @@ test.describe('back button and hashes', () => {
     await page.goto('/#journal');
     await page.locator('#tabs a[href="#today"]').click();
     await skipWelcome(page);
+    await todayMore(page);
     await page.locator('[data-key="night-start"], [data-key="night-link"]').first().click();
     await page.locator('[data-key="night-next"]').click();
     await page.locator('[data-key="night-next"]').click();
@@ -437,6 +445,7 @@ test.describe('back button and hashes', () => {
     await page.goto('/#journal');
     await page.locator('#tabs a[href="#today"]').click();
     await skipWelcome(page);
+    await todayMore(page);
     await page.locator('[data-key="night-start"], [data-key="night-link"]').first().click();
     await page.locator('[data-key="night-next"]').click();
     await page.locator('#night-kind').waitFor();
@@ -481,6 +490,7 @@ test.describe('back button and hashes', () => {
     await page.goto('/#journal');
     await page.locator('#tabs a[href="#today"]').click();
     await skipWelcome(page);
+    await todayMore(page);
     await page.locator('[data-key="night-start"], [data-key="night-link"]').first().click();
     await page.locator('#night-worry').waitFor();
     await page.reload();
@@ -599,16 +609,20 @@ test.describe('back button and hashes', () => {
 
   test('Back closes a sheet and keeps the page under it; Escape does the same and focus returns', async ({ page }) => {
     await openToday(page);
+    await todayMore(page);
     await page.locator('[data-key="breathe-link"]').click();
     await expect(page.locator('#sheet')).toBeVisible();
     await expect(page.locator('#sheet .back')).toBeFocused();
     await page.goBack();
     await expect(page.locator('#sheet')).toBeHidden();
     await expect(page.locator('.prompt-text')).toBeVisible();
+    await todayMore(page);
     await expect(page.locator('[data-key="breathe-link"]')).toBeFocused();
+    await todayMore(page);
     await page.locator('[data-key="breathe-link"]').click();
     await page.keyboard.press('Escape');
     await expect(page.locator('#sheet')).toBeHidden();
+    await todayMore(page);
     await expect(page.locator('[data-key="breathe-link"]')).toBeFocused();
     expect(new URL(page.url()).hash).toMatch(/^(#today)?$/);
   });
@@ -709,6 +723,7 @@ test.describe('long text', () => {
     await page.fill('[data-key="exchange-text"]', MIXED + LONG);
     expect(await overflow(page)).toBeNull();
     await page.locator('[data-key="exchange-cancel"]').click();
+    await todayMore(page);
     await page.locator('[data-key="silent-checkin"]').click();
     await page.fill('#note', MIXED.replace(/\n/g, ' ').slice(0, 140));
     await page.locator('[data-key="save"]').click();
@@ -751,6 +766,7 @@ test.describe('long text', () => {
 
   test('a long unbroken note wraps in the list of silent check-ins', async ({ page }) => {
     await openToday(page);
+    await todayMore(page);
     await page.locator('[data-key="silent-checkin"]').click();
     await page.fill('#note', LONG.slice(0, 140));
     await page.locator('[data-key="save"]').click();
@@ -798,6 +814,7 @@ test.describe('language and time', () => {
     // BUG: nothing re-renders Today when the clock passes 20:00 (js/app.js init has no timer and the visibilitychange handler at ~1588 only stops a recording). An app left open in the afternoon still shows the daytime layout at night. Fix: on visibilitychange and once a minute, render() when isEvening() or the date changed and isIdle().
     await page.clock.install({ time: new Date('2026-11-24T19:58:00+08:00') });
     await openToday(page);
+    await todayMore(page);
     await expect(page.locator('[data-key="night-link"]')).toBeVisible();
     await expect(page.locator('.night-card')).toHaveCount(0);
     await page.clock.fastForward('05:00');
@@ -875,12 +892,15 @@ test.describe('storage unavailable', () => {
     const errors = collectErrors(page);
     await page.addInitScript(breakIdb);
     await openToday(page);
+    await todayMore(page);
     await page.locator('[data-key="silent-checkin"]').click();
+    await checkin(page);
     await page.locator('[data-key="mood-4"]').click();
     await page.locator('[data-key="save"]').click();
     await expect(page.locator('#toast')).toContainText('儲存失敗');
     await expect(page.locator('[data-key="save"]')).toBeVisible(); // nothing typed is thrown away
     await page.locator('.view.today .actions .btn.ghost').click();
+    await todayMore(page);
     await page.locator('[data-key="night-start"], [data-key="night-link"]').first().click();
     await page.fill('#night-worry', '心事');
     await page.locator('[data-key="night-next"]').click();
@@ -941,7 +961,9 @@ test.describe('storage unavailable', () => {
     const errors = collectErrors(page);
     await page.addInitScript(breakLocalStorage);
     await openToday(page);
+    await todayMore(page);
     await page.locator('[data-key="silent-checkin"]').click();
+    await checkin(page);
     await page.locator('[data-key="mood-1"]').click();
     await page.locator('[data-key="save"]').click();
     await expect(page.locator('.low-card')).toBeVisible();
@@ -1018,9 +1040,11 @@ test('record tapped twice starts one recording; stop and Save tapped twice give 
     const page = await context.newPage();
     const errors = collectErrors(page);
     await openToday(page);
+    await todayMore(page);
     await page.locator('.rec-btn').dblclick();
     await expect(page.locator('#timer')).toBeVisible();
     await page.waitForTimeout(6500);
+    await todayMore(page);
     await page.locator('.rec-btn').dblclick({ force: true }).catch(() => {});
     await page.waitForSelector('.result-head, .error', { timeout: 30_000 });
     await expect(page.locator('.result-head')).toHaveCount(1);

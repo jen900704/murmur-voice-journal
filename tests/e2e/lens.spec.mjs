@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { enterConcern, openLensMore } from './helpers.mjs';
+import { enterConcern, openLensMore, openFold } from './helpers.mjs';
 
 test.describe('theory lens', () => {
   test.use({ locale: 'zh-TW' });
@@ -300,8 +300,10 @@ test.describe('theory lens', () => {
       await page.locator('[data-key="lens-next"]').click();
     }
     const clues = page.locator('[data-key="lens-clues"]');
-    await expect(clues.getByRole('heading', { name: '字裡的線索' })).toBeVisible();
+    // the clues are one tap away, in a fold named 字裡的線索
+    await expect(page.locator('[data-key="lens-fold-clues"]')).toHaveText('字裡的線索');
     // the words are a quotation, exactly as typed, with the counted ones marked
+    await openFold(page, 'lens-fold-clues');
     const quote = clues.locator('blockquote.lens-clues-quote');
     expect(await quote.locator('p').allTextContents()).toEqual(['我一定要把報告做到完美，不然大家會失望', ...answers]);
     await expect(quote.locator('mark.ll-m-should')).toHaveText(['一定要', '應該']);
@@ -330,7 +332,9 @@ test.describe('theory lens', () => {
     }
     const sum = page.locator('.lens-summary');
     await expect(sum).toBeVisible();
-    for (const hd of ['你寫下的', '這個角度會怎麼看', '可以試試']) await expect(sum.getByRole('heading', { name: hd })).toBeVisible();
+    for (const hd of ['你寫下的', '可以試試']) await expect(sum.getByRole('heading', { name: hd })).toBeVisible();
+    // how the approach looks at it is one tap away, in a fold
+    await expect(page.locator('[data-key="lens-fold-view"]')).toHaveText('這個角度會怎麼看');
     // every answer is a quotation block holding exactly what was typed; past the first, one tap away
     await expect(sum.locator('blockquote.lens-answer').nth(1)).toBeHidden();
     await page.locator('[data-key="lens-see-all"]').click();
@@ -353,6 +357,7 @@ test.describe('theory lens', () => {
     await expect(sum).not.toContainText('你寫到');
     await expect(sum).not.toContainText('{');
     // the perspective and the thing to try are the same text whatever was answered
+    await openFold(page, 'lens-fold-view');
     const fixed = [await page.locator('[data-key="lens-perspective"]').innerText(), await page.locator('[data-key="lens-try"]').innerText()];
     expect(fixed[0]).toContain('存在主義取向');
     // what the approach may miss is in the More sheet, which closes with Escape

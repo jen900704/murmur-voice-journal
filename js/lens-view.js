@@ -18,6 +18,7 @@ import { stripCitations } from './rag.js';
 import { createFlowHistory } from './flow-history.js';
 import { mascot, setMascot } from './mascot.js';
 import { DOOR_TEXT, DOOR_HASH } from './modes/door.js';
+import { fold } from './fold.js';
 
 // The featured-row policy (js/policy.js) is optional and off by default. It is loaded on its
 // own so the lens screens still work if that one file cannot be fetched.
@@ -535,6 +536,7 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
     st.plan = '';
     st.planChecked = false;
     st.cardAnimated = null;
+    st.folds = {};
     st.savedReturn = null;
     st.riskSeen = false;
     st.fromToday = false;
@@ -1692,7 +1694,11 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
   let cluesMod = null;
   function cluesBlock(lens) {
     const texts = [st.concern, ...answerRows(worded(lens), lk(), st.answers).filter((r) => !r.open).map((r) => r.text)].filter((x) => x && x.trim());
-    const box = h('section', { class: 'lens-clues', 'data-key': 'lens-clues', hidden: true, 'aria-labelledby': 'lens-clues-title' });
+    const inner = h('div', { class: 'lens-clues-body' });
+    const box = sumFold('clues', L().cluesTitle, inner);
+    box.classList.add('lens-clues');
+    box.setAttribute('data-key', 'lens-clues');
+    box.hidden = true;
     // with no answer written there is nothing to look at again, and the summary stays short
     if (texts.length < 2 || !mirrorOk(getLang()) || texts.some((x) => checkRisk(x).risk)) return box;
     const paint = (m) => {
@@ -1736,8 +1742,7 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
         )
       );
       add(
-        box,
-        h('h3', { id: 'lens-clues-title' }, L().cluesTitle),
+        inner,
         h('blockquote', { class: 'lens-clues-quote' }, texts.map((x, i) => para(x.slice(0, 4000), found[i]))),
         h('div', { class: 'll-legend', role: 'group', 'aria-label': L().cluesLegend }, keys),
         note,
@@ -1759,6 +1764,13 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
 
   // An optional if-then plan for the small thing to try ("I'll try it when ..."). Saved with
   // the exercise; the next visit asks once how it went.
+  // A fold on the summary: closed until the person opens it, and it stays as they left it
+  // while the screen redraws (a rating, the slider).
+  function sumFold(id, label, ...kids) {
+    st.folds = st.folds || {};
+    return fold(h, { key: `lens-fold-${id}`, cls: `lens-fold lens-fold-${id}`, label, open: !!st.folds[id], onToggle: (o) => (st.folds[id] = o) }, ...kids);
+  }
+
   function planInput() {
     const input = h('input', {
       type: 'text',
@@ -1766,13 +1778,16 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
       maxlength: '120',
       'data-key': 'lens-plan',
       placeholder: L().plan.placeholder,
+      'aria-label': L().plan.label,
       oninput: (e) => {
         st.plan = e.target.value;
         st.planChecked = false;
       },
     });
     input.value = st.plan || '';
-    return h('div', { class: 'lens-plan' }, h('label', { class: 'lens-label small', for: 'lens-plan' }, L().plan.label), input);
+    // optional, so it waits in a fold named by its own question; open once something is written
+    if (st.plan && st.plan.trim()) (st.folds = st.folds || {}).plan = true;
+    return sumFold('plan', L().plan.label, h('div', { class: 'lens-plan' }, input));
   }
 
   // The latest saved plan nobody has answered yet, at least half a day old.
@@ -1849,18 +1864,23 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
       top,
       h(
         'article',
-        { class: 'lens-summary lens-summary-body', style: hue, 'aria-label': c.name },
+        { class: 'lens-summary lens-summary-body' + (fresh && !loading ? ' hier-arriving' : ''), style: hue, 'aria-label': c.name },
         h('h3', {}, L().wrote),
         answerList(lens, st.answers, { collapsible: true }),
-        distanceInline(),
-        cluesBlock(lens),
-        h('h3', {}, L().perspective),
-        loading ? skel() : [genPerspective ? genLabel() : null, h('p', { 'data-key': 'lens-perspective' }, genPerspective || c.perspective)],
+        // the one thing to take away comes right after the person's own words
         h('h3', {}, L().tryThis),
         loading ? skel() : [genTry ? genLabel() : null, h('p', { 'data-key': 'lens-try' }, genTry || c.tryThis)],
         // for a loss: one line that grief has no timetable (LOSS_NOTE in js/lenses.js)
         c.lossNote ? h('p', { class: 'lens-loss-note', role: 'note', 'data-key': 'lens-loss-note' }, c.lossNote) : null,
-        planInput()
+        // the rest is one tap away: when to try it, the approach's view, the words again
+        h(
+          'div',
+          { class: 'fold-group' },
+          planInput(),
+          sumFold('view', L().perspective, loading ? skel() : [genPerspective ? genLabel() : null, h('p', { 'data-key': 'lens-perspective' }, genPerspective || c.perspective)]),
+          cluesBlock(lens)
+        ),
+        distanceInline()
       ),
       relatedBlock(lens),
       st.before !== null && st.before !== undefined

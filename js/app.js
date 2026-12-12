@@ -20,6 +20,7 @@ import { LENSES } from './lenses.js';
 import { calmSheet } from './calm.js';
 import { mascot, setMascot, restingState } from './mascot.js';
 import { createComposer } from './composer.js';
+import { fold } from './fold.js';
 import { allQuestions, AREAS, areaById } from './questions.js';
 import { startLocalDictation } from './dictate.js';
 
@@ -588,7 +589,9 @@ function viewToday() {
             h('p', { class: 'muted small', id: 'note-how', 'data-key': 'note-how' }, p.heard ? t('heardLocal') : t('notHeard'))
           ),
       p.prompt ? doors(p) : null,
-      h(
+      // after words, the doors are the thing to look at: the optional check-in waits in a fold
+      // (open again once something in it is chosen). A mood-only check-in shows it plainly.
+      ((box) => (p.prompt && p.silent ? fold(h, { cls: 'checkin-fold', key: 'checkin-fold', label: t('checkInFold'), open: p.checkOpen || Number.isFinite(p.mood) || Number.isFinite(p.energy), onToggle: (open) => (p.checkOpen = open) }, box) : box))(h(
         'div',
         { class: 'checkin' },
         p.silent ? null : h('h3', {}, t('checkIn')),
@@ -607,7 +610,7 @@ function viewToday() {
               'data-key': 'note',
               oninput: (e) => (p.note = e.target.value),
             })
-      ),
+      )),
       h(
         'div',
         { class: 'actions result-actions' },
@@ -652,16 +655,57 @@ function viewToday() {
   if (idle) add(wrap, iosInstallNote());
   // One composer is the heart of Today: a line typed or spoken, then three ways of looking
   // at it. One Mumu per screen: the one in the scene, asleep in the evening.
-  add(wrap, composerHero(true, firstVisit, onSheet));
-  if (idle) add(wrap, toolRow(lowCard));
-  // the five-word card's tile, under the writing area and the tools, for everyone including a
-  // first visit: draw one without typing, or write five words. Not beside the low-mood card.
-  if (idle && !lowCard) add(wrap, oracle.todayCard());
+  // The first screen has one way forward (寫一句就好) and one door that needs no writing
+  // (直接抽一張, not beside the low-mood card); everything else waits in 更多方式.
+  const starting = idle && composer.stage() === 'grid';
+  add(wrap, composerHero(true, firstVisit, onSheet, starting && !lowCard ? oracle.drawDoor() : null));
+  if (idle) add(wrap, todayMore(starting, lowCard));
+  // one quiet line for a new person: where the words stay, and where help is
+  if (firstVisit) add(wrap, h('p', { class: 'small composer-first', 'data-key': 'first-note' }, t('welcomeNote')));
   return wrap;
 }
 
+// 更多方式: every other way in, folded under the first screen's two doors. Closed on a first
+// visit; once a person opens it, it stays open on later visits (their fast paths), until
+// they close it.
+function todayMore(starting, lowCard) {
+  const tools = toolRow(lowCard);
+  return fold(
+    h,
+    {
+      cls: 'today-more',
+      key: 'today-more',
+      label: t('moreWays'),
+      open: state.todayMore,
+      onToggle: (open) => {
+        if (state.todayMore === open) return;
+        state.todayMore = open;
+        db.setSetting('todayMore', open).catch(() => {});
+      },
+    },
+    starting ? composer.mic() : null,
+    starting ? composer.areas() : null,
+    tools || !lowCard ? h('h3', { class: 'more-head' }, t('moreOther')) : null,
+    tools,
+    // the five-word card with your own words (and, past the first screen, the drawn one too)
+    lowCard ? null : oracle.todayCard({ draw: !starting }),
+    // for nights when speaking aloud is not possible, and days with no words: mood alone
+    h('button', { type: 'button', class: 'link center', 'data-key': 'silent-checkin', onclick: () => {
+      state.pending = { silent: true, features: null, mood: null, energy: null, note: '' };
+      state.phase = 'result';
+      // choosing a way in counts as having seen the welcome
+      state.welcomed = true;
+      db.setSetting('welcomed', true).catch(() => {});
+      render();
+      window.scrollTo(0, 0);
+      focusKey('silent-title');
+    } }, t('silentLink')),
+    h('p', { class: 'muted small composer-how' }, composer.how())
+  );
+}
+
 // The hero: the hill scene, then the date and the composer (js/composer.js) on plain paper.
-function composerHero(withMumu, firstVisit = false, onSheet = []) {
+function composerHero(withMumu, firstVisit = false, onSheet = [], door = null) {
   const idle = state.phase === 'idle' || state.phase === 'error';
   const now = new Date();
   const tod = timeOfDay(now);
@@ -704,23 +748,8 @@ function composerHero(withMumu, firstVisit = false, onSheet = []) {
     'div',
     { class: 'lens-hero composer-hero' + (withMumu ? '' : ' no-mumu') },
     block,
-    h('div', { class: 'ticket hero-ticket' }, withMumu ? null : dateLine(), onSheet, composer.view()),
-    idle ? h('p', { class: 'muted small composer-how' }, composer.how()) : null,
-    firstVisit ? h('p', { class: 'small composer-first', 'data-key': 'first-note' }, t('welcomeNote')) : null,
-    firstVisit && state.langAsk ? langFirstRun() : null,
-    // for nights when speaking aloud is not possible, and days with no words: mood alone
-    idle
-      ? h('button', { type: 'button', class: 'link center', 'data-key': 'silent-checkin', onclick: () => {
-          state.pending = { silent: true, features: null, mood: null, energy: null, note: '' };
-          state.phase = 'result';
-          // choosing a way in counts as having seen the welcome
-          state.welcomed = true;
-          db.setSetting('welcomed', true).catch(() => {});
-          render();
-          window.scrollTo(0, 0);
-          focusKey('silent-title');
-        } }, t('silentLink'))
-      : null
+    h('div', { class: 'ticket hero-ticket' }, withMumu ? null : dateLine(), onSheet, composer.view(), door),
+    firstVisit && state.langAsk ? langFirstRun() : null
   );
 }
 
@@ -2502,10 +2531,11 @@ async function init() {
   // read everything at once rather than one setting after another, so Today appears sooner
   const get = (k, d) => db.getSetting(k, d).catch(() => d);
   db.getSetting('aiUseNotes', false).then((v) => (state.aiUseNotes = v === true)).catch(() => {});
-  const [savedLang, keepAudio, welcomed, lastBackup, installNoted, aiEnabled, aiKey, aiModel, entries, localSpeech] = await Promise.all([
+  const [savedLang, keepAudio, welcomed, todayMoreOpen, lastBackup, installNoted, aiEnabled, aiKey, aiModel, entries, localSpeech] = await Promise.all([
     get('lang', null),
     get('keepAudio', true),
     get('welcomed', false),
+    get('todayMore', false),
     get('lastBackup', 0),
     get('installNoted', false),
     get('aiEnabled', false),
@@ -2528,6 +2558,7 @@ async function init() {
   state.localSpeech = localSpeech === true;
   state.keepAudio = keepAudio;
   state.welcomed = welcomed === true;
+  state.todayMore = todayMoreOpen === true;
   state.lastBackup = lastBackup;
   state.installNoted = installNoted === true;
   state.aiEnabled = aiEnabled === true;

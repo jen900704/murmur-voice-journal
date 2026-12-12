@@ -12,6 +12,24 @@ Their full notes are summarised below. An earlier three-advisor round set the so
 
 The panel agreed on one thing above all: Murmur's strongest asset is that it measures itself honestly. The next work should make every claim true, make the safety net catch what it should, and turn the existing measures into results, before adding social surfaces.
 
+## 2026-12-11: hierarchy pass after a first-time user's feedback
+
+The feedback: the look is liked; the first screen has many buttons and much text, so it was unclear where to start; a person who does not journal may not start at all; result pages and some questions show more than needed.
+
+Done:
+
+1. **Today's first screen** is the day's question, 「寫一句就好」 and 「直接抽一張」, with every other way in under 更多方式 (remembered open for a person who uses it).
+2. **A start for people who do not journal**: one tap for a drawn card, or one sentence.
+3. **Results** (換角度 summary, five-word card, three-word ideas, 語言鏡, bedtime card, the screen after a written line) keep one focal thing, one primary and one secondary action, and fold the rest.
+4. `tests/e2e/hierarchy.spec.mjs` counts what can be tapped on the first screen and checks the folds with the keyboard.
+
+Remaining, with reasons:
+
+- **Ask the same person, and two more, to try it again.** One person's feedback set this pass; whether 「寫一句就好」 is read as the start, and whether anyone looks for the nine areas or the microphone and cannot find them, needs watching, not guessing.
+- **The receipt of five words above a drawn card** still sits between the title and the card. Moving it under the card would change the reveal, which the owner approved as it is.
+- **換角度's question steps** already fold 為什麼這樣問; the worry, topics and heaviness screens were left as they are, since each is one short step.
+- **語言鏡's groups** are many folds in a row. A shorter first view (the three clearest observations, then everything else) would need a decision about which numbers lead.
+
 ## 2026-12-08: links, tracks that differ, sample postcards, three words
 
 The owner reported three things and asked for the same kind of fix across the app. Ranked by what a first-time user gains.

@@ -1111,12 +1111,8 @@
   "en": "Another question"
  },
  "composer.skipGo": {
-  "zh": "直接寫",
-  "en": "Just write"
- },
- "composer.skipTag": {
-  "zh": "或直接回答這一題",
-  "en": "Or answer this one"
+  "zh": "寫一句就好",
+  "en": "Write one line"
  },
  "composer.speak": {
   "zh": "用說的",
@@ -1125,6 +1121,10 @@
  "composer.speakLocal": {
   "zh": "用說的（在這台裝置上轉成文字）",
   "en": "Say it (turned into text on this device)"
+ },
+ "composer.startTag": {
+  "zh": "今天的一題",
+  "en": "Today's question"
  },
  "data.counties.counties.CHA.dv": {
   "zh": "彰化縣家庭暴力暨性侵害防治中心",
@@ -3620,6 +3620,10 @@
   "zh": "花兩秒記一下現在的狀態",
   "en": "Take two seconds to check in"
  },
+ "i18n.checkInFold": {
+  "zh": "順便記一下心情（可以跳過）",
+  "en": "Add how you feel (optional)"
+ },
  "i18n.checkInOptional": {
   "zh": "可以跳過。有記的話，之後看得到聲音和感受的關聯。",
   "en": "Optional. If you check in, you can later see how your voice relates to how you feel."
@@ -4097,9 +4101,21 @@
   "zh": "心情（點越明顯，心情越好）",
   "en": "Mood (stronger dots mean better)"
  },
+ "i18n.moreLabel": {
+  "zh": "更多",
+  "en": "More"
+ },
+ "i18n.moreOther": {
+  "zh": "其他小工具",
+  "en": "Other small tools"
+ },
  "i18n.moreTitle": {
   "zh": "其他",
   "en": "More"
+ },
+ "i18n.moreWays": {
+  "zh": "更多方式",
+  "en": "More ways to start"
  },
  "i18n.mumuLabel": {
   "zh": "姆姆",
@@ -4532,6 +4548,10 @@
  "i18n.yourVoiceToday": {
   "zh": "今天的聲音",
   "en": "Your voice today"
+ },
+ "ideas.aboutFold": {
+  "zh": "連結和隱私",
+  "en": "Links and privacy"
  },
  "ideas.add": {
   "zh": "再加一個詞",
@@ -6170,6 +6190,10 @@
    "c"
   ]
  },
+ "languageView.countedFold": {
+  "zh": "這次數了哪些文字、怎麼數的",
+  "en": "What was counted, and how"
+ },
  "languageView.delete": {
   "zh": "刪除",
   "en": "Delete"
@@ -6756,6 +6780,10 @@
  "languageView.reading": {
   "zh": "正在讀取檔案。",
   "en": "Reading the files."
+ },
+ "languageView.reportFold": {
+  "zh": "下載報告",
+  "en": "Download a report"
  },
  "languageView.reportHtml": {
   "zh": "下載依據報告（HTML）",
@@ -10072,6 +10100,10 @@
   "zh": "參考範例",
   "en": "Samples"
  },
+ "night.showFold": {
+  "zh": "看看其他明信片的樣子",
+  "en": "See what other postcards look like"
+ },
  "night.showKind": {
   "zh": "泡了一杯熱茶，慢慢喝完",
   "en": "Made a cup of tea and drank it slowly"
@@ -10422,6 +10454,10 @@
   "zh": "你的五個詞",
   "en": "Your five words"
  },
+ "oracleEntry.doorSub": {
+  "zh": "不用寫，抽一張五詞心籤",
+  "en": "No writing. Draw a five-word card"
+ },
  "oracleEntry.entrySub": {
   "zh": "寫下五個詞，抽一張由它們畫成的卡片",
   "en": "Write five words and draw the card they make"
@@ -10452,6 +10488,10 @@
  "oracleEntry.todayWrite": {
   "zh": "我來寫五個詞",
   "en": "Write five words"
+ },
+ "oracleEntry.writeSub": {
+  "zh": "寫下五個詞，抽一張由它們畫成的卡片。",
+  "en": "Write five words and draw the card they make."
  },
  "paths.cards.cards.boat.q": {
   "zh": "如果船上只放得下三樣在乎的事，要帶哪三樣？",

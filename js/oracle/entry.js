@@ -12,6 +12,8 @@ const S = {
     todaySub: '不用想，先抽一張看看。',
     todayDraw: '直接抽一張',
     todayWrite: '我來寫五個詞',
+    doorSub: '不用寫，抽一張五詞心籤',
+    writeSub: '寫下五個詞，抽一張由它們畫成的卡片。',
     journal: (n) => `我的心籤卡片（${n}）`,
     failed: '卡片沒有載入成功，請連上網路後再試一次。',
   },
@@ -21,6 +23,8 @@ const S = {
     todaySub: 'No need to think. Draw one and see.',
     todayDraw: 'Draw one for me',
     todayWrite: 'Write five words',
+    doorSub: 'No writing. Draw a five-word card',
+    writeSub: 'Write five words and draw the card they make.',
     journal: (n) => `My five-word cards (${n})`,
     failed: 'The card did not load. Please try again when you are online.',
   },
@@ -128,7 +132,18 @@ export function createOracle({ h, getLang, db, openSheet, closeSheet, toast, lin
   // Today: a small tile under the writing area with the card's back and two ways in.
   // 「直接抽一張」 draws five words for a person too tired to think of any (js/oracle/pool.js);
   // 「我來寫五個詞」 opens the five slips.
-  function todayCard() {
+  // Today's second door, right under the one way forward: one tap, no writing.
+  function drawDoor() {
+    const b = h('button', { type: 'button', class: 'btn start-draw', 'data-key': 'today-oracle-draw' }, h('span', { class: 'start-draw-main' }, L().todayDraw), h('span', { class: 'start-draw-sub' }, L().doorSub));
+    b.onclick = () => {
+      if (b.getAttribute('aria-busy') === 'true') return;
+      b.setAttribute('aria-busy', 'true');
+      open('auto').finally(() => b.removeAttribute('aria-busy'));
+    };
+    return b;
+  }
+  // The tile inside 更多方式. `draw: false` when the door above already offers 「直接抽一張」.
+  function todayCard({ draw: withDraw = true } = {}) {
     const art = h('span', { class: 'oc-tile-art' + (tileShown ? '' : ' is-new'), 'aria-hidden': 'true' });
     art.innerHTML = BACK; // a fixed drawing
     tileShown = true;
@@ -142,8 +157,8 @@ export function createOracle({ h, getLang, db, openSheet, closeSheet, toast, lin
       'div',
       { class: 'oc-tile', 'data-key': 'today-oracle-card', role: 'group', 'aria-labelledby': 'oc-tile-title' },
       art,
-      h('div', { class: 'oc-tile-text' }, h('h3', { id: 'oc-tile-title', class: 'oc-tile-title' }, L().title), h('p', { class: 'muted small oc-tile-sub' }, L().todaySub)),
-      h('div', { class: 'oc-tile-actions' }, draw, h('button', { type: 'button', class: 'btn oc-tile-write', 'data-key': 'today-oracle', onclick: () => open() }, L().todayWrite))
+      h('div', { class: 'oc-tile-text' }, h('h3', { id: 'oc-tile-title', class: 'oc-tile-title' }, L().title), h('p', { class: 'muted small oc-tile-sub' }, withDraw ? L().todaySub : L().writeSub)),
+      h('div', { class: 'oc-tile-actions' }, withDraw ? draw : null, h('button', { type: 'button', class: 'btn oc-tile-write', 'data-key': 'today-oracle', onclick: () => open() }, L().todayWrite))
     );
   }
   // 紀錄: a row to the saved cards, only when there are some
@@ -168,5 +183,5 @@ export function createOracle({ h, getLang, db, openSheet, closeSheet, toast, lin
     ctx.setCount(merged.length);
     return merged.length - have.length;
   }
-  return { open, init, entryCard, todayCard, journalRow, count: () => count, exportForBackup, importFromBackup };
+  return { open, init, entryCard, todayCard, drawDoor, journalRow, count: () => count, exportForBackup, importFromBackup };
 }

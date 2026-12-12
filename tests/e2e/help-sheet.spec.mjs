@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { enterConcern } from './helpers.mjs';
+import { enterConcern, todayMore } from './helpers.mjs';
 
 // 求助: the help sheet and the ways into it and into 找資源. The header link opens the sheet in
 // place on every screen; Today's tile and About's card open the finder; the end of a 換角度
@@ -109,6 +109,7 @@ for (const [locale, l, tz, scheme] of [
       await page.goto('/#today');
       // help stays one tap away in the header, not among the things to play with
       await expect(key(page, 'resources-link')).toHaveCount(0);
+      await todayMore(page);
       const boxes = await page.locator('.tool-row .tool-tile').evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => ({ y: Math.round(r.top), w: Math.round(r.width) })));
       // bedtime leaves the row in the evening (its card is above), so two or three tiles
       expect(boxes.length).toBe(await key(page, 'night-link').count() ? 3 : 2);

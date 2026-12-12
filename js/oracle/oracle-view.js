@@ -24,6 +24,7 @@ import { checkRisk, softOnly, softLine, helpList, holdsBack } from '../safety.js
 import { lineIcon, icon } from '../icons.js';
 import { dataLink, bareName } from '../links.js';
 import { still } from '../motion.js';
+import { fold } from '../fold.js';
 import { toSimplified } from '../zh-t2s.js';
 import { loadLexicons, lexLang, langsFor, offerWords, themesFor, cleanWord } from '../inspire/words.js';
 import { prepare, recommend, ideaTitle, ideaTerm, catLabel } from '../inspire/recommend.js';
@@ -288,6 +289,7 @@ export function createOracleView({ h, getLang, db, openSheet, toast, setCount = 
       st.shareOpen = false;
       st.shareWords = false;
       st.picks = [];
+      st.ideasOpen = false;
       st.stage = 'result';
       st.fresh = reveal;
       st.busy = false;
@@ -408,8 +410,8 @@ export function createOracleView({ h, getLang, db, openSheet, toast, setCount = 
   function ideasBlock() {
     if (!st.picks.length) return [];
     const used = new Set();
-    return [
-      h('h3', { class: 'oc-ideas-title' }, L().ideasTitle),
+    // the card and its small step are the thing to read; the ideas wait one tap away
+    return [fold(h, { key: 'oc-ideas-open', cls: 'oc-ideas-fold', label: L().ideasTitle, open: !!st.ideasOpen, onToggle: (o) => (st.ideasOpen = o) },
       h('p', { class: 'muted small' }, L().ideasLead),
       h(
         'div',
@@ -422,8 +424,8 @@ export function createOracleView({ h, getLang, db, openSheet, toast, setCount = 
             h('p', { class: 'slip-why' }, h('span', { class: 'slip-dot', 'aria-hidden': 'true' }), ideaReason(p, lang(), used))
           )
         )
-      ),
-    ];
+      )
+    )];
   }
 
   // ----- screens -----

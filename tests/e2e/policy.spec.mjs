@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { openLensMore } from './helpers.mjs';
+import { openLensMore, todayMore, checkin } from './helpers.mjs';
 import { readFileSync } from 'node:fs';
 
 // The featured-item policy (js/policy.js): off until the person says yes, one featured row,
@@ -229,7 +229,9 @@ test('risk language, a loss, or a low mood: the usual first lens, propensity 1, 
   await page.locator('.prompt-text').waitFor();
   const w = page.locator('[data-key="welcome-close"]');
   if (await w.count()) await w.click();
+  await todayMore(page);
   await page.locator('[data-key="silent-checkin"]').click();
+  await checkin(page);
   await page.locator('[data-key="mood-2"]').click();
   await page.locator('[data-key="save"]').click();
   await expect(page.locator('.low-card')).toBeVisible();
@@ -251,6 +253,7 @@ test('bedtime: a suggested track is logged, and the optional question after it i
   await page.locator('.prompt-text').waitFor();
   const w = page.locator('[data-key="welcome-close"]');
   if (await w.count()) await w.click();
+  await todayMore(page);
   await page.locator('[data-key="night-start"], [data-key="night-link"]').first().click();
   await page.locator('[data-key="night-theme-work"]').click();
   await page.locator('[data-key="night-next"]').click();
@@ -264,6 +267,7 @@ test('bedtime: a suggested track is logged, and the optional question after it i
   // on: one decision per night, the track that was played is recorded, the answer is the reward
   await optInFromSettingsPanel(page);
   await page.goto('/');
+  await todayMore(page);
   await page.locator('[data-key="night-start"], [data-key="night-link"]').first().click();
   await page.locator('[data-key="night-theme-work"]').click();
   await page.locator('[data-key="night-next"]').click();
@@ -297,7 +301,9 @@ test('low-mood note: the first small action is the usual one, and the answer is 
   await page.locator('.prompt-text').waitFor();
   const w = page.locator('[data-key="welcome-close"]');
   if (await w.count()) await w.click();
+  await todayMore(page);
   await page.locator('[data-key="silent-checkin"]').click();
+  await checkin(page);
   await page.locator('[data-key="mood-2"]').click();
   await page.locator('[data-key="save"]').click();
   await expect(page.locator('.low-card')).toBeVisible();

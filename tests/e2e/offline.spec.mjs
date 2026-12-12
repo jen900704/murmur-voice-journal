@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { todayMore } from './helpers.mjs';
 
 test.use({ locale: 'zh-TW', serviceWorkers: 'allow' });
 
@@ -26,6 +27,7 @@ test('after one visit the app works offline, with every screen from one cached r
   await page.goto('/?sw#today');
   const w = page.locator('[data-key="welcome-close"]');
   if (await w.count()) await w.click();
+  await todayMore(page);
   await page.locator('[data-key="breathe-link"]').click();
   await expect(page.locator('[data-key="breathe-start"]')).toBeVisible();
   await context.setOffline(false);

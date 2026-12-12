@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { fakeMic, record, storedEntries } from './helpers.mjs';
+import { fakeMic, record, storedEntries, todayMore, checkin } from './helpers.mjs';
 
 test.use({ locale: 'en-US', timezoneId: 'America/New_York', launchOptions: fakeMic('speech.wav') });
 
@@ -20,6 +20,7 @@ test('records, analyzes, and saves an entry with a check-in', async ({ page }) =
 
   await page.fill('#note', '=SUM(1)');
   await page.click('[data-key="save"]');
+  await todayMore(page);
   await expect(page.locator('.rec-btn')).toBeVisible();
 
   const entries = await storedEntries(page);
@@ -82,12 +83,14 @@ test('before there is a usual range, the first result leads with the check-in an
   await page.locator('[data-key="result-numbers"]').click();
   await expect(page.locator('.rows .row').first()).toBeVisible();
   // picking a mood keeps the numbers open
+  await checkin(page);
   await page.locator('[data-key="mood-3"]').click();
   await expect(page.locator('.rows .row').first()).toBeVisible();
 });
 
 test('speaking without on-device recognition: the voice door leads, and one typed line opens the other two', async ({ page }) => {
   await page.goto('/');
+  await todayMore(page);
   await page.locator('[data-key="area-body"]').click();
   await record(page);
   await expect(page.locator('.result-head')).toBeVisible();
@@ -106,6 +109,7 @@ test('speaking without on-device recognition: the voice door leads, and one type
   await expect(page.locator('[data-key="clues-list"]')).toContainText('should');
   await page.keyboard.press('Escape');
   await page.click('[data-key="save"]');
+  await todayMore(page);
   await expect(page.locator('[data-key="nine-grid"]')).toBeVisible();
   const [e] = await storedEntries(page);
   expect(e.features.ok).toBe(true);
@@ -153,6 +157,7 @@ test('speech becomes words only through on-device recognition, and is tagged as 
   // the browser is asked only once the person reaches for the microphone
   await expect(page.locator('[data-key="mic-label"]')).not.toContainText('on this device');
   await page.dispatchEvent('.composer-mic', 'pointerdown');
+  await todayMore(page);
   await expect(page.locator('[data-key="mic-label"]')).toContainText('on this device');
   await record(page);
   await expect(page.locator('#note')).toHaveValue('I should call my sister');
@@ -164,6 +169,7 @@ test('speech becomes words only through on-device recognition, and is tagged as 
   await expect(page.locator('[data-key="doors"] .door')).toHaveCount(3);
   await expect(page.locator('[data-key="door-lens"]')).not.toHaveAttribute('aria-disabled', 'true');
   await page.click('[data-key="save"]');
+  await todayMore(page);
   await expect(page.locator('[data-key="nine-grid"]')).toBeVisible();
   const [e] = await storedEntries(page);
   expect(e).toMatchObject({ note: 'I should call my sister', noteSource: 'speech' });

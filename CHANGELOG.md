@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-11 (later): one thing to look at on each screen
+
+A first-time user said the first screen had many buttons and a lot of text, so they were unsure where to start, and that the result pages showed more than they needed. This pass gives each screen one focal thing and folds the rest; nothing was removed.
+
+- **Today opens on one question and one button.** The day's question is the heading, with 「寫一句就好」 (the one 玉 button) under it and 「直接抽一張」 below that for a person who does not want to write: one tap draws a five-word card. A first visit shows three things to tap between the header and the tab bar.
+- **更多方式** holds every other way in: the microphone, the nine areas, breathing, writing, bedtime, the five-word card with your own words, and the mood-only check-in. It is closed on a first visit. Once a person opens it, it stays open on later visits until they close it, so a returning person keeps their usual way in.
+- **After writing a line** the doors (換角度, 語言鏡) lead; the optional mood and energy check-in is folded under 「順便記一下心情（可以跳過）」. A mood-only check-in shows the scales as before.
+- **換角度 summary**: the card, the person's own words, then the one thing to try. When to try it, how the approach looks at it and the clues in the words are three folds under that. One primary button and 更多 as before; the line about talking with a person and the link to places stay in view.
+- **Five-word card**: the ideas from the five words wait in a fold under the card's two buttons. **Three-word ideas**: the note about links and privacy is folded. **語言鏡 results**: what was counted and the word lists' limits are folded under the line that says this is counting, and the two report downloads are folded under the keep and start-again buttons. **Bedtime card**: the sample postcards are folded.
+- Folds are `<details>` (`js/fold.js`, `css/hierarchy.css`): a muted 14px line with a chevron, 44px tall, opened with Enter or Space, closed by default, and they stay as the person left them while a screen redraws. The 換角度 summary's parts come in one after another once (160ms each, 30ms apart); nothing moves under reduced motion.
+- All five languages have the new strings (Japanese and Spanish written by hand).
+
 ## 2026-12-11: links that lead somewhere worth opening
 
 - Michael Forster's piano version of Twinkle Twinkle Little Star joins the gentle works, at the owner's request.

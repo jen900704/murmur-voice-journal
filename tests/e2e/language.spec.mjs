@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { openFold } from './helpers.mjs';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -455,6 +456,7 @@ test.describe('language mirror', () => {
     expect(await page.locator('#sheet mark.ll-hit').count()).toBeGreaterThan(5);
     await page.locator('#sheet .back').click();
     // the report: HTML that needs no script, and JSON
+    await openFold(page, 'll-report-open');
     const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('[data-key="ll-report-html"]').click()]);
     expect(dl.suggestedFilename()).toMatch(/^murmur-language-report-\d{4}-\d{2}-\d{2}\.html$/);
     const html = readFileSync(await dl.path(), 'utf8');

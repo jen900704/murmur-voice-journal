@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { todayMore } from './helpers.mjs';
 import { readFileSync, mkdirSync } from 'node:fs';
 
 // Sharing the language mirror: the card (preview, pick a word, PNG) and the printable report.
@@ -27,10 +28,12 @@ async function writeLines(page, lines = LINES) {
   await page.goto('/');
   await page.locator('.prompt-text').waitFor();
   for (const [area, text] of lines) {
+    await todayMore(page);
     await key(page, `area-${area}`).click();
     await page.locator('#composer-text').fill(text);
     await key(page, 'composer-next').click();
     await key(page, 'save').click();
+    await todayMore(page);
     await expect(key(page, 'nine-grid')).toBeVisible();
   }
   await page.locator('#tabs a[href="#words"]').click();

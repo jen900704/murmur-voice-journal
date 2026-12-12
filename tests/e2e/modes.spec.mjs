@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { todayMore } from './helpers.mjs';
 import AxeBuilder from '@axe-core/playwright';
 import { mkdirSync } from 'node:fs';
 
@@ -550,6 +551,7 @@ test('an incoming answer the risk screen stops is paused with help lines before 
 test('words about being controlled, in private writing: one quiet line that leads with 113', async ({ page }) => {
   await page.goto('/');
   await page.locator('.prompt-text').waitFor();
+  await todayMore(page);
   await key(page, 'area-people').click();
   await page.locator('#composer-text').fill('他要我把手機給他看，也不准我跟朋友見面。');
   const line = key(page, 'control-line');
@@ -570,6 +572,7 @@ test.describe('in English, US region', () => {
   test('"he checks my phone" leads with the domestic violence hotline; the for-me-only cards link to help', async ({ page }) => {
     await page.goto('/');
     await page.locator('.prompt-text').waitFor();
+    await todayMore(page);
     await key(page, 'area-people').click();
     await page.locator('#composer-text').fill("He checks my phone and won't let me see friends.");
     await expect(key(page, 'control-line')).toContainText('National Domestic Violence Hotline');

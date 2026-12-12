@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { enterConcern, openLensMore } from './helpers.mjs';
+import { enterConcern, openLensMore, todayMore, checkin } from './helpers.mjs';
 
 // the first visit shows a welcome card; close it so the usual Today screen is there
 async function skipWelcome(page) {
@@ -25,6 +25,7 @@ async function openCalm(page) {
 async function openWriting(page) {
   await page.goto('/');
   await skipWelcome(page);
+  await todayMore(page);
   await key(page, 'writing-link').click();
   await key(page, 'writing-tab-deep').waitFor();
 }
@@ -40,9 +41,11 @@ async function mirrorResults(page) {
   await key(page, 'll-notice').waitFor();
 }
 async function silentCheckin(page, note) {
+  await todayMore(page);
   await key(page, 'silent-checkin').click();
   await page.fill('#note', note);
   await key(page, 'save').click();
+  await todayMore(page);
   await key(page, 'silent-checkin').waitFor();
 }
 
@@ -99,6 +102,7 @@ const screens = [
     await page.goto('/');
     await skipWelcome(page);
     await skipWelcome(page);
+  await todayMore(page);
   await page.locator('[data-key="night-start"], [data-key="night-link"]').first().click();
   }],
   ['about', async (page) => page.goto('/#about')],
@@ -106,6 +110,7 @@ const screens = [
     await page.goto('/');
     await skipWelcome(page);
     await skipWelcome(page);
+  await todayMore(page);
   await page.locator('[data-key="night-start"], [data-key="night-link"]').first().click();
     await page.locator('[data-key="night-next"]').click();
     await page.locator('[data-key="night-next"]').click();
@@ -117,6 +122,7 @@ const screens = [
     await page.goto('/');
     await skipWelcome(page);
     await skipWelcome(page);
+  await todayMore(page);
   await page.locator('[data-key="night-start"], [data-key="night-link"]').first().click();
     await page.locator('[data-key="night-next"]').click();
     await page.locator('[data-key="night-next"]').click();
@@ -130,6 +136,7 @@ const screens = [
   }],
   ['breathing pacer', async (page) => {
     await page.goto('/');
+    await todayMore(page);
     await page.locator('[data-key="breathe-link"]').click();
     await page.locator('[data-key="breathe-start"]').click();
     await page.locator('.breathe-phase').filter({ hasText: /./ }).waitFor();
@@ -189,6 +196,7 @@ const screens = [
   }],
   ['composer, typing with words lit', async (page) => {
     await page.goto('/');
+    await todayMore(page);
     await page.locator('[data-key="area-money"]').click();
     await page.locator('#composer-text').fill(await page.evaluate(() => (navigator.language.startsWith('en') ? 'I should save first, maybe next month' : '我應該先存錢，也許下個月')));
     await page.locator('[data-key="composer-lit"] mark').first().waitFor();
@@ -210,6 +218,7 @@ const screens = [
   }],
   ['語言鏡, all your words', async (page) => {
     await page.goto('/');
+    await todayMore(page);
     await page.locator('[data-key="area-money"]').click();
     await page.locator('#composer-text').fill(await page.evaluate(() => (navigator.language.startsWith('en') ? 'I should save first, maybe next month. I always say I never have enough, and we worry about it.' : '我應該先存錢，也許下個月。我總是說我永遠不夠，我們都很擔心，我以前也是，我明天再想。')));
     await page.locator('[data-key="composer-next"]').click();
@@ -221,7 +230,9 @@ const screens = [
   ['silent check-in', async (page) => {
     await page.goto('/');
     await skipWelcome(page);
+    await todayMore(page);
     await page.locator('[data-key="silent-checkin"]').click();
+    await checkin(page);
     await page.locator('[data-key="mood-3"]').click();
   }],
   ['lens pick list', async (page) => {
@@ -332,7 +343,7 @@ for (const [locale, scheme] of [
     for (const [name, open] of screens) {
       test(`no WCAG A/AA violations: ${name}`, async ({ page }) => {
         await open(page);
-        await page.waitForTimeout(300);
+        await page.waitForTimeout(450);
         const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
         const summary = results.violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.length} × ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`);
         expect(summary, summary.join('\n')).toEqual([]);

@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { enterConcern } from './helpers.mjs';
+import { enterConcern, todayMore } from './helpers.mjs';
 
 // Japanese, Spanish and Simplified Chinese: the language is taken from the browser, the page
 // says which language it is in, Today, one 換角度 round, the help lines and the picker in About
@@ -10,6 +10,8 @@ import { enterConcern } from './helpers.mjs';
 
 const key = (page, k) => page.locator(`[data-key="${k}"]`);
 const audit = async (page, name) => {
+  // let a screen's short arrival finish, so nothing is read half faded
+  await page.waitForTimeout(400);
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(' | ')}`), name).toEqual([]);
 };
@@ -67,6 +69,7 @@ for (const L of LOCALES) {
       const want = await page.evaluate((tag) => new Date().toLocaleDateString(tag, { weekday: 'long' }), L.html);
       expect(day).toContain(want);
       // typed words: an idiom passes, a denial gets the quiet line, a risk phrase pauses with this region's lines
+      await todayMore(page);
       await page.locator('[data-key="nine-grid"] button').first().click();
       const field = page.locator('#composer-text');
       await field.fill(L.idiom);

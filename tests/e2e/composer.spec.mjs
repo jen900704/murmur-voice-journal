@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { storedEntries } from './helpers.mjs';
+import { storedEntries, todayMore, checkin } from './helpers.mjs';
 
 // Today's composer: one line, typed once, then three ways of looking at it.
 test.use({ locale: 'zh-TW' });
@@ -18,13 +18,20 @@ test('nine-grid → composer → doors: the words light up as typed, the area an
   page.on('pageerror', (e) => errors.push(String(e)));
   await firstDraw(page);
   await openToday(page);
-  // the grid: nine areas in both the poster and the accessibility tree, one tap to skip
+  // the first screen: the day's question and one way forward; the nine areas wait in 更多方式
+  await expect(key(page, 'start-q')).toBeVisible();
+  await expect(key(page, 'composer-skip')).toHaveText('寫一句就好');
+  await expect(key(page, 'nine-grid')).toBeHidden();
+  await todayMore(page);
   await expect(page.locator('.composer-grid-title')).toHaveText('想說哪方面的事？');
   await expect(page.locator('[data-key="nine-grid"] button')).toHaveText(['工作課業', '人際', '家人', '感情', '身體睡眠', '錢', '自己', '今天的小事', '說不上來']);
+  await todayMore(page);
   await expect(page.locator('[data-key="nine-grid"] svg.ic-line')).toHaveCount(9);
+  await todayMore(page);
   for (const b of await page.locator('[data-key="nine-grid"] button').all()) expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);
   await expect(key(page, 'composer-skip')).toBeVisible();
 
+  await todayMore(page);
   await key(page, 'area-money').click();
   await expect(key(page, 'composer')).toHaveAttribute('data-stage', 'write');
   await expect(key(page, 'q-area')).toHaveText('錢');
@@ -65,8 +72,10 @@ test('nine-grid → composer → doors: the words light up as typed, the area an
   await key(page, 'doors-edit').click();
   await expect(page.locator('#composer-text')).toHaveValue(LINE);
   await key(page, 'composer-next').click();
+  await checkin(page);
   await key(page, 'mood-5').click();
   await key(page, 'save').click();
+  await todayMore(page);
   await expect(key(page, 'nine-grid')).toBeVisible();
 
   const entries = await storedEntries(page);
@@ -85,7 +94,7 @@ test('nine-grid → composer → doors: the words light up as typed, the area an
 
 test('skipping the grid is one tap, on the question of the day; the dice draws another and never repeats at once', async ({ page }) => {
   await openToday(page);
-  const today = await key(page, 'composer-skip').locator('.prompt-text').textContent();
+  const today = await key(page, 'start-q').textContent();
   await key(page, 'composer-skip').click();
   await expect(page.locator('#composer-text')).toBeFocused();
   await expect(key(page, 'q-text')).toHaveText(today);
@@ -105,6 +114,7 @@ test('skipping the grid is one tap, on the question of the day; the dice draws a
 test('the 換角度 door saves once and opens the exercise on what is not yet known, with the words quoted and editable', async ({ page }) => {
   await firstDraw(page);
   await openToday(page);
+  await todayMore(page);
   await key(page, 'area-work').click();
   await page.locator('#composer-text').fill('主管在會議上念我，我覺得自己一定會被開除');
   await key(page, 'composer-next').click();
@@ -125,6 +135,7 @@ test('the 換角度 door saves once and opens the exercise on what is not yet kn
   await expect(key(page, 'topic-work')).toHaveAttribute('aria-pressed', 'true');
   // Today is ready for the next line
   await page.goto('/#today');
+  await todayMore(page);
   await expect(key(page, 'nine-grid')).toBeVisible();
 });
 
@@ -158,12 +169,15 @@ test('text that matches the risk check is not lit; 下一步 pauses with help li
 test('a follow-up shows the earlier answer whole, then one open question; it is labelled and can be turned away', async ({ page }) => {
   await firstDraw(page);
   await openToday(page);
+  await todayMore(page);
   await key(page, 'area-money').click();
   await page.locator('#composer-text').fill('一台二手的腳踏車');
   await key(page, 'composer-next').click();
+  await checkin(page);
   await key(page, 'mood-5').click();
   await key(page, 'save').click();
   // the same area again, on a day with a mood that is not low
+  await todayMore(page);
   await key(page, 'area-money').click();
   await expect(key(page, 'q-back-tag')).toContainText('引用的是你自己寫過的字');
   await expect(key(page, 'q-lead')).toHaveText('你寫過：「一台二手的腳踏車」');
@@ -181,6 +195,7 @@ test('a follow-up shows the earlier answer whole, then one open question; it is 
   await page.clock.install({ time: Date.now() + 26 * 3600 * 1000 });
   await page.reload();
   await page.goto('/#today');
+  await todayMore(page);
   await key(page, 'area-money').click();
   await expect(key(page, 'q-lead')).toHaveCount(0);
 });
@@ -189,16 +204,20 @@ test('no follow-up after a low mood, or when no mood was given', async ({ page }
   await firstDraw(page);
   await openToday(page);
   for (const mood of [null, 'mood-2']) {
+    await todayMore(page);
     await key(page, 'area-money').click();
     await page.locator('#composer-text').fill('一台二手的腳踏車');
     await key(page, 'composer-next').click();
+    if (mood) await checkin(page);
     if (mood) await key(page, mood).click();
     await key(page, 'save').click();
     if (mood) await page.keyboard.press('Escape'); // the low-mood note, if it opens a sheet
     await page.goto('/#today');
+    await todayMore(page);
     await key(page, 'area-money').click();
     await expect(key(page, 'q-text')).toBeVisible();
     await expect(key(page, 'q-lead')).toHaveCount(0);
+    await todayMore(page);
     await key(page, 'composer-area-clear').click();
   }
 });
@@ -212,10 +231,12 @@ test('語言鏡 runs by itself over what is already written: counts, the nine-gr
     ['family', '我媽媽以前總是說我應該多回家，我明天會打給她。'],
   ];
   for (const [area, text] of lines) {
+    await todayMore(page);
     await key(page, `area-${area}`).click();
     await page.locator('#composer-text').fill(text);
     await key(page, 'composer-next').click();
     await key(page, 'save').click();
+    await todayMore(page);
     await expect(key(page, 'nine-grid')).toBeVisible();
   }
   await page.locator('#tabs a[href="#words"]').click();
@@ -252,6 +273,7 @@ test('語言鏡 with nothing written yet says so and points to Today', async ({ 
   await page.goto('/#words');
   await expect(key(page, 'll-all-empty')).toBeVisible();
   await key(page, 'll-all-go').click();
+  await todayMore(page);
   await expect(key(page, 'nine-grid')).toBeVisible();
 });
 
@@ -261,6 +283,7 @@ test.describe('motion', () => {
     const running = () => page.evaluate(() => document.getAnimations().length);
     await openToday(page);
     expect(await running()).toBe(0);
+    await todayMore(page);
     await key(page, 'area-self').click();
     await page.locator('#composer-text').pressSequentially('我應該');
     await expect(key(page, 'composer-lit').locator('mark')).toHaveCount(2);
@@ -292,6 +315,7 @@ test.describe('motion', () => {
     await key(page, 'composer-next').click();
     await expect(key(page, 'doors')).toHaveClass(/is-arriving/);
     // picking a mood redraws the screen; the doors do not slide in again
+    await checkin(page);
     await key(page, 'mood-4').click();
     await expect(key(page, 'doors')).not.toHaveClass(/is-arriving/);
     // every keyframe animation running in the app moves only transform and opacity
@@ -309,6 +333,7 @@ test('on a short phone (375 by 667) the question, the field and Next fit above t
     await openToday(page);
     // every area's first questions, so the longest wording is among them
     for (let area = 0; area < 9; area++) {
+      await todayMore(page);
       await page.locator('[data-key="nine-grid"] button').nth(area).click();
       for (let draw = 0; draw < 4; draw++) {
         const m = await page.evaluate(() => {
@@ -323,7 +348,9 @@ test('on a short phone (375 by 667) the question, the field and Next fit above t
         await page.locator('.q-dice').evaluate((el) => el.click());
         await page.waitForTimeout(350);
       }
+      await todayMore(page);
       await page.locator('.q-area-change').click();
+      await todayMore(page);
       await page.locator('[data-key="nine-grid"]').waitFor();
     }
     await ctx.close();
@@ -349,6 +376,7 @@ test('nothing of the scene sits behind the header links, at any hour or width', 
           });
         // the grid (late at night it shows the bedtime card instead of the hill), then the question card
         const grid = await measure();
+        await todayMore(page);
         await page.locator('[data-key="nine-grid"] button').first().click();
         await page.locator('#composer-text').waitFor();
         const card = await measure();

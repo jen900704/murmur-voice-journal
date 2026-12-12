@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { enterConcern } from './helpers.mjs';
+import { enterConcern, todayMore } from './helpers.mjs';
 
 // What the person sees around the risk screen: help lines that fit what was written, a quiet
 // line for a phrase that was denied, and the wording for a loss in 換角度.
@@ -9,6 +9,7 @@ const key = (page, k) => page.locator(`[data-key="${k}"]`);
 async function openComposer(page, area = 'family') {
   await page.goto('/');
   await page.locator('.prompt-text').waitFor();
+  await todayMore(page);
   await key(page, `area-${area}`).click();
 }
 

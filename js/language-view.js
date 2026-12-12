@@ -21,6 +21,7 @@ import { mascot, setMascot } from './mascot.js';
 import { icon } from './icons.js';
 import { collectWritten, inRange, summarise, analysable } from './langlab/written.js';
 import { AREAS } from './questions.js';
+import { fold } from './fold.js';
 
 // the live playground lights at most this much text; the full analysis counts everything
 const LIVE_MAX = 4000;
@@ -107,6 +108,8 @@ const S = {
     fpRisk: '這次不畫指紋。',
     intro: '貼上或匯入你自己寫的文字，看看你用了哪幾類詞。每個數字都可以點開，看到是哪些詞算進去的。',
     notTest: '這是在數詞，不是在測量你是誰，也不是在測量你過得好不好。',
+    countedFold: '這次數了哪些文字、怎麼數的',
+    reportFold: '下載報告',
     privacy: '全部在這個裝置上計算，文字不會傳出去。沒有按「留在 Murmur」的話，關掉就消失。',
     own: '請只放你自己寫的文字。',
     pasteLabel: '貼上文字',
@@ -285,6 +288,8 @@ const S = {
     fpRisk: 'No fingerprint is drawn this time.',
     intro: 'Paste or import your own writing and see which kinds of words you used. Every number opens to the exact words that were counted.',
     notTest: 'This counts words. It does not measure who you are or how you are doing.',
+    countedFold: 'What was counted, and how',
+    reportFold: 'Download a report',
     privacy: 'Everything is computed on this device and no text is sent anywhere. Unless you choose "Keep in Murmur", it is gone when you close this.',
     own: 'Please use only text you wrote yourself.',
     pasteLabel: 'Paste text',
@@ -1270,15 +1275,20 @@ export function createLanguageView({ h, add, getLang, toast, openSheet, getWritt
     out.push(fingerprint());
     if (!openSheet && st.family && st.clues) out.push(h('div', { class: 'll-how', 'data-key': 'll-fp-family' }, familyContent(st.family)));
     out.push(
-      h(
-        'ul',
-        { class: 'll-summary' },
-        a.langs.map((l) => h('li', {}, s.summary(a.byLang[l].nItems, s.langName[l], l === 'zh' ? s.unitsZh(a.byLang[l].words) : s.unitsEn(a.byLang[l].words))))
-      ),
-      a.skipped.otherLanguage ? h('p', { class: 'muted small' }, s.skipped(a.skipped.otherLanguage)) : null,
-      a.simplifiedItems ? h('p', { class: 'll-note' }, s.simplified) : null,
+      // what this is not stays in view; how much was counted and the word lists' limits are one tap away
       h('p', { class: 'll-frame' }, s.notTest),
-      h('p', { class: 'muted small' }, s.unvalidated + (cmp ? ' ' + s.compareNote : ''))
+      fold(
+        h,
+        { key: 'll-counted-open', cls: 'll-counted-fold', label: s.countedFold, open: st.open.has('counted'), onToggle: (o) => (o ? st.open.add('counted') : st.open.delete('counted')) },
+        h(
+          'ul',
+          { class: 'll-summary' },
+          a.langs.map((l) => h('li', {}, s.summary(a.byLang[l].nItems, s.langName[l], l === 'zh' ? s.unitsZh(a.byLang[l].words) : s.unitsEn(a.byLang[l].words))))
+        ),
+        a.skipped.otherLanguage ? h('p', { class: 'muted small' }, s.skipped(a.skipped.otherLanguage)) : null,
+        a.simplifiedItems ? h('p', { class: 'll-note' }, s.simplified) : null,
+        h('p', { class: 'muted small' }, s.unvalidated + (cmp ? ' ' + s.compareNote : ''))
+      )
     );
     if (a.langs.length > 1) {
       out.push(
@@ -1368,12 +1378,17 @@ export function createLanguageView({ h, add, getLang, toast, openSheet, getWritt
       h(
         'div',
         { class: 'll-actions' },
-        h('p', { class: 'muted small' }, s.reportNote),
-        h('button', { type: 'button', class: 'btn', 'data-key': 'll-report-html', onclick: () => download('html') }, s.reportHtml),
-        h('button', { type: 'button', class: 'btn', 'data-key': 'll-report-json', onclick: () => download('json') }, s.reportJson),
+        // one thing to do (keep these texts), one way out (start again); the reports wait in a fold
         h('p', { class: 'muted small' }, s.keepNote),
         h('button', { type: 'button', class: 'btn', 'data-key': 'll-keep', disabled: st.keptThis, onclick: keep }, st.keptThis ? s.kept : s.keep),
-        h('button', { type: 'button', class: 'btn ghost', 'data-key': 'll-restart', onclick: restart }, s.restart)
+        h('button', { type: 'button', class: 'btn ghost', 'data-key': 'll-restart', onclick: restart }, s.restart),
+        fold(
+          h,
+          { key: 'll-report-open', cls: 'll-report-fold', label: s.reportFold, open: st.open.has('report'), onToggle: (o) => (o ? st.open.add('report') : st.open.delete('report')) },
+          h('p', { class: 'muted small' }, s.reportNote),
+          h('button', { type: 'button', class: 'btn', 'data-key': 'll-report-html', onclick: () => download('html') }, s.reportHtml),
+          h('button', { type: 'button', class: 'btn', 'data-key': 'll-report-json', onclick: () => download('json') }, s.reportJson)
+        )
       )
     );
     return out;

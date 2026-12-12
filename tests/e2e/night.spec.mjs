@@ -1,4 +1,4 @@
-import { flowSettled } from './helpers.mjs';
+import { flowSettled, todayMore, checkin } from './helpers.mjs';
 import { test, expect } from '@playwright/test';
 
 // the first visit shows a welcome card; close it so the usual Today screen is there
@@ -19,6 +19,7 @@ async function startRitual(page) {
   await page.goto('/');
   // evening shows a card, daytime shows a link; either opens the ritual
   await skipWelcome(page);
+  await todayMore(page);
   await page.locator('[data-key="night-start"], [data-key="night-link"]').first().click();
 }
 
@@ -100,6 +101,7 @@ test('a shared prompt link opens that prompt by number, and ignores anything els
   await expect(page.locator('.exchange-from')).toBeVisible();
   await page.goto('/#ask=%E4%BD%A0%E5%A5%BD%');
   await page.reload();
+  await todayMore(page);
   await expect(page.locator('.rec-btn')).toBeVisible();
   await expect(page.locator('.exchange-from')).toHaveCount(0);
 });
@@ -276,7 +278,9 @@ test('in the evening the bedtime card comes first, a low check-in adds a short n
   await page.clock.install({ time: new Date('2026-11-24T22:30:00+08:00') });
   await page.goto('/');
   await skipWelcome(page);
+  await todayMore(page);
   await page.locator('[data-key="silent-checkin"]').click();
+  await checkin(page);
   await page.locator('[data-key="mood-2"]').click();
   await page.locator('[data-key="save"]').click();
   await expect(page.locator('.low-card')).toBeVisible();
@@ -299,7 +303,9 @@ test('in the evening, the lowest check-in keeps the note with help above the bed
   await page.clock.install({ time: new Date('2026-11-24T20:30:00+08:00') });
   await page.goto('/');
   await skipWelcome(page);
+  await todayMore(page);
   await page.locator('[data-key="silent-checkin"]').click();
+  await checkin(page);
   await page.locator('[data-key="mood-1"]').click();
   await page.locator('[data-key="save"]').click();
   await expect(page.locator('.low-card')).toBeVisible();

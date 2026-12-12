@@ -1,6 +1,7 @@
 // 五詞心籤 / the five-word card (js/oracle/): the flow, saving, the safety pause, reduced
 // motion, the picture to share and the languages.
 import { test, expect } from '@playwright/test';
+import { todayMore, checkin } from './helpers.mjs';
 import AxeBuilder from '@axe-core/playwright';
 import { readFileSync } from 'node:fs';
 
@@ -317,13 +318,18 @@ async function openToday(page) {
   await page.locator('.prompt-text').waitFor();
   const w = key(page, 'welcome-close');
   if (await w.count()) await w.click();
-  await key(page, 'today-oracle-card').waitFor();
+  await key(page, 'today-oracle-draw').waitFor();
 }
 
 test('Today: 「直接抽一張」 draws five words for the person and shows the whole card; it saves, redraws and lets them put their own words in', async ({ page }) => {
   await openToday(page);
-  // shown on a first visit too, under the writing area, with the help button and the composer untouched
+  // on a first visit 「直接抽一張」 is the second door, right under the one way forward; the tile
+  // for writing five words is in 更多方式, with the help button and the composer untouched
+  await expect(key(page, 'today-oracle-draw')).toBeVisible();
+  expect((await key(page, 'today-oracle-draw').boundingBox()).y).toBeGreaterThan((await key(page, 'composer-skip').boundingBox()).y);
   const tile = key(page, 'today-oracle-card');
+  await expect(tile).toBeHidden();
+  await todayMore(page);
   await expect(tile).toBeVisible();
   await expect(tile.locator('.oc-tile-title')).toHaveText('五詞心籤');
   expect((await tile.boundingBox()).y).toBeGreaterThan((await page.locator('.hero-ticket').boundingBox()).y);
@@ -331,10 +337,13 @@ test('Today: 「直接抽一張」 draws five words for the person and shows the
   await expect(page.locator('#brand-help')).toBeVisible();
   await expect(page.locator('.view.today .mumu-svg')).toHaveCount(1);
   // the card's back in miniature is 5:7
+  await todayMore(page);
   const art = await tile.locator('.oc-tile-art').boundingBox();
   expect(Math.abs(art.width / art.height - 5 / 7)).toBeLessThan(0.01);
   for (const k of ['today-oracle-draw', 'today-oracle']) expect((await key(page, k).boundingBox()).height).toBeGreaterThanOrEqual(44);
-  await expect(key(page, 'today-oracle-draw')).toHaveText('直接抽一張');
+  await expect(key(page, 'today-oracle-draw').locator('.start-draw-main')).toHaveText('直接抽一張');
+  await expect(key(page, 'today-oracle-draw').locator('.start-draw-sub')).toHaveText('不用寫，抽一張五詞心籤');
+  await todayMore(page);
   await expect(key(page, 'today-oracle')).toHaveText('我來寫五個詞');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 
@@ -396,6 +405,7 @@ test('Today: each 「直接抽一張」 draws other words, and reduced motion ge
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await openToday(page);
   // nothing moves on the tile
+  await todayMore(page);
   expect(await page.locator('.oc-tile-art svg').evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
   const seen = new Set();
   for (let i = 0; i < 3; i++) {
@@ -412,6 +422,7 @@ test('Today: each 「直接抽一張」 draws other words, and reduced motion ge
 test('Today: 「我來寫五個詞」 opens the five slips; 換角度 keeps its main button first', async ({ page }) => {
   await openToday(page);
   const link = key(page, 'today-oracle');
+  await todayMore(page);
   await expect(link).toBeVisible();
   await link.click();
   await page.locator('.word-slots.oc-slots').waitFor();
@@ -437,8 +448,11 @@ test('Today: 「我來寫五個詞」 opens the five slips; 換角度 keeps its 
 test('Today: the card tile steps aside while the low-mood card is showing', async ({ page }) => {
   await page.clock.install({ time: new Date('2026-11-24T14:30:00+08:00') });
   await openToday(page);
+  await todayMore(page);
   await expect(key(page, 'today-oracle-card')).toBeVisible();
+  await todayMore(page);
   await key(page, 'silent-checkin').click();
+  await checkin(page);
   await key(page, 'mood-2').click();
   await key(page, 'save').click();
   await expect(page.locator('.low-card')).toBeVisible();
@@ -457,12 +471,15 @@ for (const [lang, title, drawLabel, writeLabel, autoNote] of [
     test(`Today's tile in ${lang}: its own copy, and a draw from that language's words`, async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 640 });
       await openToday(page);
+      await todayMore(page);
       await expect(page.locator('.oc-tile-title')).toHaveText(title);
-      await expect(key(page, 'today-oracle-draw')).toHaveText(drawLabel);
+      await expect(key(page, 'today-oracle-draw').locator('.start-draw-main')).toHaveText(drawLabel);
+      await todayMore(page);
       await expect(key(page, 'today-oracle')).toHaveText(writeLabel);
       // at 320px nothing spills out of the tile or the page
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
-      const box = await key(page, 'today-oracle-card').boundingBox();
+      await todayMore(page);
+      const box = await page.locator('.view.today').boundingBox();
       for (const k of ['today-oracle-draw', 'today-oracle']) {
         const b = await key(page, k).boundingBox();
         expect(b.x).toBeGreaterThanOrEqual(box.x);

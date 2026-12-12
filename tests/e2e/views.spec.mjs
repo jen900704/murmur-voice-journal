@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { todayMore, openFold, checkin } from './helpers.mjs';
 
 for (const [locale, scheme] of [
   ['en-US', 'light'],
@@ -54,12 +55,14 @@ test('bedtime reminder downloads a valid daily calendar event', async ({ page })
 test('first visit: the composer is the way in, with one line about privacy; it goes once something is saved', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.welcome')).toHaveCount(0);
+  await todayMore(page);
   await expect(page.locator('[data-key="nine-grid"]')).toBeVisible();
   await expect(page.locator('[data-key="first-note"]')).toContainText(/Stays on this phone|只存在這支手機上/);
   await page.locator('[data-key="composer-skip"]').click();
   await page.locator('#composer-text').fill('a quiet day');
   await page.locator('[data-key="composer-next"]').click();
   await page.locator('[data-key="save"]').click();
+  await todayMore(page);
   await expect(page.locator('[data-key="nine-grid"]')).toBeVisible();
   await expect(page.locator('[data-key="first-note"]')).toHaveCount(0);
   await page.reload();
@@ -69,6 +72,7 @@ test('first visit: the composer is the way in, with one line about privacy; it g
 
 test('breathing pacer starts, shows the phase, and stops when closed', async ({ page }) => {
   await page.goto('/');
+  await todayMore(page);
   await page.locator('[data-key="breathe-link"]').click();
   await page.locator('[data-key="breathe-start"]').click();
   await expect(page.locator('.breathe-phase')).toHaveText(/Breathe in|吸氣/);
@@ -159,11 +163,14 @@ test('a silent check-in saves mood without a recording and shows in the journal,
   if (await w.count()) await w.click();
   const promptBefore = await page.locator('.prompt-text').textContent();
   // saving with nothing filled in keeps nothing
+  await todayMore(page);
   await page.locator('[data-key="silent-checkin"]').click();
   await expect(page.locator('[data-key="silent-title"]')).toBeFocused();
   await page.locator('[data-key="save"]').click();
   await expect(page.locator('.prompt-text')).toBeVisible();
+  await todayMore(page);
   await page.locator('[data-key="silent-checkin"]').click();
+  await checkin(page);
   await page.locator('[data-key="mood-2"]').click();
   await page.fill('#note', 'roommate asleep');
   await page.locator('[data-key="save"]').click();
@@ -185,6 +192,7 @@ test('the language mirror opens from its tab, analyzes pasted text and keeps the
   await page.locator('[data-key="ll-text"]').fill('I miss my family and I keep thinking that I should have called. But maybe I just need rest, because I am tired. '.repeat(6));
   await page.locator('[data-key="ll-analyze"]').click();
   await expect(page.locator('[data-key="ll-notice"]')).toBeVisible();
+  await openFold(page, 'll-report-open');
   await expect(page.locator('[data-key="ll-report-html"]')).toBeVisible();
 });
 
@@ -227,7 +235,9 @@ test.describe('tabs: the two headline features, and Trends inside the Journal', 
     await page.goto('/#today');
     await page.locator('.prompt-text').waitFor();
     const order = await page.locator('.view.today > *').evaluateAll((els) => els.map((e) => e.className.split(' ')[0]));
-    expect(order.filter((c) => ['lens-hero', 'tool-row'].includes(c))).toEqual(['lens-hero', 'tool-row']);
+    // the hero with the one way forward first, every other way in folded after it
+    expect(order.filter((c) => ['lens-hero', 'fold'].includes(c))).toEqual(['lens-hero', 'fold']);
+    await expect(page.locator('.view.today > .today-more .tool-row')).toHaveCount(1);
     await expect(page.locator('.view.today .mirror-hero, .view.today .voice-card, .view.today .welcome, .view.today .demo-offer')).toHaveCount(0);
     // the header keeps 好慌 next to the help lines on every tab
     for (const tab of ['today', 'lens', 'words', 'journal', 'about']) {
@@ -261,6 +271,7 @@ test('calm and writing open from Today', async ({ page }) => {
   await page.locator('#sheet [data-key="calm-link"]').click();
   await expect(page.locator('#sheet [data-key="calm-start"]')).toBeVisible();
   await page.keyboard.press('Escape');
+  await todayMore(page);
   await page.locator('[data-key="writing-link"]').click();
   await expect(page.locator('#sheet [role="tablist"]')).toBeVisible();
 });

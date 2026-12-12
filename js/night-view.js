@@ -8,6 +8,7 @@ import { createFlowHistory } from './flow-history.js';
 import { mascot } from './mascot.js';
 import { world } from './world.js';
 import { fan } from './showcase.js';
+import { fold } from './fold.js';
 
 // The suggested-track policy (js/policy.js) is optional and off by default; loaded on its own
 // so the ritual still works if that one file cannot be fetched.
@@ -38,6 +39,7 @@ const S = {
     kindHelp: '再小都算：好好吃一餐、早點睡、拒絕一件事。想不到也沒關係。',
     kindHint: '你寫的這件事，會畫成今晚的明信片：寫茶就有茶，寫貓就有貓。',
     showTitle: '每張明信片都由你的文字生成',
+    showFold: '看看其他明信片的樣子',
     showLabel: '明信片的參考範例，不是你的內容',
     showBadge: '參考範例',
     showSeal: '範例',
@@ -110,6 +112,7 @@ const S = {
     kindHelp: 'Anything counts: a proper meal, going to bed early, saying no to something. If nothing comes to mind, that is fine.',
     kindHint: 'What you write here is drawn into tonight\'s postcard: write tea and there is tea, write a cat and there is a cat.',
     showTitle: 'Every postcard is made from your own words',
+    showFold: 'See what other postcards look like',
     showLabel: 'Sample postcards, not your own words',
     showBadge: 'Samples',
     showSeal: 'e.g.',
@@ -753,8 +756,9 @@ export function createNightView({ h, add, getLang, rerender, toast, db, onExit, 
           L().savePng
         )
       ),
-      postcardShow(),
       trackQuestion(),
+      // tonight's card is the thing to look at; the samples wait one tap away
+      fold(h, { key: 'night-show-open', cls: 'night-show-fold', label: L().showFold, open: !!st.showOpen, onToggle: (o) => (st.showOpen = o) }, postcardShow()),
       sendCard(),
       openGentle ? h('button', { type: 'button', class: 'link', onclick: () => openGentle() }, L().gentle) : null,
     ];

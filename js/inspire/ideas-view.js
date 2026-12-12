@@ -15,6 +15,7 @@ import { dataLink, bareName } from '../links.js';
 import { loadLexicons, lexLang, offerWords, themeLabel, MIN_WORDS, MAX_WORDS } from './words.js';
 import { prepare, recommend, ideaTitle, ideaTerm, catLabel, loadIdeas, ideaById } from './recommend.js';
 import { wordSlots } from './word-input.js';
+import { fold } from '../fold.js';
 import { ideaReason, quoteWords, QUOTES } from './reasons.js';
 export { ideaReason, QUOTES };
 
@@ -40,6 +41,7 @@ const S = {
     more: '再推薦一次',
     note: '這是靈感，不是處方。挑一個有感覺的就好，都不做也可以。',
     linkNote: '有連結記號的項目會開一個可以看、讀、聽或跟著做的網頁。',
+    aboutFold: '連結和隱私',
     newNote: (words) => `${words}我還不認識，所以先各給一個隨機的方向。換個說法會更準。`,
     save: '存起來',
     saved: '已存下',
@@ -74,6 +76,7 @@ const S = {
     more: 'More ideas',
     note: 'These are ideas, not a prescription. Pick one that pulls at you, or none.',
     linkNote: 'An idea with an arrow opens a page to watch, read, listen to or follow along with.',
+    aboutFold: 'Links and privacy',
     newNote: (words) => `${words} is new to me, so it got a direction at random. Another word for it would be closer.`,
     save: 'Save',
     saved: 'Saved',
@@ -299,7 +302,7 @@ export function createIdeas({ h, getLang, db, openSheet, closeSheet, toast, open
       h('div', { class: 'rec-slips', 'data-round': String(st.round) }, r.picks.map((p, i) => slip(p, i, rerender, used))),
       h('div', { class: 'ideas-actions' }, h('button', { type: 'button', class: 'btn primary', 'data-key': 'ideas-more', onclick: () => more(rerender) }, L().more)),
       h('p', { class: 'small ideas-note' }, L().note),
-      h('p', { class: 'muted small' }, L().linkNote, ' ', L().stays),
+      fold(h, { key: 'ideas-about-open', cls: 'ideas-about-fold', label: L().aboutFold, open: !!st.aboutOpen, onToggle: (o) => (st.aboutOpen = o) }, h('p', { class: 'muted small' }, L().linkNote, ' ', L().stays)),
       st.saved.length ? h('button', { type: 'button', class: 'link', 'data-key': 'ideas-saved-open', onclick: () => openSaved(rerender) }, L().savedOpen(st.saved.length)) : null,
     ];
     st.fresh = false;

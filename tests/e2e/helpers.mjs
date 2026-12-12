@@ -17,6 +17,7 @@ export function fakeMic(file) {
 
 // Records for `seconds` and stops, then waits for the result or an error.
 export async function record(page, seconds = 8) {
+  await todayMore(page);
   await page.click('.rec-btn');
   await page.waitForTimeout(seconds * 1000);
   await page.click('.rec-btn');
@@ -57,4 +58,31 @@ export async function openLensMore(page) {
 // history.back(), which lands a moment later. Navigating before that lands would be undone by it.
 export async function flowSettled(page) {
   await page.waitForFunction(() => !(history.state && typeof history.state === 'object' && history.state.murmurFlow));
+}
+
+// Today's first screen shows one question, 寫一句就好 and 直接抽一張; the nine areas, the
+// microphone, the small tools and the mood-only check-in are in the 更多方式 fold. This opens
+// it when it is there and closed (the app then remembers it open), and does nothing otherwise.
+export async function todayMore(page) {
+  const sum = page.locator('[data-key="today-more"]');
+  await page.locator('[data-key="today-more"], .view:not(.today), .view.today .composer--busy, [data-key="silent-title"], .result-head').first().waitFor({ state: 'attached', timeout: 10_000 }).catch(() => {});
+  if (!(await sum.count())) return;
+  if (await sum.evaluate((el) => el.parentElement.open)) return;
+  await sum.click();
+  await page.locator('details.today-more[open]').waitFor();
+}
+
+// A fold (js/fold.js): a <details> whose summary carries the data-key. Opens it if it is closed.
+export async function openFold(page, key) {
+  const sum = page.locator(`[data-key="${key}"]`);
+  await sum.waitFor();
+  if (!(await sum.evaluate((el) => el.parentElement.open))) await sum.click();
+}
+
+// After a written line the mood and energy scales are in a fold (順便記一下心情); a mood-only
+// check-in shows them plainly. This opens the fold when there is one.
+export async function checkin(page) {
+  await page.locator('[data-key="save"]').waitFor({ state: 'attached', timeout: 10_000 }).catch(() => {});
+  const sum = page.locator('[data-key="checkin-fold"]');
+  if ((await sum.count()) && !(await sum.evaluate((el) => el.parentElement.open))) await sum.click();
 }

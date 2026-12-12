@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { enterConcern, openLensMore } from './helpers.mjs';
+import { enterConcern, openLensMore, todayMore } from './helpers.mjs';
 
 test.use({ locale: 'zh-TW' });
 
@@ -52,6 +52,7 @@ test('with a key, the conversation uses the lens and sends only what it should',
   await page.goto('/#today');
   const w = page.locator('[data-key="welcome-close"]');
   if (await w.count()) await w.click();
+  await todayMore(page);
   await page.locator('[data-key="silent-checkin"]').click();
   await page.fill('#note', JOURNAL_NOTE);
   await page.locator('[data-key="save"]').click();

@@ -17,8 +17,8 @@ const S = {
   'zh-TW': {
     gridTitle: '想說哪方面的事？',
     gridLabel: '九個方面',
-    skipTag: '或直接回答這一題',
-    skipGo: '直接寫',
+    startTag: '今天的一題',
+    skipGo: '寫一句就好',
     areaChange: '換一個方面',
     shuffle: '換一題',
     placeholder: '想到什麼就寫，一句也可以',
@@ -43,8 +43,8 @@ const S = {
   en: {
     gridTitle: 'What would you like to talk about?',
     gridLabel: 'Nine areas',
-    skipTag: 'Or answer this one',
-    skipGo: 'Just write',
+    startTag: "Today's question",
+    skipGo: 'Write one line',
     areaChange: 'Change area',
     shuffle: 'Another question',
     placeholder: 'Whatever comes to mind. One line is enough',
@@ -189,12 +189,42 @@ export function createComposer({ h, add, getLang, render, toast, getState, recSt
     lit.replaceChildren(h('p', { class: 'composer-lit-text' }, nodes), ...(quiet ? [quiet] : []));
   }
 
-  // ---------- the nine-grid ----------
-  function grid() {
+  // ---------- the first screen: one question, one way forward ----------
+  // Today opens on the day's question and one button (寫一句就好). Everything else (the
+  // nine areas, the microphone) waits in Today's 更多方式 fold, built in js/app.js from
+  // areas() and mic() below.
+  function start() {
     const s = L();
     const q = question();
     return [
-      h('h2', { class: 'hero-title composer-grid-title', id: 'composer-grid-title' }, s.gridTitle),
+      h('p', { class: 'start-tag', id: 'composer-start-tag' }, s.startTag),
+      h('h2', { class: 'hero-title prompt-text start-q', id: 'composer-start-q', 'data-key': 'start-q' }, q.text),
+      // one tap straight to typing, on today's question
+      h(
+        'button',
+        {
+          type: 'button',
+          class: 'btn primary hero-btn composer-skip',
+          'data-key': 'composer-skip',
+          'aria-describedby': 'composer-start-q',
+          onclick: () => {
+            c.stage = 'write';
+            c.fromTile = null;
+            render();
+            toTop();
+            focusField();
+          },
+        },
+        s.skipGo
+      ),
+    ];
+  }
+
+  // ---------- the nine areas (inside 更多方式) ----------
+  function areas() {
+    const s = L();
+    return [
+      h('h3', { class: 'more-head composer-grid-title', id: 'composer-grid-title' }, s.gridTitle),
       h(
         'div',
         { class: 'nine', role: 'group', 'aria-labelledby': 'composer-grid-title', 'data-key': 'nine-grid' },
@@ -220,25 +250,6 @@ export function createComposer({ h, add, getLang, render, toast, getState, recSt
             h('span', { class: 'nine-name' }, pick(a, getLang()))
           )
         )
-      ),
-      // one tap straight to typing, on today's question
-      h(
-        'button',
-        {
-          type: 'button',
-          class: 'composer-skip',
-          'data-key': 'composer-skip',
-          onclick: () => {
-            c.stage = 'write';
-            c.fromTile = null;
-            render();
-            toTop();
-            focusField();
-          },
-        },
-        h('span', { class: 'composer-skip-tag' }, s.skipTag),
-        h('span', { class: 'prompt-text' }, q.text),
-        h('span', { class: 'composer-skip-go' }, s.skipGo)
       ),
     ];
   }
@@ -410,33 +421,44 @@ export function createComposer({ h, add, getLang, render, toast, getState, recSt
       c.recent = [];
       db.getSetting(RECENT_KEY, []).then((r) => (c.recent = Array.isArray(r) ? r.filter((x) => typeof x === 'string').slice(-24) : [])).catch(() => {});
     }
-    // Ask the browser about on-device speech only once the person reaches for the microphone,
-    // not on every visit: the check is not needed until then.
-    const probeLocal = () => {
-      if (c.local !== null || getState().localSpeech !== true) return;
-      c.local = false;
-      canDictateLocally(getLang()).then((ok) => {
-        c.local = ok;
-        if (ok && getState().phase === 'idle') render();
-      });
-    };
-    add(wrap, idle && c.stage === 'grid' ? grid() : write(idle));
+    const starting = idle && c.stage === 'grid';
+    add(wrap, starting ? start() : write(idle));
     if (st.phase === 'error') add(wrap, h('p', { class: 'error', role: 'alert' }, st.error));
-    // the microphone and the way on
-    add(
-      wrap,
-      h(
-        'div',
-        { class: 'composer-actions' },
-        h('div', { class: 'composer-mic', onpointerdown: probeLocal, onfocusin: probeLocal }, recStage(), idle ? h('span', { class: 'composer-mic-label', 'data-key': 'mic-label' }, c.local ? s.speakLocal : s.speak) : null),
-        idle && c.stage === 'write' ? h('button', { type: 'button', class: 'btn primary hero-btn composer-next', 'data-key': 'composer-next', onclick: next }, s.next) : null
-      )
-    );
+    // the microphone and the way on. On the first screen the microphone waits in 更多方式.
+    if (!starting) {
+      add(
+        wrap,
+        h('div', { class: 'composer-actions' }, micBox(idle), idle ? h('button', { type: 'button', class: 'btn primary hero-btn composer-next', 'data-key': 'composer-next', onclick: next }, s.next) : null)
+      );
+    }
     return wrap;
+  }
+
+  // Ask the browser about on-device speech only once the person reaches for the microphone,
+  // not on every visit: the check is not needed until then.
+  function probeLocal() {
+    if (c.local !== null || getState().localSpeech !== true) return;
+    c.local = false;
+    canDictateLocally(getLang()).then((ok) => {
+      c.local = ok;
+      if (ok && getState().phase === 'idle') render();
+    });
+  }
+  function micBox(idle) {
+    const s = L();
+    return h('div', { class: 'composer-mic', onpointerdown: probeLocal, onfocusin: probeLocal }, recStage(), idle ? h('span', { class: 'composer-mic-label', 'data-key': 'mic-label' }, c.local ? s.speakLocal : s.speak) : null);
+  }
+  // the microphone as a row of its own, for Today's 更多方式 fold
+  function mic() {
+    return [h('div', { class: 'composer composer--grid more-mic' }, h('div', { class: 'composer-actions' }, micBox(true)))];
   }
 
   return {
     view,
+    areas,
+    mic,
+    // 'grid' is the first screen (the day's question and one button), 'write' the field
+    stage: () => c.stage,
     how: () => L().how,
     draft,
     hasText: () => !!c.text.trim(),
