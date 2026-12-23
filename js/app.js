@@ -845,6 +845,9 @@ function doorsQuote(p) {
   ];
 }
 
+// the doors use the same illustrated line icons as the tab bar and the panel beside it
+const DOOR_ICON = { lens: 'tabLens', clues: 'tabWords', voice: 'tabToday' };
+
 // How many doors show: 換角度 always, 字裡的線索 where the word lists exist, 聲音 when the person spoke.
 // The heading counts them, so it never promises three when two are there.
 function doorCount(p) {
@@ -878,7 +881,7 @@ function doors(p) {
       }
     }, 0);
   const door = (key, name, title, body, onclick, i) =>
-    h('button', { type: 'button', class: `door door-${key}` + (locked(key) ? ' is-locked' : ''), 'data-key': `door-${key}`, 'aria-disabled': locked(key) ? 'true' : null, style: `--i:${i}`, onclick }, h('span', { class: 'door-icon', 'aria-hidden': 'true' }, icon(name, { size: 26 })), h('span', { class: 'door-text' }, h('span', { class: 'door-title' }, title), h('span', { class: 'door-body' }, body)));
+    h('button', { type: 'button', class: `door door-${key}` + (locked(key) ? ' is-locked' : ''), 'data-key': `door-${key}`, 'aria-disabled': locked(key) ? 'true' : null, style: `--i:${i}`, onclick }, h('span', { class: 'door-icon', 'aria-hidden': 'true' }, lineIcon(DOOR_ICON[key] || TAB_ICON.today, { size: 24 })), h('span', { class: 'door-text' }, h('span', { class: 'door-title' }, title), h('span', { class: 'door-body' }, body)));
   // the doors slide up once, when they first appear, not each time the check-in redraws
   const arriving = !p.doorsShown;
   p.doorsShown = true;

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { readScene, sceneSvg, sceneNotes, coverage } from '../js/scene.js';
+import { readScene, sceneSvg, sceneNotes, coverage, STILL, CARD_PAPER } from '../js/scene.js';
+import { DAY_PRINT, NIGHT_PRINT } from '../js/world.js';
 import { fitText, postcardSvg } from '../js/postcard.js';
 
 let passed = 0;
@@ -77,12 +78,18 @@ test('cards are flat: no gradients, filters, shadows or rounded card corners, an
     assert.ok(svg.includes("font-family=\"'Murmur Black'"));
     assert.ok(svg.includes('2026.11.24 · Murmur'));
   }
-  // every weather keeps to the 丙 colours
-  // plus the flat paper speck of the card's grain
-  const allowed = ['#252b28', '#FFFFFF', '#626B64', '#356B59', '#C65D46', '#DFB552', '#E9C2C5', '#12173A', '#EEEAE0'];
+  // every weather keeps to its own painted colours (round 7: Today's hills in the weather's palette,
+  // js/world.js DAY_PRINT and NIGHT_PRINT), Mumu's still drawing, the warm paper behind the words,
+  // and the flat colours of the things
+  const allowed = [
+    '#252b28', '#FFFFFF', '#626B64', '#356B59', '#C65D46', '#DFB552', '#E9C2C5', '#12173A', CARD_PAPER,
+    ...Object.values(STILL),
+    ...Object.values(DAY_PRINT).flatMap((p) => [p.sky, ...p.hills, p.light, p.halo, p.mark].filter(Boolean)),
+    ...Object.values(NIGHT_PRINT).flatMap((v) => (Array.isArray(v) ? v : [v])),
+  ].map((c) => c.toLowerCase());
   for (const weather of ['rain', 'wind', 'fog', 'dusk', 'mixed', 'sunny', 'clear', 'night', 'cloudy']) {
     const svg = sceneSvg({ ...s, weather, objects: ['sea', 'bed', 'bike'], companion: 'dog' }, { fitText });
-    for (const c of svg.match(/#[0-9A-Fa-f]{6}/g)) assert.ok(allowed.includes(c), weather + ' ' + c);
+    for (const c of svg.match(/#[0-9A-Fa-f]{6}/g)) assert.ok(allowed.includes(c.toLowerCase()), weather + ' ' + c);
   }
 });
 test('a 120-character line is shown whole, and a short one is set large', () => {

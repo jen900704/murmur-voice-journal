@@ -1,9 +1,8 @@
 // Bedtime postcards, drawn procedurally so every night looks a little different. Round 6f: the
 // picture is Today's own night (the brushed hills, the moon, a few specks of stars, the lantern),
 // with Mumu asleep on the near hill in her softer line drawing, beside the card's white panel.
-import { readScene, sceneSvg, printCard, print } from './scene.js';
+import { readScene, sceneSvg, printCard, print, stillMumu } from './scene.js';
 import { nightPrint, NIGHT_PRINT } from './world.js';
-import { mascotGroup } from './mascot.js';
 
 // Exported as PNG, so every colour is written into the drawing.
 const { PANEL, words } = print;
@@ -122,25 +121,9 @@ export function fitText(text) {
   return fit;
 }
 
-// Mumu in her line drawing with the colours written in, as she looks on Today's night hill: a
-// warm ivory body, a green-grey outline, the face in ink. No "z" marks: she is asleep in a picture.
+// the paper behind the postcard's words; Mumu's still drawing lives in js/scene.js
 const PAPER = '#F6F1E6';
-const STILL = { fill: '#fffaef', line: '#414d44', ink: '#252b28', cheek: '#d98f7d' };
-export function stillMumu(state = 'sleepy') {
-  const c = STILL;
-  return mascotGroup(state, { prop: false })
-    .replace(/<g class="mumu-z[^>]*>[\s\S]*?<\/g>/, '')
-    .replace(/class="mumu-sprout mm-stroke"/g, `fill="none" stroke="${c.ink}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"`)
-    .replace(/class="mumu-leaf"/g, `fill="${c.fill}" stroke="${c.line}"`)
-    .replace(/class="mm-body mm-stroke"/g, `fill="${c.fill}" stroke="${c.line}" stroke-width="1.8" stroke-linejoin="round"`)
-    .replace(/class="mumu-eyes mm-stroke"/g, `fill="none" stroke="${c.ink}" stroke-width="2.2" stroke-linecap="round"`)
-    .replace(/class="mumu-eyes"/g, `fill="${c.ink}"`)
-    .replace(/class="mm-ink mm-stroke"/g, `fill="${c.ink}" stroke="${c.ink}" stroke-width="2.5" stroke-linejoin="round"`)
-    .replace(/class="mm-stroke"/g, `fill="none" stroke="${c.ink}" stroke-width="2.5" stroke-linecap="round"`)
-    .replace(/class="mm-ink"/g, `fill="${c.ink}"`)
-    .replace(/class="mm-cheek"/g, `fill="${c.cheek}"`)
-    .replace(/ class="[^"]*"/g, '');
-}
+export { stillMumu };
 
 // Build the postcard SVG.
 // line: the main text (usually the person's own "kind thing" or a closing line)

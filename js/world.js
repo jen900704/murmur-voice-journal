@@ -595,5 +595,80 @@ export function nightPrint(r = Math.random) {
     art: `${moon}<g fill="${P.speck}">${stars}</g><g transform="translate(${n(-x0 * k)} ${n(ty)}) scale(${k})">${hills}</g>${lantern}`,
     // where Mumu's 124-wide box goes so she sits on the near hill's crest, as on Today
     mumu: { x: n((112 - x0) * k - 62 * 0.6), y: n(233 * k + ty + 0.175 * 74 - 92 * 0.6), scale: 0.6 },
+    x0,
+  };
+}
+
+// Round 7: the day, as a still picture for the 換角度 card (js/scene.js), drawn like the night
+// print above: Today's brushed hills in the colours of the card's weather, the light with a flat
+// wash behind it, and the weather's own marks painted in. Colours are written in, nothing is see-
+// through, and there is no gradient or filter, so the card saves as a PNG exactly as it shows.
+// DAY_PRINT: for each weather, a sky, four hills far to near, the light, its wash, and the colour
+// of the weather's marks.
+export const DAY_PRINT = {
+  clear: { sky: '#dde6dc', hills: ['#b7cabc', '#91ad9e', '#608577', '#356b59'], light: '#e8b045', halo: '#e6ddb9' },
+  sunny: { sky: '#e4e8d8', hills: ['#bfcdb6', '#97b09a', '#638a74', '#356b59'], light: '#e8a83c', halo: '#ecdcae' },
+  mixed: { sky: '#dfe5df', hills: ['#b9cabf', '#93ac9f', '#628577', '#3c6a5a'], light: '#e8b045', halo: '#e4dfc4', mark: '#f8f6f0' },
+  cloudy: { sky: '#e3e6e1', hills: ['#c4cec7', '#a2b2a9', '#748a80', '#4f6b5f'], light: '#ead9a6', halo: '#e9e6d6', mark: '#f7f6f2' },
+  rain: { sky: '#d9e0df', hills: ['#b5c3c0', '#93a8a4', '#68807b', '#46605a'], light: '#e6dfc6', halo: '#e0e3dc', mark: '#8fa3a6' },
+  wind: { sky: '#e9e3d3', hills: ['#cbc8b0', '#a9ad92', '#7d8a70', '#53654e'], light: '#e8b045', halo: '#ece0bd', mark: '#fbf8f0' },
+  fog: { sky: '#ebe8e1', hills: ['#d4d6cf', '#b9bfb7', '#97a39a', '#76867c'], light: '#efe0b0', halo: '#efeadc', mark: '#f6f4ee' },
+  dusk: { sky: '#eecfbf', hills: ['#d6aea2', '#b0837c', '#7d5d5f', '#4b3035'], light: '#e8703a', halo: '#efc2aa' },
+};
+// where the near hill's crest is, in the card's units, at card x cx
+const NEAR = CRESTS[3];
+export function dayPrint(weather = 'clear', r = Math.random) {
+  if (weather === 'night') {
+    const pic = nightPrint(r);
+    return { ...pic, sky: NIGHT_PRINT.sky, night: true, crest: (cx) => crestY(NEAR, cx / 0.64 + pic.x0) * 0.64 + (240 - 300 * 0.64) };
+  }
+  const P = DAY_PRINT[weather] || DAY_PRINT.clear;
+  const k = 0.64;
+  const x0 = 28 + Math.round(r() * 30);
+  const ty = 240 - 300 * k;
+  const behind = [P.sky, P.hills[0], P.hills[1], P.hills[2]];
+  const hills = HILLS.map((hl, i) => `<path fill="${P.hills[i]}" d="${hl.d}"/><g fill="${P.hills[i]}">${hl.past}</g><g fill="${behind[i]}">${hl.gaps}</g>`).join('');
+  // the light high at the right, a little lower and paler on a grey day
+  const low = weather === 'dusk' ? 34 : weather === 'cloudy' || weather === 'rain' || weather === 'fog' ? 10 : 0;
+  const sx = 104 + r() * 14;
+  const sy = 42 + low + r() * 8;
+  const sun = `<g transform="translate(${n(sx - 16)} ${n(sy - 16)}) scale(0.8)"><path fill="${P.halo}" d="${blob(20, 20, 31, 29.5, 3, 0.07, 9)}"/><path fill="${P.light}" d="${blob(20, 20, 20.4, 19.6, 7, 0.028, 14)}"/></g>`;
+  // the weather's marks, brushed: a cloud stroke, slanting rain, two long curls of wind, pale bands of fog
+  const rr = seeded(91);
+  let marks = '';
+  if (weather === 'mixed' || weather === 'cloudy') {
+    const cs = weather === 'cloudy' ? [[18, 44, 1.05], [70, 66, 0.8]] : [[84, 62, 0.9]];
+    marks = cs.map(([x, y, sc]) => `<path transform="translate(${x} ${y}) scale(${sc})" d="${CLOUD}"/>`).join('');
+  } else if (weather === 'rain') {
+    for (let i = 0; i < 16; i++) {
+      const x = 8 + ((i * 37) % 150) + rr() * 6;
+      const y = 22 + ((i * 53) % 96) + rr() * 8;
+      marks += `<path d="M${n(x)} ${n(y)}l-3.2 9.6l1.3 0.4l3.2 -9.6z"/>`;
+    }
+  } else if (weather === 'wind') {
+    const curl = (y, len, x) => {
+      const pts = [];
+      for (let i = 0; i <= 10; i++) pts.push([x + (len * i) / 10, y + Math.sin(i * 0.7) * 3.2]);
+      const top = pts.map(([px, py], i) => [px, py - 0.9 * Math.sin((Math.PI * i) / 10)]);
+      const bot = pts.map(([px, py], i) => [px, py + 0.9 * Math.sin((Math.PI * i) / 10)]).reverse();
+      const all = top.concat(bot);
+      return `<path d="M${n(all[0][0])} ${n(all[0][1])}${through(all.slice(1).concat([all[0]]))}z"/>`;
+    };
+    marks = curl(70, 74, 14) + curl(92, 56, 56) + curl(114, 40, 20);
+  } else if (weather === 'fog') {
+    marks = [[0, 92, 96, 5], [40, 108, 120, 6], [10, 124, 84, 5]].map(([x, y, w, hh]) => `<path d="${blob(x + w / 2, y, w / 2, hh / 2, 92 + y, 0.06, 12)}"/>`).join('');
+  }
+  return {
+    sun,
+    marks: marks ? `<g fill="${P.mark || P.halo}">${marks}</g>` : '',
+    land: `<g transform="translate(${n(-x0 * k)} ${n(ty)}) scale(${k})">${hills}</g>`,
+    sky: P.sky,
+    hills: P.hills,
+    light: P.light,
+    night: false,
+    x0,
+    mumu: { x: n((112 - x0) * k - 62 * 0.6), y: n(233 * k + ty + 0.175 * 74 - 92 * 0.6), scale: 0.6 },
+    // the near hill's crest at card x cx, so things stand on it
+    crest: (cx) => crestY(NEAR, cx / k + x0) * k + ty,
   };
 }

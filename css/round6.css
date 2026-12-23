@@ -600,3 +600,14 @@ html body .view.night .night-step[data-step]::after { border-radius: 999px; }
   opacity: var(--r6-grain-o);
 }
 .lens-step-head.cblock .lens-step-title { z-index: 4; }
+/* the doors after a line carry the panel's line icons on a soft round ground, one tint per door */
+.door .door-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; background: var(--pink-soft); color: var(--ink); }
+.door.door-clues .door-icon { background: var(--ochre-soft); }
+.door.door-voice .door-icon { background: var(--jade-soft); }
+/* the rating faces: a soft face with an ink line, not a solid black disc */
+.lens-face .ic .m { fill: var(--surface); stroke: var(--ink); stroke-width: 1.5px; }
+.lens-face .ic .k { stroke: var(--ink); stroke-width: 1.7; stroke-linecap: round; }
+.lens-face .ic .kf { fill: var(--ink); }
+.lens-face .ic .d, .lens-face .ic .d.di { fill: #e3a08f; }
+.lens-face .icon-face5 .ic .d { fill: var(--marigold); }
+.lens-face.on .ic .m { fill: var(--pink-soft); }
