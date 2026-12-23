@@ -554,3 +554,80 @@ html body .view.night .night-step[data-step]::after { border-radius: 999px; }
 .silent-list .answer-actions:empty { display: none; }
 /* the sticky save bar lines up with the page's own side margins */
 .result-actions { margin-left: calc(var(--gutter) * -1); margin-right: calc(var(--gutter) * -1); padding-left: var(--gutter); padding-right: var(--gutter); }
+
+/* ---------- Polish round 2 (2026-12-23): 換角度 in the watercolour ----------
+   The 換角度 band and a question's header were the last flat scenes next to Today's painted one.
+   They now share its paint: a warm rose ground under a pale sky, and each window frames a little
+   painted landscape (js/world.js: landA, landB, lensGround), with the same paper grain on top. */
+.view.lens .lens-hero > .hero-block,
+.lens-step-head.cblock {
+  --lw-sky: #f4e6e1; --lw-g1: #ecd6d0; --lw-g2: #e0c3bd;
+  --lw-pane-a: #f7efe2; --lw-pane-b: #f3e3e1;
+  --lw-h1: #c9d7c7; --lw-h2: #9fb8a7; --lw-h3: #5f8576;
+  --lw-sun: #e8b045; --lw-halo: #eddcb4; --lw-ring: #4f6f62;
+  position: relative;
+  background: var(--lw-sky);
+  color: var(--ink);
+}
+@media (prefers-color-scheme: dark) {
+  .view.lens .lens-hero > .hero-block,
+  .lens-step-head.cblock {
+    --lw-sky: #3a2f31; --lw-g1: #45383a; --lw-g2: #503f42;
+    --lw-pane-a: #2e3430; --lw-pane-b: #3b3032;
+    --lw-h1: #3c4f43; --lw-h2: #324539; --lw-h3: #27382e;
+    --lw-sun: #d9a03a; --lw-halo: #45402d; --lw-ring: #8cc3ae;
+  }
+}
+.world--lens .w-layer, [class*='world--step'] .w-layer { inset: 0; }
+:is(.world--lens, [class*='world--step']) .w-pv-g1 { fill: var(--lw-g1); }
+:is(.world--lens, [class*='world--step']) .w-pv-g2 { fill: var(--lw-g2); }
+:is(.world--lens, [class*='world--step']) .w-win-a .w-pane { fill: var(--lw-pane-a); }
+:is(.world--lens, [class*='world--step']) .w-win-b .w-pane { fill: var(--lw-pane-b); }
+:is(.world--lens, [class*='world--step']) .w-pv-h1 { fill: var(--lw-h1); }
+:is(.world--lens, [class*='world--step']) .w-pv-h2 { fill: var(--lw-h2); }
+:is(.world--lens, [class*='world--step']) .w-pv-h3 { fill: var(--lw-h3); }
+:is(.world--lens, [class*='world--step']) .w-pv-sun { fill: var(--lw-sun); }
+:is(.world--lens, [class*='world--step']) .w-pv-halo { fill: var(--lw-halo); opacity: 0.7; }
+:is(.world--lens, [class*='world--step']) .w-ring { stroke: var(--lw-ring); stroke-width: 1.6px; vector-effect: non-scaling-stroke; }
+/* the same paper grain as Today's band */
+:is(.view.lens .lens-hero > .hero-block, .lens-step-head.cblock)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: var(--r6-grain) 0 0 / 160px 160px;
+  opacity: var(--r6-grain-o);
+}
+.lens-step-head.cblock .lens-step-title { z-index: 4; }
+/* the doors after a line carry the panel's line icons on a soft round ground, one tint per door */
+.door .door-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; background: var(--pink-soft); color: var(--ink); }
+.door.door-clues .door-icon { background: var(--ochre-soft); }
+.door.door-voice .door-icon { background: var(--jade-soft); }
+/* the rating faces: a soft face with an ink line, not a solid black disc */
+.lens-face .ic .m { fill: var(--surface); stroke: var(--ink); stroke-width: 1.5px; }
+.lens-face .ic .k { stroke: var(--ink); stroke-width: 1.7; stroke-linecap: round; }
+.lens-face .ic .kf { fill: var(--ink); }
+.lens-face .ic .d, .lens-face .ic .d.di { fill: #e3a08f; }
+.lens-face .icon-face5 .ic .d { fill: var(--marigold); }
+.lens-face.on .ic .m { fill: var(--pink-soft); }
+/* the voice journal: each recording's shape is painted in the colours of the hour it was made in
+   (the same small palettes as Today's sky), so a month of shapes reads like a month of skies */
+.tile.tod-dawn .glyph-shape { fill: #e9e2ea; stroke: #7e8397; }
+.tile.tod-day .glyph-shape { fill: #dde8dd; stroke: #608577; }
+.tile.tod-dusk .glyph-shape { fill: #f2dcd2; stroke: #a0746d; }
+.tile.tod-night .glyph-shape { fill: #dadfee; stroke: #3d4a70; }
+.tile.tod-dawn .glyph-dot { fill: #7e8397; }
+.tile.tod-day .glyph-dot { fill: #608577; }
+.tile.tod-dusk .glyph-dot { fill: #a0746d; }
+.tile.tod-night .glyph-dot { fill: #3d4a70; }
+@media (prefers-color-scheme: dark) {
+  .tile.tod-dawn .glyph-shape { fill: #3b3846; stroke: #a8a3b7; }
+  .tile.tod-day .glyph-shape { fill: #2d3e34; stroke: #91ad9e; }
+  .tile.tod-dusk .glyph-shape { fill: #3e2e32; stroke: #c99a91; }
+  .tile.tod-night .glyph-shape { fill: #232d4a; stroke: #8e9bc8; }
+  .tile.tod-dawn .glyph-dot { fill: #a8a3b7; }
+  .tile.tod-day .glyph-dot { fill: #91ad9e; }
+  .tile.tod-dusk .glyph-dot { fill: #c99a91; }
+  .tile.tod-night .glyph-dot { fill: #8e9bc8; }
+}

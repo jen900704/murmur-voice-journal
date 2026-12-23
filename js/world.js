@@ -349,20 +349,47 @@ function archWindow(cls, cx, cy, w, hgt, deg, view = null) {
   return `<g class="w-win ${cls}"><g transform="rotate(${deg} ${cx} ${cy})"><path class="w-pane" d="${d}"/>${inside}<path class="w-ring" d="${d}"/></g></g>`;
 }
 
-// The one little landscape both windows look at: a sun, a far hill and a near hill. The
-// first window (76 by 116) stands further back: a wide view with a low horizon, a small sun
-// high at the right and a lot of sky. The second (88 by 132) is closer and further along:
-// the horizon is higher, the far hill's crest has crossed to the other side, the near hill
-// rises the other way and the sun is larger and lower at the left. It is the same sun, so
-// it is 金盞 in both.
+// The one little landscape both windows look at. Round 7 paints it the way Today is painted:
+// a pale sky (the pane), the light with one thin wash behind it, and three hills from far to
+// near, each crest brushed with a slow waver. The first window (76 by 116) stands further back:
+// a wide view with a low horizon, a small sun high at the right and a lot of sky. The second
+// (88 by 132) is closer and further along: the horizon is higher, the far hill has crossed to the
+// other side and the sun is larger and lower at the left. It is the same sun in both.
+// a crest from (x0, y0) to (x1, y1), bowed up by bow at its middle, with a brushed waver
+function paintedCrest(x0, y0, x1, y1, bow, seed, amp) {
+  const r = seeded(seed);
+  const [c1x, c1y, c2x, c2y] = [x0 + (x1 - x0) * 0.3, y0 - bow, x0 + (x1 - x0) * 0.68, y1 - bow * 0.55];
+  const pts = [];
+  for (let i = 0; i <= 14; i++) {
+    const t = i / 14;
+    const wob = i && i < 14 ? amp * (Math.sin(t * 9 + seed) * 0.7 + (r() - 0.5) * 0.6) : 0;
+    pts.push([bez(x0, c1x, c2x, x1, t), bez(y0, c1y, c2y, y1, t) + wob]);
+  }
+  return pts;
+}
+function paintedHill(cls, x0, y0, x1, y1, bow, seed, amp, bottom) {
+  const pts = paintedCrest(x0, y0, x1, y1, bow, seed, amp);
+  return `<path class="${cls}" d="M${n(pts[0][0])} ${n(bottom)}V${n(pts[0][1])}${through(pts)}V${n(bottom)}z"/>`;
+}
+// the light: a nearly round sun and the thin uneven wash behind it
+const paintedSun = (cx, cy, r, seed) =>
+  `<path class="w-pv-halo" d="${blob(cx, cy, r * 1.55, r * 1.48, seed, 0.07, 9)}"/><path class="w-pv-sun" d="${blob(cx, cy, r, r * 0.97, seed + 4, 0.03, 12)}"/>`;
 const landA = (x, y) =>
-  `<circle class="w-land-sun" cx="${x + 34}" cy="${y + 44}" r="7"/>` +
-  `<path class="w-land-far" d="M${x - 4} ${y + 120}V${y + 88}C${x + 12} ${y + 74} ${x + 30} ${y + 72} ${x + 80} ${y + 94}V${y + 120}z"/>` +
-  `<path class="w-land-near" d="M${x - 4} ${y + 120}V${y + 104}C${x + 24} ${y + 95} ${x + 52} ${y + 99} ${x + 80} ${y + 110}V${y + 120}z"/>`;
+  paintedSun(x + 52, y + 46, 6.4, 71) +
+  paintedHill('w-pv-h1', x - 4, y + 84, x + 80, y + 78, 10, 72, 0.7, y + 120) +
+  paintedHill('w-pv-h2', x - 4, y + 92, x + 80, y + 100, 9, 73, 0.8, y + 120) +
+  paintedHill('w-pv-h3', x - 4, y + 106, x + 80, y + 110, 5, 74, 0.7, y + 120);
 const landB = (x, y) =>
-  `<circle class="w-land-sun" cx="${x + 29}" cy="${y + 50}" r="9"/>` +
-  `<path class="w-land-far2" d="M${x - 4} ${y + 136}V${y + 86}C${x + 30} ${y + 70} ${x + 58} ${y + 62} ${x + 92} ${y + 72}V${y + 136}z"/>` +
-  `<path class="w-land-near" d="M${x - 4} ${y + 136}V${y + 112}C${x + 28} ${y + 106} ${x + 60} ${y + 92} ${x + 92} ${y + 96}V${y + 136}z"/>`;
+  paintedSun(x + 28, y + 54, 8.6, 75) +
+  paintedHill('w-pv-h1', x - 4, y + 82, x + 92, y + 70, 7, 76, 0.8, y + 136) +
+  paintedHill('w-pv-h2', x - 4, y + 96, x + 92, y + 86, 12, 77, 0.9, y + 136) +
+  paintedHill('w-pv-h3', x - 4, y + 114, x + 92, y + 100, 6, 78, 0.8, y + 136);
+// the small windows of a question's header frame the same view, scaled to their size
+const landSmall = (view, w0, h0) => (w, hgt) => (x, y) => `<g transform="translate(${x} ${y}) scale(${n(w / w0)} ${n(hgt / h0)})">${view(0, 0)}</g>`;
+// the ground the windows stand on: two long brushed hills across the bottom of the band
+const lensGround = (w, hgt) =>
+  paintedHill('w-pv-g1', -12, hgt * 0.74, w + 12, hgt * 0.66, hgt * 0.05, 81, 1.1, hgt + 4) +
+  paintedHill('w-pv-g2', -12, hgt * 0.86, w + 12, hgt * 0.9, hgt * 0.04, 82, 1, hgt + 4);
 
 // 換角度 home (rounds 4 and 5): two staggered windows, 76 by 116 and 88 by 132, leaning 9 degrees
 // one way and 7 the other, the second 12 lower, overlapping by 14, and drawn over the first.
@@ -382,6 +409,8 @@ function lensHome() {
     h: 160,
     fit: 'xMidYMid meet',
     layers: [
+      // round 7: a painted ground across the whole band, stretched to its width
+      [0, lensGround(375, 160), { w: 375, h: 160, fit: 'none' }],
       [
         0,
         `<g transform="translate(140 80) scale(${LENS_SCALE}) translate(${-LENS_MID[0]} ${-LENS_MID[1]})">` +
@@ -397,7 +426,10 @@ function lensHome() {
 function step() {
   return {
     h: 120,
-    layers: [[0, archWindow('w-win-a', 300, 58, 40, 62, -13) + archWindow('w-win-b', 334, 57, 40, 62, 13)]],
+    layers: [
+      [0, lensGround(390, 120), { w: 390, h: 120, fit: 'none' }],
+      [0, archWindow('w-win-a', 300, 58, 40, 62, -13, landSmall(landA, 76, 116)(40, 62)) + archWindow('w-win-b', 334, 57, 40, 62, 13, landSmall(landB, 88, 132)(40, 62))],
+    ],
   };
 }
 
@@ -491,12 +523,13 @@ export function world(kind, { time = null, bare = false } = {}) {
     return s;
   };
   for (const p of sc.under || []) el.appendChild(part(p));
-  for (const [d, body] of sc.layers) {
+  for (const [d, body, own] of sc.layers) {
     const layer = document.createElement('span');
     layer.className = 'w-layer' + (body.includes('w-drift') ? ' w-layer--drift' : '');
     layer.style.zIndex = el.querySelector('.w-layer') ? '2' : '0';
     layer.style.setProperty('--li', String(el.querySelectorAll('.w-layer').length));
-    layer.innerHTML = frame0(sc, body);
+    // a layer may bring its own drawing box (the painted ground stretches to the band's width)
+    layer.innerHTML = frame0(own || sc, body);
     if (d) {
       layer._d = d;
       live.add(layer);
@@ -562,5 +595,80 @@ export function nightPrint(r = Math.random) {
     art: `${moon}<g fill="${P.speck}">${stars}</g><g transform="translate(${n(-x0 * k)} ${n(ty)}) scale(${k})">${hills}</g>${lantern}`,
     // where Mumu's 124-wide box goes so she sits on the near hill's crest, as on Today
     mumu: { x: n((112 - x0) * k - 62 * 0.6), y: n(233 * k + ty + 0.175 * 74 - 92 * 0.6), scale: 0.6 },
+    x0,
+  };
+}
+
+// Round 7: the day, as a still picture for the 換角度 card (js/scene.js), drawn like the night
+// print above: Today's brushed hills in the colours of the card's weather, the light with a flat
+// wash behind it, and the weather's own marks painted in. Colours are written in, nothing is see-
+// through, and there is no gradient or filter, so the card saves as a PNG exactly as it shows.
+// DAY_PRINT: for each weather, a sky, four hills far to near, the light, its wash, and the colour
+// of the weather's marks.
+export const DAY_PRINT = {
+  clear: { sky: '#dde6dc', hills: ['#b7cabc', '#91ad9e', '#608577', '#356b59'], light: '#e8b045', halo: '#e6ddb9' },
+  sunny: { sky: '#e4e8d8', hills: ['#bfcdb6', '#97b09a', '#638a74', '#356b59'], light: '#e8a83c', halo: '#ecdcae' },
+  mixed: { sky: '#dfe5df', hills: ['#b9cabf', '#93ac9f', '#628577', '#3c6a5a'], light: '#e8b045', halo: '#e4dfc4', mark: '#f8f6f0' },
+  cloudy: { sky: '#e3e6e1', hills: ['#c4cec7', '#a2b2a9', '#748a80', '#4f6b5f'], light: '#ead9a6', halo: '#e9e6d6', mark: '#f7f6f2' },
+  rain: { sky: '#d9e0df', hills: ['#b5c3c0', '#93a8a4', '#68807b', '#46605a'], light: '#e6dfc6', halo: '#e0e3dc', mark: '#8fa3a6' },
+  wind: { sky: '#e9e3d3', hills: ['#cbc8b0', '#a9ad92', '#7d8a70', '#53654e'], light: '#e8b045', halo: '#ece0bd', mark: '#fbf8f0' },
+  fog: { sky: '#ebe8e1', hills: ['#d4d6cf', '#b9bfb7', '#97a39a', '#76867c'], light: '#efe0b0', halo: '#efeadc', mark: '#f6f4ee' },
+  dusk: { sky: '#eecfbf', hills: ['#d6aea2', '#b0837c', '#7d5d5f', '#4b3035'], light: '#e8703a', halo: '#efc2aa' },
+};
+// where the near hill's crest is, in the card's units, at card x cx
+const NEAR = CRESTS[3];
+export function dayPrint(weather = 'clear', r = Math.random) {
+  if (weather === 'night') {
+    const pic = nightPrint(r);
+    return { ...pic, sky: NIGHT_PRINT.sky, night: true, crest: (cx) => crestY(NEAR, cx / 0.64 + pic.x0) * 0.64 + (240 - 300 * 0.64) };
+  }
+  const P = DAY_PRINT[weather] || DAY_PRINT.clear;
+  const k = 0.64;
+  const x0 = 28 + Math.round(r() * 30);
+  const ty = 240 - 300 * k;
+  const behind = [P.sky, P.hills[0], P.hills[1], P.hills[2]];
+  const hills = HILLS.map((hl, i) => `<path fill="${P.hills[i]}" d="${hl.d}"/><g fill="${P.hills[i]}">${hl.past}</g><g fill="${behind[i]}">${hl.gaps}</g>`).join('');
+  // the light high at the right, a little lower and paler on a grey day
+  const low = weather === 'dusk' ? 34 : weather === 'cloudy' || weather === 'rain' || weather === 'fog' ? 10 : 0;
+  const sx = 104 + r() * 14;
+  const sy = 42 + low + r() * 8;
+  const sun = `<g transform="translate(${n(sx - 16)} ${n(sy - 16)}) scale(0.8)"><path fill="${P.halo}" d="${blob(20, 20, 31, 29.5, 3, 0.07, 9)}"/><path fill="${P.light}" d="${blob(20, 20, 20.4, 19.6, 7, 0.028, 14)}"/></g>`;
+  // the weather's marks, brushed: a cloud stroke, slanting rain, two long curls of wind, pale bands of fog
+  const rr = seeded(91);
+  let marks = '';
+  if (weather === 'mixed' || weather === 'cloudy') {
+    const cs = weather === 'cloudy' ? [[18, 44, 1.05], [70, 66, 0.8]] : [[84, 62, 0.9]];
+    marks = cs.map(([x, y, sc]) => `<path transform="translate(${x} ${y}) scale(${sc})" d="${CLOUD}"/>`).join('');
+  } else if (weather === 'rain') {
+    for (let i = 0; i < 16; i++) {
+      const x = 8 + ((i * 37) % 150) + rr() * 6;
+      const y = 22 + ((i * 53) % 96) + rr() * 8;
+      marks += `<path d="M${n(x)} ${n(y)}l-3.2 9.6l1.3 0.4l3.2 -9.6z"/>`;
+    }
+  } else if (weather === 'wind') {
+    const curl = (y, len, x) => {
+      const pts = [];
+      for (let i = 0; i <= 10; i++) pts.push([x + (len * i) / 10, y + Math.sin(i * 0.7) * 3.2]);
+      const top = pts.map(([px, py], i) => [px, py - 0.9 * Math.sin((Math.PI * i) / 10)]);
+      const bot = pts.map(([px, py], i) => [px, py + 0.9 * Math.sin((Math.PI * i) / 10)]).reverse();
+      const all = top.concat(bot);
+      return `<path d="M${n(all[0][0])} ${n(all[0][1])}${through(all.slice(1).concat([all[0]]))}z"/>`;
+    };
+    marks = curl(70, 74, 14) + curl(92, 56, 56) + curl(114, 40, 20);
+  } else if (weather === 'fog') {
+    marks = [[0, 92, 96, 5], [40, 108, 120, 6], [10, 124, 84, 5]].map(([x, y, w, hh]) => `<path d="${blob(x + w / 2, y, w / 2, hh / 2, 92 + y, 0.06, 12)}"/>`).join('');
+  }
+  return {
+    sun,
+    marks: marks ? `<g fill="${P.mark || P.halo}">${marks}</g>` : '',
+    land: `<g transform="translate(${n(-x0 * k)} ${n(ty)}) scale(${k})">${hills}</g>`,
+    sky: P.sky,
+    hills: P.hills,
+    light: P.light,
+    night: false,
+    x0,
+    mumu: { x: n((112 - x0) * k - 62 * 0.6), y: n(233 * k + ty + 0.175 * 74 - 92 * 0.6), scale: 0.6 },
+    // the near hill's crest at card x cx, so things stand on it
+    crest: (cx) => crestY(NEAR, cx / k + x0) * k + ty,
   };
 }

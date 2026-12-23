@@ -14,6 +14,8 @@
 
 import { loc, lkey } from './locale.js';
 import { holdsBack } from './safety.js';
+import { dayPrint } from './world.js';
+import { mascotGroup } from './mascot.js';
 
 // word lists: [element, Chinese and Japanese words, Latin-script words (English and Spanish)]
 // Japanese and Spanish were added on 2026-12-08: before that a kind thing written in either
@@ -323,6 +325,26 @@ function mumu(state, leaf) {
   );
 }
 
+// Mumu in her line drawing with the colours written in, as she looks on Today's hill: a warm ivory
+// body, a green-grey outline, the face in ink. No "z" marks: a picture of her asleep is still.
+// Used by the 換角度 card (round 7) and the bedtime postcard (js/postcard.js).
+export const STILL = { fill: '#fffaef', line: '#414d44', ink: '#252b28', cheek: '#d98f7d' };
+export function stillMumu(state = 'sleepy') {
+  const c = STILL;
+  return mascotGroup(state, { prop: false })
+    .replace(/<g class="mumu-z[^>]*>[\s\S]*?<\/g>/, '')
+    .replace(/class="mumu-sprout mm-stroke"/g, `fill="none" stroke="${c.ink}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"`)
+    .replace(/class="mumu-leaf"/g, `fill="${c.fill}" stroke="${c.line}"`)
+    .replace(/class="mm-body mm-stroke"/g, `fill="${c.fill}" stroke="${c.line}" stroke-width="1.8" stroke-linejoin="round"`)
+    .replace(/class="mumu-eyes mm-stroke"/g, `fill="none" stroke="${c.ink}" stroke-width="2.2" stroke-linecap="round"`)
+    .replace(/class="mumu-eyes"/g, `fill="${c.ink}"`)
+    .replace(/class="mm-ink mm-stroke"/g, `fill="${c.ink}" stroke="${c.ink}" stroke-width="2.5" stroke-linejoin="round"`)
+    .replace(/class="mm-stroke"/g, `fill="none" stroke="${c.ink}" stroke-width="2.5" stroke-linecap="round"`)
+    .replace(/class="mm-ink"/g, `fill="${c.ink}"`)
+    .replace(/class="mm-cheek"/g, `fill="${c.cheek}"`)
+    .replace(/ class="[^"]*"/g, '');
+}
+
 // Small friends beside Mumu, standing on (0, 0) in a 60-wide square like the things.
 // Mumu herself is the companion on every card; bun, sprout and cloudlet are her alone.
 const FRIEND = {
@@ -479,41 +501,54 @@ export function printCard(p, { uid, art = '', css = '', words: w = '', img = tru
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"${img ? ' role="img"' : ''}>
   <defs><clipPath id="${uid}art"><rect width="${ART.w}" height="${ART.h}"/></clipPath></defs>
   ${css}
-  <rect width="${W}" height="${H}" fill="${WHITE}"/>
+  <rect width="${W}" height="${H}" fill="${p.paper || WHITE}"/>
   <g transform="scale(${n4(ART.k)})" clip-path="url(#${uid}art)"><rect width="${ART.w}" height="${ART.h}" fill="${p.ground}"/>${art}</g>
   ${w}
 </svg>`;
 }
 
+// the warm paper the card's words sit on, the same as the bedtime postcard's
+export const CARD_PAPER = '#F6F1E6';
+
 // Draw the card. line: the main text; label: a small heading; date; animate: add motion.
+// Round 7 paints the picture like Today: the card's weather picks the colours of Today's brushed
+// hills and its marks (js/world.js, dayPrint), the things from the person's words stand on the
+// near hill, and Mumu sits on its crest in her line drawing.
 export function sceneSvg(scene, { seed = 'm', line = '', label = '', date = '', brand = 'Murmur', animate = false, fitText = null } = {}) {
   const rand = rng(seed + JSON.stringify(scene.objects) + scene.weather);
   const uid = 'sc' + Math.floor(rand() * 1e9).toString(36);
-  const p = pal(scene.weather);
-  const s = sky(scene.weather, p, uid);
+  const pic = dayPrint(scene.weather, rand);
+  const night = !!pic.night;
+  // the second colour of the things: the light, or the far hill's colour at night
+  const p = { ...pal(scene.weather), ground: pic.sky, acc: night ? SUN : pic.light, cell: night ? PINK : pic.hills[1], plane: night ? JADE : pic.hills[3], paper: CARD_PAPER };
   const objs = scene.objects.filter((o) => OBJ[o]).slice(0, 3);
-  const count = objs.length;
-  // the hill, and the things along the ground line, spread by how many there are
-  const hillAt = [[60, 60], [60, 60], [80, 46], [80, 54]][count];
-  const slots = [[], [[124, 58]], [[32, 50], [128, 50]], [[26, 42], [80, 46], [134, 42]]][count];
-  const hill = half(hillAt[0], LINE, hillAt[1], 'up', p.hill);
-  let things = objs.map((o, i) => thing(o, p, slots[i][0], LINE, slots[i][1])).join('');
-  if (!count) things = prop(scene.setting, p);
-  // a candle on the hill for someone who is missed
-  if (scene.setting === 'candle' && count < 3) things += box(hillAt[0] - 4, LINE - hillAt[1] - 17, 8, 18, WHITE) + circ(hillAt[0], LINE - hillAt[1] - 23, 5.5, p.acc === RED || p.ground === SUN ? RED : SUN);
-  // Mumu sits on the plane; a pet the person named (or the lamp of a quiet night) sits beside her
   const friend = FRIEND[scene.companion];
-  const mx = friend ? 6 : 36;
-  const my = count === 3 ? 166 : 150;
-  // her sprout shows against the hill, or against the plane when there is no hill behind it
-  const behind = count === 3 ? p.plane : p.hill;
-  const leaf = behind === SUN || behind === PINK || behind === WHITE ? JADE : SUN;
-  const pal_ = `<g class="${uid}-pal"><g transform="translate(${mx} ${my}) scale(.72)">${mumu(p.night ? 'sleepy' : 'happy', leaf)}</g></g>`;
-  const mate = friend ? `<g transform="translate(126 ${n(my + 60)}) scale(${scene.companion === 'lamp' ? 0.9 : 0.8})">${friend(p)}</g>` : '';
-  const art =
-    `<g class="${uid}-cell">${s.cell}</g><g class="${uid}-orb">${s.orb}</g>${s.mark}` +
-    `<g class="${uid}-plane">${box(0, LINE, ART.w, ART.h - LINE, p.plane)}</g>` +
-    `<g class="${uid}-hill">${hill}</g><g class="${uid}-things">${things}</g>${mate}${pal_}`;
+  // the things stand on the near hill to the right of Mumu, spread by how many there are
+  // (at night the lantern stands just right of Mumu, so the things keep further along)
+  const slots = night
+    ? [[], [[136, 34]], [[124, 28], [148, 26]], [[122, 22], [138, 22], [153, 20]]]
+    : friend ? [[], [[128, 46]], [[120, 38], [148, 32]], [[114, 30], [136, 28], [154, 22]]] : [[], [[118, 54]], [[102, 44], [140, 42]], [[96, 34], [122, 34], [148, 30]]];
+  const at = slots[Math.min(objs.length, 3)];
+  const stand = (cx) => n(pic.crest(cx) + 3);
+  let things = objs.map((o, i) => thing(o, p, at[i][0], stand(at[i][0]), at[i][1])).join('');
+  // a candle on the hill for someone who is missed
+  if (scene.setting === 'candle' && objs.length < 3) {
+    const cx = objs.length ? 150 : 124;
+    const cy = stand(cx);
+    things += box(cx - 3, cy - 15, 6, 15, WHITE) + `<path fill="${p.acc}" d="M${cx} ${n(cy - 26)}c3 4 4 6 4 8a4 4 0 0 1 -8 0c0 -2 1 -4 4 -8z"/>`;
+  }
+  // a pet the person named (or the lamp of a quiet night) sits just right of Mumu
+  const fx = night ? 112 : 96;
+  const mate = friend ? `<g transform="translate(${fx} ${stand(fx)}) scale(${scene.companion === 'lamp' ? 0.5 : 0.46})">${friend(p)}</g>` : '';
+  // Mumu sits on the crest; a little smaller when things stand beside her
+  const ms = objs.length || friend ? 0.5 : 0.6;
+  const mcx = pic.mumu.x + 62 * pic.mumu.scale - (ms < 0.6 ? 4 : 0);
+  const pal_ = `<g class="${uid}-pal"><g transform="translate(${n(mcx - 62 * ms)} ${n(pic.crest(mcx) + ms * (0.175 * 74 / 0.6) - 92 * ms)}) scale(${ms})">${stillMumu(night ? 'sleepy' : 'happy')}</g></g>`;
+  const wx = ['rain', 'wind', 'fog', 'mixed', 'cloudy'].includes(scene.weather) ? (scene.weather === 'mixed' || scene.weather === 'cloudy' ? 'cloud' : scene.weather) : null;
+  const art = night
+    ? `<g class="${uid}-hill">${pic.art}</g><g class="${uid}-things">${things}</g>${mate}${pal_}`
+    : `<g class="${uid}-orb">${pic.sun}</g>${pic.marks ? `<g class="${uid}-${wx || 'cloud'}">${pic.marks}</g>` : ''}` +
+      `<g class="${uid}-hill">${pic.land}</g><g class="${uid}-things">${things}</g>${mate}${pal_}`;
   return printCard(p, {
     uid,
     art,
