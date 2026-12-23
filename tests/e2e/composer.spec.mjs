@@ -50,7 +50,8 @@ test('nine-grid → composer → doors: the words light up as typed, the area an
   await expect(lit).toHaveText(LINE);
 
   await key(page, 'composer-next').click();
-  await expect(key(page, 'silent-title')).toHaveText('同一段話，三種看法');
+  // the heading counts the doors that are there: two for typed words
+  await expect(key(page, 'silent-title')).toHaveText('同一段話，兩種看法');
   await expect(key(page, 'doors-question')).toContainText('最近想買的東西是什麼？');
   await expect(key(page, 'doors-quote')).toHaveText(LINE);
   await expect(key(page, 'doors-quote').locator('mark')).toHaveCount(4);

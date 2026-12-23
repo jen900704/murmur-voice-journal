@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-23: polish round 1, faults found walking every screen
+
+Every screen and flow was walked on a phone (390 to 500px) and a computer (1440px): Today, writing a line, the doors, a full 換角度 exercise to its card, 語言鏡, the journal, About, the help sheet, the five-word card and the language switch.
+
+- **The doors' heading counts the doors.** It said 「三種看法」 while typed words show two doors (換角度 and 語言鏡; the voice door only comes after speaking), and Japanese and Spanish show one. It now says 「兩種看法」 or 「換個方式看」 when that is what is there, in all five languages.
+- **"Because you wrote" never cuts a word in half.** In English the quoted bit under a suggested approach could start mid-word ("…raft is not good enough"). It now takes the whole word when it is short and leaves it out otherwise; Chinese is cut by character as before.
+- **Journal answers read cleanly.** No list bullet, no dot left hanging after the date when there is no mood or energy, the person's words in their own font, and 「之後的題目不要引用這段」 and 「刪除這筆」 on their own row under the words.
+- The save bar under a new line lines up with the page's side margins instead of running 4px short of the edge.
+
 ## 2026-12-11 (later): one thing to look at on each screen
 
 A first-time user said the first screen had many buttons and a lot of text, so they were unsure where to start, and that the result pages showed more than they needed. This pass gives each screen one focal thing and folds the rest; nothing was removed.

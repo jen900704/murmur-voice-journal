@@ -554,7 +554,7 @@ function viewToday() {
     add(wrap, 
       // a silent check-in has no voice to show: just the check-in itself. Words from the
       // composer come with their doors: the same line, looked at in more than one way.
-      p.silent ? h('h2', { tabindex: '-1', 'data-key': 'silent-title' }, p.prompt ? t('doorsTitle') : t('silentTitle')) : null,
+      p.silent ? h('h2', { tabindex: '-1', 'data-key': 'silent-title' }, p.prompt ? doorsTitleFor(doorCount(p)) : t('silentTitle')) : null,
       p.silent && !p.prompt ? h('p', { class: 'muted small' }, t('silentBody')) : null,
       p.silent && p.prompt ? doorsQuote(p) : null,
       p.silent ? null : h('div', { class: 'result-head' }, glyph(f, 200, { width: 120, label: t('shapeLabel') }), h('h2', {}, t('yourVoiceToday'))),
@@ -845,6 +845,18 @@ function doorsQuote(p) {
   ];
 }
 
+// How many doors show: 換角度 always, 字裡的線索 where the word lists exist, 聲音 when the person spoke.
+// The heading counts them, so it never promises three when two are there.
+function doorCount(p) {
+  return 1 + (mirrorOk(getLang()) ? 1 : 0) + (p.features ? 1 : 0);
+}
+function doorsTitleFor(n) {
+  return n >= 3 ? t('doorsTitle') : n === 2 ? t('doorsTitleTwo') : t('doorsTitleOne');
+}
+function doorsLabelFor(n) {
+  return n >= 3 ? t('doorsLabel') : n === 2 ? t('doorsLabelTwo') : t('doorsLabelOne');
+}
+
 // Three doors on the same content: 換角度, 字裡的線索 and, when the person spoke, 聲音.
 function doors(p) {
   const words = () => (p.note || '').trim();
@@ -872,8 +884,8 @@ function doors(p) {
   p.doorsShown = true;
   return h(
     'div',
-    { class: 'doors' + (arriving ? ' is-arriving' : ''), role: 'group', 'aria-label': t('doorsLabel'), 'data-key': 'doors' },
-    p.silent ? null : h('h3', { class: 'doors-head' }, t('doorsTitle')),
+    { class: 'doors' + (arriving ? ' is-arriving' : ''), role: 'group', 'aria-label': doorsLabelFor(doorCount(p)), 'data-key': 'doors' },
+    p.silent ? null : h('h3', { class: 'doors-head' }, doorsTitleFor(doorCount(p))),
     // the voice door leads when the person spoke
     p.features ? voiceDoor() : null,
     door('lens', 'lens', t('doorLens'), t('doorLensBody'), async () => {
@@ -1069,11 +1081,13 @@ function silentSection() {
         h(
           'li',
           {},
-          h('span', { class: 'muted small' }, fmtDate(e.createdAt, { dateStyle: 'medium', timeStyle: 'short' }), ' · ', [rating(t('mood'), e.mood), rating(t('energy'), e.energy)].filter(Boolean).join(' · ')),
+          // the date, and the check-in numbers only when there are some (no dot left hanging)
+          ((rated) => h('span', { class: 'muted small answer-date' }, fmtDate(e.createdAt, { dateStyle: 'medium', timeStyle: 'short' }), rated ? ` · ${rated}` : null))([rating(t('mood'), e.mood), rating(t('energy'), e.energy)].filter(Boolean).join(' · ')),
           // an answer from Today's composer shows the question it answered and its area
           e.prompt && e.note ? h('span', { class: 'answer-q muted small', 'data-key': `answer-q-${e.id}` }, areaById(e.topic) ? h('span', { class: 'doors-area' }, pickText(areaById(e.topic), getLang())) : null, e.prompt) : null,
-          e.note ? h('span', { class: 'answer-text' }, ' ', e.note) : null,
-          ' ',
+          e.note ? h('span', { class: 'answer-text' }, e.note) : null,
+          // the two small actions sit on their own row under the words
+          h('span', { class: 'answer-actions' },
           // any answer can be kept out of the follow-up questions that quote earlier words
           e.qid && e.note
             ? h('button', { type: 'button', class: 'link small-link', 'data-key': `answer-noquote-${e.id}`, 'aria-pressed': e.noQuote ? 'true' : 'false', onclick: async () => {
@@ -1089,7 +1103,7 @@ function silentSection() {
             state.entries = state.entries.filter((x) => x.id !== e.id);
             journalSearch.entryDeleted(e.id);
             render();
-          } }, t('deleteEntry'))
+          } }, t('deleteEntry')))
         )
       )
     ),

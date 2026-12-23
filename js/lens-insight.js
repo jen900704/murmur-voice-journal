@@ -30,9 +30,31 @@ export const CUES = {
 
 const low = (s) => String(s || '').toLowerCase();
 
+// a letter or digit of a word-spaced language (CJK text has no spaces, so it is cut by character)
+const inWord = (c) => /[A-Za-z0-9\u00C0-\u024F'\u2019]/.test(c || '');
+
 function snippet(text, at, len) {
-  const start = Math.max(0, at - 8);
-  const end = Math.min(text.length, at + len + 8);
+  let start = Math.max(0, at - 8);
+  let end = Math.min(text.length, at + len + 8);
+  // never cut a word in half: take the whole word if it is short, otherwise leave it out
+  if (start > 0 && inWord(text[start - 1]) && inWord(text[start])) {
+    let s = start;
+    while (s > 0 && inWord(text[s - 1]) && start - s < 12) s--;
+    if (s > 0 && inWord(text[s - 1])) {
+      s = start;
+      while (s < at && inWord(text[s])) s++;
+    }
+    start = s;
+  }
+  if (end < text.length && inWord(text[end - 1]) && inWord(text[end])) {
+    let e = end;
+    while (e < text.length && inWord(text[e]) && e - end < 12) e++;
+    if (e < text.length && inWord(text[e])) {
+      e = end;
+      while (e > at + len && inWord(text[e - 1])) e--;
+    }
+    end = e;
+  }
   return { before: (start > 0 ? '…' : '') + text.slice(start, at), match: text.slice(at, at + len), after: text.slice(at + len, end) + (end < text.length ? '…' : '') };
 }
 

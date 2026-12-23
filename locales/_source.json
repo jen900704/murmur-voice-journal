@@ -3776,6 +3776,14 @@
   "zh": "三種看法",
   "en": "Three ways to look"
  },
+ "i18n.doorsLabelOne": {
+  "zh": "另一種看法",
+  "en": "Another way to look"
+ },
+ "i18n.doorsLabelTwo": {
+  "zh": "兩種看法",
+  "en": "Two ways to look"
+ },
  "i18n.doorsNeedWords": {
   "zh": "先寫一句，這兩扇門才打得開。",
   "en": "Write a line first, then these two doors open."
@@ -3783,6 +3791,14 @@
  "i18n.doorsTitle": {
   "zh": "同一段話，三種看法",
   "en": "The same words, three ways to look"
+ },
+ "i18n.doorsTitleOne": {
+  "zh": "同一段話，換個方式看",
+  "en": "The same words, another way to look"
+ },
+ "i18n.doorsTitleTwo": {
+  "zh": "同一段話，兩種看法",
+  "en": "The same words, two ways to look"
  },
  "i18n.energy": {
   "zh": "精神",

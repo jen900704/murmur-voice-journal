@@ -544,3 +544,13 @@ html body .view.night .track { border-radius: var(--r-m); }
 html body .view.night .night-step[data-step]::after { border-radius: 999px; }
 /* the ritual forces the night palette, so the side panel's tiles follow it instead of staying cream under light text */
 :root.night-mode { --r6-tile: var(--surface); --r6-tile-hover: #262e5e; }
+
+/* ---------- Polish round 1 (2026-12-23): small faults found walking every screen ---------- */
+/* Journal answers: no list bullet, the words on their own, the two small actions in a row under them */
+.silent-list { list-style: none; padding-left: 0; }
+.silent-list li { display: grid; gap: 4px; }
+.silent-list .answer-text { font-family: var(--own); font-size: 16px; line-height: 1.6; color: var(--ink); }
+.silent-list .answer-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; }
+.silent-list .answer-actions:empty { display: none; }
+/* the sticky save bar lines up with the page's own side margins */
+.result-actions { margin-left: calc(var(--gutter) * -1); margin-right: calc(var(--gutter) * -1); padding-left: var(--gutter); padding-right: var(--gutter); }
