@@ -611,3 +611,23 @@ html body .view.night .night-step[data-step]::after { border-radius: 999px; }
 .lens-face .ic .d, .lens-face .ic .d.di { fill: #e3a08f; }
 .lens-face .icon-face5 .ic .d { fill: var(--marigold); }
 .lens-face.on .ic .m { fill: var(--pink-soft); }
+/* the voice journal: each recording's shape is painted in the colours of the hour it was made in
+   (the same small palettes as Today's sky), so a month of shapes reads like a month of skies */
+.tile.tod-dawn .glyph-shape { fill: #e9e2ea; stroke: #7e8397; }
+.tile.tod-day .glyph-shape { fill: #dde8dd; stroke: #608577; }
+.tile.tod-dusk .glyph-shape { fill: #f2dcd2; stroke: #a0746d; }
+.tile.tod-night .glyph-shape { fill: #dadfee; stroke: #3d4a70; }
+.tile.tod-dawn .glyph-dot { fill: #7e8397; }
+.tile.tod-day .glyph-dot { fill: #608577; }
+.tile.tod-dusk .glyph-dot { fill: #a0746d; }
+.tile.tod-night .glyph-dot { fill: #3d4a70; }
+@media (prefers-color-scheme: dark) {
+  .tile.tod-dawn .glyph-shape { fill: #3b3846; stroke: #a8a3b7; }
+  .tile.tod-day .glyph-shape { fill: #2d3e34; stroke: #91ad9e; }
+  .tile.tod-dusk .glyph-shape { fill: #3e2e32; stroke: #c99a91; }
+  .tile.tod-night .glyph-shape { fill: #232d4a; stroke: #8e9bc8; }
+  .tile.tod-dawn .glyph-dot { fill: #a8a3b7; }
+  .tile.tod-day .glyph-dot { fill: #91ad9e; }
+  .tile.tod-dusk .glyph-dot { fill: #c99a91; }
+  .tile.tod-night .glyph-dot { fill: #8e9bc8; }
+}

@@ -1038,7 +1038,8 @@ function viewJournal() {
             'button',
             {
               type: 'button',
-              class: 'tile' + (e.demo ? ' is-demo' : ''),
+              // each voice shape takes the colours of the hour it was recorded in, as Today's sky does
+              class: 'tile' + (e.demo ? ' is-demo' : '') + ` tod-${timeOfDay(new Date(e.createdAt))}`,
               'data-key': `tile-${e.id}`,
               // the name is the date and time shown on the tile, so voice control can say what it sees
               onclick: (ev) => openDetail(e.id, ev.currentTarget),

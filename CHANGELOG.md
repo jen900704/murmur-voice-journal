@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-23 (later): polish round 2, 換角度 and the voice journal in the watercolour
+
+Today's band was painted (round 6); 換角度 and the journal still had the flat round-5 scenes beside it, which showed most on a computer, where the painted panel sits next to every screen.
+
+- **換角度's band and a question's header are painted.** A warm rose ground under a pale sky, and each of the two windows frames a little landscape painted the way Today is: a pale sky, the sun with a thin wash behind it, three hills with brushed crests (`landA`, `landB` and `lensGround` in `js/world.js`). The same paper grain lies on top. The windows still lean, overlap and change places when 開始 is pressed.
+- **The 換角度 card is a painting of Today's hills.** The card's weather (read from the person's words, as before) now picks a small palette for Today's brushed hills, a sun or moon with a flat wash, and painted marks: a cloud stroke, slanting rain, two curls of wind, pale bands of fog (`DAY_PRINT` and `dayPrint` in `js/world.js`). The things named in the words stand on the near hill, Mumu sits on its crest in her line drawing (the same still drawing as the bedtime postcard, now in `js/scene.js`), and the words sit on the postcard's warm paper. Still flat paint only: no gradient, filter or see-through layer, so it saves as a PNG as it shows.
+- **The doors after a line** use the tab bar's line icons on a soft round ground (粉 for 換角度, 赭 for 語言鏡, 玉 for the voice), like the panel beside them on a computer.
+- **The rating faces** under a 換角度 summary are soft faces drawn with an ink line instead of solid black discs; the chosen one fills with 粉.
+- **Voice journal**: each recording's shape takes the colours of the hour it was made in, the same small palettes as Today's sky (lilac dawn, green day, rose dusk, blue night), so a month of shapes reads like a month of skies.
+
 ## 2026-12-23: polish round 1, faults found walking every screen
 
 Every screen and flow was walked on a phone (390 to 500px) and a computer (1440px): Today, writing a line, the doors, a full 換角度 exercise to its card, 語言鏡, the journal, About, the help sheet, the five-word card and the language switch.

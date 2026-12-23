@@ -527,7 +527,7 @@ export function sceneSvg(scene, { seed = 'm', line = '', label = '', date = '', 
   // (at night the lantern stands just right of Mumu, so the things keep further along)
   const slots = night
     ? [[], [[136, 34]], [[124, 28], [148, 26]], [[122, 22], [138, 22], [153, 20]]]
-    : friend ? [[], [[128, 38]], [[118, 32], [146, 28]], [[112, 26], [134, 24], [153, 20]]] : [[], [[118, 44]], [[100, 36], [136, 36]], [[94, 28], [120, 28], [146, 26]]];
+    : friend ? [[], [[128, 46]], [[120, 38], [148, 32]], [[114, 30], [136, 28], [154, 22]]] : [[], [[118, 54]], [[102, 44], [140, 42]], [[96, 34], [122, 34], [148, 30]]];
   const at = slots[Math.min(objs.length, 3)];
   const stand = (cx) => n(pic.crest(cx) + 3);
   let things = objs.map((o, i) => thing(o, p, at[i][0], stand(at[i][0]), at[i][1])).join('');
