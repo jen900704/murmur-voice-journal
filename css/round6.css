@@ -631,3 +631,57 @@ html body .view.night .night-step[data-step]::after { border-radius: 999px; }
   .tile.tod-dusk .glyph-dot { fill: #c99a91; }
   .tile.tod-night .glyph-dot { fill: #8e9bc8; }
 }
+
+/* ==========================================================================
+   Polish round 3 (2026-12-23): after a critique by ChatGPT and Gemini, read as a first-time
+   user and as an interviewer. The fixes both raised.
+   ========================================================================== */
+/* the finished card is the high point: as wide as the column (it was held to 320px) and no second
+   Mumu beside the heading, since the card already has her on its hill. While the words are being
+   read, the thinking Mumu stays. */
+.lens-card-stage .lens-card-art { max-width: 480px; }
+.lens-celebrate:not(.thinking) .lens-celebrate-head .mumu-seat { display: none; }
+/* a question's bracket ("(A, the activating event)") on its own quiet line (js/lens-view.js qWithTag) */
+.lens-q .lens-q-tag { display: block; margin-top: 6px; font: 500 14px/1.5 var(--body); letter-spacing: 0.01em; color: var(--muted); }
+/* the answer box grows with the answer instead of showing the browser's resize grip */
+.view.lens textarea { resize: none; field-sizing: content; min-height: 7.5em; max-height: 60vh; }
+/* the suggested approaches read as choices: a hairline between them and a small chevron */
+.view.lens .lens-suggest { gap: 0; }
+.view.lens .lens-suggest .lens-pick-card { position: relative; padding: var(--s3) 28px var(--s3) 0; }
+.view.lens .lens-suggest .lens-pick-card + .lens-pick-card { border-top: 1px solid var(--line); }
+.view.lens .lens-suggest .lens-pick-card::after {
+  content: '';
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-top: 1.6px solid var(--muted);
+  border-right: 1.6px solid var(--muted);
+  transform: translateY(-50%) rotate(45deg);
+}
+/* the person's words on the doors screen: one soft highlighter stroke under each counted word,
+   in place of the pills and rings that read like a marked test. The families keep their own
+   marks in 語言鏡, where each one is named. */
+.doors-quote:not(.clues-quote) .ll-m {
+  padding: 0 1px;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: inherit;
+  /* a flat underline drawn thick and low, under the letters (the house style has no shadows) */
+  text-decoration-line: underline;
+  text-decoration-thickness: 0.34em;
+  text-underline-offset: -0.16em;
+  text-decoration-skip-ink: none;
+  text-decoration-color: color-mix(in srgb, var(--ochre) 62%, var(--paper));
+}
+/* a wide screen: the tab bar floats as a rounded bar, its foot level with the landscape panel's,
+   instead of a phone's bar stuck to the bottom edge of the column */
+@media (min-width: 1024px) {
+  :root { --tabs-h: calc(68px + var(--r6-g)); }
+  .tabs, .night-mode .tabs { bottom: var(--r6-g); border: var(--hair) solid var(--line); border-radius: 24px; overflow: hidden; padding: 0 8px; }
+  main { padding-bottom: calc(96px + var(--r6-g)); }
+  /* the page under the bar is masked with paper, so the column ends at the same line as the panel */
+  body::after { content: ''; position: fixed; z-index: 9; right: var(--r6-g); bottom: 0; width: min(var(--r6-col), 100vw); height: var(--r6-g); background: var(--bg); pointer-events: none; }
+}

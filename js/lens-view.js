@@ -714,7 +714,9 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
         { class: 'lens-home-links lens-tiles' },
         tile(lineIcon('deck', { size: 28 }), L().deck, L().explored(explored), () => go('deck'), 'lens-tile-deck'),
         tile(lineIcon('fit', { size: 28 }), L().fit, null, () => go('fit'), 'lens-tile-fit'),
-        tile(lineIcon('saved', { size: 28 }), L().saved, L().savedCount(st.sessions.length), () => go('saved'), 'lens-tile-saved'),
+        // 我存下的練習 shows once something is saved: an empty tile reading "None yet" was the fifth,
+        // orphaned tile on a first visit
+        st.sessions.length ? tile(lineIcon('saved', { size: 28 }), L().saved, L().savedCount(st.sessions.length), () => go('saved'), 'lens-tile-saved') : null,
         // 一起玩 (js/modes/): cards and small games with a partner, friends or family; opens as a sheet
         tile(lineIcon('play', { size: 28 }), DOOR_TEXT[lk()], null, () => (location.hash = DOOR_HASH), 'lens-tile-play'),
         openGentle ? tile(lineIcon('gentle', { size: 28 }), L().gentle, null, openGentle, 'lens-tile-gentle') : null
@@ -1378,7 +1380,7 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
       h('p', { class: 'lens-name' }, lensMark(lens, 20), c.name),
       st.step === 0 ? h('blockquote', { class: 'lens-concern-quote' }, st.concern) : null,
       s.rewrite && prevAnswer ? h('p', { class: 'lens-rewrite' }, rewriteText(s.rewrite, prevAnswer, getLang())) : null,
-      h('p', { class: 'lens-q', id: 'lens-q' }, adapted ? fq(adapted) : fixedQ),
+      h('p', { class: 'lens-q', id: 'lens-q' }, adapted ? fq(adapted) : qWithTag(fixedQ)),
       adapted
         ? h(
             'p',
@@ -1504,10 +1506,24 @@ export function createLensView({ h, add, getLang, rerender, toast, db, openGentl
     return [h(head, {}, d.kind === 'friend' ? L().distHeadFriend : L().distHeadYear), h('blockquote', { class: 'lens-answer', 'data-key': 'lens-distance-answer' }, d.text)];
   }
 
+  // A question that ends in brackets, like REBT's "(A, the activating event)" or the behavioral
+  // "(Time, place, who was there...)": the bracket goes on its own smaller line under the question,
+  // so the question reads as a question and the theory's letter stays as a quiet note. The text is
+  // unchanged, so the field's label (aria-labelledby) still reads it whole.
+  function qWithTag(q) {
+    if (typeof q !== 'string') return q;
+    const m = q.match(/^([\s\S]*?\S)(\s*)([（(][^（）()]*[）)])\s*$/);
+    if (!m || [...m[1]].length < 8) return q;
+    return [m[1], m[2], h('span', { class: 'lens-q-tag' }, m[3])];
+  }
+
   // The card's line: the person's own last real answer (not a scale number, not "not sure").
   function cardLine(answers, name) {
     const real = (answers || []).filter((a) => typeof a === 'string' && a.trim() && !isNonAnswer(a) && !/^\d+$/.test(a.trim()));
-    return real.length ? quote(real[real.length - 1], 60) : name;
+    // up to 120 characters, the most the card's text fitting takes (js/postcard.js fitText);
+    // at 60 a short reframe like "Late is unpleasant, not a disaster. I can send a short note"
+    // was cut just where it mattered
+    return real.length ? quote(real[real.length - 1], 120) : name;
   }
 
   function fmtDay(t) {

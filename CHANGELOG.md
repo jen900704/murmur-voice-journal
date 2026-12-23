@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-23 (evening): polish round 3, what ChatGPT and Gemini found
+
+Screenshots of Today, the doors, 換角度 from its home to the finished card, and the computer layout were given to ChatGPT and Gemini, each asked to read them as a first-time user on a phone and as a PhD or industry interviewer. These are the points both raised, or one raised and the screenshots bore out.
+
+- **The finished card shows the whole line.** The card took the person's last answer cut to 60 characters, so "Late is unpleasant, not a disaster. I can send a short note and a new date." ended at "a short…", where it mattered most. It now takes up to 120, the most the card's text fitting handles (it shrinks the type before it cuts).
+- **The card is as wide as the column** (it was held to 320px), and the second Mumu beside its heading is gone, since the card already has her on its hill. The thinking Mumu still shows while the words are being read.
+- **A question's bracket is a quiet note.** REBT's "(A, the activating event)" and the like sit on their own small line under the question instead of inside the heading. The field's label still reads the whole question.
+- **The answer box grows with the answer** and no longer shows the browser's resize grip.
+- **Suggested approaches read as choices**, with a hairline between them and a chevron on the right.
+- **The doors quote marks counted words with one soft highlighter stroke** in place of the pills and rings that looked like a marked test. 語言鏡 and 字裡的線索 keep the families' own marks, where each is named.
+- **換角度's home has four tiles on a first visit.** 我存下的練習 shows once something is saved; before, a tile reading 「還沒有」 sat alone on a fifth row.
+- **On a computer the tab bar floats** as a rounded bar whose foot lines up with the landscape panel's, instead of a phone's bar stuck to the bottom of the column.
+
+Not done here, because they change what is saved or add a feature: keeping a line out of the journal while still looking at it through 換角度, and a "how this works" page for 語言鏡 and the voice journal with the method and its limits. Both are written up as proposals.
+
 ## 2026-12-23 (later): polish round 2, 換角度 and the voice journal in the watercolour
 
 Today's band was painted (round 6); 換角度 and the journal still had the flat round-5 scenes beside it, which showed most on a computer, where the painted panel sits next to every screen.
