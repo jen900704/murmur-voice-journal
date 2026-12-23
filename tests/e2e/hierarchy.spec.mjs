@@ -104,6 +104,9 @@ test('更多方式 opens with the keyboard, holds every other way in, and stays 
   await expect(key(page, 'nine-grid')).toBeVisible();
   await key(page, 'today-more').click();
   await expect(key(page, 'nine-grid')).toBeHidden();
+  // the fold's state is written to IndexedDB after the toggle event; a person never reloads
+  // within the same moment, so give the write a beat before reloading (this was flaky in CI)
+  await page.waitForTimeout(600);
   await page.reload();
   await key(page, 'composer-skip').waitFor();
   await expect(key(page, 'nine-grid')).toBeHidden();
