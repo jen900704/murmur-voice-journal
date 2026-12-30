@@ -1,0 +1,23 @@
+Copyright (c) 2026 Hsiang-Chen Yeh. All rights reserved.
+
+Murmur 低語日記, including its code, text, question sets, word lists written for it,
+illustrations, the character Mumu, card artwork and overall design, is proprietary.
+
+No licence is granted. Without the prior written permission of the copyright holder you
+may not use, copy, modify, merge, publish, distribute, sublicense, sell, reverse engineer
+or create derivative works from this software or any part of it, and you may not use it
+or its contents to train or evaluate machine learning models.
+
+You may use the hosted app at https://jen900704.github.io/murmur-voice-journal/ for your
+own personal, non-commercial purposes, and view this repository on GitHub as its terms of
+service allow.
+
+Third-party material keeps its own licence: the fonts under the SIL Open Font License
+(fonts/OFL-*.txt) and the bundled lexica and data under the terms in their NOTICE files
+(data/lexica/NOTICE.txt, data/ideas/NOTICE.txt).
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. Murmur is psychoeducation
+for self-reflection. It is not therapy, not a medical device and not for emergencies.
+
+Requests for permission or for reviewer access to the source: open an issue at
+https://github.com/jen900704/murmur-voice-journal

@@ -1,0 +1,1 @@
+import{analyze as t}from"./features.js";self.onmessage=s=>{const{samples:a,sampleRate:r}=s.data;try{self.postMessage({ok:!0,features:t(a,r)})}catch(e){self.postMessage({ok:!1,error:String(e&&e.message?e.message:e)})}};
